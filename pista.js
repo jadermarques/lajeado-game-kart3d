@@ -1,6 +1,6 @@
 // Uma pista em 3D, montada com os dados que o motor do Kart já carregou (KG): chão com relevo, rua, prédios, pontes e objetos fixos.
 import * as T from './three.module.min.js';
-import { Malha, C, clamp, suave, sorteio, tela, textura, telaRuido } from './malha.js';
+import { dados, Malha, C, clamp, suave, sorteio, tela, textura, telaRuido } from './malha.js';
 
 const lam = o => new T.MeshLambertMaterial(o);
 export const hx = c => '#' + [c & 255, c >> 8 & 255, c >> 16 & 255].map(v => v.toString(16).padStart(2, '0')).join('');
@@ -105,7 +105,7 @@ export async function montaPista(G, amb, base) {
   }
 
   // ---------- fachadas: folhas pintadas por gera.js, carregadas conforme a câmera chega ----------
-  let man = null; try { man = await (await fetch(`${base}pistas/c${G.CI + 1}/fachadas.json`)).json(); } catch { }
+  let man = null; try { man = await dados(`${base}pistas/c${G.CI + 1}/fachadas.json`); } catch { }
   const todas = [...FAC, ...FARF]; let hs = 0; for (const f of todas) hs = (Math.imul(hs, 31) + Math.round((f.x1 + f.y2 * 3 + f.zt * 7) * 10)) | 0; if (man && (man.h !== hs || man.f.length !== undefined && man.n !== FAC.length)) { console.log('fachadas de outra versão', man.h, hs, man.n, FAC.length); man = null; }
   const folhas = new Map(), folha = k => { let q = folhas.get(k); if (!q) folhas.set(k, q = { k, p: [], n: [], u: [], c: [], j: [], i: [], v: 0, x0: 1e9, x1: -1e9, y0: 1e9, y1: -1e9, est: 0 }); return q; };
   let ix = 0; todas.forEach((f, n) => {

@@ -9,7 +9,7 @@ import { frota } from './veiculos.js';
 import { montaPista, hx } from './pista.js';
 import { carregaHorizonte, montaHorizonte } from './horizonte.js';
 
-const VERSAO3D = '0.4.0';
+const VERSAO3D = '0.4.1';
 const cv = document.getElementById('scr'), gl3 = document.createElement('canvas'); gl3.id = 'gl';
 const lam = o => new T.MeshLambertMaterial(o), M4 = new T.Matrix4(), QT = new T.Quaternion(), V1 = new T.Vector3(), V2 = new T.Vector3(), UP = new T.Vector3(0, 1, 0), COR = new T.Color();
 let R = null, cena, camera, ceu, sol, hemi, G = null, P = null, tempo = { value: 0 }, Q = 0, esc = 1, gente, fr = null, esp = null, matPl, karts = [];
@@ -97,7 +97,9 @@ let HZ = null; // horizonte real (circuito do centro)
 async function monta(ci, KG) {
   G = KG; if (P) { cena.remove(P.g); P.solta(); } if (mv) { cena.remove(mv.g); mv.solta(); mv = null; } P = null;
   if (HZ) { cena.remove(HZ.g); HZ.dispose(); HZ = null; } amb.horiz = G.CIR.centro ? await carregaHorizonte(window.LBK_ASSETS || '') : null;
-  P = await montaPista(G, amb, window.LBK_ASSETS || ''); cena.add(P.g); if (amb.horiz) { amb.horiz.perto = P.terra; HZ = await montaHorizonte(amb.horiz, amb, P.ret); cena.add(HZ.g); } ceu.U.uSerra.value = HZ ? 0 : 1; amb.longe = HZ ? 24000 : 6000; if (!rec) rec = new Recortes(G.SPRITES);
+  P = await montaPista(G, amb, window.LBK_ASSETS || ''); cena.add(P.g); ceu.U.uSerra.value = amb.horiz ? 0 : 1; amb.longe = amb.horiz ? 24000 : 6000;
+  // o fundo distante chega depois: o jogo já abre enquanto ele é montado
+  if (amb.horiz) { const h = amb.horiz; h.perto = P.terra; montaHorizonte(h, amb, P.ret).then(z => { if (!z) return; if (amb.horiz !== h) { z.dispose(); return; } HZ = z; cena.add(z.g); }).catch(() => { }); } if (!rec) rec = new Recortes(G.SPRITES);
   const { CIR, D, N, DS, L, HWA, S0, P2P, ptAt, elv, idxOf, proj, onTrack } = G, g = new T.Group(), r = sorteio(31 + ci), solta = [], B = {}, inv = !!CIR.winter;
   const banco = (k, geo, mat, cap, alc, s) => { const b = B[k] = new Banco(geo, mat, cap, alc, s); g.add(b.o); return b; };
   for (const k in esp) banco(k, esp[k], matPl, { capim: 900, moita: 800, milho: 500, redonda: 700, larga: 460 }[k] || 200, { capim: 70, flor: 90, milho: 150, moita: 160 }[k] || 330, !/capim|flor/.test(k));
@@ -158,7 +160,7 @@ async function monta(ci, KG) {
   const geo = rec.geo, preto = lam({ color: '#33363c' }); solta.push(preto); for (const f of fixos) { if (!f.s) continue; const s0 = sprite(f, 0); if (!s0) { console.log('sem desenho', f.im); continue; } f.o = new T.Mesh(geo, rec.mat(s0)); f.h0 = s0.h / s0.w; f.o.scale.set(f.w, f.w * f.h0, 1); f.o.position.set(f.x, f.e, f.y); f.o.castShadow = true; g.add(f.o); if (f.gira !== null) { f.o.rotation.y = f.gira; if (/^(led|duo|nat)/.test(f.im)) { const c = new T.Mesh(new T.BoxGeometry(f.w * 1.02, f.w * f.h0 * 1.01, .35), preto); solta.push(c.geometry); c.position.set(f.x - Math.sin(f.gira) * .2, f.e + f.w * f.h0 / 2, f.y - Math.cos(f.gira) * .2); c.rotation.y = f.gira; c.castShadow = true; g.add(c); } } }
   cena.add(g); if (!karts.length) for (let i = 0; i < G.CHARS.length; i++) { const ch = G.CHARS[i], k = criaKart({ parts: G.kartModel(ch).map(p => ({ ...p, c: hx(p.c) })) }); k.g.visible = false; k.g.rotation.order = 'YZX'; cena.add(k.g); karts.push(k); }
   mv = { g, B, carros, pessoas, fixos, giros, ult: [1e9, 0, 0], solta() { for (const o of solta) o.dispose(); for (const k in B) B[k].o.dispose(); } };
-  const s = ptAt(S0 - 10, 0); P.atualizaChao(s[0], s[1], 99); await P.atualizaFolhas(s[0], s[1], true); amostra = null;
+  const s = ptAt(S0 - 10, 0); P.atualizaChao(s[0], s[1], 99); P.atualizaFolhas(s[0], s[1]); amostra = null;
 }
 function sprite(f, t) { const S = G.SPRITES, s = f.s; let k = f.im; if (s.led) { const n = G.ledOrd.length || 1, ad = G.ledOrd[Math.floor(t / 4.5) % n] || 0; k = 'led' + (ad * 2 + ((t * 1.4 | 0) & 1)); } else if (s.scr) k = 'duo' + (((t / 4 | 0) % 4) * 2 + ((t * 1.4 | 0) & 1)); else if (s.anim !== undefined) k += ((t * 2.5 + s.anim) | 0) & 1; return S[k] || S[f.im] || S[f.im + '0']; }
 let geoCarrinho = null;

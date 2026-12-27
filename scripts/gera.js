@@ -56,7 +56,7 @@ return {h:hs,n:FAC.length,img,alt:pages.map(p=>p.y),f:F.flatMap(q=>q.p===undefin
     const t0 = Date.now(), r = await p.evaluate(async ([n, s]) => { window.__ci = n - 1; await __ev('loadCircuit(__ci)'); return __ev(s); }, [n, NOPAR.replace('__DEN', process.env.DEN || '1')]);
     const d = path.join(OUT, 'c' + n); fs.rmSync(d, { recursive: true, force: true }); fs.mkdirSync(d, { recursive: true }); let kb = 0;
     for (let i = 0; i < r.img.length; i++) { const f = path.join(d, `folha${i}.webp`); await sharp(Buffer.from(r.img[i].split(',')[1], 'base64')).webp({ quality: 80, alphaQuality: 100, effort: 5 }).toFile(f); kb += fs.statSync(f).size / 1024; }
-    fs.writeFileSync(path.join(d, 'fachadas.json'), JSON.stringify({ h: r.h, n: r.n, alt: r.alt, f: r.f, s: r.s, r: r.r }));
+    fs.writeFileSync(path.join(d, 'fachadas.json'), JSON.stringify({ z: require('zlib').deflateSync(JSON.stringify({ h: r.h, n: r.n, alt: r.alt, f: r.f, s: r.s, r: r.r }), { level: 9 }).toString('base64') }));
     console.log('circuito', n, r.stat, r.h, Math.round(kb) + ' KB', (Date.now() - t0) / 1000 + ' s');
   }
   await b.close(); process.exit();

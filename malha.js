@@ -8,6 +8,11 @@ const rnd = sorteio(7);
 export const tela = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d', { willReadFrequently: true }); f(g, w, h); return c; };
 export const textura = (c, rep) => { const t = new T.CanvasTexture(c); if (rep) t.wrapS = t.wrapT = T.RepeatWrapping; t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; return t; };
 
+// ---------- dados das pistas ----------
+// lê um JSON; os grandes vêm compactados ({z: deflate em base64}) e podem já ter sido pedidos pela página (LBK_PRE)
+export async function dados(u) { const P = window.LBK_PRE || {}, a = P[u]; delete P[u]; let r; try { r = await (a || fetch(u)); } catch (e) { r = await fetch(u); } if (!r.ok) throw new Error(u); const j = await r.json(); if (typeof j.z !== 'string') return j;
+  const s = atob(j.z), b = new Uint8Array(s.length); for (let i = 0; i < b.length; i++) b[i] = s.charCodeAt(i); return await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('deflate'))).json(); }
+
 // ---------- montador de malhas ----------
 export class Malha {
   constructor() { this.p = []; this.n = []; this.c = []; this.u = []; this.i = []; this.k = 0; }
