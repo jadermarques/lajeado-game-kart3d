@@ -130,14 +130,51 @@ export function estatua(Q) {
   tubo([-1.6, 25, .1], [-2.7, 28.6, .3], .75, .5, v); tubo([-2.7, 28.6, .3], [-2.9, 32.2, .4], .5, .32, cl); Q.cil(-2.9, .4, 32, 33, .2, .34, v, 8); Q.cil(-2.9, .4, 33, 33.35, .95, .95, cl, 12); Q.cil(-2.9, .4, 33.35, 34.1, .6, .72, v, 10); Q.cil(-2.9, .4, 34.1, 35.3, .62, .42, '#f2b32a', 8); Q.cil(-2.9, .4, 35.3, 36.9, .42, 0, '#ffd24a', 8, false);
   tubo([1.7, 24.6, .2], [2.5, 21.6, .9], .75, .5, v); tubo([2.5, 21.6, .9], [1.6, 21.2, 2.1], .5, .34, cl); const E = Q.sub(1.5, 1.9, 0); E.cx(-.8, 1.2, 20.4, 23.6, -.2, .25, cl); E.pl(-.5, .9, 21.2, 23, .27, e);
 }
-// ---------- Benoit grande: quatro pisos de vidro em curva, moldura vermelha, armação de metal e letreiro vertical
+// ---------- Lojas Benoit da esquina da Júlio com a Alberto Pasqualini, em frente ao posto (fotos de rua de 21/02/2024 e contorno do OpenStreetMap):
+// quatro pisos, pele de vidro que contorna a esquina arredondada, moldura vermelha, marquise branca e três placas
+const logoB = (g, w, h, e, R) => { R(g, '#d3202a', 0, 0, w, h); g.save(); g.translate(w * .075, h * .5); g.rotate(-Math.PI / 2); escreve(g, 'LOJAS', -h * .34, -w * .035, h * .68, w * .07, W, 'b', 'bold'); g.restore(); g.save(); g.transform(1, 0, -.2, 1, h * .1, 0); escreve(g, 'BENOIT', w * .13, h * .1, w * .82, h * .84, W, 'b', 'bold'); g.restore(); };
 export function benoit(Q, L, dep) {
-  const vm = '#d8182a', pr = '#c9ced2', h = 23, D = dep, n = 14, bo = 2.2, arco = i => { const t = i / n, a = 4.2 + (L - 6.4) * t; return [a, bo * Math.sin(Math.PI * t) + .5]; };
-  caixa(Q, 0, L, -D, 0, -2.5, h, vm, 'zin', '#a8a8a4', 3); for (const s of [-1, 1]) { const E = lado(Q, L, D, s), V = []; for (let k = 0; k < 4; k++) V.push([D * .12, D * .88, 5.7 + k * 4.1, 8.9 + k * 4.1, .2, 'vc', null, pr]); E.parede(0, D, 5.2, h - .6, .05, vm, 'reb', V); E.parede(0, D, -2.5, 5.2, .05, '#f1f2f2', 'reb', [[1, D * .33, .3, 3.9, .25, 'l_movel'], [D * .35, D * .65, .3, 3.9, .25, 'l_prat'], [D * .67, D - 1, .3, 3.9, .25, 'l_movel']]); E.cx(-.1, D + .1, 4.4, 5.3, 0, .5, vm); E.placa(['LOJAS BENOIT', vm, W, 'b'], D * .14, D * .86, h - 3.1, h - .5, .06, .3); for (let i = 0; i < 4; i++) E.cx(D * (.12 + i * .2533) - .12, D * (.12 + i * .2533) + .12, 5.2, h - 3.4, .05, .3, pr, 'br', 'fed'); }
-  for (let i = 0; i < n; i++) { const [a, d] = arco(i), [b, e] = arco(i + 1), F = (h0, h1, k, c, tx) => Q.q4([Q.P(a, h0, d + k), Q.P(b, h0, e + k), Q.P(b, h1, e + k), Q.P(a, h1, d + k)], c, tx), T = (y, k) => Q.q4([Q.P(a, y, d + k), Q.P(b, y, e + k), Q.P(b, y, -.1), Q.P(a, y, -.1)], pr); F(.25, 4.3, 0, W, i === 6 || i === 7 ? 'por' : i & 1 ? 'l_movel' : 'l_limpo'); F(-2.5, .25, .05, '#3a3d42'); F(4.3, 5.4, .45, vm); T(5.4, .45); for (let k = 0; k < 4; k++) { const y = 5.4 + k * 4.05; F(y + .3, y + 4.05, 0, k & 1 ? '#e6f2fa' : W, 'vc'); F(y, y + .34, .22, pr); } F(21.6, 22.2, .3, pr); T(22.2, .3); const P = Q.P(a, 0, d); Q.cx(a - .07, a + .07, 5.4, 21.8, d, d + .3, pr, 'br', 'fed'); }
-  // torre vermelha com o nome na vertical e moldura
-  Q.cx(-.3, 4.2, -2.5, 26.2, -5, 1.4, vm, 'reb', 'fedct'); Q.at.faz('benV', 110, 660, (g, w, H) => { R(g, vm, 0, 0, w, H); 'BENOIT'.split('').forEach((t, i) => escreve(g, t, 8, 14 + i * 106, w - 16, 98, W, 'b')); }, .95); Q.pl(.5, 3.4, 7.2, 25.2, 1.44, W, 'benV'); lado(Q.sub(-.3, 1.4), 4.5, 6.4, -1).pl(1.7, 4.6, 7.2, 25.2, .04, W, 'benV'); Q.cx(L - 2.2, L + .3, -2.5, 23.8, -3, 1, vm, 'reb', 'fedct'); Q.cx(-.3, L + .3, 22.2, 23.9, -.4, 1.6, vm); Q.placa(['LOJAS BENOIT', vm, W, 'b'], 5.2, L - 2.6, 22.35, 23.8, 1.6, .15); for (const a of [-.45, 4.2]) Q.cx(a, a + .15, -2.5, 26.4, 1.4, 1.62, pr, 'br', 'fedc');
+  const vm = '#cf222b', al = '#dfe4e7', cz = '#8f989e', D = dep, h = 18, hb = 4.55, ht = h - 1.75, RA = 6.5, w0 = 5.4, w1 = 3.9, V = [], arco = RA * Math.PI / 2, s1 = D - w0 - RA, s2 = L - w1 - RA;
+  // caminho da pele de vidro: lado da Júlio, curva da esquina, lado da avenida; [a, d, normal a, normal d, metros]
+  const n1 = Math.round(s1 / 1.27), n2 = 8, n3 = Math.max(2, Math.round(s2 / 1.27)), T = s1 + arco + s2;
+  for (let i = 0; i < n1; i++) V.push([0, -D + w0 + s1 * i / n1, -1, 0, s1 * i / n1]); for (let i = 0; i < n2; i++) { const t = i / n2 * Math.PI / 2; V.push([RA - RA * Math.cos(t), -RA + RA * Math.sin(t), -Math.cos(t), Math.sin(t), s1 + arco * i / n2]); } for (let i = 0; i <= n3; i++) V.push([RA + s2 * i / n3, 0, 0, 1, s1 + arco + s2 * i / n3]);
+  const N = V.length - 1, pt = (i, o, y) => Q.P(V[i][0] + V[i][2] * o, y, V[i][1] + V[i][3] * o), meio = n1 + n2 / 2;
+  const pele = (i, y0, y1, o, c, tx, uv) => Q.q4([pt(i, o, y0), pt(i + 1, o, y0), pt(i + 1, o, y1), pt(i, o, y1)], c, tx, uv), topo = (i, y, oi, oe, c, tx) => Q.q4([pt(i, oe, y), pt(i + 1, oe, y), pt(i + 1, oi, y), pt(i, oi, y)], c, tx), baixo = (i, y, oi, oe, c) => Q.q4([pt(i, oi, y), pt(i + 1, oi, y), pt(i + 1, oe, y), pt(i, oe, y)], c);
+  // vidro dos três pisos de cima: céu refletido, faixa leitosa em cada laje, luminárias lá dentro
+  const F = 3, fh = (ht - hb - .3) / F, y0 = hb + .3, k = Q.at.res, TW = Math.round(1040 * k), TH = Math.round(370 * k);
+  Q.at.faz('benPele', TW, TH, (g, w, H) => {
+    const s = w / 1040, f = H / F, q = g.createLinearGradient(0, 0, 0, H); q.addColorStop(0, '#6f9cc4'); q.addColorStop(.55, '#4f7898'); q.addColorStop(1, '#31495c'); g.fillStyle = q; g.fillRect(0, 0, w, H);
+    let z = 7; const r = () => (z = (z * 16807) % 2147483647) / 2147483647; for (let i = 0; i < 26; i++) { const x = r() * w, y = r() * H * .85, m = (30 + r() * 70) * s; for (let j = 0; j < 7; j++) { const X = x + (r() - .5) * m * 2.4, Y = y + (r() - .5) * m * .5, c = g.createRadialGradient(X, Y, 0, X, Y, m * .75); c.addColorStop(0, 'rgba(236,243,248,.3)'); c.addColorStop(1, 'rgba(236,243,248,0)'); g.fillStyle = c; g.fillRect(X - m, Y - m, m * 2, m * 2); } }
+    for (let j = 0; j < F; j++) { const y = j * f; g.fillStyle = 'rgba(14,26,38,.26)'; g.fillRect(0, y, w, f * .72); g.strokeStyle = 'rgba(255,255,250,.75)'; g.lineWidth = 2.6 * s; for (let i = 0; i < 26; i++) if ((i * 7 + j * 5) % 5 < 2) { const x = (i + .3) * w / 26; g.beginPath(); g.moveTo(x, y + f * .1); g.lineTo(x + 15 * s, y + f * .2); g.stroke(); } g.fillStyle = 'rgba(30,40,48,.5)'; for (let i = 0; i < 40; i++) { const x = r() * w, a = (5 + r() * 16) * s, b = f * (.08 + r() * .16); g.fillRect(x, y + f * .72 - b, a, b); } g.fillStyle = 'rgba(214,227,232,.72)'; g.fillRect(0, y + f * .72, w, f * .28); }
+  }, .8);
+  for (let i = 0; i < N; i++) {
+    const u = V[i][4] / T, v = V[i + 1][4] / T; pele(i, y0, ht, -.35, W, 'benPele', [u, 0, v, 1]);
+    for (let j = 0; j < F; j++) for (const c of [0, .28, .72]) { const y = y0 + (j + c) * fh; pele(i, y - .045, y + .045, -.27, cz); } // perfis deitados
+    // moldura vermelha de cima, com o forro
+    pele(i, ht, h, .35, vm, 'reb'); baixo(i, ht, -.4, .35, '#a81a22'); topo(i, h, -.5, .4, '#b9bdc0'); pele(i, h - .05, h + .12, .4, '#b9bdc0');
+    // marquise branca
+    pele(i, hb - .22, hb + .3, 1.25, al); topo(i, hb + .3, -.4, 1.25, '#eef1f2'); baixo(i, hb - .22, -1.5, 1.25, '#f4f5f5'); pele(i, hb - .3, hb - .22, 1.1, '#aeb5b9');
+    // térreo recuado: portas na esquina, vitrines dos lados
+    const porta = i === meio - 1 || i === meio; pele(i, .7, 3.35, -1.15, W, porta ? 'por' : i % 4 < 2 ? 'l_movel' : 'l_limpo'); pele(i, 3.35, hb - .2, -1.15, W, 'vf'); pele(i, 3.3, 3.42, -1.08, al);
+    // base de granito e corrimão de inox
+    const esc = i >= meio - 2 && i < meio + 2; if (esc) for (let j = 0; j < 4; j++) { const o = .95 - j * .34; pele(i, j ? j * .18 - .02 : -2.5, .17 + j * .18, o, '#b1aca3', 'con'); topo(i, .17 + j * .18, o - .36, o, '#c4c0b8', 'con'); } else { pele(i, -2.5, .7, .55, '#8f8b84', 'ped'); for (const y of [1.05, 1.35, 1.65]) pele(i, y, y + .05, .45, '#c9ced1'); }
+    topo(i, .7, -1.2, esc ? .0 : .55, '#bdb9b0', 'pav');
+  }
+  for (let i = 0; i < meio + 3; i++) { const o = i < n1 ? 2.6 : 3.4; topo(i, .05, .5, o, '#b9b5ac', 'pav'); pele(i, -2.5, .05, o, '#a5a198', 'con'); } // calçada da loja no lado da Júlio
+  const pe = (i, o, l, a, b, c) => { const m = Math.min(i, N - 1), p = pt(m, 0, 0), q = pt(m + 1, 0, 0), z = Math.hypot(q[0] - p[0], q[2] - p[2]) || 1, x = (q[0] - p[0]) / z * l / 2, y = (q[2] - p[2]) / z * l / 2, e = pt(i, o, a), f = pt(i, o, b); Q.q4([[e[0] - x, e[1], e[2] - y], [e[0] + x, e[1], e[2] + y], [f[0] + x, f[1], f[2] + y], [f[0] - x, f[1], f[2] - y]], c); };
+  for (let i = 0; i <= N; i++) { pe(i, -.24, .085, y0, ht, cz); pe(i, -1.06, .1, .7, hb - .2, al); if (i % 2 === 0 && Math.abs(i - meio) > 1) pe(i, .47, .07, .7, 1.7, '#c9ced1'); if (i % 4 === 1) { const [a, d, na, nd] = V[i]; Q.cil(a - na * .55, d - nd * .55, .7, hb, .2, .2, '#dfe5e4', 10, false); } }
+  // parede vermelha do lado da Júlio e coluna vermelha do lado da avenida
+  const E = lado(Q, L, D, -1); E.cx(-.1, w0, -2.5, h, -1.7, .35, vm, 'reb', 'fed'); E.cx(-.1, w0, h, h + .12, -.5, .4, '#b9bdc0', 'br', 'fedct'); E.placa(['BENOIT-J', vm, W, 'b', { d: (g, w, H, e, R) => { R(g, vm, 0, 0, w, H); g.save(); g.transform(1, 0, -.2, 1, H * .1, 0); escreve(g, 'BENOIT', w * .03, H * .06, w * .92, H * .88, W, 'b', 'bold'); g.restore(); } }], .35, w0 - .35, h - 4.4, h - 2.9, .355, .03, 60);
+  Q.cx(L - w1, L + .1, -2.5, h, -1.7, .35, vm, 'reb', 'fed'); Q.cx(L - w1, L + .1, h, h + .12, -.5, .4, '#b9bdc0', 'br', 'fedct');
+  Q.bandeirola(['BENOIT-V', '#c61f28', W, 'b', { d: (g, w, H, e, R) => { R(g, '#d3202a', 0, 0, w, H); g.save(); g.translate(w / 2, H / 2); g.rotate(-Math.PI / 2); logoV(g, H, w); g.restore(); } }], L - 1.5, 8.2, 15.4, .35, 1.75);
+  // placa da esquina, em pé sobre a marquise
+  { const [a, d, na, nd] = V[meio], C = Q.sub(a + na * .55, d + nd * .55, 45); C.placa(['BENOIT-E', '#c61f28', W, 'b', { d: logoB }], -3, 3, hb + .55, hb + 2.35, 0, .45, 70); for (const p of [-2, 2]) C.cx(p - .06, p + .06, hb + .3, hb + .6, .1, .3, '#888f94', 'br', 'fed'); }
+  // laterais de fundo, cobertura e casa de máquinas
+  const X = lado(Q, L, D, 1); X.pl(0, D, -2.5, h, 0, '#dedcd6', 'reb', 4); X.pl(0, D, h - 1.75, h + .1, .04, vm, 'reb', 4); const Z = fundo(Q, L, D); Z.pl(0, L, -2.5, h, 0, '#dedcd6', 'reb', 4); Z.pl(0, L, h - 1.75, h + .1, .04, vm, 'reb', 4);
+  const c = Q.P(L / 2, h - .7, -D / 2), bo = [[0, -D], [0, -D + w0], ...V.map(v => [v[0], v[1]]), [L, 0], [L, -D], [0, -D]]; for (let i = 0; i + 1 < bo.length; i++) { const p = Q.P(bo[i][0], h - .7, bo[i][1]), q = Q.P(bo[i + 1][0], h - .7, bo[i + 1][1]); if (Math.hypot(p[0] - q[0], p[2] - q[2]) > .01) Q.t3(p, q, c, '#a9a69e'); }
+  Q.cx(L * .45, L * .8, h - .7, h + 1.5, -D * .75, -D * .5, '#d9d7d1', 'reb', 'fedct'); for (let i = 0; i < 3; i++) Q.cx(L * .3 + i * 2, L * .3 + 1.3 + i * 2, h - .7, h + .3, -D * .4, -D * .4 + .9, '#c9ccca', 'gar', 'fedct');
 }
+const logoV = (g, w, h) => { g.save(); g.transform(1, 0, -.2, 1, h * .06, 0); escreve(g, 'BENOIT', -w * .44, -h * .42, w * .88, h * .84, W, 'b', 'bold'); g.restore(); };
 // ---------- Desco: loja nova com pórtico branco e testeira vermelha; atrás, a loja antiga, a caixa-d'água e a chaminé
 export function desco(Q, L, dep, pl) {
   const vm = '#d8141f'; caixa(Q, 0, L, -dep, 0, -2.5, 8.6, '#f4f3ef', 'cor', '#d5d7d6', 4); const V = []; for (let i = 0; i < 6; i++) V.push([1 + i * (L - 2) / 6, .4 + (i + 1) * (L - 2) / 6 + .5, .2, 4.1, .3, i === 2 || i === 3 ? 'por' : 'l_prat']); Q.parede(0, L, -2.5, 8.6, .04, '#f4f3ef', 'reb', V);
