@@ -1,8 +1,8 @@
 # Lajeado Bit Kart 3D
 
-Corrida de kart em 3D (Three.js) pelas ruas reais de Lajeado (RS), com as 7 pistas e as mesmas regras do [Lajeado Bit Kart](https://github.com/jadermarques/lajeado-game-kart). Versão atual: **0.7.1** (27 dez 2026), com as regras do Kart 0.30.0.
+Corrida de kart em 3D (Three.js) pelas ruas reais de Lajeado (RS), com as 7 pistas e as mesmas regras do [Lajeado Bit Kart](https://github.com/jadermarques/lajeado-game-kart). Versão atual: **0.8.0** (27 dez 2026), com as regras do Kart 0.30.0.
 
-**Jogar no navegador:** https://jadermarques.github.io/lajeado-game-kart3d/ (depois que o GitHub Pages for ligado neste repositório)
+**Jogar no navegador:** https://jadermarques.github.io/lajeado-game-kart3d/
 
 ## Circuitos
 
@@ -37,6 +37,11 @@ O jogo precisa de um servidor web. Nesta pasta: `python3 -m http.server 8000` e 
 | `scripts/relevo.js` | Altura da rua do circuito 1 a cada 10 m, do Copernicus DEM GLO-30 (margem de uns 2 m). Mudou aqui: rodar `monta.js`. |
 | `scripts/benjamin.js` | Largura da Benjamin (três pistas), recuo dos prédios e lugar das paradas. Mudou aqui: rodar `monta.js` e `gera.js 1`. |
 | `horizonte.js`, `horizonte/relevo.json`, `horizonte/centro.json` | Horizonte do circuito 1. Dados de `scripts/horizonte.py`: Copernicus DEM GLO-30, ESA WorldCover 2021 (CC BY 4.0), Google Open Buildings 2.5D Temporal (CC BY 4.0) e Overture Maps / OpenStreetMap (ODbL). |
+| `obra.js` | Peças de prédio em 3D montadas na hora (paredes com aberturas, placas, toldos, telhados, arcos) e a folha de texturas desenhada em tela. |
+| `lojas.js` | Ficha lote a lote da Av. Senador Alberto Pasqualini e da Rua Júlio de Castilhos: posição ao longo da rua, recuo, altura, cores e letreiros. `inv: 1` marca desenho inventado. A Galo Pneus fica de fora de propósito (segue a do jogo base). |
+| `predios.js` | Prédios de destaque: Prefeitura, Casa de Cultura, Biblioteca, Igreja Matriz, Castelinho, Madre Bárbara, Havan e estátua, Benoit, Desco, Atacadão, Carmelito e Beto, Hospital Bruno Born (Júlio), Big da Júlio, Lili Presentes. |
+| `marcos.js` | Coloca tudo no mapa em qualquer pista (coordenadas do mundo), esconde as paredes antigas no mesmo lugar, faz o viaduto da BR-386 com trânsito, a Praça da Matriz e o tamanho do Edifício Lyall. |
+| `pistas/julio.json` | Fachadas da Júlio feitas por foto no circuito 1, reaproveitadas nas outras pistas. Gerado por `node scripts/julio.js`. |
 | `ruas.js`, `horizonte/ruas.json` | Ruas fora do trajeto no circuito 1. Dados de `scripts/ruas.py`: ruas e prédios do Overture Maps / OpenStreetMap (ODbL); a posição de postes, árvores, muros e placas é inventada. |
 | `horizonte/relevoN.json`, `horizonte/cidadeN.json`, `horizonte/ruasN.json` | Horizonte e ruas fora do trajeto dos circuitos 2 a 7. Dados de `scripts/horizontes.py` (rodar antes) e `scripts/ruas.py <pasta> N`, com as mesmas fontes do circuito 1. Árvores perto da pista, postes, muros e placas em posição inventada. |
 | `scripts/relevos.js`, `scripts/alturas.js` | Relevo das pistas 2 a 7 (Copernicus DEM GLO-30, por `scripts/relevos.py`) e altura dos prédios (Google Open Buildings 2.5D Temporal, CC BY 4.0, por `scripts/alturas.py`). `scripts/coleta.js` lê a pista do jogo para esses scripts. Mudou aqui: rodar `monta.js` e `gera.js 2 3 4 5 6 7`. |

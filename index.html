@@ -61,7 +61,7 @@ window.LBK_PRE={};(function(){var P=window.LBK_PRE,pega=function(u){(P[u]=fetch(
 ['pistas/c1/fachadas.json','horizonte/relevo.json'].forEach(pega);
 var V=fetch(window.LBK_BASE+'v.txt',{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){return(t||'').trim().replace(/[^0-9a-z]/gi,'')},function(){return''}).then(function(v){window.LBK_V=v;var q=v?'?v='+v:'',l=document.createElement('link');l.rel='preload';l.as='script';l.href='jogo.js'+q;document.head.appendChild(l);pega(window.LBK_BASE+'data.json'+q);return q});
 window.LBK_VAI=function(){V.then(function(q){[window.LBK_BASE+'peerjs.min.js','jogo.js'+q].forEach(function(u){var s=document.createElement('script');s.async=false;s.src=u;document.body.appendChild(s)})})}})();</script>
-<link rel="modulepreload" href="three.module.min.js"><link rel="modulepreload" href="malha.js"><link rel="modulepreload" href="ceu.js"><link rel="modulepreload" href="pessoas.js"><link rel="modulepreload" href="natureza.js"><link rel="modulepreload" href="veiculos.js"><link rel="modulepreload" href="pista.js"><link rel="modulepreload" href="horizonte.js">
+<link rel="modulepreload" href="three.module.min.js"><link rel="modulepreload" href="malha.js"><link rel="modulepreload" href="ceu.js"><link rel="modulepreload" href="pessoas.js"><link rel="modulepreload" href="natureza.js"><link rel="modulepreload" href="obra.js"><link rel="modulepreload" href="lojas.js"><link rel="modulepreload" href="predios.js"><link rel="modulepreload" href="marcos.js"><link rel="modulepreload" href="veiculos.js"><link rel="modulepreload" href="pista.js"><link rel="modulepreload" href="horizonte.js">
 <script type="module" src="mundo.js"></script>
 </body>
 </html>
