@@ -1,0 +1,46 @@
+# Lajeado Bit Kart 3D
+
+Corrida de kart em 3D (Three.js) pelas ruas reais de Lajeado (RS), com as 7 pistas e as mesmas regras do [Lajeado Bit Kart](https://github.com/jadermarques/lajeado-game-kart). Versão atual: **0.2.0** (26 dez 2026), com as regras do Kart 0.30.0.
+
+**Jogar no navegador:** https://jadermarques.github.io/lajeado-game-kart3d/ (depois que o GitHub Pages for ligado neste repositório)
+
+## Circuitos
+
+1. **Centro** (`data.json`, 3 voltas)
+2. **BR-386** (`data2.json`), fim de tarde
+3. **Taquari** (`data3.json`), inverno com chuva
+4. **Univates** (`data4.json`), sol ou chuva, com poças
+5. **Ponte de Ferro** (`data5.json`)
+6. **Jardim Botânico** (`data6.json`)
+7. **Lajeado by Night** (`data7.json`), noturno
+
+Tem corrida avulsa, campeonato e online. As teclas e os modos de tela são os do Kart: F tela cheia, C controles, Q qualidade, T recordes, O online.
+
+## Como rodar
+
+O jogo precisa de um servidor web. Nesta pasta: `python3 -m http.server 8000` e abra http://localhost:8000.
+
+## Pastas
+
+| Caminho | O que é |
+|---|---|
+| `index.html` | Página do jogo. |
+| `jogo.js` | Regras, menus e placar. **Gerado** por `scripts/monta.js` a partir de `base/game.js`; não editar direto. |
+| `mundo.js` | Câmera, luz, clima, karts, trânsito, itens e pódio. A versão fica em `VERSAO3D`. |
+| `pista.js` | Ruas, calçadas, relevo, pontes, fachadas e shopping. |
+| `malha.js`, `pessoas.js`, `natureza.js`, `veiculos.js`, `ceu.js` | Peças do cenário. |
+| `pistas/cN/` | Fachadas pintadas por `scripts/gera.js`; o jogo carrega só as que estão perto. |
+| `data*.json` | Traçado, prédios, relevo e locais de cada circuito. |
+| `base/` | Cópia do Kart 0.30.0 (`game.js`, `index.html`), de onde saem as regras. |
+| `scripts/detalhe.js`, `scripts/revisao.js` | Vitrines e letreiros; correções pelas fotos de rua do Google. |
+| `three.module.min.js` | Three.js 0.188.0 só com as peças usadas (`scripts/three.js` refaz). |
+| `imagens/` | Capturas de cada versão. |
+| `HISTORICO.md` | Histórico de versões. |
+
+## Trazer uma mudança do Kart
+
+Copie `game.js` e os `data*.json` do repositório do Kart (`game.js` vai em `base/`), rode `node scripts/monta.js` e depois `node scripts/gera.js` (1 a 2 minutos por pista). Precisa de `playwright`, `sharp` e `esbuild`. Sem WebGL, o jogo abre no desenho 2D do Kart.
+
+## Numeração
+
+MAIOR.MENOR.CORREÇÃO: circuito ou grande novidade sobe o MENOR; ajuste ou correção sobe a CORREÇÃO.
