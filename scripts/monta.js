@@ -53,7 +53,7 @@ function render2D(){`);
   s = troca(s, 'if(D.elv&&D.elv.length===N){', 'if(Q3.on())D.elv=relevo3D(N,DS);if(D.elv&&D.elv.length===N){');
   s = troca(s, 'if(!CTB||SPEC[nm])return false;', 'if(!CTB||SPEC[nm]&&!(Q3.on()&&/^(CEAT|Colégio Evangélico|Lojas Benoit filial Lajeado III)/.test(nm)))return false;');
   s = troca(s, 'if(CTB)addBoxes();', 'if(CTB)addBoxes();q3Verde();');
-  s = troca(s, "if(b.art&&i===0)sig(b.art", "if(b.q3)f.q3=1;if(b.laje)f.shop=true;if(b.telha!=null)f.telha=b.telha;if(b.pl&&i===0)for(const o of b.pl)sig(...o);if(b.art&&i===0)sig(b.art");
+  s = troca(s, "if(b.art&&i===0)sig(b.art", "if(b.q3)f.q3=1;if(b.laje)f.shop=true;if(b.telha!=null)f.telha=b.telha;if(b.pl&&i===0)for(const o of b.pl)sig(...o);if(b.tras&&i===2)sig(b.tras,0,l,f.zb,f.zt);if(b.art&&i===0)sig(b.art");
   const v3 = /VERSAO3D *= *'([^']+)'/.exec(fs.readFileSync(path.join(K, 'mundo.js'), 'utf8'));
   s = troca(s, "const VERSION='", `const V3D='${v3 ? v3[1] : ''}',VERSION='`);
   s = troca(s, "txt('v'+VERSION,", "txt('3D '+V3D+' (regras '+VERSION+')',", 3);
