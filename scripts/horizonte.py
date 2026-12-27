@@ -1,5 +1,5 @@
 # Horizonte real do circuito do centro (só no Kart 3D): relevo, mata, prédios, caixas d'água e Edifício Lyall.
-# python3 scripts/horizonte.py <pasta com os dados baixados>   ->  horizonte/centro.json
+# python3 scripts/horizonte.py <pasta com os dados baixados>   ->  horizonte/relevo.json e centro.json
 # Dados abertos: Copernicus DEM GLO-30, ESA WorldCover 2021 (CC BY 4.0), Google Open Buildings 2.5D (CC BY 4.0),
 # Overture Maps / OpenStreetMap (ODbL). Eixos do jogo: x cresce para leste, y cresce para sul, em metros.
 import sys, json, math, io, base64, os
@@ -67,4 +67,6 @@ def pinta(r, n, casas):
 infra = [[756, -86], [763, -75], [-108, -771], [-512, -646]]; torres = [[-308, -1049], [28, 480], [663, -2399], [-1978, -691]]; L = [-117, -1632]
 J = {'z0': Z0, 'r1': R1, 'p1': P1, 'z1': [round(float(v) * 2) for v in z1.ravel()], 'r2': R2, 'p2': P2, 'z2': [round(float(v)) for v in z2.ravel()], 'b': sum(out, []), 'a': sum(A, []),
      'cx': [[*p, round(alt(*p), 1)] for p in infra], 'to': [[*p, round(alt(*p), 1)] for p in torres], 'ly': [*L, round(alt(*L), 1)], 't1': pinta(R1, 1536, True), 't2': pinta(R2, 1024, False)}
-os.makedirs('horizonte', exist_ok=True); s = json.dumps(J, separators=(',', ':')); open('horizonte/centro.json', 'w').write(s); print(len(s) // 1024, 'KB', 'Lyall chão', J['ly'], 'caixas', J['cx'], 'morros', z2.max())
+os.makedirs('horizonte', exist_ok=True); import zlib
+R = {k: J[k] for k in ('z0', 'r1', 'p1', 'z1', 'r2', 'p2', 'z2')}; Q = {k: v for k, v in J.items() if k not in R}  # o relevo vem antes; o resto carrega com o jogo aberto
+for n, o in (('relevo', R), ('centro', Q)): b = base64.b64encode(zlib.compress(json.dumps(o, separators=(',', ':')).encode(), 9)).decode(); open(f'horizonte/{n}.json', 'w').write(json.dumps({'z': b})); print(n, len(b) // 1024, 'KB')

@@ -1,18 +1,18 @@
 // Horizonte real do circuito do centro: morros, mata, prédios, caixas d'água e o Edifício Lyall no lugar certo do mapa.
 // Os dados vêm de horizonte/centro.json, feito por scripts/horizonte.py com dados abertos (créditos no README).
 import * as T from './three.module.min.js';
-import { Malha, C, clamp, sorteio, tela } from './malha.js';
+import { dados, Malha, C, clamp, sorteio, tela } from './malha.js';
 const LYALL = 480; // altura no jogo; o prédio de verdade tem perto de 150 m, mas nessa medida as fachadas da rua o escondem em todo o circuito
 export async function carregaHorizonte(base) {
-  let d; try { d = await (await fetch(base + 'horizonte/centro.json')).json(); } catch (e) { return null; }
+  let d; try { d = await dados(base + 'horizonte/relevo.json'); } catch (e) { return null; }
   const pega = (z, r, p, k) => { const n = 2 * r / p + 1; return (x, y) => { const a = clamp((x + r) / p, 0, n - 1.001), b = clamp((y + r) / p, 0, n - 1.001), i = a | 0, j = b | 0, s = a - i, t = b - j, q = j * n + i; return ((z[q] * (1 - s) + z[q + 1] * s) * (1 - t) + (z[q + n] * (1 - s) + z[q + n + 1] * s) * t) * k; }; };
-  return { d, alt: pega(d.z1, d.r1, d.p1, .5), longe: pega(d.z2, d.r2, d.p2, 1) };
+  return { d, resto: dados(base + 'horizonte/centro.json').catch(() => null), alt: pega(d.z1, d.r1, d.p1, .5), longe: pega(d.z2, d.r2, d.p2, 1) };
 }
 // neblina própria: some bem mais devagar que a da rua, para os morros aparecerem no fundo
 const neblina = m => { m.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <fog_fragment>', 'float nf=1.-exp(-vFogDepth/(fogFar*4.6));gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor,min(nf,.86));'); }; m.customProgramCacheKey = () => 'horizonte' + (m.map ? 1 : 0); return m; };
 const imagem = async (u, solta) => { const b = await (await fetch(u)).blob(), im = await createImageBitmap(b, { colorSpaceConversion: 'none' }), t = new T.Texture(im); t.flipY = false; t.colorSpace = T.SRGBColorSpace; t.generateMipmaps = true; t.minFilter = T.LinearMipmapLinearFilter; t.needsUpdate = true; solta.push({ dispose() { t.dispose(); im.close(); } }); return t; };
 export async function montaHorizonte(H, amb, ret) {
-  const { d, alt, longe } = H, g = new T.Group(), solta = [], uso = o => (solta.push(o), o), lam = o => uso(neblina(new T.MeshLambertMaterial(o))), r = sorteio(77);
+  const mais = await H.resto; if (!mais) return null; const { alt, longe } = H, d = { ...H.d, ...mais }, g = new T.Group(), solta = [], uso = o => (solta.push(o), o), lam = o => uso(neblina(new T.MeshLambertMaterial(o))), r = sorteio(77);
   const [ax, ay, bx, by] = ret, dentro = (x, y, m) => x > ax + m && x < bx - m && y > ay + m && y < by - m;
   const [t1, t2] = await Promise.all([imagem(d.t1, solta), imagem(d.t2, solta)]); t1.anisotropy = amb.aniso;
   // chão: malha fina até 2,4 km e malha larga até 16 km
