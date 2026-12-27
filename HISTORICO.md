@@ -2,6 +2,7 @@
 
 | Versão | O que mudou |
 |---|---|
+| 0.5.0 (27 dez 2026) | Ruas fora do trajeto no circuito do centro: asfalto ou paralelepípedo até onde a vista alcança, faixas de pedestres e linhas, calçadas com meio-fio, árvores, postes com fios, placas, muros, grades e jardins. As muretas cinza que tapavam a boca dessas ruas viraram cavaletes baixos. Lateral do CEAT em tijolo. |
 | 0.4.1 (27 dez 2026) | O jogo abre mais rápido: os arquivos do primeiro circuito vêm juntos em vez de um depois do outro, os dados das fachadas vêm compactados (de 1,25 MB para 0,27 MB no centro), e as pinturas das fachadas e o fundo distante carregam com o menu já aberto. |
 | 0.4.0 (27 dez 2026) | Circuito do centro: fachadas com volume (janelas e portas fundas, sacadas, marquises, cornijas, ar-condicionado e letreiros salientes, com sombra), horizonte real (relevo, 6,8 mil prédios, mata, caixas d'água e o Edifício Lyall na direção certa, com altura aumentada para 480 m), Benjamin com três pistas em toda a extensão e três abrigos de ônibus no lado direito, Benoit da Júlio com 18,6 m. Em todas as pistas: sem carros estacionados na calçada. |
 | 0.3.0 (27 dez 2026) | Circuito do centro: 119 dos 127 pontos redesenhados (Benjamin, Alberto Torres, Bento, Saldanha e Júlio), com árvores, muros e os arcos da Júlio. Relevo medido (Copernicus DEM GLO-30, 149 alturas). Ficaram como estavam: Unimed e parada, Rádio A Hora, Lebes e Edifício Pirâmide, torre da Matriz, Pão Quente, Posto Faleiro, Mega Compra e vizinhos. |

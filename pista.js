@@ -106,12 +106,15 @@ export async function montaPista(G, amb, base) {
 
   // ---------- fachadas: folhas pintadas por gera.js, carregadas conforme a câmera chega ----------
   let man = null; try { man = await dados(`${base}pistas/c${G.CI + 1}/fachadas.json`); } catch { }
+  // no centro, a mureta que fechava a boca das ruas transversais vira cavalete baixo, para a rua aparecer até o fim
+  const vaos = [], naRua = (x, y) => D.roads.some(([c, , q]) => { const w = { secondary: 7, tertiary: 6.5, residential: 6 }[c]; if (!w) return false; for (let i = 0; i + 3 < q.length; i += 2) { const a = q[i], b = q[i + 1], u = q[i + 2] - a, v = q[i + 3] - b, k = clamp(((x - a) * u + (y - b) * v) / (u * u + v * v || 1), 0, 1); if (Math.hypot(a + u * k - x, b + v * k - y) < w) return true; } return false; });
   const todas = [...FAC, ...FARF]; let hs = 0; for (const f of todas) hs = (Math.imul(hs, 31) + Math.round((f.x1 + f.y2 * 3 + f.zt * 7) * 10)) | 0; if (man && (man.h !== hs || man.f.length !== undefined && man.n !== FAC.length)) { console.log('fachadas de outra versão', man.h, hs, man.n, FAC.length); man = null; }
   const folhas = new Map(), folha = k => { let q = folhas.get(k); if (!q) folhas.set(k, q = { k, p: [], n: [], u: [], c: [], j: [], i: [], v: 0, x0: 1e9, x1: -1e9, y0: 1e9, y1: -1e9, est: 0 }); return q; };
   let ix = 0; todas.forEach((f, n) => {
     if (f.el === undefined) { const E = f.eid !== undefined ? EDG[f.eid] : null; if (E && E.sg.length && E.pc.length > 1) { let m = 1e9; for (const p of E.pc) m = Math.min(m, elo((p.x1 + p.x2) / 2, (p.y1 + p.y2) / 2)); for (const p of E.pc) p.el = m; } else f.el = elo((f.x1 + f.x2) / 2, (f.y1 + f.y2) / 2); }
     let pg = -1, a = 0, b = 0, w = 0, h = 0; if (man) { pg = man.f[ix++]; if (pg >= 0) { a = man.f[ix++]; b = man.f[ix++]; w = man.f[ix++]; h = man.f[ix++]; } } if (pg < 0 && man && !f.far && f.nx !== undefined && !f.k) return;
     if (f.k === 1 && f.zb === 4.6 && f.zt === 6.6 && f.el === 0) { const p = proj((f.x1 + f.x2) / 2, (f.y1 + f.y2) / 2, -1); if (cruza(X[p.i], Y[p.i], p.i, 16)) return; }
+    if (amb.horiz && f.k === 1 && f.zt < 1.7 && f.zb < .1 && naRua((f.x1 + f.x2) / 2, (f.y1 + f.y2) / 2)) { vaos.push(f); return; }
     const furo = pg >= 1000; if (furo) pg -= 1000; const q = folha(pg < 0 ? 'liso' : pg + (furo ? 1000 : 0)), H = pg >= 0 ? man.alt[pg] : 1, e = f.el || 0, top = e + f.zt, bot = e + f.zb; let l = Math.hypot(f.x2 - f.x1, f.y2 - f.y1) || 1, vx = f.nx, vy = f.ny; if (vx === undefined) { vx = -(f.y2 - f.y1) / l; vy = (f.x2 - f.x1) / l; }
     const cor = f.k === 2 ? BR : Cu(f.col || 0xffffff), u0 = a / 2048, u1 = (a + w) / 2048, v0 = b / H, v1 = (b + h) / H, eid = (f.eid || 7) + (f.far || f.k || f.tr === 2 ? -1e6 : 0);
     const pj = f.far || f.k ? null : VAO[f.sty || 0], u0j = f.u0 / (pj || 1.7), u1j = f.u1 / (pj || 1.7), hj = pj ? 3 : 2.6;
@@ -175,5 +178,5 @@ export async function montaPista(G, amb, base) {
 
   // ---------- poças ----------
   const pocas = new T.Group(); let pudL = null, pudN = 0; const fazPocas = () => { const pl = G.PUD || []; if (pl === pudL && pl.length === pudN) return; pudL = pl; pudN = pl.length; for (const o of [...pocas.children]) { o.geometry.dispose(); pocas.remove(o); } for (const p of G.PUD || []) { const v = [], n = 18, q = sorteio(p.s | 0); const e = elv(p.s); v.push(p.x, e + .035, p.y); for (let i = 0; i <= n; i++) { const a = i / n * 6.2832, k = p.r * (.86 + .16 * Math.sin(a * 3 + p.s) + .06 * Math.sin(a * 7)); const z = ptAt(p.s + Math.cos(a) * k, p.d + Math.sin(a) * k); v.push(z[0], elv(p.s + Math.cos(a) * k) + .035, z[1]); } const g = new T.BufferGeometry(), idx = []; for (let i = 0; i < n; i++) idx.push(0, i + 1, i + 2); g.setAttribute('position', new T.Float32BufferAttribute(v, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(v.map((_, i) => i % 3 === 1 ? 1 : 0), 3)); g.setIndex(idx); const o = new T.Mesh(g, amb.matPoca); pocas.add(o); } }; fazPocas(); soltar.push({ dispose() { for (const o of pocas.children) o.geometry.dispose(); } }); g3.add(pocas);
-  return { g: g3, ret: [BX0, BY0, BX0 + TCW * TS, BY0 + TCH * TS], terra, pe, verde, pixel, atualizaChao, atualizaFolhas, fazPocas, luz, alto, chao, tem, W, TP, MV, solta() { for (const o of soltar) o.dispose(); } };
+  return { g: g3, ret: [BX0, BY0, BX0 + TCW * TS, BY0 + TCH * TS], tx, vaos, terra, pe, verde, pixel, atualizaChao, atualizaFolhas, fazPocas, luz, alto, chao, tem, W, TP, MV, solta() { for (const o of soltar) o.dispose(); } };
 }

@@ -9,7 +9,7 @@ import { frota } from './veiculos.js';
 import { montaPista, hx } from './pista.js';
 import { carregaHorizonte, montaHorizonte } from './horizonte.js';
 
-const VERSAO3D = '0.4.1';
+const VERSAO3D = '0.5.0';
 const cv = document.getElementById('scr'), gl3 = document.createElement('canvas'); gl3.id = 'gl';
 const lam = o => new T.MeshLambertMaterial(o), M4 = new T.Matrix4(), QT = new T.Quaternion(), V1 = new T.Vector3(), V2 = new T.Vector3(), UP = new T.Vector3(0, 1, 0), COR = new T.Color();
 let R = null, cena, camera, ceu, sol, hemi, G = null, P = null, tempo = { value: 0 }, Q = 0, esc = 1, gente, fr = null, esp = null, matPl, karts = [];
@@ -93,16 +93,19 @@ const MATA = [ // por circuito: lugares onde as fotos de rua mostram mata ou pra
 const PESSOA = /^(fan|stu|noi|shp|fren|chair)/, VEG = { tree: ['redonda', 1], treepalm: ['palmeira', .2], palm7: ['palmeira', .2], jeriva: ['jeriva', .2], arau: ['arau', .19], treecip: ['cipreste', .33], treemilho: ['milho', .55], treeeuc: ['alta', .4], treeipe: ['larga', .24], treerosa: ['larga', .3], bambu: ['bambu', .35], agap: ['flor', .45], iris: ['flor', .5], canteiro: ['flor', .5], orquid: ['flor', .5], vaso: ['moita', .5] };
 const PLACA = /^(led|duo|placa|certel|univ|uboard|utotem|umtotem|mcm|parque|jbplaca|jbmapa|jbseta|gate|ubld|sicr|ccult|boibrasa|charrua|flood|nat)/, LADO = /^(stop|xis7|banco|play|fonte|cascata)/;
 let mv = null;
-let HZ = null; // horizonte real (circuito do centro)
+let HZ = null, RU = null; // horizonte real (circuito do centro)
 async function monta(ci, KG) {
   G = KG; if (P) { cena.remove(P.g); P.solta(); } if (mv) { cena.remove(mv.g); mv.solta(); mv = null; } P = null;
-  if (HZ) { cena.remove(HZ.g); HZ.dispose(); HZ = null; } amb.horiz = G.CIR.centro ? await carregaHorizonte(window.LBK_ASSETS || '') : null;
+  if (HZ) { cena.remove(HZ.g); HZ.dispose(); HZ = null; } if (RU) { cena.remove(RU.g); RU.dispose(); RU = null; } amb.horiz = G.CIR.centro ? await carregaHorizonte(window.LBK_ASSETS || '') : null;
   P = await montaPista(G, amb, window.LBK_ASSETS || ''); cena.add(P.g); ceu.U.uSerra.value = amb.horiz ? 0 : 1; amb.longe = amb.horiz ? 24000 : 6000;
   // o fundo distante chega depois: o jogo já abre enquanto ele é montado
-  if (amb.horiz) { const h = amb.horiz; h.perto = P.terra; montaHorizonte(h, amb, P.ret).then(z => { if (!z) return; if (amb.horiz !== h) { z.dispose(); return; } HZ = z; cena.add(z.g); }).catch(() => { }); } if (!rec) rec = new Recortes(G.SPRITES);
+  if (amb.horiz) { const h = amb.horiz; const vale = () => amb.horiz === h; // as ruas transversais começam a chegar depois que o menu aparece
+    (async () => { while (document.getElementById('load') || KG.state === 'load') { await new Promise(q => setTimeout(q, 250)); if (!vale()) return; } const { carregaRuas, montaRuas } = await import('./ruas.js'), d = await carregaRuas(window.LBK_ASSETS || ''); if (!d || !vale()) return; const R = await montaRuas(d, KG, P, amb, vale); if (!R || !vale()) { R && R.dispose(); return; }
+      const sp = ['ruaA', 'ruaA', 'ruaB', 'moita', 'flor', 'jeriva', 'ruaB'], tom = ['#ffffff', '#e4efd0', '#cfe0b8', '#d8e8d8', '#c0d0a8'].map(c => C(c)); cena.add(R.g); RU = R; R3D.ruas = performance.now(); if (Q !== 2) R.arvores.forEach(([x, y, t, k], i) => mv.B[sp[t]].soma(x, R.alt(x, y) + .05, y, i * 2.39, k * (t > 2 ? .9 : 1), tom[i % 5], k)); mv.ult[0] = 1e9; })().catch(e => console.warn('ruas', e));
+    h.perto = P.terra; montaHorizonte(h, amb, P.ret).then(z => { if (!z) return; if (amb.horiz !== h) { z.dispose(); return; } HZ = z; cena.add(z.g); }).catch(() => { }); } if (!rec) rec = new Recortes(G.SPRITES);
   const { CIR, D, N, DS, L, HWA, S0, P2P, ptAt, elv, idxOf, proj, onTrack } = G, g = new T.Group(), r = sorteio(31 + ci), solta = [], B = {}, inv = !!CIR.winter;
   const banco = (k, geo, mat, cap, alc, s) => { const b = B[k] = new Banco(geo, mat, cap, alc, s); g.add(b.o); return b; };
-  for (const k in esp) banco(k, esp[k], matPl, { capim: 900, moita: 800, milho: 500, redonda: 700, larga: 460 }[k] || 200, { capim: 70, flor: 90, milho: 150, moita: 160 }[k] || 330, !/capim|flor/.test(k));
+  for (const k in esp) banco(k, esp[k], matPl, { capim: 900, moita: 800, ruaA: 700, ruaB: 400, milho: 500, redonda: 700, larga: 460 }[k] || 200, { capim: 70, flor: 90, milho: 150, moita: 160 }[k] || 330, !/capim|flor|rua/.test(k));
   const matV = lam({ vertexColors: true, side: T.DoubleSide }); solta.push(matV); for (const k in fr) banco('v_' + k, fr[k], matV, 60, 320);
   const verdes = ['#ffffff', '#e4efd0', '#cfe0b8', '#f4f2c8', '#d8e8d8', '#c0d0a8'].map(c => C(c)), frio = ['#d8d0b8', '#c4b89a', '#c8ccb0', '#b8b098'].map(c => C(c)), folhagem = i => (inv ? frio : verdes)[i % (inv ? 4 : 6)];
   const planta = (tipo, x, y, s, i, sy) => B[tipo].soma(x, P.pe(x, y) - .05, y, i * 2.39, s, folhagem(i), sy);
@@ -116,6 +119,7 @@ async function monta(ci, KG) {
     const base = im.replace(/\d+$/, ''), vg = VEG[im] || VEG[base]; if (base === 'tree' && noShop(s.x, s.y, 6)) continue;
     if (vg) { const w = s.w || 3; if (base === 'tree') planta(['redonda', 'larga', 'redonda', 'alta', 'larga'][i % 5], s.x, s.y, w / 3.6 * (.85 + (i % 7) * .05), i); else planta(vg[0], s.x, s.y, w * vg[1] * (.9 + (i % 5) * .05), i); if (base === 'treeipe') B.larga.it[B.larga.it.length - 1][5] = C('#ffe04a'); if (base === 'treerosa') B.larga.it[B.larga.it.length - 1][5] = new T.Color(3.6, .62, 6); if (/agap|iris|orquid|canteiro/.test(base)) B.flor.it[B.flor.it.length - 1][5] = C(['#c8b8ff', '#ff9ac0', '#fff0a0', '#ffffff'][i & 3]); continue; }
     const e = (sh ? G.MALL.e : P.pe(s.x, s.y)) + (s.z || 0), dir = Math.atan2(G.TNY[p.i], G.TNX[p.i]);
+    if (base === 'jcar' && CIR.centro && Math.abs(p.d) > P.W(p.i, p.d)) continue; // ruas transversais do centro sem carros parados
     if (base === 'jcar' || /^br\d/.test(im)) { const br = /^br(\d+)\d\d$/.exec(im); B[br ? 'v_' + G.BRV[+br[1]][2] : ['v_carro', 'v_suv', 'v_carro', 'v_pick'][i & 3]].soma(s.x, e, s.y, -dir + (i % 3 ? 0 : Math.PI) + (Math.abs(p.d) > P.W(p.i, p.d) + 2 ? 1.35 : 0), 1, CARC[i % 10]); continue; }
     if (/^samu/.test(im)) { B.v_samu.soma(s.x, e, s.y, -dir + .35, 1); giros.push([s.x, e + 2.62, s.y, i]); continue; }
     if (base === 'cart') { const p1 = { q: s, x: s.x, y: s.y, h: e + .03, a: aparencia(300 + i % 300, 'stu', inv), g: 0, pose: POSE.parado, mov: 1, f: .5 }; pessoas.push(p1); const m = new T.Mesh(carrinho(), matV); m.castShadow = true; g.add(m); carros.push({ p: p1, m }); continue; }
@@ -155,6 +159,7 @@ async function monta(ci, KG) {
     { const q = new T.BufferGeometry(); q.setAttribute('position', new T.Float32BufferAttribute(v, 3)); q.computeVertexNormals(); const o = new T.Mesh(q, met); o.castShadow = true; solta.push(q); g.add(o); }
     for (const u of [-1, 1]) { const q = ptAt(s, u * w); obj.box(q[0], e + 2.7, q[1], .08, 2.75, .08, 0, C('#7f8588')); } } }
   if (fios.length) { const q = new T.BufferGeometry(); q.setAttribute('position', new T.Float32BufferAttribute(fios, 3)); const o = new T.LineSegments(q, new T.LineBasicMaterial({ color: '#17181b' })); solta.push(q, o.material); g.add(o); }
+  if (P.vaos.length) for (const f of P.vaos) { const l = Math.hypot(f.x2 - f.x1, f.y2 - f.y1), a = -Math.atan2(f.y2 - f.y1, f.x2 - f.x1), x = (f.x1 + f.x2) / 2, y = (f.y1 + f.y2) / 2, e = elv(proj(x, y, -1).s); const n = Math.max(1, Math.round(l / .5)); for (let k = 0; k < n; k++) { const t = (k + .5) / n; obj.box(f.x1 + (f.x2 - f.x1) * t, e + .72, f.y1 + (f.y2 - f.y1) * t, l / n / 2, .13, .04, a, C(k & 1 ? '#ffffff' : '#d8301f')); } obj.box(x, e + .32, y, .05, .32, .18, a, C('#3a3a3a')); }
   if (obj.k) { const q = obj.geo(), o = new T.Mesh(q, matV); o.castShadow = o.receiveShadow = true; solta.push(q); g.add(o); }
   // placas e objetos únicos: chapa com espessura; prédios e brinquedos ficam virados para a câmera
   const geo = rec.geo, preto = lam({ color: '#33363c' }); solta.push(preto); for (const f of fixos) { if (!f.s) continue; const s0 = sprite(f, 0); if (!s0) { console.log('sem desenho', f.im); continue; } f.o = new T.Mesh(geo, rec.mat(s0)); f.h0 = s0.h / s0.w; f.o.scale.set(f.w, f.w * f.h0, 1); f.o.position.set(f.x, f.e, f.y); f.o.castShadow = true; g.add(f.o); if (f.gira !== null) { f.o.rotation.y = f.gira; if (/^(led|duo|nat)/.test(f.im)) { const c = new T.Mesh(new T.BoxGeometry(f.w * 1.02, f.w * f.h0 * 1.01, .35), preto); solta.push(c.geometry); c.position.set(f.x - Math.sin(f.gira) * .2, f.e + f.w * f.h0 / 2, f.y - Math.cos(f.gira) * .2); c.rotation.y = f.gira; c.castShadow = true; g.add(c); } } }
@@ -187,7 +192,7 @@ function quadro() {
   const fx = cam.x + dx * 38, fy = cam.y + dy * 38, q = 124 / sol.shadow.mapSize.x; sol.target.position.set(Math.round(fx / q) * q, G.camE, Math.round(fy / q) * q); sol.position.copy(sol.target.position).add(V1.set(...l.dir).normalize().multiplyScalar(200)); sol.castShadow = Q !== 2 && l.si > .6;
   P.fazPocas();
   // o que está por perto
-  const u = mv.ult; if (Math.hypot(cam.x - u[0], cam.y - u[1]) > 5 || Math.abs(adiff(cam.a, u[2])) > .2) { mv.ult = [cam.x, cam.y, cam.a]; const e = Q === 2 ? .62 : 1; for (const b in mv.B) mv.B[b].atualiza(cam.x, cam.y, dx, dy, e); P.atualizaChao(cam.x, cam.y, Math.hypot(cam.x - u[0], cam.y - u[1]) > 60 ? 99 : 2); P.atualizaFolhas(cam.x, cam.y); }
+  const u = mv.ult; if (Math.hypot(cam.x - u[0], cam.y - u[1]) > 5 || Math.abs(adiff(cam.a, u[2])) > .2) { mv.ult = [cam.x, cam.y, cam.a]; const e = Q === 2 ? .62 : 1; for (const b in mv.B) mv.B[b].atualiza(cam.x, cam.y, dx, dy, e); if (RU) RU.perto(cam.x, cam.y, e); P.atualizaChao(cam.x, cam.y, Math.hypot(cam.x - u[0], cam.y - u[1]) > 60 ? 99 : 2); P.atualizaFolhas(cam.x, cam.y); }
   // pessoas
   if (G.MALL && Math.hypot(cam.x - G.MALL.cx, cam.y - G.MALL.cy) < 330) G.mallWalk(G.MALL);
   gente.inicio(); const alcG = Q === 2 ? 70 : 125, perto = Q === 2 ? 16 : 34; const poe = (a, x, h, y, g, pose, fase) => { const ex = x - cam.x, ey = y - cam.y, d = ex * ex + ey * ey, zz = ex * dx + ey * dy; if (d > alcG * alcG || zz < -1 || Math.abs(ey * dx - ex * dy) > zz * .95 + 3) return; gente.poe(a, x, h, y, g, pose, d < perto * perto, fase); };
