@@ -21,8 +21,8 @@ function lisa(q,px){const f=q.f,W=q.pw,H=q.ph;if(f.k||f.tr||f.nx===undefined||q.
   return m/n>.93}
 function detalha(q,px){const f=q.f,W=q.pw,H=q.ph,E=f.eid!==undefined?EDG[f.eid]:null,A0=E?E.u0:f.u0,L=E?E.u1-E.u0:f.u1-f.u0,k0=(H>>1)*W*4;let c=[px[k0],px[k0+1],px[k0+2]];const lum=c[0]*.3+c[1]*.59+c[2]*.11;
   if(lum<58)c=c.map((v,i)=>v*.45+[52,54,60][i]*(.62+.38*(f.lit||1)));
-  const sB=rz(Math.round(f.zt*10)+(f.col&255),(f.col>>>8)&65535),sW=rz(Math.round(f.x1*.02+f.y1*.02+(f.nx||0)*3),sB*97),T=f.zt,chao=f.zb<1.2,alto=T>9.5,gal=!alto&&(L>13||T<7.5&&L>10)&&sB<.72||T<11&&L>26,cega=!gal&&sW<.3&&L>4&&!(q.dd<14&&sW<.12);
-  const cl=c.map(v=>Math.min(255,v*1.16+14)),ck=c.map(v=>v*.7),VI=[58,74,92],VC=[112,140,164],BR=[226,226,220],CO=[150,148,142],PT=[[104,72,48],[64,70,78],[122,126,128],[46,88,74]][sB*4|0],lo=[[176,44,38],[38,86,150],[40,118,80],[206,160,48],[70,74,82],[214,210,202]][(sB*53|0)%6],EX=[],ex=(u0,z0,u1,z1,p)=>{if(u1<=f.u0||u0>=f.u1)return;EX.push([u0,z0,u1,z1,p])};
+  const sB=rz(Math.round(f.zt*10)+(f.col&255),(f.col>>>8)&65535),sW=rz(Math.round(f.x1*.02+f.y1*.02+(f.nx||0)*3),sB*97),T=f.zt,chao=f.zb<1.2,alto=T>9.5,gal=!alto&&(L>13||T<7.5&&L>10)&&sB<.72||T<11&&L>26,cega=!gal&&sW<.1&&L>4&&q.dd>14;
+  const cl=c.map(v=>Math.min(255,v*1.16+14)),ck=c.map(v=>v*.7),VI=[58,74,92],VC=[112,140,164],BR=sB<.5?[52,55,60]:[226,226,222],CO=[150,148,142],PT=[[132,92,60],[58,62,68],[96,100,106],[44,48,54]][sB*4|0],lo=[[46,49,54],[38,70,112],[62,66,72],[132,92,60],[70,74,82],[214,212,206]][(sB*53|0)%6],EX=[],ex=(u0,z0,u1,z1,p)=>{if(u1<=f.u0||u0>=f.u1)return;EX.push([u0,z0,u1,z1,p])};
   const P=gal?6:alto?3.6:3.4,nb=Math.max(1,Math.round(L/P)),bw=L/nb,PD=alto?3:3.1,TR=chao?(alto||T>5.6?3.5:Math.min(3.2,T-.5)):0,na=Math.max(0,Math.floor((T-.6-TR-(chao?0:f.zb))/PD+.12)),Z1=chao?TR:f.zb,loja=chao&&!gal&&sB<.55,esc=sB*7|0;
   const b0=Math.max(0,Math.floor((f.u0-A0)/bw)-1),b1=Math.min(nb-1,Math.floor((f.u1-A0)/bw)+1);
   if(gal){for(let b=b0;b<=b1;b++){const x=A0+b*bw;ex(x-.18,f.zb,x+.18,T-.3,.12);const g=(b+esc)%4;if(chao&&g===1&&T>4.2)ex(x+bw*.16,0,x+bw*.84,Math.min(4,T-1.2),-.16);else if(chao&&g===3)ex(x+bw*.4,0,x+bw*.4+1,2.15,-.12);if(T>5.2)ex(x+bw*.14,T-2.1,x+bw*.86,T-1.25,-.08)}ex(A0,T-.42,A0+L,T,.16)}
@@ -43,7 +43,7 @@ function detalha(q,px){const f=q.f,W=q.pw,H=q.ph,E=f.eid!==undefined?EDG[f.eid]:
           if(sc&&y<1.05&&x>.3&&xf>.3){if(y<.12||y>.95){o=BR;a=255;m=.92}else if((x%.16)<.035){o=[90,94,98];a=255;m=1}}
           if(!sc&&y<=za&&y>za-.9&&x>xa&&x<xb)m*=1-.1*rv(u*3,0)*(1-(za-y)/.9)}
           else if(cega&&n<na){if(L>7&&(b%3)===(esc%3)&&x>bw*.4&&x<bw*.4+.62&&y>1.5&&y<2.1){const e=Math.min(x-bw*.4,bw*.4+.62-x,y-1.5,2.1-y);if(e<.06)o=BR;else{o=VI;a=208}}}}
-      if(cega){const ma=rv(u*.35+sB*9,z*.35);if(ma>.72)m*=1.05;if(rv(u*1.7+sB*31,3)>.7)m*=1-.13*Math.max(0,1-(T-z)/5)}
+      if(cega&&((u%2.4)<.03||(z%1.2)<.03))m*=.88
       if(z>T-.3){o=ck;m=1.1}else if(z>T-.38)m*=.82}
     if(chao&&z<.42&&a===255)m*=.82+.4*z;const lz=a===255?(o===c||o===cl||o===ck?1:.55+.45*(f.lit||1)):1;px[k]=Math.min(255,o[0]*m*lz);px[k+1]=Math.min(255,o[1]*m*lz);px[k+2]=Math.min(255,o[2]*m*lz);px[k+3]=a}}}
 // ----- volume das fachadas -----
@@ -80,6 +80,7 @@ for(const q of rects){const f=q.f,o=buf[q.p],lit=f.lit;f.lit=1;const uA=q.g?q.ua
     const k=(j*q.pw+i)*4;if(n*2>=m&&n){px[k]=r/n;px[k+1]=g/n;px[k+2]=b/n;px[k+3]=l*2>m?144:v*2>m?208:255;S[0]+=r/n;S[1]+=g/n;S[2]+=b/n;S[3]++}}
   if(!q.g&&LISA&&lisa(q,px))detalha(q,px);
   if(!q.g&&VOL&&!q.furo0){const rel=volume(q,px,S[3]<q.pw*q.ph);if(rel){if(!LISA||q.dd<26)q.rv=rel;else nqd-=(rel[0].length+rel[1].length+rel[2].length)/5;sombra(q,px)}}
+  if(LISA&&!q.g&&f.sigs)for(let k=0;k<px.length;k+=4){const d=px[k+2]-px[k];if(px[k+3]===255&&d>30&&d<112&&px[k]<183&&px[k+1]<=px[k+2]+5)px[k+3]=208}// vidro das fachadas com ficha: borda nítida à noite
   q.c=S[3]?(Math.round(S[0]/S[3])<<16|Math.round(S[1]/S[3])<<8|Math.round(S[2]/S[3])):0;q.furo=S[3]<q.pw*q.ph;
   for(let j=-GT;j<q.ph+GT;j++){const jj=Math.max(0,Math.min(q.ph-1,j));for(let i=-GT;i<q.pw+GT;i++){const k=(jj*q.pw+Math.max(0,Math.min(q.pw-1,i)))*4,z=((q.y+j)*PG+q.x+i)*4;o[z]=px[k];o[z+1]=px[k+1];o[z+2]=px[k+2];o[z+3]=px[k+3]}}f.lit=lit}
 const RV=F.map(q=>q.rv||0);const img=buf.map((o,i)=>{const c=document.createElement('canvas');c.width=PG;c.height=pages[i].y;c.getContext('2d').putImageData(new ImageData(o,PG,pages[i].y),0,0);return c.toDataURL()});
