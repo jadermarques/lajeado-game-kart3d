@@ -22,7 +22,7 @@ jobs:
       - name: Monta a pasta do site (só o que o jogo usa)
         run: |
           mkdir _site
-          cp -r index.html *.js data*.json .nojekyll pistas _site/
+          cp -r index.html *.js data*.json .nojekyll pistas horizonte _site/
           echo "${GITHUB_SHA::7}" > _site/v.txt
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
