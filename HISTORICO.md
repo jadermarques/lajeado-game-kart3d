@@ -2,6 +2,7 @@
 
 | Versão | O que mudou |
 |---|---|
+| 0.8.1 (27 dez 2026) | Benoit da esquina da Júlio com a Alberto Pasqualini refeita pelas fotos de rua: quatro pisos, pele de vidro que contorna a esquina arredondada, moldura vermelha, marquise branca, base de granito com corrimão e as três placas. Contorno do prédio conforme o OpenStreetMap. |
 | 0.8.0 (27 dez 2026) | Av. Senador Alberto Pasqualini refeita prédio por prédio em 3D em todas as pistas (a Galo Pneus ficou como estava), com o viaduto da BR-386 por cima e trânsito de ônibus, caminhões e carros. Benoit, Havan e estátua, Desco e Atacadão novos. Rua Júlio de Castilhos inteira revista, com o Hospital Bruno Born, o Big da Júlio e a Lili Presentes. Prefeitura com brasão e bandeiras dentro do pátio, Casa de Cultura, Biblioteca, Igreja Matriz, Praça da Matriz, Madre Bárbara, Castelinho e Carmelito e Beto em 3D. Edifício Lyall no fundo em todas as pistas, com antena verde, vermelha e amarela, e aceso à noite. Traçado e regras iguais. |
 | 0.7.1 (27 dez 2026) | Centro: Pão Quente na esquina certa da Bento com a Saldanha, em frente à Vovó Faz Bolo; no lote onde ela estava, a casa creme de janelas em arco com jardim e muro de pedra (fotos de 21/02/2024). |
 | 0.7.0 (27 dez 2026) | Prédios com aspecto atual nas 7 pistas: pele de vidro com reflexo do céu, porcelanato, sacadas de vidro, brises, painéis de madeira e lojas envidraçadas; cores sorteadas fortes trocadas por branco, areia, cinza e grafite; laterais dos prédios com ficha ganham janelas largas. Alturas, traçado e letreiros iguais. |

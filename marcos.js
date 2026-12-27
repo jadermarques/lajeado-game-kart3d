@@ -22,7 +22,7 @@ const MARCOS = [
   ['Desco (loja antiga)', -145, -801, -139, -760, 90, 420, PR.descoVelho, { frente: 17, muro: 52 }],
   ['Atacadão', -16, -1511, 13, -1569, 66, 600, PR.atacadao, { frente: 44, muro: 100, fixo: 1 }],
   ['Carmelito e Beto', 214.6, 554.4, 222.6, 551.4, 2.6, 420, PR.carmelito, { frente: 3 }],
-  ['Benoit', 0, 0, 0, 0, 25, 600, PR.benoit, { av: [109.5, 129, -21.3] }]
+  ['Benoit', 0, 0, 0, 0, 27.2, 600, PR.benoit, { av: [108.1, 125.7, -21.3], zona: [[-6, 18, -29, 3]] }]
 ];
 const ESP = { bib: PR.biblioteca, lili: PR.liliP, hbb: PR.hbb, mc: PR.mcd, igrejaSC: PR.saoCristovao };
 
@@ -42,7 +42,7 @@ export function planeja(G, JN) {
   };
   const lote = (E, s, l, alc, rua) => { const [t0, t1, d, dep, o] = l; if (rua === 'av' && CIR.centro && t0 < 186) return; const a = E(s < 0 ? t0 : t1, s * d), b = E(s < 0 ? t1 : t0, s * d), es = Object.keys(ESP).find(k => o[k]); add(o.S ? o.S[0] && o.S[0][0] : es || 'posto', a[0], a[1], b[0], b[1], dep, es === 'hbb' ? 420 : alc, es ? ESP[es] : o.posto ? PR.posto : null, { eixo: E, t: (t0 + t1) / 2 }, o); };
   for (const l of AV_O) lote(av, -1, l, 150, 'av'); for (const l of AV_L) lote(av, 1, l, 150, 'av'); for (const l of JU_O) lote(ju, -1, l, 130, 'ju'); for (const l of JU_L) lote(ju, 1, l, 130, 'ju');
-  for (const [nome, x0, y0, x1, y1, dep, alc, fn, a] of MARCOS) { if (a.av) { const [t0, t1, d] = a.av, p = av(t0, d), q = av(t1, d); add(nome, p[0], p[1], q[0], q[1], dep, alc, fn, { frente: 2 }); } else add(nome, x0, y0, x1, y1, dep, alc, fn, a); }
+  for (const [nome, x0, y0, x1, y1, dep, alc, fn, a] of MARCOS) { if (a.av) { const [t0, t1, d] = a.av, p = av(t0, d), q = av(t1, d); add(nome, p[0], p[1], q[0], q[1], dep, alc, fn, { frente: 2, ...a, av: 0 }); } else add(nome, x0, y0, x1, y1, dep, alc, fn, a); }
   // caixas de busca
   for (const o of obras) { const v = o.z.flatMap(([a, b, c, d]) => [[a, c], [b, c], [b, d], [a, d]]).map(([p, q]) => [o.x + o.ux * p - o.uy * q, o.y + o.uy * p + o.ux * q]); if (o.a.centro) o.z = [[-9, 9, -9, 9]]; o.bb = [Math.min(...v.map(q => q[0])) - 2, Math.min(...v.map(q => q[1])) - 2, Math.max(...v.map(q => q[0])) + 2, Math.max(...v.map(q => q[1])) + 2]; if (o.a.centro) o.bb = [o.x - 14, o.y - 14, o.x + 14, o.y + 14]; }
   const extras = []; if (JN && !CIR.centro) for (const l of JN.g) { // cada prédio importado vira um lote, se couber
@@ -138,7 +138,7 @@ export function constroi(PLN, G, P, amb) {
 // ---------- Lyall sempre grande no fundo: altura que ele precisa ter para passar por cima do que está na frente
 const LX = -210, LY = -1700;
 export function tabelaLyall(G, PLN) {
-  const S = []; for (const f of [...G.FAC, ...PLN.faces]) if (!PLN.sai.has(f) && f.zt > 3.4 && f.nx !== undefined) S.push([f.x1, f.y1, f.x2, f.y2, (f.el || 0) + f.zt]); for (const o of PLN.obras) { const h = (o.e || 0) + (o.o && o.o.h || (o.nome === 'Igreja Matriz' ? 15 : o.nome === 'hbb' ? 55 : o.nome === 'Benoit' ? 23 : 12)), v = [[0, 0], [o.L, 0], [o.L, -o.dep], [0, -o.dep]].map(([p, q]) => [o.x + o.ux * p - o.uy * q, o.y + o.uy * p + o.ux * q]); for (let i = 0; i < 4; i++) S.push([...v[i], ...v[(i + 1) % 4], h]); }
+  const S = []; for (const f of [...G.FAC, ...PLN.faces]) if (!PLN.sai.has(f) && f.zt > 3.4 && f.nx !== undefined) S.push([f.x1, f.y1, f.x2, f.y2, (f.el || 0) + f.zt]); for (const o of PLN.obras) { const h = (o.e || 0) + (o.o && o.o.h || (o.nome === 'Igreja Matriz' ? 15 : o.nome === 'hbb' ? 55 : o.nome === 'Benoit' ? 18 : 12)), v = [[0, 0], [o.L, 0], [o.L, -o.dep], [0, -o.dep]].map(([p, q]) => [o.x + o.ux * p - o.uy * q, o.y + o.uy * p + o.ux * q]); for (let i = 0; i < 4; i++) S.push([...v[i], ...v[(i + 1) % 4], h]); }
   const T0 = []; for (let i = 0; i < G.N; i += 5) { const x = G.TX[i], y = G.TY[i], D = Math.hypot(LX - x, LY - y), dx = (LX - x) / D, dy = (LY - y) / D, e = G.elv(i * G.DS) + 2.4; let m = 0; for (const s of S) { const a = (s[0] - x) * dy - (s[1] - y) * dx, b = (s[2] - x) * dy - (s[3] - y) * dx; if (a * b > 0) continue; const k = a / (a - b || 1), t = (s[0] + (s[2] - s[0]) * k - x) * dx + (s[1] + (s[3] - s[1]) * k - y) * dy; if (t > 5 && t < D - 40) m = Math.max(m, (s[4] - e) / t); } T0.push([x, y, m, D]); }
   const n = T0.length, at = i => T0[clamp(i, 0, n - 1)][2], cap = v => Math.min(.5, Math.max(.36, v + .09)), a = T0.map((_, i) => { let m = 0; for (let k = -5; k <= 5; k++) { const v = at(i + k); if (v < .5) m = Math.max(m, v); } return cap(m); }); return T0.map(([x, y, m, D], i) => { let s = 0, c = 0; for (let k = -6; k <= 6; k++) { const j = clamp(i + k, 0, n - 1); s += a[j]; c++; } return [x, y, s / c, m, D]; });
 }
