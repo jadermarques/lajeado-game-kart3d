@@ -46,6 +46,12 @@ function render2D(){`);
     { const i = at(/cc=\(w,h\)=>\{const c=cnv\(w,h\)/); l[i] = l[i].replace('cc=(w,h)=>{const c=cnv(w,h)', 'cc=(w,h)=>{const c=cnvH(w,h,3)'); }
     if (bake) { const i = at(/^function fxPaint\(/); l[i] = l[i].replace('Math.min(H>18?6:H>11?8:12,340/L)', 'Math.min(H>18?12:H>11?16:22,900/L)'); const j = at(/const fl=Math\.floor\(h\/3\),fy=h-fl\*3;let c=f\.col;/); l[j] = '  {const q=facHD(f,u,h);if(q)return q}\n' + l[j]; }
     s = l.join('\n') + ''; s = troca(s, 'function toSpr(c){', dA + fs.readFileSync(path.join(__dirname, 'revisao.js'), 'utf8') + (bake ? dB : '') + 'function toSpr(c){'); }
+  // quadra da Benjamin refeita pelas fotos (scripts/quadra.js): caixas, pinturas, letreiros e árvores
+  s = troca(s, 'function centroBoxes(){const B=[];', fs.readFileSync(path.join(__dirname, 'quadra.js'), 'utf8').replace('__Q3PX', bake ? '44' : '9') + 'function centroBoxes(){const B=[];');
+  s = troca(s, 'return{B,A,C}}\nlet CTB', 'q3Predios(B);return{B,A,C}}\nlet CTB');
+  s = troca(s, 'function buildScene(){', 'function buildScene(){q3Zonas();');
+  s = troca(s, 'if(CTB)addBoxes();', 'if(CTB)addBoxes();q3Verde();');
+  s = troca(s, "if(b.art&&i===0)sig(b.art", "if(b.q3)f.q3=1;if(b.laje)f.shop=true;if(b.pl&&i===0)for(const o of b.pl)sig(...o);if(b.art&&i===0)sig(b.art");
   const v3 = /VERSAO3D *= *'([^']+)'/.exec(fs.readFileSync(path.join(K, 'mundo.js'), 'utf8'));
   s = troca(s, "const VERSION='", `const V3D='${v3 ? v3[1] : ''}',VERSION='`);
   s = troca(s, "txt('v'+VERSION,", "txt('3D '+V3D+' (regras '+VERSION+')',", 3);
