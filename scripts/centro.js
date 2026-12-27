@@ -26,7 +26,7 @@ const L3=(x,z,a,b,bg,t,cor,ft,ex)=>{const f=c=>{const{R,W,H}=c;if(bg)R(bg,0,0,W,
 const X3=(x,z,a,b,fn)=>[x,z,a,b,fn];
 /* placas com Z3.limpa: não apagam a parede já pintada atrás */
 const VELHAS=[[112,1],[163,1],[182,1],[242.5,1],[268,-1],[291.5,-1],[287.5,1],[950,-1],[961,1]];
-const FICAM3=['LEBES','ED. PIRÂMIDE','PÃO QUENTE','PADARIA · CONFEITARIA · CAFÉ'];
+const FICAM3=['LEBES','ED. PIRÂMIDE'];
 function centroTira(B){for(let i=B.length-1;i>=0;i--)if(!B[i].far&&VELHAS.some(v=>v[0]===B[i].s0&&v[1]===B[i].sd))B.splice(i,1)}
 function centro3D(B,C){
   const grade=(n,s0,s1,d0,d1,h,base,cor,mb)=>C(n,s0,s1,d0,d1,.22,{h,col:base||'#999',tr:1,ca:.01},c=>{Z3.limpa(c);const{R,W,H}=c,b=mb||0;if(b){if(base==='pedra')Z3.ped(c,0,0,W,b);else if(base==='tijolo')Z3.tij(c,0,0,W,b);else{R(base,0,0,W,b);c.S(0,0,W,b,W|0)}R('rgba(255,255,255,.3)',0,b-.06,W,.06)}if(H>b+.2){Z3.gra(c,0,b,W,H-b,cor);for(let x=0;x<W;x+=2.6)R(cor,x,0,.12,H)}});
@@ -236,8 +236,24 @@ function centroBento({C,grade,muro,chao,casa,lat}){
   // 75 Genius: sobrado cinza com lojas e telhado cerâmico
   C('i75',977.6,985.4,9.8,9.8,14,{h:7,col:'#a5a6a6',telha:2},c=>{const{R,W}=c;Z3.par(c,'#b4b5b5','#9a9b9b',8);Z3.jan(c,.4,W-.4,4.4,2,2.2,1.5,{m:'#f4f4f2',n:3});R('#2a2c2e',0,0,W,3.7);Z3.vit(c,.3,.15,3.3,2.6,3);Z3.vit(c,4.1,.15,3.3,2.6,3)},lat('#a3a4a4',1,4.4,3,3),[L3(.5,2.85,6.6,.85,'#1f4f9a','GENIUS','#ffd23f')]);
   // 77 prédio claro de base de tijolo e a casa de sacada em arco
-  C('i77',985.8,992.6,10.4,10.4,15,{h:10.4,col:'#d9d2c6',laje:1},c=>{const{R,D,W,H}=c;Z3.par(c,'#e2dbd0','#cbc3b6',8);Z3.tij(c,0,0,W,3.4,'#a85a38','#8d4729');for(const x of[.5,3.8])Z3.gar(c,x,2.5,2.4,'#8a8d8e');for(const z of[3.9,7.1]){R('#6d665c',0,z-.2,W,.15);for(let x=0;x<W;x+=.25)R('#8f8a82',x,z,.05,.9);R('#8f8a82',0,z+.88,W,.07);c.J(.8,z+.5,2,1.6,.4);c.V(4,z+.1,1.6,2.1,{m:'#f0ece4'})}R('#7a3a26',0,H-.4,W,.4)},lat('#cfc7ba',2,4.2,3.2,4));
-  C('i77c',993,1000,11.4,11.4,12,{h:7,col:'#ddd6bd',telha:3},c=>{const{R,O,W}=c;Z3.par(c,'#e6e0c8','#d1caaf',6);const ar=(x,z,a,b,cor)=>{R('#f8f5ea',x-.16,z,a+.32,b);O('#f8f5ea',x+a/2,z+b,a/2+.16);R(cor,x,z,a,b);O(cor,x+a/2,z+b,a/2)};ar(.7,4.1,1.1,1,'#3a2c26');R('#6a2f22',.3,4,.4,1.5);R('#6a2f22',1.8,4,.4,1.5);ar(4,3.6,1.4,1.7,'#3a2420');for(let x=3.3;x<6.2;x+=.2)R('#5a2a20',x,3.5,.06,.9);R('#5a2a20',3.2,4.35,3,.1);R('#a85a40',3.2,3.3,3,.2);Z3.gar(c,.5,2.6,2.3,'#4a342a');Z3.gar(c,3.6,2.6,2.3,'#4a342a')},lat('#d9d2b9',1,4,3,3));
+  C('i77',986,998.6,10.4,10.4,15,{h:10.4,col:'#d9d2c6',laje:1},c=>{const{R,W,H}=c;Z3.par(c,'#e2dbd0','#cbc3b6',12);Z3.tij(c,0,0,W,3.4,'#a85a38','#8d4729');q3F(.4,.1,3.3,2.8,-.9);R('#1d1b1a',.4,.1,3.3,2.8);Z3.gra(c,.4,.1,3.3,2.8,'#55504a',.2);Z3.gar(c,4.6,2.6,2.5,'#9a9c9c');Z3.vit(c,8,.5,3.6,2.3,3,{lisa:1});for(const z of[3.9,7.1]){R('#6d665c',0,z-.2,W,.15);q3F(.3,z,3.8,2.6,-.8);R('#8f887c',.3,z,3.8,2.6);c.V(1.2,z+.1,1.7,2.1,{m:'#f0ece4'});for(let x=0;x<W;x+=.25)R('#8f8a82',x,z,.05,.9);R('#8f8a82',0,z+.88,W,.07);c.J(5,z+.5,2,1.6,.4);c.V(8.4,z+.5,2.4,1.5,{m:'#f0ece4',n:3});Z3.ar(c,11.2,z+1.3)}R('#5a3a2c',0,H-.4,W,.4)},lat('#cfc7ba',2,4.2,3.2,4));
+  grade('i77s',998.6,1000.4,10.8,10.8,1.7,'#b8b0a0','#d8d4c8',.5);
+  // casa creme de arcos, com sacada e garagem dupla, e o jardim com muro de pedra na esquina (fotos de 21/02/2024)
+  const arc=({R,O},x,z,a,b,cor)=>{q3F(x,z,a,b,-.25);R('#f8f5ea',x-.16,z-.1,a+.32,b+.1);O('#f8f5ea',x+a/2,z+b,a/2+.16);R(cor,x,z,a,b);O(cor,x+a/2,z+b,a/2)};
+  C('i77c',1000.4,1010,10.4,10.4,13,{h:6.6,col:'#ddd6bd',telha:3},c=>{const{R,W}=c;Z3.par(c,'#e6e0c8','#d1caaf',8);R('#c9c2a6',0,3.05,W,.22);arc(c,1.1,4,1.6,1.1,'#33302e');R('#6a3226',2.75,3.95,.6,1.75);arc(c,5.3,3.4,1.6,1.75,'#3a2622');for(let x=4.5;x<7.7;x+=.2)R('#3a241c',x,3.4,.07,.95);R('#3a241c',4.4,4.3,3.4,.1);R('#b8a890',4.4,3.2,3.4,.18);R('#4a3428',4.7,5.5,.2,.35);R('#4a3428',7.3,5.5,.2,.35);arc(c,8.7,4.3,.42,.6,'#2c3a44');Z3.gar(c,1.4,2.8,2.4,'#3f2c24');Z3.gar(c,4.7,2.8,2.4,'#3f2c24')},c=>{const{W}=c;Z3.par(c,'#e2dcc4','#cfc8ae',8);arc(c,W/2-1.7,3.3,.8,2.1,'#2e3a42');arc(c,W/2+.5,3.3,.8,2.1,'#2e3a42');for(const x of[W/2-3.6,W/2+2.6])arc(c,x,.7,.9,.8,'#2e3a42')});
+  C('i77e',1001.7,1006.7,10.05,10.05,.35,{h:9.2,col:'#ddd6bd',tr:1,ca:.01},c=>{Z3.limpa(c);const{P,W}=c;P('#6d4a38',0,6.3,W/2,9.2,W,6.3,W-.5,6.3,W/2,8.6,.5,6.3);P('#e6e0c8',.45,6.3,W/2,8.7,W-.45,6.3);c.R('#f8f5ea',W/2-.32,6.75,.64,.75);c.O('#f8f5ea',W/2,7.5,.32);c.R('#2e3a42',W/2-.2,6.85,.4,.65);c.O('#2e3a42',W/2,7.5,.2)});
+  grade('i77j',1010.2,1016,9,9,2.1,'pedra','#2c2a28',1.1);grade('i77k',1016,1016.04,24,9,2.1,'pedra','#2c2a28',1.1);
+  // 78 Pão Quente: na outra esquina da Saldanha, em frente à Vovó Faz Bolo (corrigido por Jader e pela foto)
+  {const placa=(x,z,r)=>X3(x,z,r*2,r*2,c=>{Z3.limpa(c);c.O('#d8c9a0',r,r,r);c.O('#1b1916',r,r,r*.95);c.O('#e0a83a',r,r*1.52,r*.34,r*.2);c.R('#1b1916',r*.6,r*1.28,r*.8,r*.2);Z3.txt(c,'Pão Quente',r*.1,r*.62,r*1.8,r*.72,'#f4ecd4','italic bold',.9);Z3.txt(c,'PADARIA E CAFÉ',r*.35,r*.36,r*1.3,r*.26,'#d8b86a')}),comida=(c,x0,x1)=>{const q=['#c8862e','#e8c88a','#a8381f','#6d8a3a','#f0dcb0','#8a4a22'];for(let x=x0,i=0;x<x1-.3;x+=1.25,i++){const a=Math.min(1.18,x1-x);c.R(i&1?'#efe4cc':'#5a1f18',x,.25,a,1.15);for(let k=0;k<4;k++)c.O(q[(i*3+k)%6],x+.25+k*.23,.55+(k*7+i)%3*.22,.2,.15)}};
+   const mad=(c,x,a)=>{c.R('#8a5430',x,3.1,a,1.45);q3F(x,3.1,a,1.45,.5);for(let z=3.1,i=0;z<4.5;z+=.24,i++)c.R(i&1?'#9a6238':'#7a4828',x,z,a,.21)};
+   // frente para a Bento: a esquina fica à direita de quem olha
+   C('i78',1023.17,1025.97,15.72,31.3,17,{h:8.6,col:'#ddd8ce',laje:1},c=>{const{R,W,H}=c;Z3.par(c,'#ece8e0','#d6d1c6',10);
+     Z3.vit(c,W-7.4,.2,6.9,2.85,4,{lisa:1,a:'#5a5148',b:'#221c18'});comida(c,W-7.3,W-.6);mad(c,W-7.8,7.8);c.V(W-6.9,4.75,6.3,2.6,{m:'#e8e6e0',n:4,a:'#a8c0cc',b:'#5a7480'});
+     R('#3e2a28',W-9.2,0,1.4,H);R('#3a2826',0,0,W-9.2,3.1);Z3.vit(c,.5,.2,4.2,2.6,3);Z3.vit(c,5.2,.2,4.4,2.6,3);mad(c,0,W-9.2);R('#4a3230',0,4.55,W-9.2,H-4.55);R('#e8e4da',.6,5,4,2.6);R('#c8302a',.8,5.2,1.6,2.2);R('#e8a84a',2.6,5.2,1.8,2.2);c.V(5.4,5,4.2,2.4,{m:'#2c2422',n:3})},c=>{Z3.par(c,'#d8d2c6')},[placa(19.6-4,2.45,1.4)]);
+   // frente para a Saldanha: a esquina fica à esquerda de quem olha
+   C('i78s',1020.32,1023.09,30.4,15.4,.32,{h:8.6,col:'#4a3230',laje:1},c=>{const{R,W,H}=c;Z3.par(c,'#ece8e0','#d6d1c6',6);
+     Z3.vit(c,.5,.2,3.6,2.85,3,{lisa:1,a:'#5a5148',b:'#221c18'});comida(c,.6,4);mad(c,0,4.6);c.V(.5,4.75,3.4,2.6,{m:'#e8e6e0',n:2,a:'#a8c0cc',b:'#5a7480'});R('#3e2a28',4.6,0,8,H);Z3.vit(c,5.1,.2,3.4,2.4,3,{lisa:1,a:'#5a5148',b:'#221c18'});comida(c,5.2,8.4);Z3.por(c,9,1.5,2.5,'#2a2220');Z3.vit(c,10.8,.9,1.6,1.6,1,{lisa:1});Z3.jan(c,5,12.4,3.2,5,1.1,.95,{m:'#2a2220'});R('#e8e6e0',4.6,4.6,W-4.6,.5);q3F(4.6,4.6,W-4.6,.5,1.1);
+     R('#ece8e0',12.6,0,W-12.6,4.6);Z3.vit(c,12.9,.2,W-13.4,2.9,3);R('#2a3034',12.6,3.3,W-12.6,1.2)},null,[placa(.9,2.45,1.4)]);}
   // ---------- lado esquerdo da Bento ----------
   // 57 prédio antigo bege com a caixa de janelas de moldura branca e o anexo de reboco grosso
   C('i57',788,803.6,-7,-7,15,{h:11.4,col:'#c6b08e',laje:1},c=>{const{R,D,W,H}=c;Z3.par(c,'#d0bb9a','#b7a17f',22);R('#d9d9d4',1.2,5.2,W-3.4,4.6);R('#8f8f8a',1.2,5.1,W-3.4,.14);D('#4f5a5c','#1c2224',1.6,5.6,W-4.2,3.8);for(let x=1.6;x<W-2.6;x+=1.15)R('#8d918f',x,5.6,.07,3.8);R('#8d918f',1.6,7.8,W-4.2,.07);R('#bda785',0,H-.5,W,.5);Z3.jan(c,.6,5,1.2,2,1.1,1.4,{m:'#8d7a60'});Z3.por(c,5.6,1.1,2.5,'#2f3430','#8d7a60');Z3.jan(c,7.4,12.6,1.2,2,1.4,1.4,{m:'#8d7a60'});Z3.por(c,13.4,1.6,2.7,'#2a2f2c','#8d7a60')},lat('#c4ae8c',2,5.4,3,4));
@@ -404,7 +420,7 @@ const VERDE3=[
   ['treerosa',750.6,11.4,4.2],['tree',754.4,12.4,4.6],['treerosa',758.4,11.4,4.2],['treepalm',761.8,11.6,3.6],['tree',738.8,10.4,2.4],
   // Bento e Saldanha
   ['treecip',800.8,6.3,1.1],['tree',822,-11,3.6],['tree',828.4,-13,4.6],['tree',834.4,-11.6,4],['treecip',826,-9.9,1],['treecip',831,-9.8,1],
-  ['treepalm',870.6,-6.35,1.5],['treepalm',877,-6.3,1.5],['treepalm',939.6,7.6,4.6],['treepalm',956.4,-8.2,1.6],['treepalm',962,-8.2,1.6],['treerosa',1002.6,12.6,4.4],
+  ['treepalm',870.6,-6.35,1.5],['treepalm',877,-6.3,1.5],['treepalm',939.6,7.6,4.6],['treepalm',956.4,-8.2,1.6],['treepalm',962,-8.2,1.6],['treerosa',1015,20,4.6],['treepalm',1012.6,12.6,3.4],['tree',1012.6,7.5,2.8],
   ['tree',1064,-10.6,3.4],['treepalm',1071,-10.6,3.2],['tree',1080,-10.8,3.6],['tree',1094,7.6,2.4],
   // Júlio
   ['tree',1174,-6.2,3.4],['jeriva',1145,6.2,2.6],['jeriva',1236.4,8.4,3.2],['tree',1277,12,5],['tree',1282.6,15,5],

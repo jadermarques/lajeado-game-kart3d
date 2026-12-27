@@ -71,6 +71,9 @@ function render2D(){`);
   s = troca(s, "const r=await fetch((window.LBK_BASE||'')+CIR.file+(window.LBK_V?'?v='+window.LBK_V:''));", "const u=(window.LBK_BASE||'')+CIR.file+(window.LBK_V?'?v='+window.LBK_V:''),P=window.LBK_PRE||{};let r;try{r=await(P[u]||fetch(u))}catch(e){r=await fetch(u)}delete P[u];");
   s = troca(s, 'if(CTB)addBoxes();', 'if(CTB)addBoxes();q3Verde();');
   s = troca(s, "if(b.art&&i===0)sig(b.art", "if(b.q3)f.q3=1;if(b.laje)f.shop=true;if(b.telha!=null)f.telha=b.telha;if(b.pl&&i===0)for(const o of b.pl)sig(...o);if(b.tras&&i===2)sig(b.tras,0,l,f.zb,f.zt);if(b.art&&i===0)sig(b.art");
+  // Pão Quente na esquina certa: saem os contornos da casa de arcos (271) e do prédio da esquina (273), refeitos em centro.js
+  s = troca(s, 'drop:[216]', 'drop:[216,271,273]');
+  s = troca(s, '["PÃO QUENTE",1014,1]', '["PÃO QUENTE",1020,1]');
   const v3 = /VERSAO3D *= *'([^']+)'/.exec(fs.readFileSync(path.join(K, 'mundo.js'), 'utf8'));
   s = troca(s, "const VERSION='", `const V3D='${v3 ? v3[1] : ''}',VERSION='`);
   s = troca(s, "txt('v'+VERSION,", "txt('3D '+V3D+' (regras '+VERSION+')',", 3);
