@@ -1,6 +1,6 @@
 # Lajeado Bit Kart 3D
 
-Corrida de kart em 3D (Three.js) pelas ruas reais de Lajeado (RS), com as 7 pistas e as mesmas regras do [Lajeado Bit Kart](https://github.com/jadermarques/lajeado-game-kart). Versão atual: **0.6.0** (27 dez 2026), com as regras do Kart 0.30.0.
+Corrida de kart em 3D (Three.js) pelas ruas reais de Lajeado (RS), com as 7 pistas e as mesmas regras do [Lajeado Bit Kart](https://github.com/jadermarques/lajeado-game-kart). Versão atual: **0.7.0** (27 dez 2026), com as regras do Kart 0.30.0.
 
 **Jogar no navegador:** https://jadermarques.github.io/lajeado-game-kart3d/ (depois que o GitHub Pages for ligado neste repositório)
 
@@ -52,3 +52,5 @@ Copie `game.js` e os `data*.json` do repositório do Kart (`game.js` vai em `bas
 ## Numeração
 
 MAIOR.MENOR.CORREÇÃO: circuito ou grande novidade sobe o MENOR; ajuste ou correção sobe a CORREÇÃO.
+
+`scripts/moderno.js` desenha as paredes sem fachada própria com aspecto de prédio atual (pele de vidro, porcelanato, sacada de vidro, brise, madeira). Só entra na pintura: depois de mudar, rodar `node scripts/gera.js 1` a `7`.
