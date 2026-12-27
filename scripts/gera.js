@@ -10,7 +10,7 @@ LS.forEach((A,far)=>A.forEach((f,i)=>{hs=(Math.imul(hs,31)+Math.round((f.x1+f.y2
   const mx=(f.x1+f.x2)/2,my=(f.y1+f.y2)/2,w=Math.hypot(f.x2-f.x1,f.y2-f.y1),h=f.zt-f.zb,R=far?(CTB?620:2500):300;let d=1e9;
   for(let k=0;k<P.length;k+=2){const dx=P[k]-mx,dy=P[k+1]-my;if(f.nx!==undefined&&dx*f.nx+dy*f.ny<-1)continue;const q=dx*dx+dy*dy;if(q<d)d=q}d=Math.sqrt(d);d=Math.max(1,d-w/2);
   const q={f,w,h};F.push(q);if(d>R||w<.01||h<=0)return;
-  let den=f.k===2?26:f.sigs&&d<60?16:d<22?(h>24?8:12):d<50?(h>24?6:8):d<110?4.5:2.2;den*=__DEN;
+  let den=f.k===2?26:f.sigs&&d<60?(f.q3?30:16):d<22?(h>24?8:12):d<50?(h>24?6:8):d<110?4.5:2.2;den*=__DEN;
   den=Math.min(den,1400/Math.max(w,h));q.pw=Math.max(2,Math.round(w*den));q.ph=Math.max(3,Math.round(h*den));rects.push(q);
   if(f.sigs&&!f.k&&f.nx!==undefined&&d<90)f.sigs.forEach(g=>{const a=Math.max(g.ua,f.u0),b=Math.min(g.ub,f.u1),z0=Math.max(g.z0,f.zb),z1=Math.min(g.z1,f.zt),A=b-a,B=z1-z0;if(A<.3||B<.2||A*B>w*h*.55||B>4)return;const e=Math.min(d<35?44:24,1000/A,220/B),t={f,w:A,h:B,g,ua:a,ub:b,z0,z1,i:F.length-1,pw:Math.max(4,Math.round(A*e)),ph:Math.max(4,Math.round(B*e))};rects.push(t);SG.push(t)})}));
 const PG=2048,GT=2,CEL=400,cel=new Map(),pages=[];// folhas por região da cidade: o jogo só carrega as que estão perto da câmera
