@@ -1,16 +1,16 @@
-// Ruas fora do trajeto no circuito do centro: asfalto, calçadas, faixas, terrenos com muros e jardins, postes, fios e placas.
+// Ruas fora do trajeto asfalto, calçadas, faixas, terrenos com muros e jardins, postes, fios e placas.
 // Os dados vêm de horizonte/ruas.json, feito por scripts/ruas.py com o mapa aberto (créditos no README).
 import * as T from './three.module.min.js';
 import { dados, Malha, C, suave, sorteio } from './malha.js';
-export const carregaRuas = base => dados(base + 'horizonte/ruas.json').catch(() => null);
+export const carregaRuas = (base, ci) => dados(base + `horizonte/ruas${ci ? ci + 1 : ''}.json`).catch(() => null);
 
 export async function montaRuas(d, G, P, amb, vale) {
   // trabalha em fatias de poucos milissegundos, para o menu e a corrida não travarem
-  let t0 = performance.now(), fatia = 9; const pausa = async () => { const a = performance.now(); if (a - t0 < fatia) return true; await new Promise(q => setTimeout(q, 4)); t0 = performance.now(); fatia = Math.min(60, Math.max(9, (t0 - a) * .4)); amb.fat = (amb.fat || 0) + 1; return vale(); };
+  let t0 = performance.now(), fatia = 9; const pausa = async () => { const a = performance.now(); if (a - t0 < fatia || window.LBK_JA) return true; await new Promise(q => setTimeout(q, 4)); t0 = performance.now(); fatia = Math.min(120, Math.max(9, (t0 - a) * .4)); amb.fat = (amb.fat || 0) + 1; return vale(); };
 
   const g = new T.Group(), solta = [], uso = o => (solta.push(o), o), r = sorteio(12), tx = P.tx, [ax, ay, bx, by] = P.ret, BR = C('#ffffff');
   // altura: junto da pista acompanha a rua do jogo; adiante, o relevo do mapa
-  const alt = (x, y) => { const h = P.terra(x, y) + (x < ax || y < ay || x > bx || y > by ? .3 : .07), q = G.proj(x, y, -1), W = P.W(q.i, q.d), f = 1 - suave(1, 20, Math.abs(q.d) - W); return Math.abs(q.d) - W > 20 ? h : h + (G.elo(x, y) - .02 - h) * f; };
+  const alt = (x, y) => { const h = P.terra(x, y) + (x < ax || y < ay || x > bx || y > by ? .3 : .07), q = G.proj(x, y, -1), W = P.W(q.i, q.d), f = P.alto(q.s) > .4 ? 0 : 1 - suave(1, 20, Math.abs(q.d) - W); return Math.abs(q.d) - W > 20 ? h : h + (G.elo(x, y) - .02 - h) * f; };
   const setores = new Map(), setor = (x, y) => { const k = Math.floor((x + 2080) / 260) * 99 + Math.floor((y + 2080) / 260); let s = setores.get(k); if (!s) { setores.set(k, s = { x: (Math.floor((x + 2080) / 260) + .5) * 260 - 2080, y: (Math.floor((y + 2080) / 260) + .5) * 260 - 2080 }); for (const n of ['asf', 'par', 'cal', 'cor', 'pin', 'gra']) s[n] = new Malha(); s.f = []; } return s; };
   const passos = (q, m) => { const o = []; for (let i = 0; i + 3 < q.length; i += 2) { const a = q[i], b = q[i + 1], c = q[i + 2], e = q[i + 3], l = Math.hypot(c - a, e - b), n = Math.max(1, Math.ceil(l / m)); for (let k = 0; k < n; k++) o.push([a + (c - a) * k / n, b + (e - b) * k / n]); if (i + 5 > q.length) o.push([c, e]); } return o; };
   const lados = p => p.map((q, i) => { const a = p[Math.max(0, i - 1)], b = p[Math.min(p.length - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [-(b[1] - a[1]) / l, (b[0] - a[0]) / l]; });

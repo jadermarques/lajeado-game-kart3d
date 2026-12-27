@@ -9,7 +9,7 @@ import { frota } from './veiculos.js';
 import { montaPista, hx } from './pista.js';
 import { carregaHorizonte, montaHorizonte } from './horizonte.js';
 
-const VERSAO3D = '0.5.0';
+const VERSAO3D = '0.6.0';
 const cv = document.getElementById('scr'), gl3 = document.createElement('canvas'); gl3.id = 'gl';
 const lam = o => new T.MeshLambertMaterial(o), M4 = new T.Matrix4(), QT = new T.Quaternion(), V1 = new T.Vector3(), V2 = new T.Vector3(), UP = new T.Vector3(0, 1, 0), COR = new T.Color();
 let R = null, cena, camera, ceu, sol, hemi, G = null, P = null, tempo = { value: 0 }, Q = 0, esc = 1, gente, fr = null, esp = null, matPl, karts = [];
@@ -96,11 +96,11 @@ let mv = null;
 let HZ = null, RU = null; // horizonte real (circuito do centro)
 async function monta(ci, KG) {
   G = KG; if (P) { cena.remove(P.g); P.solta(); } if (mv) { cena.remove(mv.g); mv.solta(); mv = null; } P = null;
-  if (HZ) { cena.remove(HZ.g); HZ.dispose(); HZ = null; } if (RU) { cena.remove(RU.g); RU.dispose(); RU = null; } amb.horiz = G.CIR.centro ? await carregaHorizonte(window.LBK_ASSETS || '') : null;
+  if (HZ) { cena.remove(HZ.g); HZ.dispose(); HZ = null; } if (RU) { cena.remove(RU.g); RU.dispose(); RU = null; } amb.horiz = null; /* o que ainda estava montando da pista anterior para aqui */ amb.horiz = await carregaHorizonte(window.LBK_ASSETS || '', G.CI);
   P = await montaPista(G, amb, window.LBK_ASSETS || ''); cena.add(P.g); ceu.U.uSerra.value = amb.horiz ? 0 : 1; amb.longe = amb.horiz ? 24000 : 6000;
   // o fundo distante chega depois: o jogo já abre enquanto ele é montado
   if (amb.horiz) { const h = amb.horiz; const vale = () => amb.horiz === h; // as ruas transversais começam a chegar depois que o menu aparece
-    (async () => { while (document.getElementById('load') || KG.state === 'load') { await new Promise(q => setTimeout(q, 250)); if (!vale()) return; } const { carregaRuas, montaRuas } = await import('./ruas.js'), d = await carregaRuas(window.LBK_ASSETS || ''); if (!d || !vale()) return; const R = await montaRuas(d, KG, P, amb, vale); if (!R || !vale()) { R && R.dispose(); return; }
+    (async () => { while (document.getElementById('load') || KG.state === 'load') { await new Promise(q => setTimeout(q, 250)); if (!vale()) return; } const { carregaRuas, montaRuas } = await import('./ruas.js'), d = await carregaRuas(window.LBK_ASSETS || '', ci); if (!d || !vale()) return; const R = await montaRuas(d, KG, P, amb, vale); if (!R || !vale()) { R && R.dispose(); return; }
       const sp = ['ruaA', 'ruaA', 'ruaB', 'moita', 'flor', 'jeriva', 'ruaB'], tom = ['#ffffff', '#e4efd0', '#cfe0b8', '#d8e8d8', '#c0d0a8'].map(c => C(c)); cena.add(R.g); RU = R; R3D.ruas = performance.now(); if (Q !== 2) R.arvores.forEach(([x, y, t, k], i) => mv.B[sp[t]].soma(x, R.alt(x, y) + .05, y, i * 2.39, k * (t > 2 ? .9 : 1), tom[i % 5], k)); mv.ult[0] = 1e9; })().catch(e => console.warn('ruas', e));
     h.perto = P.terra; montaHorizonte(h, amb, P.ret).then(z => { if (!z) return; if (amb.horiz !== h) { z.dispose(); return; } HZ = z; cena.add(z.g); }).catch(() => { }); } if (!rec) rec = new Recortes(G.SPRITES);
   const { CIR, D, N, DS, L, HWA, S0, P2P, ptAt, elv, idxOf, proj, onTrack } = G, g = new T.Group(), r = sorteio(31 + ci), solta = [], B = {}, inv = !!CIR.winter;
