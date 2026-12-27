@@ -2,8 +2,13 @@
 // Referência visual: imagens 360 do Mapillary, autor santamariense, 21/02/2024, CC BY-SA 4.0. As fotos não entram no jogo: tudo aqui é desenho.
 // Medidas em metros. Nas pinturas, x cresce para a direita de quem olha o prédio da rua e z sobe a partir da calçada.
 const Q3={on:()=>!!(CIR&&CIR.centro),px:__Q3PX,s0:430,s1:530,fora:['CENTRAL OFFICE','AGAFARMA','UNICRED','TUDO EM GRÃOS','DALCELIS','FERE ART']};
-function q3Zonas(){if(!Q3.on())return;SV=SV.filter(z=>!(z[0]>=Q3.s0&&z[1]<=Q3.s1));SIGNS=SIGNS.filter(t=>!Q3.fora.includes(t[0])).concat([['TUDO EM GRÃOS',521,1,'#d42a2a','#ffffff']])}
-function q3Pinta(n,W,H,fn,furo){const p=Math.min(Q3.px,1500/Math.max(W,H));PAINT[n]=[Math.max(4,Math.round(W*p)),Math.max(4,Math.round(H*p)),(g,w,h)=>{const kx=w/W,ky=h/H;
+function q3Zonas(){if(!Q3.on())return;SV=SV.filter(z=>!(z[0]>=Q3.s0&&z[1]<=Q3.s1));SIGNS=SIGNS.filter(t=>FICAM3.includes(t[0]))}
+function q3Pinta(n,W,H,fn,furo){const p=Math.min(Q3.px,1500/Math.max(W,H));PAINT[n]=[Math.max(4,Math.round(W*p)),Math.max(4,Math.round(H*p)),(g,w,h)=>{
+  // placa sem fundo próprio: pinta antes o pedaço da parede que fica atrás dela
+  if(fn.par){const{x,z,W:fW,H:fH,fn:pf}=fn.par,kx=w/W,ky=h/H;g.save();g.translate(-x*kx,z*ky);pf(q3Ctx(g,h,kx,ky,fW,fH));g.restore();g.nu3=1}
+  fn(q3Ctx(g,h,w/W,h/H,W,H));
+  if(!furo){g.globalCompositeOperation='screen';g.fillStyle='#202020';g.fillRect(0,0,w,h);g.globalCompositeOperation='source-over'}}]}
+function q3Ctx(g,h,kx,ky,W,H){
   const R=(c,x,z,a,b)=>{g.fillStyle=c;g.fillRect(x*kx,h-(z+b)*ky,a*kx,b*ky)};
   const T=(t,x,z,sz,c,al,ft)=>{g.font=(ft||'bold')+' '+sz*ky+'px sans-serif';g.textAlign=al||'center';g.textBaseline='middle';g.fillStyle=c;g.fillText(t,x*kx,h-z*ky)};
   const P=(c,...q)=>{g.fillStyle=c;g.beginPath();for(let i=0;i<q.length;i+=2)g.lineTo(q[i]*kx,h-q[i+1]*ky);g.fill()};
@@ -15,15 +20,14 @@ function q3Pinta(n,W,H,fn,furo){const p=Math.min(Q3.px,1500/Math.max(W,H));PAINT
   const J=(x,z,a,b,ab)=>{V(x,z,a,b,{n:2});const c=b*(1-ab);R('#eceae4',x,z+b-c,a,c);for(let q=z+b-c+.12;q<z+b;q+=.14)R('rgba(60,60,60,.2)',x,q,a,.035)};
   // manchas de chuva e sujeira do reboco
   const S=(x,z,a,b,q)=>{for(let i=0;i<q;i++){const u=(i*37%101)/101,v=(i*53%89)/89,l=.5+v*b*.35;D('rgba(40,42,44,.17)','rgba(40,42,44,0)',x+u*a,z+b-l,.05+v*.16,l)}};
-  fn({g,R,T,P,O,D,V,J,S,W,H});
-  if(!furo){g.globalCompositeOperation='screen';g.fillStyle='#202020';g.fillRect(0,0,w,h);g.globalCompositeOperation='source-over'}}]}
+  return{g,R,T,P,O,D,V,J,S,W,H,h,kx,ky}}
 // caixa com frente em d0 (começo) e d1 (fim); d positivo é a direita
 function q3Caixa(B,s0,s1,d0,d1,dep,o){const sg=Math.sign(d0),a=ptAt(s0,d0),b=ptAt(s1,d1),c=ptAt((s0+s1)/2,0),L=Math.hypot(b[0]-a[0],b[1]-a[1]);let nx=(b[1]-a[1])/L,ny=-(b[0]-a[0])/L;if((a[0]+nx-c[0])**2+(a[1]+ny-c[1])**2<(a[0]-nx-c[0])**2+(a[1]-ny-c[1])**2){nx=-nx;ny=-ny}
   B.push({q:[a[0],a[1],b[0],b[1],b[0]+nx*dep,b[1]+ny*dep,a[0]+nx*dep,a[1]+ny*dep],s0,s1,sd:sg,aw:'#7a8088',st:0,wall:1,q3:1,L,dep,...o});return L}
-function q3Predios(B){if(!Q3.on())return;
+function q3Predios(B){if(!Q3.on())return;centroTira(B);
   const C=(nome,s0,s1,d0,d1,dep,o,frente,lado,placas)=>{const L=q3Caixa(B,s0,s1,d0,d1,dep,o),b=B[B.length-1],h=o.h-(o.zb||0);
     if(frente){q3Pinta('q3'+nome,L,h,frente,o.tr||o.vaz);b.art='q3'+nome}if(lado){q3Pinta('q3'+nome+'L',dep,h,lado,o.vaz);b.side='q3'+nome+'L'}
-    b.pl=(placas||[]).map(([x,z,a,c,fn],i)=>{const k='q3'+nome+'p'+i;q3Pinta(k,a,c,fn);return[k,d0>0?L-x-a:x,d0>0?L-x:x+a,z,z+c]})};
+    b.pl=(placas||[]).map(([x,z,a,c,fn],i)=>{const k='q3'+nome+'p'+i;if(frente&&(fn.nu||/Z3\.limpa/.test(fn+'')))fn.par={x,z:z-(o.zb||0),W:L,H:h,fn:frente};q3Pinta(k,a,c,fn);return[k,d0>0?L-x-a:x,d0>0?L-x:x+a,z,z+c]})};
   // ===== lado direito (oeste), do hospital para a Alberto Torres =====
   // 1) esquina: prédio claro de quatro andares, sacadas de vidro verde e painéis metálicos
   const chapa=(R,x,z,a,b)=>{R('#c3c6ca',x,z,a,b);for(let i=0;i<a;i+=.22){R('#e2e4e7',x+i,z,.1,b);R('#8f949a',x+i+.16,z,.04,b)}};
@@ -92,11 +96,16 @@ function q3Predios(B){if(!Q3.on())return;
      for(const z of[4.35,7.65]){for(const x of[.55,W-3.1]){R('#2a1a14',x-.12,z-.12,2.5,1.75);R('#eef0ee',x,z,2.26,1.5);for(let q=z+.1;q<z+1.45;q+=.12)R('#cfd3d2',x+.05,q,2.16,.04);R('#7d8486',x+1.1,z,.06,1.5);R('#8f9698',x,z+.72,2.26,.04)}for(const x of[3.9,5.5]){R('#1a1210',x,z-.15,.5,1.9);R('#4a2a1c',x+.42,z-.15,.08,1.9)}}
      R('#e9e8e4',0,0,W,3.9);R('#1b1f24',.4,.1,2.5,2.65);R('#1b1f24',3.3,.1,2.6,2.65);D('#3f5a4a','#1d2a24',3.45,.2,2.3,2.4);for(let i=0;i<7;i++)R('#cfe0c8',3.65,.5+i*.28,1.9,.1);R('#9da1a2',6.3,.1,1.4,2.65);for(let z=.2;z<2.7;z+=.16)R('#7e8284',6.3,z,1.4,.04);R('#d2d1cc',8.2,0,W-8.2,3.9);S(0,3.9,W,6.5,14)},
    ({R,D,S,W,H})=>{D('#8a5038','#74412c',0,0,W,H);R('#6b5a4c',0,10.1,W,.9);S(0,0,W,H,24)},[[.6,2.85,8.6,.95,({R,T,O,W})=>{R('#14265e',0,0,W,2);R('#e8ecf4',0,0,W,.05);T('EMPRÉSTIMOS',4.3,.47,.52,'#fff');for(const x of[.95,7.65]){T('IdealCred',x,.32,.34,'#fff');for(let i=0;i<4;i++)O(['#f2c21c','#3aa0e8','#3ab86a','#e84a3a'][i],x-.4+i*.26,.7,.09)}}]]);
-  // 11) terreno arborizado até a esquina: mureta de tijolo com grade
-  for(const [n,a,b]of[['ga',489.2,503],['gb',503,516.4]])C(n,a,b,-8.35,-8.35,.25,{h:1.75,col:'#7a4a38',tr:1,ca:.01},({g,R,W,H})=>{g.clearRect(0,0,g.canvas.width,g.canvas.height);R('#7a4634',0,0,W,.62);for(let z=.08;z<.6;z+=.13)R('#5c3226',0,z,W,.025);R('#b9b2a8',0,.62,W,.08);for(let x=.05;x<W;x+=.3)R('#d4d6d4',x,.7,.055,1.02);for(const z of[.85,1.55])R('#d4d6d4',0,z,W,.06);for(let x=0;x<W;x+=2.7)R('#c2c4c2',x,0,.14,1.75)});
-}
-function q3Verde(){if(!Q3.on())return;const a=(img,s,d,w)=>{const q=ptAt(s,d);SPR.push({x:q[0],y:q[1],z:0,img,w})};
+  // 11) terreno arborizado até a esquina: muro de pedra com grade branca (scripts/centro.js)
+  centro3D(B,C)}
+function q3Verde(){if(!Q3.on())return;
+  // sai o verde sorteado que cairia na frente das fachadas; entram só as plantas das fotos
+  const longe=(x,y)=>{const p=proj(x,y,-1),l=p.d<0;return Math.abs(p.d)>20||l&&(p.s>1364&&p.s<1404||p.s>45&&p.s<80)};
+  for(let i=SPR.length-1;i>=0;i--)if(/^(tree|palm|jeriva|moita|bush|arbust|vaso|canteiro|agap|iris)/.test(SPR[i].img)&&!longe(SPR[i].x,SPR[i].y))SPR.splice(i,1);
+  for(let i=TREES.length-1;i>=0;i--)if(!longe(TREES[i][0],TREES[i][1]))TREES.splice(i,1);
+  const a=(img,s,d,w)=>{const q=ptAt(s,d);SPR.push({x:q[0],y:q[1],z:0,img,w});const i=idxOf(s);if(Math.abs(d)<(d<0?WLA:WRA)[i])TREES.push(q)};
   const e3=typeof R3D!=='undefined',rosa=e3?'treerosa':'tree';a(rosa,459.5,-11,3.4);a(rosa,463.8,-10.9,2.9);a('tree',469.2,-11.2,2.6);
   for(const [s,d,w]of[[491,-13,3.6],[494.5,-19,4.8],[497,-11.4,4],[500.5,-15.5,5.2],[503,-23,4.6],[505.5,-11.6,4.4],[508.5,-17.5,5.2],[511.5,-12.4,4.2],[514,-20,4.6],[491.5,-24.5,4.4],[498.6,-27.5,4.4]])a('tree',s,d,w);
   if(e3)for(const s of[455.4,456.7,458,473.2])a('treecip',s,12.4+((s*10|0)%3)*.15,1.1);
+  centroVerde((im,s,d,w)=>a(im==='treerosa'?rosa:im,s,d,w));
   for(const f of FAC)if(f.bi===96){f.col=hex('#7a2622');f.aw=hex('#d42a2a')}}
