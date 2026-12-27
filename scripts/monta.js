@@ -6,12 +6,12 @@ const troca = (s, a, b, n = 1) => { const k = s.split(a).length - 1; if (k !== n
 
 // variáveis do jogo que o mundo 3D lê (sempre o valor do momento)
 const VER = `K sel PODS PODX PODH PODC cam CAMH camE camP camL H0 F CX VH VW WL Y0 CIR CI D L N DS S0 P2P LF LAPS TX TY TNX TNY TK HWA WLA WRA TLA TRA ELV SLP HMP HV DKL DKR FAC FARF SPR TREES PLACES LM2 BOXES PEELS SHOTS SPL XTRA WALK WOK NWK KARTS PL state lightState time raceT paused count DUSK NW WIN rainK RAIN PUD NLT MALL TL TCW TCH RES BX0 BY0 GROUND ledOrd LEDP SPRITES KSPR KF CHARS CTB EDG MODE cobK NF MOONA BRL BRV RS6 POD PODS TGRID`.split(/\s+/);
-const FUN = `standModel elv belv hmp elo ptAt idxOf proj onTrack wetAt tilt7 facCol kartModel mallWalk mallPlane stepNWK drawBR drawRS rsPath moonSpr cobY inMall rnd adiff clamp`.split(/\s+/);
+const FUN = `standModel elv belv hmp elo ptAt idxOf proj onTrack wetAt tilt7 facCol kartModel mallWalk mallPlane stepNWK drawBR drawRS rsPath moonSpr cobY inMall rnd adiff clamp altN`.split(/\s+/);
 
 function jogo(bake) {
   let s = fs.readFileSync(path.join(R, 'game.js'), 'utf8');
   const tem = n => new RegExp(`(function|const|let|,|var)\\s*${n}\\b\\s*(=|\\(|,|;)`).test(s);
-  const v = VER.filter(tem), f = FUN.filter(tem), falta = [...VER, ...FUN].filter(n => !tem(n)); if (falta.length) console.log('não existem no game.js:', falta.join(' '));
+  const v = VER.filter(tem), f = FUN.filter(n => tem(n) || n === 'altN'), falta = [...VER, ...FUN].filter(n => !tem(n) && n !== 'altN'); if (falta.length) console.log('não existem no game.js:', falta.join(' '));
   // identificação das paredes por prédio e semente fixa: as fachadas pintadas em gera.js casam com as do jogo
   s = troca(s, 'E.pc.push(f);FAC.push(f);BP.push([f,ZM,PD,E]);', 'f.bi=bi;E.pc.push(f);FAC.push(f);BP.push([f,ZM,PD,E]);');
   s = troca(s, '(b.far?FARF:FAC).push(f)}}', 'f.cb=CTB.B.indexOf(b);(b.far?FARF:FAC).push(f)}}');
@@ -47,11 +47,19 @@ function render2D(){`);
     if (bake) { const i = at(/^function fxPaint\(/); l[i] = l[i].replace('Math.min(H>18?6:H>11?8:12,340/L)', 'Math.min(H>18?12:H>11?16:22,900/L)'); const j = at(/const fl=Math\.floor\(h\/3\),fy=h-fl\*3;let c=f\.col;/); l[j] = '  {const q=facHD(f,u,h);if(q)return q}\n' + l[j]; }
     s = l.join('\n') + ''; s = troca(s, 'function toSpr(c){', dA + fs.readFileSync(path.join(__dirname, 'revisao.js'), 'utf8') + (bake ? dB : '') + 'function toSpr(c){'); }
   // quadra da Benjamin refeita pelas fotos (scripts/quadra.js): caixas, pinturas, letreiros e árvores
-  s = troca(s, 'function centroBoxes(){const B=[];', (fs.readFileSync(path.join(__dirname, 'relevo.js'), 'utf8') + fs.readFileSync(path.join(__dirname, 'benjamin.js'), 'utf8') + fs.readFileSync(path.join(__dirname, 'centro.js'), 'utf8') + fs.readFileSync(path.join(__dirname, 'quadra.js'), 'utf8')).replace('__Q3PX', bake ? '44' : '9') + 'function centroBoxes(){const B=[];');
+  s = troca(s, 'function centroBoxes(){const B=[];', (fs.readFileSync(path.join(__dirname, 'relevo.js'), 'utf8') + fs.readFileSync(path.join(__dirname, 'relevos.js'), 'utf8') + fs.readFileSync(path.join(__dirname, 'alturas.js'), 'utf8') + fs.readFileSync(path.join(__dirname, 'benjamin.js'), 'utf8') + fs.readFileSync(path.join(__dirname, 'centro.js'), 'utf8') + fs.readFileSync(path.join(__dirname, 'quadra.js'), 'utf8')).replace('__Q3PX', bake ? '44' : '9') + 'function centroBoxes(){const B=[];');
   s = troca(s, 'return{B,A,C}}\nlet CTB', 'q3Predios(B);benjaCaixas(B);return{B,A,C}}\nlet CTB');
   s = troca(s, 'TRA[i]=t[6]}P2P=!!CIR.p2p;', 'TRA[i]=t[6]}P2P=!!CIR.p2p;benjaLarga();');
   s = troca(s, 'function buildScene(){', 'function buildScene(){q3Zonas();');
-  s = troca(s, 'if(D.elv&&D.elv.length===N){', 'if(Q3.on())D.elv=relevo3D(N,DS);if(D.elv&&D.elv.length===N){');
+  // projeção na pista: mesma resposta, mas pula os trechos que com certeza estão mais longe (a troca de pista fica mais rápida)
+  s = troca(s, 'function proj(x,y,hint){let bi=0,bd=1e9,bt=0;const from=hint<0?0:hint-14,to=hint<0?N:hint+14;', 'let PJB=null;function projBlocos(){const n=Math.ceil(N/16),b=new Float64Array(n*4);for(let q=0;q<n;q++){let a=1e9,c=-1e9,d=1e9,e=-1e9;for(let k=q*16;k<=q*16+16&&k<=N;k++){const i=k%N;a=Math.min(a,TX[i]);c=Math.max(c,TX[i]);d=Math.min(d,TY[i]);e=Math.max(e,TY[i])}b.set([a,c,d,e],q*4)}return PJB={t:TX,b}}\nfunction proj(x,y,hint){let bi=0,bd=1e9,bt=0;const from=hint<0?0:hint-14,to=hint<0?N:hint+14;let B=null,lim=0;if(hint<0){B=(PJB&&PJB.t===TX?PJB:projBlocos()).b;lim=1e18;for(let i=0;i<N;i+=16){const a=x-TX[i],b=y-TY[i],d=a*a+b*b;if(d<lim)lim=d}lim=lim*1.000001+.01}');
+  s = troca(s, 'for(let k=from;k<to;k++){const i=(k+N)%N;if(P2P&&i===N-1)continue;', 'for(let k=from;k<to;k++){if(B&&!(k&15)){const q=k>>2,a=Math.max(B[q]-x,0,x-B[q+1]),b=Math.max(B[q+2]-y,0,y-B[q+3]);if(a*a+b*b>lim){k+=15;continue}}const i=(k+N)%N;if(P2P&&i===N-1)continue;');
+  // altura dos prédios medida por satélite, menos nos que já foram feitos por foto (SPEC e SV)
+  s = troca(s, 'if(underBox(b[3],b[2]))return;const h=b[0],', 'if(underBox(b[3],b[2]))return;const hs=altN(0,bi),h=hs||b[0],');
+  s = troca(s, 'if(vb&&!ZM){H=vb[0];', 'if(vb&&!ZM){H=hs||vb[0];');
+  s = troca(s, 'if(D.elv&&D.elv.length===N){', 'if(Q3.on())D.elv=relevo3D(N,DS);else D.elv=relevosN(N,DS)||D.elv;if(D.elv&&D.elv.length===N){');
+  s = troca(s, 'for(let i=0;i<N;i++)HMP[i]=humpAt(i*DS)}', 'for(let i=0;i<N;i++)HMP[i]=humpAt(i*DS);pontes3D(N,DS)}');
+  s = troca(s, 'for(let i=0;i<N;i++)ELV[i]+=humpAt(i*DS);', 'for(let i=0;i<N;i++)ELV[i]+=HMP?HMP[i]:humpAt(i*DS);');
   s = troca(s, 'if(!CTB||SPEC[nm])return false;', 'if(!CTB||SPEC[nm]&&!(Q3.on()&&/^(CEAT|Colégio Evangélico|Lojas Benoit filial Lajeado III)/.test(nm)))return false;');
   s = troca(s, '.push({s:paintSpr(n,0),s2:b.anim', '.push({n,s:paintSpr(n,0),s2:b.anim');
   // o traçado do primeiro circuito já foi pedido pela página (index.html)
