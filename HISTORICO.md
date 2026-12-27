@@ -2,6 +2,7 @@
 
 | Versão | O que mudou |
 |---|---|
+| 0.4.0 (27 dez 2026) | Circuito do centro: fachadas com volume (janelas e portas fundas, sacadas, marquises, cornijas, ar-condicionado e letreiros salientes, com sombra), horizonte real (relevo, 6,8 mil prédios, mata, caixas d'água e o Edifício Lyall na direção certa, com altura aumentada para 480 m), Benjamin com três pistas em toda a extensão e três abrigos de ônibus no lado direito, Benoit da Júlio com 18,6 m. Em todas as pistas: sem carros estacionados na calçada. |
 | 0.3.0 (27 dez 2026) | Circuito do centro: 119 dos 127 pontos redesenhados (Benjamin, Alberto Torres, Bento, Saldanha e Júlio), com árvores, muros e os arcos da Júlio. Relevo medido (Copernicus DEM GLO-30, 149 alturas). Ficaram como estavam: Unimed e parada, Rádio A Hora, Lebes e Edifício Pirâmide, torre da Matriz, Pão Quente, Posto Faleiro, Mega Compra e vizinhos. |
 | 0.2.1 (26 dez 2026) | Benjamin entre a rua do hospital e a Alberto Torres refeita pelas fotos do Mapillary (santamariense, CC BY-SA 4.0): Agafarma, Central Office, Vida Doce, Tere Art, Munay, Odonto Center, Dalcelis, casa antiga, Ferreira's e IdealCred. |
 | 0.2.0 (26 dez 2026) | Jogo completo com as 7 pistas em 3D e as regras do Kart 0.30.0; pessoas novas; revisão pelas fotos do Google Street View; pódio em 3D. |
