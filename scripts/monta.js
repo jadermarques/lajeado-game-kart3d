@@ -47,11 +47,13 @@ function render2D(){`);
     if (bake) { const i = at(/^function fxPaint\(/); l[i] = l[i].replace('Math.min(H>18?6:H>11?8:12,340/L)', 'Math.min(H>18?12:H>11?16:22,900/L)'); const j = at(/const fl=Math\.floor\(h\/3\),fy=h-fl\*3;let c=f\.col;/); l[j] = '  {const q=facHD(f,u,h);if(q)return q}\n' + l[j]; }
     s = l.join('\n') + ''; s = troca(s, 'function toSpr(c){', dA + fs.readFileSync(path.join(__dirname, 'revisao.js'), 'utf8') + (bake ? dB : '') + 'function toSpr(c){'); }
   // quadra da Benjamin refeita pelas fotos (scripts/quadra.js): caixas, pinturas, letreiros e árvores
-  s = troca(s, 'function centroBoxes(){const B=[];', (fs.readFileSync(path.join(__dirname, 'relevo.js'), 'utf8') + fs.readFileSync(path.join(__dirname, 'centro.js'), 'utf8') + fs.readFileSync(path.join(__dirname, 'quadra.js'), 'utf8')).replace('__Q3PX', bake ? '44' : '9') + 'function centroBoxes(){const B=[];');
-  s = troca(s, 'return{B,A,C}}\nlet CTB', 'q3Predios(B);return{B,A,C}}\nlet CTB');
+  s = troca(s, 'function centroBoxes(){const B=[];', (fs.readFileSync(path.join(__dirname, 'relevo.js'), 'utf8') + fs.readFileSync(path.join(__dirname, 'benjamin.js'), 'utf8') + fs.readFileSync(path.join(__dirname, 'centro.js'), 'utf8') + fs.readFileSync(path.join(__dirname, 'quadra.js'), 'utf8')).replace('__Q3PX', bake ? '44' : '9') + 'function centroBoxes(){const B=[];');
+  s = troca(s, 'return{B,A,C}}\nlet CTB', 'q3Predios(B);benjaCaixas(B);return{B,A,C}}\nlet CTB');
+  s = troca(s, 'TRA[i]=t[6]}P2P=!!CIR.p2p;', 'TRA[i]=t[6]}P2P=!!CIR.p2p;benjaLarga();');
   s = troca(s, 'function buildScene(){', 'function buildScene(){q3Zonas();');
   s = troca(s, 'if(D.elv&&D.elv.length===N){', 'if(Q3.on())D.elv=relevo3D(N,DS);if(D.elv&&D.elv.length===N){');
   s = troca(s, 'if(!CTB||SPEC[nm])return false;', 'if(!CTB||SPEC[nm]&&!(Q3.on()&&/^(CEAT|Colégio Evangélico|Lojas Benoit filial Lajeado III)/.test(nm)))return false;');
+  s = troca(s, '.push({s:paintSpr(n,0),s2:b.anim', '.push({n,s:paintSpr(n,0),s2:b.anim');
   s = troca(s, 'if(CTB)addBoxes();', 'if(CTB)addBoxes();q3Verde();');
   s = troca(s, "if(b.art&&i===0)sig(b.art", "if(b.q3)f.q3=1;if(b.laje)f.shop=true;if(b.telha!=null)f.telha=b.telha;if(b.pl&&i===0)for(const o of b.pl)sig(...o);if(b.tras&&i===2)sig(b.tras,0,l,f.zb,f.zt);if(b.art&&i===0)sig(b.art");
   const v3 = /VERSAO3D *= *'([^']+)'/.exec(fs.readFileSync(path.join(K, 'mundo.js'), 'utf8'));

@@ -18,6 +18,7 @@ export class Malha {
     if (uv) this.u.push(...uv); else this.u.push(0, 0, 0, 0, 0, 0, 0, 0);
     const k = this.k; this.i.push(k, k + 1, k + 2, k, k + 2, k + 3); this.k += 4;
   }
+  tri(a, b, c, col, uv, n) { for (const q of [a, b, c]) { this.p.push(q[0], q[1], q[2]); this.n.push(...n); this.c.push(col.r, col.g, col.b); this.u.push(0, 0); } const k = this.k; this.i.push(k, k + 1, k + 2); this.k += 3; }
   // caixa com centro, meias medidas, giro em Y
   box(x, y, z, hx, hy, hz, rot, col) {
     const c = Math.cos(rot), s = Math.sin(rot), P = (a, b, d) => [x + a * hx * c + d * hz * s, y + b * hy, z - a * hx * s + d * hz * c];
