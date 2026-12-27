@@ -2,6 +2,7 @@
 
 | Versão | O que mudou |
 |---|---|
+| 0.7.1 (27 dez 2026) | Centro: Pão Quente na esquina certa da Bento com a Saldanha, em frente à Vovó Faz Bolo; no lote onde ela estava, a casa creme de janelas em arco com jardim e muro de pedra (fotos de 21/02/2024). |
 | 0.7.0 (27 dez 2026) | Prédios com aspecto atual nas 7 pistas: pele de vidro com reflexo do céu, porcelanato, sacadas de vidro, brises, painéis de madeira e lojas envidraçadas; cores sorteadas fortes trocadas por branco, areia, cinza e grafite; laterais dos prédios com ficha ganham janelas largas. Alturas, traçado e letreiros iguais. |
 | 0.6.0 (27 dez 2026) | Circuitos 2 a 7 no nível do centro: horizonte real (relevo, 6 a 10 mil prédios por pista, mata, caixas d'água e o Edifício Lyall na direção certa), ruas fora do trajeto, árvores no lugar do campo aberto, fachadas com volume e, nas paredes que eram uma cor só, portas, janelas, sacadas, portões e telhas (inventados). Subidas e descidas pelo relevo medido e altura dos prédios medida por satélite, menos nos que já foram feitos por foto. Pontes e viadutos ajustados à altura nova. A busca da posição na pista ficou cerca de 10 vezes mais rápida, com o mesmo resultado. |
 | 0.5.0 (27 dez 2026) | Ruas fora do trajeto no circuito do centro: asfalto ou paralelepípedo até onde a vista alcança, faixas de pedestres e linhas, calçadas com meio-fio, árvores, postes com fios, placas, muros, grades e jardins. As muretas cinza que tapavam a boca dessas ruas viraram cavaletes baixos. Lateral do CEAT em tijolo. |
