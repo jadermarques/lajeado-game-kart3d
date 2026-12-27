@@ -2598,7 +2598,7 @@ function render2D(){const tp=PERF?performance.now():0;LEDR=null;
   for(const k of KARTS){if(k.dq)continue;const dx=k.x-cam.x,dy=k.y-cam.y;let rel=adiff(k.a,Math.atan2(dy,dx));if(k===PL&&k.drift)rel+=k.drift*.35;
     let fi=((Math.round(rel/(2*Math.PI)*KF)%KF)+KF)%KF;add(k.x,k.y,k.hz,KSPR[k.ci][fi],3.2,k,elv(k.s));}
   list.sort((a,b)=>b.zz-a.zz);
-  for(const it of list){const sc=F/it.zz,s=it.s;const w=it.w*sc,h=w*s.h/s.w;const yb=Y0+(CAMH-it.z-it.r)*sc;
+  for(const it of list){const sc=F/it.zz,s=it.s;if(!s)continue;const w=it.w*sc,h=w*s.h/s.w;const yb=Y0+(CAMH-it.z-it.r)*sc;
     if(it.e){drawShadow(it.X,Y0+(CAMH-it.r)*sc,w*.42,it.zz);if(it.e.drift&&it.e.dc>.9)sparks(it.X,Y0+(CAMH-it.r)*sc,w,it.e)}
     blit(s,it.X-w/2,yb-h*(s===undefined?1:(it.e?.72:1)),w,h,it.zz);if(it.led)LEDR={x0:it.X-w/2,y0:yb-h,w,h,zz:it.zz,yb,s}}
   if(CIR.night)nightPost(ca,sa);else if(DUSK>=0)duskPost();
@@ -3189,7 +3189,7 @@ function hud(){
 // versão: MAIOR.MENOR.CORREÇÃO (circuito/grande novidade . recurso novo . ajuste)
 // torcida: número de tipos de pessoas
 const NF=32;
-const V3D='0.7.1',VERSION='0.30.0';
+const V3D='0.8.0',VERSION='0.30.0';
 function campMenu(){const o=chLoad();CH=null;if(o){state='cmenu';menuI=0;return}ccNext='camp';state='ccsel'}
 let CHSEL=false;
 function cmenuStep(){chBg();const o=chLoad();txt('CAMPEONATO',256,40,20,'#ffd23f','center');cup(232,80,4,true);

@@ -34,6 +34,7 @@ function render2D(){`);
   // clipe do campeão: copia o quadro do canvas 3D
   s = troca(s, 'g.drawImage(buf,0,0,c.width,c.height);', 'g.drawImage(window.R3D&&R3D.on?R3D.tela:buf,0,0,c.width,c.height);if(window.R3D&&R3D.on&&state===\'result\')render();');
   // qualidade: no 3D ela muda sombra, alcance e nitidez, não o tamanho interno; placar sempre nítido
+  s = troca(s, 'for(const it of list){const sc=F/it.zz,s=it.s;', 'for(const it of list){const sc=F/it.zz,s=it.s;if(!s)continue;'); // figuras que só existem em 3D
   s = troca(s, 'function setQ(q){', 'function setQ(q){if(window.R3D&&R3D.on){R3D.qualidade(q);CS=q===2?1.5:2;setW(WL,true);return}');
   s = troca(s, 'if(slowT>1.5&&CFG.q<0&&RS>.5){', 'if(window.R3D&&R3D.on)slowT=0;if(slowT>1.5&&CFG.q<0&&RS>.5){');
   s = troca(s, "'lbk-cfg'", "'lbk3-cfg'", 2);

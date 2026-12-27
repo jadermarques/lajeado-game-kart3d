@@ -6,7 +6,7 @@ const LYALL = 480; // altura no jogo; o prédio de verdade tem perto de 150 m, m
 export async function carregaHorizonte(base, ci = 0) {
   const nn = ci ? ci + 1 : ''; let d; try { d = await dados(base + `horizonte/relevo${nn}.json`); } catch (e) { return null; }
   const ox = d.ox || 0, oy = d.oy || 0, pega = (z, r, p, k) => { const n = 2 * r / p + 1; return (x, y) => { const a = clamp((x - ox + r) / p, 0, n - 1.001), b = clamp((y - oy + r) / p, 0, n - 1.001), i = a | 0, j = b | 0, s = a - i, t = b - j, q = j * n + i; return ((z[q] * (1 - s) + z[q + 1] * s) * (1 - t) + (z[q + n] * (1 - s) + z[q + n + 1] * s) * t) * k; }; };
-  d.lh = [0, 0, 300, 300, 0, 400, 400, 0][ci + 1]; return { d, resto: nn ? () => dados(base + `horizonte/cidade${nn}.json`).catch(() => null) : dados(base + 'horizonte/centro.json').catch(() => null), alt: pega(d.z1, d.r1, d.p1, .5), longe: pega(d.z2, d.r2, d.p2, 1) };
+  d.lh = LYALL; return { d, resto: nn ? () => dados(base + `horizonte/cidade${nn}.json`).catch(() => null) : dados(base + 'horizonte/centro.json').catch(() => null), alt: pega(d.z1, d.r1, d.p1, .5), longe: pega(d.z2, d.r2, d.p2, 1) };
 }
 // neblina própria: some bem mais devagar que a da rua, para os morros aparecerem no fundo
 const neblina = m => { m.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <fog_fragment>', 'float nf=1.-exp(-vFogDepth/(fogFar*4.6));gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor,min(nf,.86));'); }; m.customProgramCacheKey = () => 'horizonte' + (m.map ? 1 : 0); return m; };
@@ -34,7 +34,7 @@ export async function montaHorizonte(H, amb, ret) {
     const k = Math.min(w, l) * .24, lg = w > l, M = lg ? [[(q[0][0] + q[3][0]) / 2, (q[0][1] + q[3][1]) / 2], [(q[1][0] + q[2][0]) / 2, (q[1][1] + q[2][1]) / 2]] : [[(q[0][0] + q[1][0]) / 2, (q[0][1] + q[1][1]) / 2], [(q[2][0] + q[3][0]) / 2, (q[2][1] + q[3][1]) / 2]], c0 = [M[0][0], z + h + k, M[0][1]], c1 = [M[1][0], z + h + k, M[1][1]];
     const nn = (i) => { const vx = (T4[i][0] + T4[(i + 1) % 4][0]) / 2 - x, vy = (T4[i][2] + T4[(i + 1) % 4][2]) / 2 - y, m = Math.hypot(vx, vy) || 1; return [vx / m * .45, .89, vy / m * .45]; };
     if (lg) { L.quad(T4[0], T4[1], c1, c0, ct, 0, nn(0)); L.quad(T4[2], T4[3], c0, c1, ct, 0, nn(2)); } else { L.quad(T4[1], T4[2], c1, c0, ct, 0, nn(1)); L.quad(T4[3], T4[0], c0, c1, ct, 0, nn(3)); } };
-  for (let i = 0; i < d.b.length; i += 8) { const [x, y, a, w, l, h, z, c] = d.b.slice(i, i + 8), [P, L] = setor(x, y), casa = h < 9; if (casa && amb.leve && i % 24) continue; const zz = dentro(x, y, 0) && H.perto ? H.perto(x, y) : z; caixa(P, L, x, y, a, w, l, h, zz, PAR[c % 9], casa ? TEL[(c + i / 8) % 5] : LAJ[c % 3], casa);
+  for (let i = 0; i < d.b.length; i += 8) { const [x, y, a, w, l, h, z, c] = d.b.slice(i, i + 8), [P, L] = setor(x, y), casa = h < 9; if (h > 90 && Math.hypot(x + 105, y + 1623) < 75) continue; if (casa && amb.leve && i % 24) continue; const zz = dentro(x, y, 0) && H.perto ? H.perto(x, y) : z; caixa(P, L, x, y, a, w, l, h, zz, PAR[c % 9], casa ? TEL[(c + i / 8) % 5] : LAJ[c % 3], casa);
     if (h > 24) caixa(P, L, x, y, a, w * .4, l * .4, 4, zz + h, PAR[(c + 3) % 9], LAJ[0]); }
   // mata: copas baixas e leves
   const VE = ['#4e7a3a', '#5b8a42', '#446d35', '#6a9448', '#52803e', '#3f6632', '#749a4e', '#5f7f3c'].map(c => C(c));
@@ -46,12 +46,17 @@ export async function montaHorizonte(H, amb, ret) {
   for (const [x, y, z] of d.cx) { tubo(x, y, z - 4, z + 15, 2.1, 2.1, C('#e9ebea')); tubo(x, y, z + 15, z + 18, 2.1, 5.6, C('#dfe3e3')); tubo(x, y, z + 18, z + 24, 5.6, 5.6, C('#f4f5f3')); tubo(x, y, z + 24, z + 26, 5.6, .1, C('#e6e8e6')); }
   for (const [x, y, z] of d.to) for (let k = 0; k < 9; k++) O.box(x, z + k * 6 + 3, y, .9 - k * .07, 3, .9 - k * .07, 0, C(k & 1 ? '#f2f2f0' : '#d23a2a'));
   g.add(new T.Mesh(uso(O.geo()), mT));
-  if (AL) g.add(lyall(d.ly, lam, uso, amb, AL)); return { g, dispose() { for (const o of solta) o.dispose(); } };
+  // Lyall: sempre no mesmo ponto do mapa; o tamanho é acertado a cada quadro (tamanhoLyall em marcos.js)
+  const ly = new T.Group(), [lx, , lz] = [-210, 0, d.ly[2]]; ly.add(lyall([0, 0, 0], lam, uso, amb, LYALL)); ly.position.set(lx, H.perto ? Math.min(H.perto(lx, -1700), alt(lx, -1700)) - .5 : lz, -1700); g.add(ly); return { g, ly, dispose() { for (const o of solta) o.dispose(); } };
 }
 // Edifício Lyall: torre clara de vidro azulado, com base, faixas verticais e coroamento recuado
 function lyall([x, y, z], lam, uso, amb, H) {
   const g = new T.Group(), t = uso(new T.CanvasTexture(tela(256, 1024, q => { const d = q.createLinearGradient(0, 0, 0, 1024); d.addColorStop(0, '#a9c6dc'); d.addColorStop(1, '#6f93ad'); q.fillStyle = d; q.fillRect(0, 0, 256, 1024); for (let j = 0; j < 38; j++) { const v = j * 1024 / 38; q.fillStyle = '#eef2f4'; q.fillRect(0, v, 256, 8); q.fillStyle = 'rgba(20,40,58,.35)'; q.fillRect(0, v + 8, 256, 4); for (let i = 0; i < 8; i++) if ((i * 5 + j * 3) % 7 < 2) { q.fillStyle = 'rgba(255,255,255,.22)'; q.fillRect(i * 32 + 2, v + 10, 28, 15); } } for (let i = 0; i < 9; i++) { q.fillStyle = i % 4 ? '#c9d5dc' : '#f7f9fa'; q.fillRect(i * 32 - (i % 4 ? 2 : 9), 0, i % 4 ? 4 : 18, 1024); } }))); t.colorSpace = T.SRGBColorSpace; t.anisotropy = amb.aniso;
-  const m = lam({ map: t }), c = lam({ color: '#eef1f2' }), e = lam({ color: '#c8d2d8' }), bx = (w, h, l, y0, mt, dx = 0) => { const o = new T.Mesh(uso(new T.BoxGeometry(w, h, l)), mt); o.position.set(dx, z + y0 + h / 2, 0); g.add(o); };
-  g.scale.set(1.8, 1, 1.8); g.position.set(x, 0, y); bx(66, 20, 50, -6, e); bx(38, H - 22, 34, 0, m); bx(41, 3, 37, H * .33, c); bx(41, 3, 37, H * .66, c); for (const s of [-1, 1]) bx(5, H - 12, 36, 0, c, s * 19); bx(41, 3, 37, H - 22, c); bx(26, 16, 24, H - 19, m); bx(28, 2, 26, H - 3, c); bx(1.2, 26, 1.2, H - 1, e);
+  // de noite: salas acesas e as faixas claras iluminadas
+  const em = amb.noite && uso(new T.CanvasTexture(tela(256, 1024, q => { q.fillStyle = '#0a1622'; q.fillRect(0, 0, 256, 1024); for (let j = 0; j < 38; j++) for (let i = 0; i < 8; i++) if ((i * 7 + j * 11 + (i * j) % 5) % 9 < 4) { q.fillStyle = (i + j) % 5 ? '#ffe2a0' : '#bfe4ff'; q.fillRect(i * 32 + 4, j * 1024 / 38 + 11, 24, 13); } }))); if (em) em.colorSpace = T.SRGBColorSpace;
+  const m = lam(em ? { map: t, emissive: '#ffffff', emissiveMap: em, emissiveIntensity: .95 } : { map: t }), c = lam(em ? { color: '#eef1f2', emissive: '#2f9fd6', emissiveIntensity: .5 } : { color: '#eef1f2' }), e = lam({ color: '#c8d2d8' }), bx = (w, h, l, y0, mt, dx = 0) => { const o = new T.Mesh(uso(new T.BoxGeometry(w, h, l)), mt); o.position.set(dx, z + y0 + h / 2, 0); g.add(o); return o; };
+  g.scale.set(1.8, 1, 1.8); g.position.set(x, 0, y); bx(66, 20, 50, -6, e); bx(38, H - 22, 34, 0, m); bx(41, 3, 37, H * .33, c); bx(41, 3, 37, H * .66, c); for (const s of [-1, 1]) for (const r of [-1, 1]) { const o = bx(6, H - 12, 5, 0, c, s * 18); o.position.z = r * 16; } bx(39.6, H - 14, 4, 0, c); { const o = bx(4, H - 14, 35.6, 0, c); } bx(41, 3, 37, H - 22, c); bx(26, 16, 24, H - 19, m); bx(28, 2, 26, H - 3, c); 
+  // antena de três cores: verde, vermelho e amarelo, cada faixa com um anel
+  [['#12a84a', 7], ['#e01b24', 5.4], ['#ffd400', 3.8]].forEach(([k, w], i) => { const q = uso(neblina(new T.MeshBasicMaterial({ color: k }))), s = 1 / 1.8; for (const [a, h, y] of [[w, 27, H - 1 + i * 27], [w * 1.9, 2.4, H + 24 + i * 27]]) { const o = new T.Mesh(uso(new T.BoxGeometry(a * s, h, a * s)), q); o.position.set(0, z + y + h / 2, 0); g.add(o); } });
   return g;
 }
