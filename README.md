@@ -33,6 +33,8 @@ O jogo precisa de um servidor web. Nesta pasta: `python3 -m http.server 8000` e 
 | `data*.json` | Traçado, prédios, relevo e locais de cada circuito. |
 | `base/` | Cópia do Kart 0.30.0 (`game.js`, `index.html`), de onde saem as regras. |
 | `scripts/detalhe.js`, `scripts/revisao.js` | Vitrines e letreiros; correções pelas fotos de rua do Google. |
+| `scripts/centro.js` | Os outros prédios, muros e árvores do circuito 1. Fachadas pelas fotos do Mapillary (santamariense, 21/02/2024; sulriograndense, 25/04 e 04/06/2023; CC BY-SA 4.0); Saldanha e parte da Alberto Torres pela descrição, sem foto aberta. As fotos não entram no jogo. Mudou aqui: rodar `monta.js` e `gera.js 1`. |
+| `scripts/relevo.js` | Altura da rua do circuito 1 a cada 10 m, do Copernicus DEM GLO-30 (margem de uns 2 m). Mudou aqui: rodar `monta.js`. |
 | `scripts/quadra.js` | Benjamin entre a rua do hospital e a Alberto Torres (circuito 1), refeita pelas fotos 360 do Mapillary (santamariense, 21/02/2024, CC BY-SA 4.0). As fotos não entram no jogo. Mudou aqui: rodar `monta.js` e `gera.js 1`. |
 | `three.module.min.js` | Three.js 0.188.0 só com as peças usadas (`scripts/three.js` refaz). |
 | `imagens/` | Capturas de cada versão. |
