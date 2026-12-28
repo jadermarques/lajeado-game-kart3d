@@ -2927,7 +2927,9 @@ function visor(HL){const dt=Math.min(.1,Math.max(0,time-VST));VST=time;if(PL.dq)
     cz=i=>SDF>.45&&SDZ===i&&(time*12|0)&1?'#fff':corDano(Math.max(1-h,Math.min(.8,PL.pz[i])));
   // rodas (balançam quando a suspensão está ruim), eixos, laterais, corpo, frente, traseira, banco
   R(9,12,18,2,'#8a90a0');R(8,38,20,2,'#8a90a0');for(const [x,y,w,q,g] of [[5,8,5,9,1],[26,8,5,9,-1],[3,33,6,11,-1],[27,33,6,11,1]])R(x+tr*g,y,w,q,rd,1.5);
-  R(6,19,5,12,cz(3),2,1);R(25,19,5,12,cz(1),2,1);R(12,8,12,34,corDano(1-h),3,1);R(7,3,22,5,cz(0),2.5,1);R(8,44,20,4,cz(2),2,1);R(14,22,8,11,'rgba(8,10,30,.75)',3);
+  R(6,19,5,12,cz(3),2,1);R(25,19,5,12,cz(1),2,1);R(12,8,12,34,corDano(1-h),3,1);
+  // de 65% para baixo o bico e a traseira entortam, a traseira mais
+  const td=clamp(1-h/.65,0,1),tor=(x,y,a,f)=>{ctx.save();ctx.translate(x,y);ctx.rotate(a);ctx.translate(-x,-y);f();ctx.restore()};tor(18,5,-td*.16,()=>R(7,3,22,5,cz(0),2.5,1));tor(18,45,td*.34,()=>{R(8,44-td*3,20-td*9,4,cz(2),2,1);if(td>.3)R(18+td*3,44-td*5,10-td*3,4,cz(2),1.5,1)});R(14,22,8,11,'rgba(8,10,30,.75)',3);
   // luz de alerta no canto do desenho
   if(VSM>.02){const lz=h<=0?.8+.2*Math.sin(time*4):(time*2.6%1)<.5?1:.12;ctx.save();ctx.globalAlpha*=VSM;const gr=ctx.createRadialGradient(32,3,1,32,3,13);gr.addColorStop(0,'rgba(255,60,40,'+.85*lz+')');gr.addColorStop(1,'rgba(255,60,40,0)');ctx.fillStyle=gr;ctx.fillRect(19,-10,26,26);ctx.beginPath();ctx.arc(32,3,4.6,0,7);ctx.fillStyle=lz>.5?'#ff3a28':'#5c1712';ctx.fill();ctx.strokeStyle='rgba(255,255,255,.9)';ctx.lineWidth=1.1;ctx.stroke();ctx.restore()}
   ctx.globalAlpha=VSA;if(VSA<.02){ctx.restore();return}
@@ -2983,7 +2985,7 @@ function physics(k,inp,dt){
   if(k.v<0)turn=-turn;
   // aderência: força lateral (v x giro) acima do limite = o kart escorrega para fora (gira menos) e perde velocidade.
   // quem abre a curva, tangencia e freia antes passa mais rápido; derrapando dá para fechar mais, mas também arrasta
-  const RT=clamp(1-(k.sd??1)/.1,0,1)*(k.ai?.5:1);if(RT>0&&av>9&&k.hz===0){k.tz=(k.tz??1)-dt;if(k.tz<=0){k.tz=2+Math.random()*2.2;k.tf=.6;k.ty=Math.abs(k.steer)>.2?Math.sign(k.steer):Math.random()<.5?-1:1;dust(k,.6)}if(k.tf>0){k.tf-=dt;k.a+=k.ty*RT*.95*Math.min(1,av/22)*Math.sin(Math.PI*clamp(k.tf/.6,0,1))*dt}k.a+=k.steer*RT*.3*dt}
+  const RT=clamp(1-(k.sd??1)/.25,0,1)*(k.ai?.5:1);if(RT>0&&av>9&&k.hz===0){k.tz=(k.tz??1)-dt;if(k.tz<=0){k.tz=2+Math.random()*2.2;k.tf=.6;k.ty=Math.abs(k.steer)>.2?Math.sign(k.steer):Math.random()<.5?-1:1;dust(k,.6)}if(k.tf>0){k.tf-=dt;k.a+=k.ty*RT*.95*Math.min(1,av/22)*Math.sin(Math.PI*clamp(k.tf/.6,0,1))*dt}k.a+=k.steer*RT*.3*dt}
   const wt=RAIN?wetAt(k.s):0,gv=k.hz===0&&onGrv(k.s);if(gv&&k.v>9){k.po=(k.po||0)-dt;if(k.po<=0){k.po=.11;dust(k,Math.abs(adiff(k.a,k.m)))}}{const G=GRIP*(1-.45*wt)*(gv?.9:1)*(k.aq>0?.5:1)*(off?.8:1)*(1-.14*TP)*(1-.28*DN),al=Math.abs(turn*k.v);k.slide=0;
     if(al>G&&k.v>6){const ex=al/G;if(!k.drift){turn*=(1+.3*(ex-1))/ex;k.v-=(al-G)*.32*dt;k.slide=ex-1}else if(ex>1.35)k.v-=(al-1.35*G)*.12*dt}}
   k.a+=turn*dt;if(!k.drift)k.v-=Math.abs(turn)*k.v*.05*dt;
@@ -3288,7 +3290,7 @@ function hud(){
 // versão: MAIOR.MENOR.CORREÇÃO (circuito/grande novidade . recurso novo . ajuste)
 // torcida: número de tipos de pessoas
 const NF=32;
-const V3D='0.10.0',VERSION='0.30.0';
+const V3D='0.11.0',VERSION='0.30.0';
 function campMenu(){const o=chLoad();CH=null;if(o){state='cmenu';menuI=0;return}ccNext='camp';state='ccsel'}
 let CHSEL=false;
 function cmenuStep(){chBg();const o=chLoad();txt('CAMPEONATO',256,40,20,'#ffd23f','center');cup(232,80,4,true);
