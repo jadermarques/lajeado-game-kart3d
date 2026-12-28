@@ -1,0 +1,25 @@
+# Reserva de nomes de usuário: cada pedido é uma issue "usuario: nome", aberta pelo botão do jogo.
+# Confere o nome e grava no galho "usuarios" (usuarios.json). Dois pedidos ao mesmo tempo: o GitHub
+# recusa a segunda gravação e o script confere de novo com a lista atualizada.
+name: Reservar nome de usuário
+on:
+  issues:
+    types: [opened]
+permissions:
+  contents: write
+  issues: write
+jobs:
+  reservar:
+    if: startsWith(github.event.issue.title, 'usuario:')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Confere e grava
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TITULO: ${{ github.event.issue.title }}
+          CORPO: ${{ github.event.issue.body }}
+          AUTOR: ${{ github.event.issue.user.login }}
+          DONO: ${{ github.repository_owner }}
+          NUMERO: ${{ github.event.issue.number }}
+        run: node scripts/usuarios.js

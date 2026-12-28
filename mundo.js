@@ -2,7 +2,7 @@
 // Coordenadas do jogo: x = leste, y = sul (metros). No Three.js: X = x, Z = y, Y = altura.
 import * as T from './three.module.min.js';
 import { Malha, C, clamp, adiff, sorteio, tela, textura } from './malha.js';
-import { criaKart, criaPiloto, reflexo, forcaReflexo } from './karts.js';
+import { criaKart, criaPiloto, reflexo, forcaReflexo, AVATAR } from './karts.js';
 import { criaCeu, LUZ, mistura } from './ceu.js';
 import { Gente, aparencia, POSE } from './pessoas.js';
 import { especies, matPlanta } from './natureza.js';
@@ -11,7 +11,7 @@ import { montaPista, hx } from './pista.js';
 import { carregaHorizonte, montaHorizonte } from './horizonte.js';
 import { carregaJulio, planeja, constroi, trafego, tabelaLyall, tamanhoLyall } from './marcos.js';
 
-const VERSAO3D = '0.9.0';
+const VERSAO3D = '0.10.0';
 const cv = document.getElementById('scr'), gl3 = document.createElement('canvas'); gl3.id = 'gl';
 const lam = o => new T.MeshLambertMaterial(o), M4 = new T.Matrix4(), QT = new T.Quaternion(), V1 = new T.Vector3(), V2 = new T.Vector3(), UP = new T.Vector3(0, 1, 0), COR = new T.Color();
 let R = null, cena, camera, ceu, sol, hemi, G = null, P = null, tempo = { value: 0 }, Q = 0, esc = 1, gente, fr = null, esp = null, matPl, karts = [];
@@ -65,7 +65,7 @@ const podioMalhas = new Map(), podioUsados = new Set();
 function podio3D(x, e) { const D = G.PODS; if (!D) return false; const s = x[3]; let k = null, giro = 0, cria; const th = Math.atan2(G.TNY[G.idxOf(G.S0 - 5)], G.TNX[G.idxOf(G.S0 - 5)]);
   if (s === D.pod) { k = 'degraus'; giro = th; cria = () => { const m = new Malha(); [0, 1, 2].forEach(i => { const h = G.PODH[i], z = G.PODX[i]; m.box(.35, h / 2, z, .62, h / 2, .96, 0, C('#f2f0e8')); m.box(.35, h - .03, z, .64, .035, .98, 0, C(G.PODC[i])); m.box(.35, .05, z, .64, .05, .98, 0, C('#1d1b4a')); }); const g = new T.Group(), o = new T.Mesh(m.geo(), lam({ vertexColors: true })); o.castShadow = o.receiveShadow = true; g.add(o); [0, 1, 2].forEach(i => { const p = new T.Mesh(new T.PlaneGeometry(.62, .62), lam({ transparent: true, map: textura(tela(128, 128, q => { q.fillStyle = '#1d1b4a'; q.font = 'bold 120px sans-serif'; q.textAlign = 'center'; q.textBaseline = 'middle'; q.fillText(String(i + 1), 64, 70); })) })); p.rotation.y = -Math.PI / 2; p.scale.setScalar(Math.min(1, G.PODH[i] * 1.1)); p.position.set(-.275, G.PODH[i] * .5, G.PODX[i]); g.add(p); }); return g; }; }
   const t = D.tr.indexOf(s); if (t >= 0) { k = 'trofeu' + t; giro = th; cria = () => { const g = new T.Group(), m = new T.MeshPhongMaterial({ color: G.PODC[t], specular: '#fff6d0', shininess: 90 }), o = new T.Mesh(new T.LatheGeometry([[0, .1], [.09, .1], [.05, .16], [.03, .24], [.05, .3], [.15, .38], [.19, .5], [.2, .62], [.17, .62], [.15, .5], [0, .42]].map(p => new T.Vector2(...p)), 20), m), b = new T.Mesh(new T.CylinderGeometry(.11, .13, .1, 16).translate(0, .05, 0), lam({ color: '#3a2412' })); g.add(o, b); for (const d of [-1, 1]) { const a = new T.Mesh(new T.TorusGeometry(.085, .016, 6, 14), m); a.rotation.y = Math.PI / 2; a.position.set(0, .5, d * .22); g.add(a); } o.castShadow = true; return g; }; }
-  if (!k) for (const c in D.dr) for (const p in D.dr[c]) if (D.dr[c][p] === s) { const po = { l0: 'w0', r0: 'w0', l1: 'w1', r1: 'w1' }[p] || p; k = c + po; giro = th + (p[0] === 'l' ? Math.PI / 2 : p[0] === 'r' ? -Math.PI / 2 : Math.PI); cria = () => { return criaPiloto(+c, po); }; }
+  if (!k) for (const c in D.dr) for (const p in D.dr[c]) if (D.dr[c][p] === s) { const po = { l0: 'w0', r0: 'w0', l1: 'w1', r1: 'w1' }[p] || p; k = c + po + (AVA[c] || ''); giro = th + (p[0] === 'l' ? Math.PI / 2 : p[0] === 'r' ? -Math.PI / 2 : Math.PI); cria = () => { return criaPiloto(+c, po, AVA[c] && JSON.parse(AVA[c])[0]); }; }
   if (!k) return false; let m = podioMalhas.get(k); if (!m) { m = cria(); cena.add(m); podioMalhas.set(k, m); } podioUsados.add(k); m.position.set(x[0], e + x[2], x[1]); m.rotation.y = -giro; return true; }
 
 // ---------- itens, faíscas, luzes ----------
@@ -223,12 +223,21 @@ function transito(cam, dx, dy, t) {
   for (const k in trans) if (trans[k].it.length || trans[k].o.count) trans[k].atualiza(cam.x, cam.y, dx, dy);
 }
 const COD = ['#6ad0ff', '#ffb03a', '#ff5ac8'];
-const feitos = [], RET = []; const kartDe = i => feitos[i] || (feitos[i] = criaKart(i));
+const feitos = [], RET = [], AVA = [], comAv = new Map(), RAV = new Map(); // AVA[i]: quem dirige o kart i no lugar do piloto (texto de [avatar, nome])
+const kartDe = i => AVA[i] ? kartAv(i, AVA[i]) : feitos[i] || (feitos[i] = criaKart(i));
+const solta = k => { k.g.removeFromParent(); k.g.traverse(m => { if (m.isMesh) { m.geometry.dispose(); if (m.material.map) { m.material.map.dispose(); m.material.dispose(); } } }); };
+function kartAv(i, ch) { const q = i + ch; let k = comAv.get(q); if (!k) { k = criaKart(i, ...JSON.parse(ch)); k.g.visible = false; k.g.rotation.order = 'YZX'; } comAv.delete(q); comAv.set(q, k); for (const [c, v] of comAv) { if (comAv.size <= 10) break; if (!karts.includes(v)) { solta(v); comAv.delete(c); } } return k; }
+// põe (ou tira, com av vazio) o avatar de um jogador no kart i
+function avatar(i, av, nome) { const ch = av ? JSON.stringify([av, nome]) : ''; if ((AVA[i] || '') === ch) return; AVA[i] = ch; delete RET[i]; if (!karts.length) return; const v = karts[i], k = kartDe(i); if (v === k) return; v.g.visible = false; v.g.removeFromParent(); k.g.visible = false; k.g.rotation.order = 'YZX'; cena.add(k.g); karts[i] = k; }
+// só o rosto, para a galeria de avatares
+function rostoAv(av) { const q = 'r' + JSON.stringify(av); let r = RAV.get(q); if (!r) { const k = { g: criaPiloto(3, 'dn', av) }; r = foto(k, av.t < 2 ? 1.3 : 1.58); solta(k); RAV.set(q, r); } return r; }
+function retratoAv(i, av, nome) { const q = JSON.stringify([i, av, nome]); let r = RAV.get(q); if (!r) { const k = criaKart(i, av, nome); r = foto(k); solta(k); RAV.set(q, r); if (RAV.size > 40) for (const c of RAV.keys()) if (c[0] !== 'r') { RAV.delete(c); break; } } return r; }
 // retrato do piloto para o menu: uma foto do modelo 3D, tirada uma vez
-function retrato(i) { if (RET[i]) return RET[i]; const W = 312, H = 261, k = kartDe(i), pai = k.g.parent, vis = k.g.visible, s = new T.Scene(), l = new T.DirectionalLight('#fff4e2', 2.6), c = new T.PerspectiveCamera(22, W / H, .1, 20), a = new T.WebGLRenderTarget(W, H, { samples: 4 }), p = k.g.position.clone(), q = k.g.rotation.clone(), cc = R.getClearColor(new T.Color()).clone(), ca = R.getClearAlpha(), px = new Uint8Array(W * H * 4), sm = R.shadowMap.enabled;
-  l.position.set(2.5, 4.5, 3); c.position.set(3.75, 1.75, 3.2); c.lookAt(-.02, .64, 0); s.add(l, new T.HemisphereLight('#ffffff', '#6a6a78', 1.5), k.g); k.g.visible = true; k.g.position.set(0, 0, 0); k.g.rotation.set(0, 0, 0); forcaReflexo(.8); R.shadowMap.enabled = false; R.setClearColor('#000000', 0); R.setRenderTarget(a); R.clear(); R.render(s, c); R.readRenderTargetPixels(a, 0, 0, W, H, px); R.setRenderTarget(null); R.setClearColor(cc, ca); R.shadowMap.enabled = sm; a.dispose();
+const retrato = i => RET[i] || (RET[i] = foto(kartDe(i)));
+function foto(k, rosto) { const W = rosto ? 200 : 312, H = rosto ? 200 : 261, pai = k.g.parent, vis = k.g.visible, s = new T.Scene(), l = new T.DirectionalLight('#fff4e2', 2.6), c = new T.PerspectiveCamera(22, W / H, .1, 20), a = new T.WebGLRenderTarget(W, H, { samples: 4 }), p = k.g.position.clone(), q = k.g.rotation.clone(), cc = R.getClearColor(new T.Color()).clone(), ca = R.getClearAlpha(), px = new Uint8Array(W * H * 4), sm = R.shadowMap.enabled;
+  l.position.set(2.5, 4.5, 3); c.position.set(3.75, 1.75, 3.2); c.lookAt(-.02, .64, 0); if (rosto) { const z = rosto < 1.4 ? 1.36 : 1; c.position.set(1.42 * z, rosto + .1, .62 * z); c.lookAt(0, rosto, 0); } s.add(l, new T.HemisphereLight('#ffffff', '#6a6a78', 1.5), k.g); k.g.visible = true; k.g.position.set(0, 0, 0); k.g.rotation.set(0, 0, 0); forcaReflexo(.8); R.shadowMap.enabled = false; R.setClearColor('#000000', 0); R.setRenderTarget(a); R.clear(); R.render(s, c); R.readRenderTargetPixels(a, 0, 0, W, H, px); R.setRenderTarget(null); R.setClearColor(cc, ca); R.shadowMap.enabled = sm; a.dispose();
   k.g.position.copy(p); k.g.rotation.copy(q); k.g.visible = vis; if (pai) pai.add(k.g); else s.remove(k.g); const G8 = v => v <= .0031308 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - .055;
-  return RET[i] = tela(W, H, g => { const d = g.createImageData(W, H); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const o = ((H - 1 - y) * W + x) * 4, z = (y * W + x) * 4, al = px[o + 3] / 255; for (let j = 0; j < 3; j++) d.data[z + j] = al ? 255 * G8(Math.min(1, px[o + j] / 255 / al)) : 0; d.data[z + 3] = px[o + 3]; } g.putImageData(d, 0, 0); }); }
+  return tela(W, H, g => { const d = g.createImageData(W, H); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const o = ((H - 1 - y) * W + x) * 4, z = (y * W + x) * 4, al = px[o + 3] / 255; for (let j = 0; j < 3; j++) d.data[z + j] = al ? 255 * G8(Math.min(1, px[o + j] / 255 / al)) : 0; d.data[z + 3] = px[o + 3]; } g.putImageData(d, 0, 0); }); }
 function desenhaKarts(t, dt) {
   const vis = new Set(); for (const k of G.KARTS) { if (k.dq) continue; const o = karts[k.ci]; if (!o) continue; vis.add(k.ci); const s = k.s, e = G.elv(s) + (k.hz || 0), i = k.idx ?? G.idxOf(s), sl = Math.atan(G.SLP[i] * Math.cos(adiff(k.a, Math.atan2(G.TNY[i], G.TNX[i])))), dr = k === G.PL && k.drift ? k.drift * .35 : k.drift ? k.drift * .3 : 0; o.g.visible = true; o.g.position.set(k.x, e, k.y); { const sb = k === G.PL || Math.hypot(k.x - G.PL.x, k.y - G.PL.y) < 45; if (o.sb !== sb) { o.sb = sb; o.g.traverse(m => { if (m.isMesh) m.castShadow = sb; }); } } o.g.rotation.set(0, -(k.a + dr), sl);
     const st = k.steer || 0; o.corpo.rotation.x = clamp(st * (k.v || 0) * .0022 + (k.drift || 0) * .07, -.14, .14); o.corpo.position.y = Math.sin(t * 38 + k.ci) * .006 * Math.min(1, (k.v || 0) / 8); o.roda = (o.roda || 0) + (k.v || 0) * dt; for (const w of o.rodas) { w.roda.rotation.z = -o.roda / w.r; w.pivo.rotation.y = w.frente ? -st * .38 : 0; } const fg = Math.max(k.boost > 0 ? 1 : 0, (k.tp || 0) * 1.5); o.fogo.visible = fg > .05; if (fg > .05) o.fogo.scale.set((.8 + Math.random() * .7) * fg, .8 + Math.random() * .4, .8 + Math.random() * .4); }
@@ -247,6 +256,6 @@ function itens(t, dx, dy, giro, noi) {
 }
 function qualidade(q) { if (!R) return; const antes = amb.leve; Q = q; esc = 1; tam = ''; amb.leve = q === 2; amb.alcTex = q === 2 ? 240 : q === 1 ? 480 : 380; const s = q === 1 ? 2048 : 1536; if (sol.shadow.mapSize.x !== s) { sol.shadow.mapSize.set(s, s); sol.shadow.map?.dispose(); sol.shadow.map = null; } }
 
-const R3D = window.R3D = { on: false, versao: VERSAO3D, retrato, tela: gl3, treme: 0, monta, quadro, qualidade, get info() { return R.info; }, get dbg() { return { R, cena, camera, P, mv, amb, gente, sol }; } };
+const R3D = window.R3D = { on: false, versao: VERSAO3D, retrato, retratoAv, rostoAv, avatar, AVATAR, tela: gl3, treme: 0, monta, quadro, qualidade, get info() { return R.info; }, get dbg() { return { R, cena, camera, P, mv, amb, gente, sol }; } };
 try { inicia(); R3D.on = true; document.documentElement.classList.add('tem3d'); } catch (e) { console.log('sem WebGL, jogo em 2D', e); gl3.remove(); }
 window.LBK_VAI && window.LBK_VAI();
