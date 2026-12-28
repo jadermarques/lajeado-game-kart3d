@@ -118,7 +118,7 @@ export async function montaPista(G, amb, base) {
     if (amb.fora.sai.has(f)) return;
     if (f.k === 1 && f.zb === 4.6 && f.zt === 6.6 && f.el === 0) { const p = proj((f.x1 + f.x2) / 2, (f.y1 + f.y2) / 2, -1); if (cruza(X[p.i], Y[p.i], p.i, 16)) return; if (!CIR.centro) { let m = -1e9; const x = (f.x1 + f.x2) / 2, y = (f.y1 + f.y2) / 2; for (let i = 0; i < N; i++) if (Math.hypot(X[i] - x, Y[i] - y) < 16) m = Math.max(m, elv(i * DS)); if (m > -1e8) f.el = m - 6.5; } }
     if (amb.horiz && f.far) { const x = (f.x1 + f.x2) / 2, y = (f.y1 + f.y2) / 2; if (amb.horiz.d.lh && Math.hypot(x + 210, y + 1700) < 90) return; f.el = terra(x, y) - .5; }
-    if (amb.horiz && f.k === 1 && f.zt < 1.7 && f.zb < .1 && naRua((f.x1 + f.x2) / 2, (f.y1 + f.y2) / 2)) { vaos.push(f); return; }
+    if (amb.horiz && f.k === 1 && f.zt < 1.7 && Math.abs(f.zb) < .1 && naRua((f.x1 + f.x2) / 2, (f.y1 + f.y2) / 2)) { vaos.push(f); return; } // só muros no chão: pilares e guarda-corpos do viaduto (zb negativo) viravam cavaletes no meio da pista
     const furo = pg >= 1000; if (furo) pg -= 1000; const q = folha(pg < 0 ? 'liso' : pg + (furo ? 1000 : 0)), H = pg >= 0 ? man.alt[pg % 1000] : 1, e = f.el || 0, top = e + f.zt, bot = e + f.zb; let l = Math.hypot(f.x2 - f.x1, f.y2 - f.y1) || 1, vx = f.nx, vy = f.ny; if (vx === undefined) { vx = -(f.y2 - f.y1) / l; vy = (f.x2 - f.x1) / l; }
     const cor = f.k === 2 ? BR : Cu(f.col || 0xffffff), u0 = a / 2048, u1 = (a + w) / 2048, v0 = b / H, v1 = (b + h) / H, eid = (f.eid || 7) + (f.far || f.k || f.tr === 2 ? -1e6 : 0);
     const pj = f.far || f.k ? null : VAO[f.sty || 0], u0j = f.u0 / (pj || 1.7), u1j = f.u1 / (pj || 1.7), hj = pj ? 3 : 2.6;
