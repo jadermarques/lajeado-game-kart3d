@@ -15,6 +15,14 @@ function dano(k,q,f,z){// z = parte atingida: 0 frente, 1 direita, 2 traseira, 3
   t*=DCC[cc];const a=k.sd;k.sd=Math.max(0,a-t);if(z>=0)k.pz[z]=Math.min(1,k.pz[z]+t*3.2);if(k===PL){SDZ=z??-1;SDF=1;SDQ+=t;const av=a>0&&k.sd<=0?'TRASEIRA SOLTA!':a>=.25&&k.sd<.25?'KART MUITO AVARIADO':a>=.5&&k.sd<.5?'CONTROLE RUIM':a>=.75&&k.sd<.75?'KART AVARIADO':'';if(av){msg=av;msgT=2;sfx('beep')}}}
 // batida de lado: quanto cada um foi para cima do outro (n = direção de a para b)
 function danoLado(a,b,nx,ny){const va=(Math.cos(a.m)*nx+Math.sin(a.m)*ny)*a.v,vb=-(Math.cos(b.m)*nx+Math.sin(b.m)*ny)*b.v,f=Math.max(0,va+vb);const za=Math.sin(adiff(Math.atan2(ny,nx),a.a))>0?1:3,zb=Math.sin(adiff(Math.atan2(-ny,-nx),b.a))>0?1:3;dano(a,'lado',va>=vb?f:-f,za);dano(b,'lado',vb>va?f:-f,zb)}
+// Erros dos rivais (pedido de Jader, 27 dez): de tempos em tempos um rival passa do ponto, abre demais e vai para a beira,
+// como uma pessoa. O estrago vem da mesma física e das mesmas regras do jogador. ERI = segundos entre erros em 50, 100 e 150cc.
+// Equilíbrio: erram mais com alguém colado e quando estão mais inteiros que o jogador; menos quando estão muito avariados.
+const ERI=[46,54,62];
+function erroIA(k,dt){if(!k.ai||k.sim||k.fin||QL||state!=='race'||raceT<8)return 0;if(k.eT>0){k.eT-=dt;return k.eL}
+  if(k.eN==null)k.eN=.3+rnd()*1.4;let hs=0,hn=0,perto=0;for(const o of KARTS){if(!o.ai&&!o.dq){hs+=o.sd;hn++}if(o!==k&&!o.dq&&Math.abs(o.prog-k.prog)<9)perto=1}
+  const eq=hn?clamp(1+(k.sd-hs/hn)*1.6,.6,2):1;k.eN-=dt/ERI[cc]*eq*(1+.4*perto)*(1+(.97-k.skill)*9)*(k.sd<.3?.45:1);
+  if(k.eN<=0&&k.v>12){k.eN=.5+rnd();k.eT=.6+rnd()*.6;const c=KR[(k.idx+Math.round(k.v*.8/DS))%N];k.eL=Math.abs(c)>.008?-Math.sign(c):(k.d>=0?1:-1)}return k.eT>0?k.eL:0}
 const DCC=[.4,.7,1];let SDF=0,SDQ=0,SDZ=-1;
 // batida em muro ou árvore: a parte do kart virada para o obstáculo (nx,ny)
 function parte(k,nx,ny){const a=adiff(Math.atan2(ny,nx),k.a);return Math.abs(a)<.7?0:Math.abs(a)>2.4?2:a>0?1:3}
@@ -55,8 +63,8 @@ module.exports = (s, troca) => {
   s = troca(s, '(k.v>0?26*vm*kc*', '(k.v>0?26*vm*kc*(1-.35*DN)*');
   s = troca(s, 'k.steer+=(inp.st-k.steer)*Math.min(1,10*dt);', 'k.steer+=(inp.st-k.steer)*Math.min(1,10*(1-.4*DN)*dt);');
   s = troca(s, '  if(TP)turn*=1-.22*TP;\n', '  if(TP)turn*=1-.22*TP;\n  if(SP>0&&av>8&&k.hz===0)turn+=SP*(k.pux*.1+Math.sin(time*5.3+k.ci)*.13+Math.sin(time*12.7+k.ci*2)*.07);\n');
-  // de 25% até 0% a traseira solta cada vez mais: escorrega mais e, a cada 2 a 4 s, escapa para um lado (nos rivais, pela metade)
-  s = troca(s, '  const wt=RAIN?wetAt(k.s):0,gv=', "  const RT=clamp(1-(k.sd??1)/.25,0,1)*(k.ai?.5:1);if(RT>0&&av>9&&k.hz===0){k.tz=(k.tz??1)-dt;if(k.tz<=0){k.tz=2+Math.random()*2.2;k.tf=.6;k.ty=Math.abs(k.steer)>.2?Math.sign(k.steer):Math.random()<.5?-1:1;dust(k,.6)}if(k.tf>0){k.tf-=dt;k.a+=k.ty*RT*.95*Math.min(1,av/22)*Math.sin(Math.PI*clamp(k.tf/.6,0,1))*dt}k.a+=k.steer*RT*.3*dt}\n  const wt=RAIN?wetAt(k.s):0,gv=");
+  // de 25% até 0% a traseira solta cada vez mais: escorrega mais e, a cada 2 a 4 s, escapa para um lado (igual para todos)
+  s = troca(s, '  const wt=RAIN?wetAt(k.s):0,gv=', "  const RT=clamp(1-(k.sd??1)/.25,0,1);if(RT>0&&av>9&&k.hz===0){k.tz=(k.tz??1)-dt;if(k.tz<=0){k.tz=2+Math.random()*2.2;k.tf=.6;k.ty=Math.abs(k.steer)>.2?Math.sign(k.steer):Math.random()<.5?-1:1;dust(k,.6)}if(k.tf>0){k.tf-=dt;k.a+=k.ty*RT*.95*Math.min(1,av/22)*Math.sin(Math.PI*clamp(k.tf/.6,0,1))*dt}k.a+=k.steer*RT*.3*dt}\n  const wt=RAIN?wetAt(k.s):0,gv=");
   s = troca(s, 'const grip=(k.drift?3.2:12)*', 'const grip=(k.drift?3.2:12*(1-.66*RT))*');
   s = troca(s, '(1-.14*TP),al=', '(1-.14*TP)*(1-.28*DN),al=');
   s = troca(s, 'if(into>.12){if(k.v>6', "if(into>.12){dano(k,'muro',Math.abs(k.v)*into,parte(k,p.nx*sg,p.ny*sg));if(k.v>6");
@@ -65,6 +73,10 @@ module.exports = (s, troca) => {
   s = troca(s, 'else{const av=(a.v+b.v)/2;', 'else{danoLado(a,b,nx,ny);const av=(a.v+b.v)/2;');
   // rivais tiram o pé quando vão bater atrás de alguém
   s = troca(s, 'return{acc,brk,st,hop:false,hopP:false}}', 'let cola=false,frear=false;if(k.v>12)for(const o of KARTS){const e=o.prog-k.prog,f=k.v-o.v;if(o===k||o.dq||e<=0||f<1.5||Math.abs(o.d-k.d)>1.4)continue;if(e<2+f*.55)cola=true;if(f>4&&e<2+f*.4)frear=true};return{acc:acc&&!cola,brk:brk||frear,st,hop:false,hopP:false}}');
+  s = troca(s, 'const hw=HWA[ja]-1.0;const t2=ptAt(k.s+la,clamp(RL[ja]+k.lane+dodge,-hw,hw));', 'const hw=HWA[ja]-1.0,ER=erroIA(k,dt);const t2=ptAt(k.s+la,ER?ER*(hw+7):clamp(RL[ja]+k.lane+dodge,-hw,hw));');
+  s = troca(s, 'const acc=k.v<vt,brk=k.v>vt+2;', 'if(ER)vt*=1.2;const acc=k.v<vt,brk=k.v>vt+2;');
+  // a ajuda para quem ficou para trás (elástico) cai junto com a saúde: senão ela esconderia a avaria
+  s = troca(s, '1+clamp(diff/500,-R[0]-.03,R[1]-.03)}', '1+clamp(diff/500,-R[0]-.03,R[1]-.03);if(k.rub>1)k.rub=1+(k.rub-1)*(k.sd??1)}');
   // rivais sabem que o kart está pior: entram mais devagar e freiam antes
   s = troca(s, '*(RAIN?1-.45*wetAt(k.s):1);const LA=', '*(RAIN?1-.45*wetAt(k.s):1)*(1-.3*(1-(k.sd??1)));const LA='); s = troca(s, 'vc*vc+2*14*s', 'vc*vc+2*(14-4*(1-(k.sd??1)))*s');
   s = troca(s, 'k.dq|0,r(k.tp||0)]', 'k.dq|0,r(k.tp||0),r(k.sd)]'); s = troca(s, 'tp:a[14]||0,', 'tp:a[14]||0,sd:a[15]??1,'); s = troca(s, 'k.tp=s.tp;\n', 'k.tp=s.tp;k.sd=s.sd;\n');
