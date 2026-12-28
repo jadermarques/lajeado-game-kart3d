@@ -730,7 +730,7 @@ const CIRC7={n:'LAJEADO BY NIGHT',sub:'Dick · Taquari · Faleiro · shopping ·
 const CIRCS=[
  {n:'CIRCUITO DO CENTRO',sub:'Benjamin · Alberto Torres · Bento · Saldanha · Júlio',centro:1,file:'data.json',km:'1,5 km por volta · 3 voltas',laps:3,sz:150,boxs:[300,760,1150],res:3,tex:200,hill:1,fans:.42,vac:1,party:1,crowd:[[-95,125]],SV:SV1,SPEC:SPEC1,SIGNS:SIGNS1,LM2:LM21,PROPS:PROPS1,cut:['BRADESCO','CASAS BAHIA','DROGA RAIA','CHIQUINHO SORVETES','LOJAS COLOMBO','CONNECT'],logo:{'BANCO DO BRASIL':['#ffe600','#1f3f9a']},drop:[216,271,273],patio:[836,868],openX:[[664,684]],tl:[[665,-5.8],[665,5.8],[683,-5.8],[683,5.8]],xcars:[[673,11.5,0],[673,17.5,1],[673,23.5,2]],zebra:[666.5,681.5],bump:[[664,684,.6]],cobble:[[530,772]],church2:[687,14.5],xsigns:[['CEAT',138.4,130,'#8f949a','#ffffff',17.4,2.7,8],['CEAT',101.1,119.1,'#8f949a','#ffffff',17.3,2.4,8],['COLÉGIO EVANGÉLICO ALBERTO TORRES',135,127.6,'#8f949a','#ffffff',15.6,.9,8],['ALBERT SABIN',146,149,'#25292e','#ffffff',3.4,.9,10]],banner:[105.2,131.6],ceatsign:[113.6,137.2,20.6,11]},
  {n:'CIRCUITO BR-386',sub:'Fruki · Pasqualini · Faleiro · Havan · Ponte do Taquari',file:'data2.json',km:'8,2 km · volta única · até 180 km/h na BR',laps:1,vmul:[1.83,1.782,1.782],draft:1,svd:45,dusk:1,vary:VARY2,sz:8050,boxs:[400,1150,1900,2600,3300,4000,4800,5600,6400,7200],res:2,tex:140,hill:0,fans:.05,hw2:1,hump:[[4850,4985,5185,5310,8],[6180,6305,6505,6640,8]],SV:SV2,SPEC:SPEC2,SIGNS:SIGNS2,LM2:LM22,PROPS:PROPS2,cut:['POSTO FALEIRO','HAVAN']},
- {n:'CIRCUITO DO TAQUARI',sub:'Faleiro · Praça da Matriz · Beira do Taquari · Havan · Ponte',file:'data3.json',km:'7,8 km · volta única · inverno, pode chover',laps:1,vmul:[1.83,1.782,1.782],draft:1,svd:45,winter:1,rain:.85,vary:VARY3,sz:640,boxs:[1100,1700,2300,2900,3450,4200,5000,5800,6600,7300,300],res:2,tex:140,hill:0,fans:.12,hw2:1,hump:[[3392,3527,3727,3852,8],[4720,4845,5045,5180,8]],wide:[[2380,3050]],flatX:[[1950,2450]],SV:SV3,SPEC:SPEC3,SIGNS:SIGNS3,LM2:LM23,PROPS:PROPS3,cut:['POSTO FALEIRO','HAVAN','PARQUE BEIRA RIO','PRAÇA DA MATRIZ','IGREJA MATRIZ']},
+ {n:'CIRCUITO DO TAQUARI',sub:'Faleiro · Praça da Matriz · Beira do Taquari · Havan · Ponte',file:'data3.json',km:'7,8 km · volta única · inverno, pode chover',laps:1,vmul:[1.83,1.782,1.782],draft:1,svd:45,winter:1,rain:.85,pud:26,vary:VARY3,sz:640,boxs:[1100,1700,2300,2900,3450,4200,5000,5800,6600,7300,300],res:2,tex:140,hill:0,fans:.12,hw2:1,hump:[[3392,3527,3727,3852,8],[4720,4845,5045,5180,8]],wide:[[2380,3050]],flatX:[[1950,2450]],SV:SV3,SPEC:SPEC3,SIGNS:SIGNS3,LM2:LM23,PROPS:PROPS3,cut:['POSTO FALEIRO','HAVAN','PARQUE BEIRA RIO','PRAÇA DA MATRIZ','IGREJA MATRIZ']},
  {n:'CIRCUITO DA UNIVATES',sub:'Faleiro · Pasqualini · Univates · Piraí · Lyall',file:'data4.json',km:'7,2 km · volta única · sobe e desce, até 200 km/h',laps:1,vmul:[1.7,1.65,1.65],sk:2.4,dmax:1.2,draft:1,svd:45,wx:1,rain:.7,pud:26,vary:[[0,8000,VPQ,VPQT,.34]],sz:3654,boxs:[4200,5000,5900,6600,300,1100,1900,2600,3200],res:2,tex:140,hill:0,fans:.3,hw2:1,stu:[[5960,6700],[6960,7200],[0,470]],chairs:[[4620,5840],[640,1360],[2110,2580],[2620,3500]],crowd:[[3560,3760]],SV:SV4,SPEC:SPEC4,SIGNS:SIGNS4,LM2:LM24,PROPS:PROPS4,cut:['PONTE DO RIO TAQUARI','HAVAN','POSTO FALEIRO','PRAÇA DA LYALL','UNIVATES']},
   CIRC5,CIRC6,CIRC7];
 const AWN=['#d83b2d','#2b7bd8','#2f9a4a','#e0a21f','#7a3fb0','#1f8a8a'].map(hex);
@@ -2257,9 +2257,11 @@ function paintPud(){
 function dust(k,sl){const cx=k.x-cam.x,cy=k.y-cam.y;if(cx*cx+cy*cy>45*45)return;const c=Math.cos(k.m),n=Math.sin(k.m),e=Math.min(1,sl*5);
   {const sd=k.ps=-(k.ps||1),o=sd*(.75+Math.random()*.3);SPL.push({du:.24+Math.random()*.2+e*.4,x:k.x-c*.5-n*o,y:k.y-n*.5+c*o,z:.05,vx:c*k.v*.72-n*sd*1.4,vy:n*k.v*.72+c*sd*1.4,vz:.9,t:.42+Math.random()*.16})}
   if(Math.random()<.35)SPL.push({pd:1,x:k.x,y:k.y,z:.1,vx:c*k.v*.8+(Math.random()-.5)*7,vy:n*k.v*.8+(Math.random()-.5)*7,vz:2.4+Math.random()*2.4,t:.8})}
-function splash(k,sd){const cx=k.x-cam.x,cy=k.y-cam.y;if(k!==PL&&cx*cx+cy*cy>30*30)return;for(let n=0;n<22;n++){const a=Math.random()*Math.PI*2,sp=2+Math.random()*7;const nx=TNY[k.idx]*-sd,ny=TNX[k.idx]*sd;
-    SPL.push({x:k.x,y:k.y,z:.2,vx:nx*sp*1.3+Math.cos(a)*1.6+Math.cos(k.m)*k.v*.8,vy:ny*sp*1.3+Math.sin(a)*1.6+Math.sin(k.m)*k.v*.8,vz:2.5+Math.random()*4.5,t:1.2+Math.random()*.5})}
-  for(let n=0;n<4;n++){const nx=TNY[k.idx]*-sd,ny=TNX[k.idx]*sd,sp=4+n*2.2;SPL.push({wv:1.3+n*.3,x:k.x+nx*.8,y:k.y+ny*.8,z:.1,vx:nx*sp+Math.cos(k.m)*k.v*.9,vy:ny*sp+Math.sin(k.m)*k.v*.9,vz:3+n,t:.9})}}
+function splash(k,sd,f){// f = 1 na entrada da poça; menor enquanto o kart ainda está dentro dela
+  const cx=k.x-cam.x,cy=k.y-cam.y;if(k!==PL&&cx*cx+cy*cy>60*60)return;f=f||1;const c=Math.cos(k.a),n=Math.sin(k.a),vx=Math.cos(k.m)*k.v,vy=Math.sin(k.m)*k.v,q=Math.min(1.3,.45+k.v/28);
+  if(f===1)for(const l of [-1,1])for(let i=0;i<4;i++){const u=.9-i*.5,z=.55+i*.09,cl=Math.cos(k.a-cam.a)<0?-l:l;SPL.push({lq:cl,w:(1.9+Math.random()*.7)*Math.min(1.15,.5+k.v/32),t:z,t0:z,x:k.x-n*l*.6+c*u,y:k.y+c*l*.6+n*u,z:9,vx:vx*.8-n*l*1.5,vy:vy*.8+c*l*1.5,vz:0})}
+  for(const l of [-1,1]){const ox=-n*l,oy=c*l;for(let i=0;i<34*f;i++){const o=2+Math.random()*6.5,r=Math.random()*1.6-.6;SPL.push({ag:.07+Math.random()*.12,x:k.x+ox*.65+c*r,y:k.y+oy*.65+n*r,z:.1,vx:ox*o*q+vx*(.55+Math.random()*.4),vy:oy*o*q+vy*(.55+Math.random()*.4),vz:(1.6+Math.random()*4.6)*q,t:.75+Math.random()*.5})}
+    for(let i=0;i<7*f;i++){const o=2.5+Math.random()*4;SPL.push({nv:.55+Math.random()*.6,x:k.x+ox*.8+c*(Math.random()*1.4-.6),y:k.y+oy*.8+n*(Math.random()*1.4-.6),z:.15,vx:ox*o*q+vx*.75,vy:oy*o*q+vy*.75,vz:(1.4+Math.random()*2.2)*q,t:.7+Math.random()*.35})}}}
 const wetAt=s=>{if(!RAIN)return 0;const d=((s-RAIN.a)%L+L)%L;if(d>RAIN.len)return 0;return Math.min(1,d/70,(RAIN.len-d)/70)};
 function winterPost(gw){const k=rainK,dm=256-(k*56|0),g8=gw*8|0;rainF++;
   for(let y=0;y<VH;y++){const o=y*VW,sky=y<SKYY;for(let x=0;x<VW;x++){const i=o+x,c=PX[i];let r=c&255,g=c>>8&255,b=c>>16&255;const lum=(r*77+g*150+b*29)>>8;
@@ -2877,7 +2879,7 @@ function curvaHud(){let m=null;if(!PL.fin&&!PL.dq&&(state==='race')&&!(PL.stopT>
   ctx.save();ctx.globalAlpha=CVA;const pis=per&&(time*5|0)&1;
   const lado=g>0?'À DIREITA':'À ESQUERDA',t=c.t==='chi'?'CHICANE':c.t==='ret'?'RETORNO':per?'CURVA PERIGOSA':n===1?'CURVA FECHADA':'CURVA',dd=Math.ceil(d/10)*10,s2=lado+(dd>0?'  ·  '+dd+' m':'');
   // placa à esquerda e texto à direita, logo abaixo do nome da rua
-  ctx.font='800 17px '+FPOS;let w=ctx.measureText(t).width;ctx.font='700 13px '+FPOS;w=Math.max(w,ctx.measureText(s2).width);ctx.translate(256-(w+16)/2,63);
+  ctx.font='800 17px '+FPOS;let w=ctx.measureText(t).width;ctx.font='700 13px '+FPOS;w=Math.max(w,ctx.measureText(s2).width);ctx.translate(256-(w+16)/2,WIN||CIR.wx&&rainK>.3?77:63);
   ctx.fillStyle=per?'rgba(150,20,14,.86)':'rgba(12,14,30,.72)';ctx.beginPath();ctx.roundRect(0,-20,w+42,40,5);ctx.fill();ctx.fillStyle='#fff';ctx.textAlign='left';ctx.textBaseline='alphabetic';ctx.font='800 17px '+FPOS;ctx.fillText(t,32,-2);ctx.font='700 13px '+FPOS;ctx.fillStyle='rgba(255,255,255,.85)';ctx.fillText(s2,32,13);ctx.scale(.88,.88);
   // placa de advertência brasileira: losango amarelo de borda preta
   ctx.save();ctx.rotate(Math.PI/4);ctx.fillStyle='#14120c';ctx.beginPath();ctx.roundRect(-23,-23,46,46,5);ctx.fill();ctx.fillStyle=pis?'#ff8a2a':'#ffc91f';ctx.beginPath();ctx.roundRect(-21,-21,42,42,4);ctx.fill();ctx.strokeStyle='#14120c';ctx.lineWidth=1.6;ctx.beginPath();ctx.roundRect(-18.5,-18.5,37,37,3);ctx.stroke();ctx.restore();
@@ -2999,7 +3001,7 @@ function physics(k,inp,dt){
   k.a+=turn*dt;if(!k.drift)k.v-=Math.abs(turn)*k.v*.05*dt;
   if(k===PL&&RAIN){const z=wt>.5?1:wt<.05?0:k.wz;if(z!==k.wz&&k.wz!==undefined){msg=z?'CHUVA! PISTA MOLHADA':'PISTA SECA';msgT=1.8;if(z)sfx('item')}k.wz=z}
   if(PUD.length&&k.hz===0){let hit=null;for(const p of PUD){const ds=Math.abs(((p.s-k.s+L*1.5)%L)-L/2);if(ds<p.r*1.4+.6&&Math.abs(p.d-k.d)<p.r+.5){hit=p;break}}
-    if(hit&&!k.inP&&k.v>6){k.aq=.75+Math.min(.5,k.v/60);k.yk=(Math.random()<.5?-1:1)*(.8+Math.random()*1.1)*Math.min(1,k.v/30)*[.55,.7,.85][cc];k.v*=.86;splash(k,Math.sign(k.d)||1);if(k===PL){msg='POÇA! AQUAPLANAGEM';msgT=1.2;sfx('bump')}}k.inP=!!hit}
+    if(hit&&!k.inP&&k.v>6){k.aq=.75+Math.min(.5,k.v/60);k.yk=(Math.random()<.5?-1:1)*(.8+Math.random()*1.1)*Math.min(1,k.v/30)*[.55,.7,.85][cc];k.v*=.86;splash(k,Math.sign(k.d)||1);if(k===PL){msg='POÇA! AQUAPLANAGEM';msgT=1.2;sfx('agua')}}else if(hit&&k.v>6)splash(k,1,.12);k.inP=!!hit}
   if(k.aq>0){k.aq-=dt;k.a+=k.yk*dt;k.yk*=Math.pow(.35,dt)}
   const grip=(k.drift?3.2:12*(1-.66*RT))*(1-wt*.72)*(gv?.5:1)*(k.aq>0?.12:1);k.m+=adiff(k.a,k.m)*Math.min(1,grip*dt);if(wt>0&&k.v>0)k.v-=wt*Math.abs(adiff(k.a,k.m))*k.v*.9*dt;
   if(k===PL){const vf=clamp(k.v/vmax0,0,1.2),slip=Math.abs(adiff(k.a,k.m));let q=0;if(k.v>9){q=Math.max(clamp((Math.abs(turn)*vf-1.15)/.6,0,1),k.drift?.8:0,clamp((slip-.1)/.25,0,1),clamp(k.slide*2,0,.9),inp.brk&&k.v>14?.7*vf:0)}k.sq=(k.sq||0)+(q-(k.sq||0))*Math.min(1,dt*9)}
@@ -3037,7 +3039,7 @@ function aiInput(k,dt){
 
 function update(dt){
   time+=dt;
-  for(let i=SPL.length-1;i>=0;i--){const p=SPL[i];p.t-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;p.vz-=(p.du?1.6:14)*dt;p.vx*=Math.pow(.25,dt);p.vy*=Math.pow(.25,dt);if(p.z<0||p.t<0)SPL.splice(i,1)}
+  for(let i=SPL.length-1;i>=0;i--){const p=SPL[i];p.t-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;p.vz-=(p.du?1.6:p.nv?6:14)*dt;p.vx*=Math.pow(.25,dt);p.vy*=Math.pow(.25,dt);if(p.z<0||p.t<0)SPL.splice(i,1)}
   for(const w of WALK){w.s+=w.v*dt;if(w.out){w.o+=Math.abs(w.v)*.8*dt;if(w.o>9){w.o=0;w.s=w.a+Math.random()*(w.b-w.a)}}else if(w.s<w.a||w.s>w.b){w.v=-w.v;w.s=clamp(w.s,w.a,w.b)}}
   if(state==='count'){count-=dt;const ls=count>4?0:count>3?1:count>2?2:count>1?3:4;if(ls!==lightState){lightState=ls;if(ls>0&&ls<4)sfx('beep');if(ls===4)sfx('go')}
     if(keys.ArrowUp&&count<1.4&&count>1)rocket=1;else if(keys.ArrowUp&&count>=1.6)rocket=-1;
@@ -3288,7 +3290,7 @@ function hud(){
   if(CIR.party&&PL&&PL.fin&&PL.place<=3&&(state==='done'||state==='result')){const CF=['#ff3b30','#ffd23f','#34c759','#1f8fff','#ff7ad9','#ffffff','#ff9f0a'];
     for(let i=0;i<230;i++){const h1=(i*0.6180339)%1,h2=(i*0.754877)%1,sp=70+h2*90;const y=((time*sp+h1*470)%470)-12,x=((h2*WL+Math.sin(time*2.2+i)*18+(i%2?-1:1)*y*.12)%WL+WL)%WL-OX;ctx.fillStyle=CF[i%7];const w=(Math.sin(time*9+i)*.5+.5)*6+1.5;ctx.fillRect(x,y,w,4)}}
   if(lastName){let fs=10;ctx.font=fs+'px '+FONT;while(ctx.measureText(lastName).width>214&&fs>7){fs--;ctx.font=fs+'px '+FONT}const w=ctx.measureText(lastName).width+16,x=296-w/2,fl=nameT>2.4&&((time*8|0)&1);ctx.fillStyle=fl?'#ffd23f':'#fff';ctx.fillRect(x-3,6,w+6,24);ctx.fillStyle='#14713a';ctx.fillRect(x,9,w,18);txt(lastName,296,18-fs/2,fs,'#fff','center',false)}
-  if(WIN&&state!=='title'){const rn=rainK>.3;ctx.fillStyle=rn?'#1f4fb8':'#5a6a78';ctx.fillRect(236,33,120,13);txt(rn?'CHUVA · PISTA MOLHADA':'INVERNO · 9°C',296,36,7,'#fff','center',false)}
+  if((WIN||CIR.wx&&rainK>.3)&&state!=='title'){const rn=rainK>.3;ctx.fillStyle=rn?'#1f4fb8':'#5a6a78';ctx.fillRect(rn?218:236,33,rn?156:120,13);txt(rn?'CHUVA · PISTA MOLHADA':'INVERNO · 9°C',296,36,7,'#fff','center',false)}
   
   if(msgT>0&&msg)txt(msg,256,150,24,'#ffd23f','center');
   if(wrongT>1&&Math.floor(time*3)&1)txt('CONTRAMÃO!',256,190,22,'#ff4a3a','center');
@@ -3298,7 +3300,7 @@ function hud(){
 // versão: MAIOR.MENOR.CORREÇÃO (circuito/grande novidade . recurso novo . ajuste)
 // torcida: número de tipos de pessoas
 const NF=32;
-const V3D='0.12.1',VERSION='0.30.0';
+const V3D='0.13.0',VERSION='0.30.0';
 function campMenu(){const o=chLoad();CH=null;if(o){state='cmenu';menuI=0;return}ccNext='camp';state='ccsel'}
 let CHSEL=false;
 function cmenuStep(){chBg();const o=chLoad();txt('CAMPEONATO',256,40,20,'#ffd23f','center');cup(232,80,4,true);
@@ -3384,6 +3386,7 @@ function audioInit(){if(AC)return;try{AC=new (window.AudioContext||window.webkit
 function tone(f,d,type,vol,t0,dest){if(!AC)return;const t=t0||AC.currentTime;const o=AC.createOscillator(),g=AC.createGain();o.type=type||'square';o.frequency.value=f;g.gain.setValueAtTime(vol||.08,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(dest||AC.destination);o.start(t);o.stop(t+d+.02)}
 function noise(d,vol){if(!AC)return;const b=AC.createBuffer(1,AC.sampleRate*d,AC.sampleRate),a=b.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=(Math.random()*2-1)*(1-i/a.length);const s=AC.createBufferSource(),g=AC.createGain();g.gain.value=vol;s.buffer=b;s.connect(g);g.connect(AC.destination);s.start()}
 function sfx(k){if(!AC)return;const t=AC.currentTime;
+  if(k==='agua'){const b=AC.createBuffer(1,AC.sampleRate*.9|0,AC.sampleRate),a=b.getChannelData(0);for(let i=0;i<a.length;i++){const u=i/a.length;a[i]=(Math.random()*2-1)*Math.min(1,u*14)*Math.pow(1-u,2.2)}const o=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();f.type='lowpass';f.frequency.setValueAtTime(2600,t);f.frequency.exponentialRampToValueAtTime(500,t+.8);g.gain.value=.3;o.buffer=b;o.connect(f);f.connect(g);g.connect(AC.destination);o.start();return}
   if(k==='beep')tone(440,.25,'square',.1);if(k==='go')tone(880,.6,'square',.12);if(k==='hop')tone(300,.08,'triangle',.08);
   if(k==='boost'){noise(.5,.15);tone(220,.4,'sawtooth',.05)}if(k==='bump'){noise(.15,.25);tone(90,.15,'square',.1)}
   if(k==='box')[0,1,2,3].forEach(i=>tone(600+i*200,.06,'square',.06,t+i*.05));if(k==='item')tone(1200,.1,'square',.06);

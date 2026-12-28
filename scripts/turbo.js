@@ -26,7 +26,7 @@ function curvaHud(){let m=null;if(!PL.fin&&!PL.dq&&(state==='race')&&!(PL.stopT>
   ctx.save();ctx.globalAlpha=CVA;const pis=per&&(time*5|0)&1;
   const lado=g>0?'À DIREITA':'À ESQUERDA',t=c.t==='chi'?'CHICANE':c.t==='ret'?'RETORNO':per?'CURVA PERIGOSA':n===1?'CURVA FECHADA':'CURVA',dd=Math.ceil(d/10)*10,s2=lado+(dd>0?'  ·  '+dd+' m':'');
   // placa à esquerda e texto à direita, logo abaixo do nome da rua
-  ctx.font='800 17px '+FPOS;let w=ctx.measureText(t).width;ctx.font='700 13px '+FPOS;w=Math.max(w,ctx.measureText(s2).width);ctx.translate(256-(w+16)/2,63);
+  ctx.font='800 17px '+FPOS;let w=ctx.measureText(t).width;ctx.font='700 13px '+FPOS;w=Math.max(w,ctx.measureText(s2).width);ctx.translate(256-(w+16)/2,WIN||CIR.wx&&rainK>.3?77:63);
   ctx.fillStyle=per?'rgba(150,20,14,.86)':'rgba(12,14,30,.72)';ctx.beginPath();ctx.roundRect(0,-20,w+42,40,5);ctx.fill();ctx.fillStyle='#fff';ctx.textAlign='left';ctx.textBaseline='alphabetic';ctx.font='800 17px '+FPOS;ctx.fillText(t,32,-2);ctx.font='700 13px '+FPOS;ctx.fillStyle='rgba(255,255,255,.85)';ctx.fillText(s2,32,13);ctx.scale(.88,.88);
   // placa de advertência brasileira: losango amarelo de borda preta
   ctx.save();ctx.rotate(Math.PI/4);ctx.fillStyle='#14120c';ctx.beginPath();ctx.roundRect(-23,-23,46,46,5);ctx.fill();ctx.fillStyle=pis?'#ff8a2a':'#ffc91f';ctx.beginPath();ctx.roundRect(-21,-21,42,42,4);ctx.fill();ctx.strokeStyle='#14120c';ctx.lineWidth=1.6;ctx.beginPath();ctx.roundRect(-18.5,-18.5,37,37,3);ctx.stroke();ctx.restore();
