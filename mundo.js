@@ -12,7 +12,7 @@ import { montaPista, hx } from './pista.js';
 import { carregaHorizonte, montaHorizonte } from './horizonte.js';
 import { carregaJulio, planeja, constroi, trafego, chassi, tabelaLyall, tamanhoLyall } from './marcos.js';
 
-const VERSAO3D = '0.13.1';
+const VERSAO3D = '0.13.2';
 const cv = document.getElementById('scr'), gl3 = document.createElement('canvas'); gl3.id = 'gl';
 const lam = o => new T.MeshLambertMaterial(o), M4 = new T.Matrix4(), QT = new T.Quaternion(), QI = new T.Quaternion(), EZ = new T.Vector3(0, 0, 1), V1 = new T.Vector3(), V2 = new T.Vector3(), UP = new T.Vector3(0, 1, 0), COR = new T.Color(), FAROL = new T.Color('#fff0c0'), LANTERNA = new T.Color('#ff2a1a');
 let R = null, cena, camera, ceu, sol, hemi, G = null, P = null, tempo = { value: 0 }, Q = 0, esc = 1, gente, fr = null, esp = null, matPl, karts = [];
@@ -125,8 +125,8 @@ async function monta(ci, KG) {
   // árvore só recua quando nasce abaixo da pista, ao pé de ponte ou aterro, e a copa sairia no meio do asfalto
   const raio = {}; for (const k in esp) { esp[k].computeBoundingBox(); const b = esp[k].boundingBox; raio[k] = Math.max(b.max.x, -b.min.x, b.max.z, -b.min.z) * .8; }
   const planta = (tipo, x, y, s, i, sy) => { const R = raio[tipo] * s; if (onTrack(x, y, R)) { const p = proj(x, y, -1); if (/moita|capim|flor/.test(tipo) || elv(p.s) - P.pe(x, y) > 1.5) { const q = ptAt(p.s, (p.d < 0 ? -1 : 1) * (HWA[p.i] + R + .1)); if (onTrack(q[0], q[1], R * .9)) return; x = q[0]; y = q[1]; } } B[tipo].soma(x, P.pe(x, y) - .05, y, i * 2.39, s, folhagem(i), sy); };
-  const pessoas = [], fixos = [], obj = new Malha(), carros = [], giros = [], CARC = ['#c9ccd2', '#b8322a', '#2c5fa8', '#e8e8e6', '#2a2d33', '#8a8f96', '#4a5a3a', '#7a1f24', '#e4e0d4', '#5a6b80'].map(c => C(c));
-  const MC = constroi(PLN, G, P, amb); g.add(MC.g); solta.push(MC); const TL = tabelaLyall(G, PLN); MC.plantas.forEach(([t, x, y, s], i) => B[t].soma(x, P.pe(x, y) - .05, y, i * 2.39, s, folhagem(i))); MC.carros.forEach(([x, e, y, a, i]) => B[['v_carro', 'v_suv', 'v_carro', 'v_pick'][i & 3]].soma(x, e, y, a, 1, CARC[i % 10])); R3D.marcos = { PLN, tri: MC.tri, TL }; R3D.eixo = MC.eixo;
+  const pessoas = [], fixos = [], obj = new Malha(), carros = [], giros = [], PARA = [], CARC = ['#c9ccd2', '#b8322a', '#2c5fa8', '#e8e8e6', '#2a2d33', '#8a8f96', '#4a5a3a', '#7a1f24', '#e4e0d4', '#5a6b80'].map(c => C(c));
+  const MC = constroi(PLN, G, P, amb); g.add(MC.g); solta.push(MC); const TL = tabelaLyall(G, PLN); MC.plantas.forEach(([t, x, y, s], i) => B[t].soma(x, P.pe(x, y) - .05, y, i * 2.39, s, folhagem(i))); MC.carros.forEach(([x, e, y, a, i]) => { const vt = ['v_carro', 'v_suv', 'v_carro', 'v_pick'][i & 3]; B[vt].soma(x, e, y, a, 1, CARC[i % 10]); PARA.push([x, y, a, vt, e]); }); R3D.marcos = { PLN, tri: MC.tri, TL }; R3D.eixo = MC.eixo;
   const olha = (x, y, p) => { const q = ptAt(p.s, 0); return Math.atan2(q[0] - x, q[1] - y); }, vemDe = p => Math.atan2(-G.TNX[p.i], -G.TNY[p.i]);
   // quem passeia na calçada: vai e volta só no trecho em que ela existe e é contínua (antes parte deles andava de lado, atravessava muro e prédio e sumia)
   for (let k = G.WALK.length - 1; k >= 0; k--) { const w = G.WALK[k], W = i => P.W(i, w.sd), ok = i => { if (G.WOK && !G.WOK[i * 2 + (w.sd > 0 ? 1 : 0)]) return false; const p = ptAt(i * G.DS, w.sd * (W(i) - .5)); return !PLN.corpo(p[0], p[1], .3); }; w.out = false; w.o = 0; let i = idxOf(w.s), a = i, b = i; const i0 = idxOf(w.a), i1 = idxOf(w.b - .1); if (ok(i)) { while (a > i0 && ok(a - 1) && Math.abs(W(a - 1) - W(a)) < .7) a--; while (b < i1 && ok(b + 1) && Math.abs(W(b + 1) - W(b)) < .7) b++; } if (b - a < 6) G.WALK.splice(k, 1); else { w.a = a * G.DS + 1; w.b = b * G.DS - 1; w.s = clamp(w.s, w.a, w.b); } }
@@ -144,8 +144,8 @@ async function monta(ci, KG) {
     const e = (sh ? G.MALL.e : P.pe(s.x, s.y)) + (s.z || 0), dir = Math.atan2(G.TNY[p.i], G.TNX[p.i]);
     if (base === 'jcar' && CIR.centro && Math.abs(p.d) > P.W(p.i, p.d)) continue; // ruas transversais do centro sem carros parados
     if (base === 'jcar' && PLN.dentro(s.x, s.y, 1)) continue; // nas lojas da rua ninguém estaciona na calçada
-    if (base === 'jcar' || /^br\d/.test(im)) { const br = /^br(\d+)\d\d$/.exec(im); B[br ? 'v_' + G.BRV[+br[1]][2] : ['v_carro', 'v_suv', 'v_carro', 'v_pick'][i & 3]].soma(s.x, e, s.y, -dir + (i % 3 ? 0 : Math.PI) + (!br && Math.abs(p.d) > P.W(p.i, p.d) + 2 ? 1.35 : 0), 1, CARC[i % 10]); continue; }
-    if (/^samu/.test(im)) { B.v_samu.soma(s.x, e, s.y, -dir + .35, 1); giros.push([s.x, e + 2.62, s.y, i]); continue; }
+    if (base === 'jcar' || /^br\d/.test(im)) { const br = /^br(\d+)\d\d$/.exec(im); const vt = 'v_' + (br ? G.BRV[+br[1]][2] : ['carro', 'suv', 'carro', 'pick'][i & 3]), vg = -dir + (i % 3 ? 0 : Math.PI) + (!br && Math.abs(p.d) > P.W(p.i, p.d) + 2 ? 1.35 : 0); B[vt].soma(s.x, e, s.y, vg, 1, CARC[i % 10]); PARA.push([s.x, s.y, vg, vt, e]); continue; }
+    if (/^samu/.test(im)) { B.v_samu.soma(s.x, e, s.y, -dir + .35, 1); PARA.push([s.x, s.y, -dir + .35, 'v_samu', e]); giros.push([s.x, e + 2.62, s.y, i]); continue; }
     if (base === 'cart') { const p1 = { q: s, x: s.x, y: s.y, h: e + .03, a: aparencia(300 + i % 300, 'stu', inv), g: 0, pose: POSE.parado, mov: 1, f: .5 }; pessoas.push(p1); const m = new T.Mesh(carrinho(), matV); m.castShadow = true; g.add(m); carros.push({ p: p1, m }); continue; }
     if (im === 'cav') { const c = Math.cos(dir + Math.PI / 2), q = Math.sin(dir + Math.PI / 2), a = -dir - Math.PI / 2; if ([-1.3, 0, 1.3].some(k => onTrack(s.x + c * k, s.y + q * k, .1))) continue; for (let k = 0; k < 6; k++) obj.box(s.x + c * (k - 2.5) * .43, e + .95, s.y + q * (k - 2.5) * .43, .215, .15, .04, a, C(k & 1 ? '#ffffff' : '#d8301f')); for (const k of [-1, 1]) obj.box(s.x + c * k, e + .42, s.y + q * k, .04, .48, .2, a, C('#3a3a3a')); continue; }
     if (im === 'tl') { const a = vemDe(p); obj.box(s.x, e + 2.4, s.y, .07, 2.4, .07, 0, C('#5a5f5a')); obj.box(s.x, e + 4.6, s.y, .2, .55, .18, a, C('#1c1e20')); ['#d8281e', '#f0b82a', '#2aa84a'].forEach((c, k) => fixos.push({ tl: [2, 1, 0][k], cor: C(c), x: s.x + Math.sin(a) * .22, y: s.y + Math.cos(a) * .22, h: e + 4.95 - k * .34 })); continue; }
@@ -191,6 +191,8 @@ async function monta(ci, KG) {
   // placas e objetos únicos: chapa com espessura; prédios e brinquedos ficam virados para a câmera
   const geo = rec.geo, preto = lam({ color: '#33363c' }); solta.push(preto); for (const f of fixos) { if (!f.s) continue; const s0 = sprite(f, 0); if (!s0) { console.log('sem desenho', f.im); continue; } f.o = new T.Mesh(geo, rec.mat(s0)); f.h0 = s0.h / s0.w; f.o.scale.set(f.w, f.w * f.h0, 1); f.o.position.set(f.x, f.e, f.y); f.o.castShadow = true; g.add(f.o); if (f.gira !== null) { f.o.rotation.y = f.gira; if (/^(led|duo|nat)/.test(f.im)) { const c = new T.Mesh(new T.BoxGeometry(f.w * 1.02, f.w * f.h0 * 1.01, .35), preto); solta.push(c.geometry); c.position.set(f.x - Math.sin(f.gira) * .2, f.e + f.w * f.h0 / 2, f.y - Math.cos(f.gira) * .2); c.rotation.y = f.gira; c.castShadow = true; g.add(c); } } }
   cena.add(g); if (!karts.length) for (let i = 0; i < G.CHARS.length; i++) { const k = kartDe(i); k.g.visible = false; k.g.rotation.order = 'YZX'; cena.add(k.g); karts.push(k); }
+  // carros parados: caixa no chão (centro, direção, meio comprimento, meia largura, altura do piso) para o kart bater neles (scripts/fisica.js)
+  R3D.parados = PARA.map(([x, y, vg, vt, e]) => { const o = B[vt].o; if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); const b = o.geometry.boundingBox; return [x, y, -vg, Math.max(b.max.x, -b.min.x), Math.min(b.max.z, .95 + (b.max.z > 1.2 ? .4 : 0)), e]; });
   mv = { g, B, carros, pessoas, fixos, giros, ult: [1e9, 0, 0], solta() { for (const o of solta) o.dispose(); for (const k in B) B[k].o.dispose(); } };
   const s = ptAt(S0 - 10, 0); P.atualizaChao(s[0], s[1], 99); P.atualizaFolhas(s[0], s[1]); amostra = null;
 }

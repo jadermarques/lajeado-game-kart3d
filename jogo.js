@@ -3030,6 +3030,18 @@ function muroSuave(){const FL=new Float32Array(N).fill(1e9),FR=new Float32Array(
   for(const w of FAC){if(w.tr||w.ln||w.zb>1||w.zt<1.2)continue;const ln=Math.hypot(w.x2-w.x1,w.y2-w.y1),m=Math.max(1,Math.ceil(ln/.7));let h=-1;
     for(let t=0;t<=m;t++){const x=w.x1+(w.x2-w.x1)*t/m,y=w.y1+(w.y2-w.y1)*t/m,p=proj(x,y,h),i=p.i,e=Math.abs(p.d);h=i;if(e<HWA[i]+.3||e>(p.d>0?WRA:WLA)[i]+.5||Math.hypot(x-TX[i],y-TY[i])>e+DS*1.5||w.el&&Math.abs(w.el-elv(p.s))>2.5)continue;const A=p.d>0?FR:FL;for(let j=i-1;j<=i+1;j++){const q=P2P?clamp(j,0,N-1):(j+N)%N;A[q]=Math.min(A[q],e)}}}
   const f=(W,F)=>{const o=new Float32Array(N);for(let i=0;i<N;i++)o[i]=Math.max(HWA[i]+.3,Math.min(W[i],F[i])-1);const g=DS*.5,q=P2P?1:2;for(let i=1;i<N*q;i++)o[i%N]=Math.max(HWA[i%N]+.3,Math.min(o[i%N],o[(i-1)%N]+g));for(let i=N*q-2;i>=0;i--)o[i%N]=Math.max(HWA[i%N]+.3,Math.min(o[i%N],o[(i+1)%N]+g));return o};MUS={t:TX,l:f(WLA,FL),r:f(WRA,FR)}}
+let CPA=null;
+function parados(){const c=new Map();for(const o of window.R3D&&R3D.on&&R3D.parados||[])for(let a=-1;a<2;a++)for(let b=-1;b<2;b++){const q=(Math.floor(o[0]/12)+a)+','+(Math.floor(o[1]/12)+b);let l=c.get(q);if(!l)c.set(q,l=[]);l.push(o)}CPA={t:R3D.parados,c}}
+function batePara(k,dt){const l=CPA.c.get(Math.floor(k.x/12)+','+Math.floor(k.y/12));if(!l)return;
+  for(const [cx,cy,an,hl,hw,e] of l){const c=Math.cos(an),s=Math.sin(an),dx=k.x-cx,dy=k.y-cy,u=dx*c+dy*s,v=dy*c-dx*s,A=hl+.75,B=hw+.75;if(Math.abs(u)>=A||Math.abs(v)>=B||Math.abs(elv(k.s)-e)>2.5)continue;
+    // sai pelo lado mais perto que não caia dentro do muro
+    let m=null;for(const [f,x,y] of [[A-u,c,s],[A+u,-c,-s],[B-v,-s,c],[B+v,s,-c]]){const p=proj(k.x+x*f,k.y+y*f,k.idx),W=(p.d>0?MUS.r:MUS.l)[p.i],q=f+(Math.abs(p.d)>W+.05?50:0);if(!m||q<m.q)m={q,f,x,y}}
+    k.x+=m.x*m.f;k.y+=m.y*m.f;const into=-(Math.cos(k.m)*m.x+Math.sin(k.m)*m.y)*Math.sign(k.v);
+    if(into>.12){dano(k,'muro',Math.abs(k.v)*into,parte(k,-m.x,-m.y));if(k.v>6&&k.bump<=0){k.bump=.3;if(k===PL)sfx('bump')}k.v*=into>.6?(Math.abs(k.v)>5?.5:.85):Math.abs(k.v)>5?.85:.98;
+      // raspou de lado: endireita ao longo do carro, como no muro
+      if(into<=.6&&Math.abs(k.v)>1){const ta=Math.atan2(m.x,-m.y),tg=Math.cos(adiff(k.m,ta))>0?ta:ta+Math.PI;k.m+=adiff(tg,k.m)*.4;k.a+=adiff(tg,k.a)*.2}
+      // escorrega para o lado da pista, para ninguém ficar preso de frente para o carro
+      const p=proj(k.x,k.y,k.idx),g=-Math.sign(p.d)*3*dt;k.x+=p.nx*g;k.y+=p.ny*g}}}
 function moveK(k,dt){
   k.x+=Math.cos(k.m)*k.v*dt;k.y+=Math.sin(k.m)*k.v*dt;
   if(P2P&&(k.idx<20||k.idx>N-22)){const c=k.idx<20,i=c?2:N-4,g=c?-1:1,u=((k.x-TX[i])*TNX[i]+(k.y-TY[i])*TNY[i])*g;if(u>0&&u<60){const nx=TNX[i]*g,ny=TNY[i]*g,into=(Math.cos(k.m)*nx+Math.sin(k.m)*ny)*Math.sign(k.v);k.x-=nx*u;k.y-=ny*u;if(into>.12){dano(k,'muro',Math.abs(k.v)*into,parte(k,nx,ny));if(k.v>6&&k.bump<=0){k.bump=.3;if(k===PL)sfx('bump')}k.v*=Math.abs(k.v)>5?.6:.85}}}
@@ -3040,6 +3052,7 @@ function moveK(k,dt){
     if(into>.12){dano(k,'muro',Math.abs(k.v)*into,parte(k,p.nx*sg,p.ny*sg));if(k.v>6&&k.bump<=0){k.bump=.3;if(k===PL)sfx('bump')}k.v*=Math.abs(k.v)>5?.6:.85;
       if(Math.abs(k.v)>6){const ta=Math.atan2(TNY[p.i],TNX[p.i]);const tgt=Math.cos(adiff(k.m,ta))>0?ta:ta+Math.PI;k.m+=adiff(tgt,k.m)*.5;k.a+=adiff(tgt,k.a)*.25}}}
   for(const t of TREES){const dx=k.x-t[0],dy=k.y-t[1],d=Math.hypot(dx,dy);if(d<1.0&&d>0){k.x=t[0]+dx/d*1.0;k.y=t[1]+dy/d*1.0;if(k.v>6&&k.bump<=0){k.bump=.3;if(k===PL)sfx('bump')}const into=(Math.cos(k.m)*-dx+Math.sin(k.m)*-dy)/d*Math.sign(k.v);if(into>.12){dano(k,'muro',Math.abs(k.v)*into,parte(k,-dx,-dy));k.v*=.5}}}
+  if(window.R3D&&R3D.on&&R3D.parados){if(!CPA||CPA.t!==R3D.parados)parados();batePara(k,dt)}
   k.bump-=dt;
   const q=proj(k.x,k.y,k.idx);let ds=q.s-k.s;if(ds<-L/2)ds+=L;if(ds>L/2)ds-=L;k.prog+=ds;k.s=q.s;k.idx=q.i;k.d=q.d}
 
@@ -3336,7 +3349,7 @@ function hud(){if(SOBN--<=0){SOBN=30;sobrepoe()}pausaHud();
 // versão: MAIOR.MENOR.CORREÇÃO (circuito/grande novidade . recurso novo . ajuste)
 // torcida: número de tipos de pessoas
 const NF=32;
-const V3D='0.13.1',VERSION='0.30.0';
+const V3D='0.13.2',VERSION='0.30.0';
 function campMenu(){const o=chLoad();CH=null;if(o){state='cmenu';menuI=0;return}ccNext='camp';state='ccsel'}
 let CHSEL=false;
 function cmenuStep(){chBg();const o=chLoad();txt('CAMPEONATO',256,40,20,'#ffd23f','center');cup(232,80,4,true);
