@@ -1,6 +1,6 @@
 # Lajeado Bit Kart 3D
 
-Corrida de kart em 3D (Three.js) pelas ruas reais de Lajeado (RS), com as 7 pistas e regras próprias em cima das do [Lajeado Bit Kart](https://github.com/jadermarques/lajeado-game-kart) 0.30.0: sem objetos, três turbos por corrida e saúde do kart. Versão atual: **0.12.0** (28 dez 2026).
+Corrida de kart em 3D (Three.js) pelas ruas reais de Lajeado (RS), com as 7 pistas e regras próprias em cima das do [Lajeado Bit Kart](https://github.com/jadermarques/lajeado-game-kart) 0.30.0: sem objetos, três turbos por corrida e saúde do kart. Versão atual: **0.12.1** (28 dez 2026).
 
 **Jogar no navegador:** https://jadermarques.github.io/lajeado-game-kart3d/
 
