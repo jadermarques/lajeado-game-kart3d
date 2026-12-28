@@ -24,8 +24,11 @@ canvas{display:block;width:100%;aspect-ratio:var(--ar,1.142857);image-rendering:
 .help{font:9px/2 "Press Start 2P",monospace;color:#c9c4ff;text-align:center;margin-top:12px;max-width:768px}
 .help b{color:var(--acc);font-weight:normal}
 .pad{display:none;width:min(100%,768px);margin-top:12px;gap:10px;justify-content:space-between;user-select:none;-webkit-user-select:none;touch-action:none}
+.pad{pointer-events:none}.pad button{pointer-events:auto}
 .pad div{display:flex;gap:10px}
 .pad button{width:64px;height:64px;border-radius:50%;border:0;font:12px "Press Start 2P",monospace;color:#fff;background:#4b4796;box-shadow:0 4px 0 #24215a;touch-action:none}
+.pad button.y,.pad button.x,.pad button.a,.pad button.b{font-size:9px;padding:0}
+@media (orientation:portrait){.pad{align-items:center}.pad button{flex:0 1 64px;min-width:0;padding:0;height:auto;aspect-ratio:1}.pad button.y,.pad button.x,.pad button.a,.pad button.b{font-size:min(9px,2.2vw)}}
 .pad button.a{background:#2fa84f;box-shadow:0 4px 0 #15602a}.pad button.b{background:#c33a32;box-shadow:0 4px 0 #6d1712}
 .pad button.y{background:#d9a81e;box-shadow:0 4px 0 #6f530a}.pad button.x{background:#3a7bd5;box-shadow:0 4px 0 #173e78}
 @media (pointer:coarse){.pad{display:flex}}
