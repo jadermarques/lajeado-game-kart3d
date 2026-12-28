@@ -2,6 +2,7 @@
 
 | Versão | O que mudou |
 |---|---|
+| 0.13.0 (27 dez 2026) | Chuva refeita nos circuitos 3 (Taquari) e 4 (Univates): asfalto escuro e brilhante que reflete prédios, árvores e céu, pingos abrindo anéis no chão, riscos de chuva mais visíveis. Poças destacadas, agora também no circuito 3; ao passar por elas a água abre em leque dos dois lados, com som de água. Rodas levantam água na pista molhada. Aviso de chuva também no circuito 4. |
 | 0.12.1 (27 dez 2026) | Batidas laterais tiram metade da saúde que tiravam, para jogador e rivais, na mesma proporção em 50, 100 e 150cc. |
 | 0.12.0 (27 dez 2026) | Os adversários do computador também se estragam, na corrida avulsa e no campeonato: agora erram curva, saem da pista e batem no muro, com as mesmas regras de dano do jogador. Avariados, ficam mais lentos e perdem a traseira como o jogador; a ajuda para quem ficou para trás cai junto com a saúde. Erram mais quando estão mais inteiros que o jogador e quando alguém está colado. Som da derrapagem mais grave, de pneu cantando; abaixo de 40% de saúde, lataria solta batendo. |
 | 0.11.0 (27 dez 2026) | O kart amassa conforme a saúde cai: a partir de 65% a traseira, o bico e as laterais entortam aos poucos, a pintura suja e risca e as rodas ficam tortas; abaixo de 40% o motor solta fumaça, que escurece perto de 0%. O desenho do visor também entorta. A traseira começa a escapar em 25% e piora até 0%. |
