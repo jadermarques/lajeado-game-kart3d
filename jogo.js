@@ -2908,6 +2908,14 @@ function dano(k,q,f,z){// z = parte atingida: 0 frente, 1 direita, 2 traseira, 3
   t*=DCC[cc];const a=k.sd;k.sd=Math.max(0,a-t);if(z>=0)k.pz[z]=Math.min(1,k.pz[z]+t*3.2);if(k===PL){SDZ=z??-1;SDF=1;SDQ+=t;const av=a>0&&k.sd<=0?'TRASEIRA SOLTA!':a>=.25&&k.sd<.25?'KART MUITO AVARIADO':a>=.5&&k.sd<.5?'CONTROLE RUIM':a>=.75&&k.sd<.75?'KART AVARIADO':'';if(av){msg=av;msgT=2;sfx('beep')}}}
 // batida de lado: quanto cada um foi para cima do outro (n = direção de a para b)
 function danoLado(a,b,nx,ny){const va=(Math.cos(a.m)*nx+Math.sin(a.m)*ny)*a.v,vb=-(Math.cos(b.m)*nx+Math.sin(b.m)*ny)*b.v,f=Math.max(0,va+vb);const za=Math.sin(adiff(Math.atan2(ny,nx),a.a))>0?1:3,zb=Math.sin(adiff(Math.atan2(-ny,-nx),b.a))>0?1:3;dano(a,'lado',va>=vb?f:-f,za);dano(b,'lado',vb>va?f:-f,zb)}
+// Erros dos rivais (pedido de Jader, 27 dez): de tempos em tempos um rival passa do ponto, abre demais e vai para a beira,
+// como uma pessoa. O estrago vem da mesma física e das mesmas regras do jogador. ERI = segundos entre erros em 50, 100 e 150cc.
+// Equilíbrio: erram mais com alguém colado e quando estão mais inteiros que o jogador; menos quando estão muito avariados.
+const ERI=[46,54,62];
+function erroIA(k,dt){if(!k.ai||k.sim||k.fin||QL||state!=='race'||raceT<8)return 0;if(k.eT>0){k.eT-=dt;return k.eL}
+  if(k.eN==null)k.eN=.3+rnd()*1.4;let hs=0,hn=0,perto=0;for(const o of KARTS){if(!o.ai&&!o.dq){hs+=o.sd;hn++}if(o!==k&&!o.dq&&Math.abs(o.prog-k.prog)<9)perto=1}
+  const eq=hn?clamp(1+(k.sd-hs/hn)*1.6,.6,2):1;k.eN-=dt/ERI[cc]*eq*(1+.4*perto)*(1+(.97-k.skill)*9)*(k.sd<.3?.45:1);
+  if(k.eN<=0&&k.v>12){k.eN=.5+rnd();k.eT=.6+rnd()*.6;const c=KR[(k.idx+Math.round(k.v*.8/DS))%N];k.eL=Math.abs(c)>.008?-Math.sign(c):(k.d>=0?1:-1)}return k.eT>0?k.eL:0}
 const DCC=[.4,.7,1];let SDF=0,SDQ=0,SDZ=-1;
 // batida em muro ou árvore: a parte do kart virada para o obstáculo (nx,ny)
 function parte(k,nx,ny){const a=adiff(Math.atan2(ny,nx),k.a);return Math.abs(a)<.7?0:Math.abs(a)>2.4?2:a>0?1:3}
@@ -2985,7 +2993,7 @@ function physics(k,inp,dt){
   if(k.v<0)turn=-turn;
   // aderência: força lateral (v x giro) acima do limite = o kart escorrega para fora (gira menos) e perde velocidade.
   // quem abre a curva, tangencia e freia antes passa mais rápido; derrapando dá para fechar mais, mas também arrasta
-  const RT=clamp(1-(k.sd??1)/.25,0,1)*(k.ai?.5:1);if(RT>0&&av>9&&k.hz===0){k.tz=(k.tz??1)-dt;if(k.tz<=0){k.tz=2+Math.random()*2.2;k.tf=.6;k.ty=Math.abs(k.steer)>.2?Math.sign(k.steer):Math.random()<.5?-1:1;dust(k,.6)}if(k.tf>0){k.tf-=dt;k.a+=k.ty*RT*.95*Math.min(1,av/22)*Math.sin(Math.PI*clamp(k.tf/.6,0,1))*dt}k.a+=k.steer*RT*.3*dt}
+  const RT=clamp(1-(k.sd??1)/.25,0,1);if(RT>0&&av>9&&k.hz===0){k.tz=(k.tz??1)-dt;if(k.tz<=0){k.tz=2+Math.random()*2.2;k.tf=.6;k.ty=Math.abs(k.steer)>.2?Math.sign(k.steer):Math.random()<.5?-1:1;dust(k,.6)}if(k.tf>0){k.tf-=dt;k.a+=k.ty*RT*.95*Math.min(1,av/22)*Math.sin(Math.PI*clamp(k.tf/.6,0,1))*dt}k.a+=k.steer*RT*.3*dt}
   const wt=RAIN?wetAt(k.s):0,gv=k.hz===0&&onGrv(k.s);if(gv&&k.v>9){k.po=(k.po||0)-dt;if(k.po<=0){k.po=.11;dust(k,Math.abs(adiff(k.a,k.m)))}}{const G=GRIP*(1-.45*wt)*(gv?.9:1)*(k.aq>0?.5:1)*(off?.8:1)*(1-.14*TP)*(1-.28*DN),al=Math.abs(turn*k.v);k.slide=0;
     if(al>G&&k.v>6){const ex=al/G;if(!k.drift){turn*=(1+.3*(ex-1))/ex;k.v-=(al-G)*.32*dt;k.slide=ex-1}else if(ex>1.35)k.v-=(al-1.35*G)*.12*dt}}
   k.a+=turn*dt;if(!k.drift)k.v-=Math.abs(turn)*k.v*.05*dt;
@@ -3016,11 +3024,11 @@ function aiInput(k,dt){
   let dodge=0;for(const o of KARTS){if(o===k)continue;let ds=o.prog-k.prog;if(ds>0&&ds<12&&Math.abs(o.d-k.d)<2.2)dodge+=(k.d>o.d?1:-1)*1.8}
   for(const p of PUD){let ds=p.s-k.s;if(ds<0)ds+=L;if(ds<30&&Math.abs(p.d-k.d)<p.r+1.5&&k.skill>.93)dodge+=(k.d>p.d?1:-1)*3.2}
   for(const p of PEELS){const pp=proj(p.x,p.y,k.idx);let ds=pp.s-k.s;if(ds<0)ds+=L;if(ds<22&&Math.abs(pp.d-k.d)<2)dodge+=(k.d>pp.d?1:-1)*2.5}
-  const hw=HWA[ja]-1.0;const t2=ptAt(k.s+la,clamp(RL[ja]+k.lane+dodge,-hw,hw));
+  const hw=HWA[ja]-1.0,ER=erroIA(k,dt);const t2=ptAt(k.s+la,ER?ER*(hw+7):clamp(RL[ja]+k.lane+dodge,-hw,hw));
   const want=Math.atan2(t2[1]-k.y,t2[0]-k.x);const st=clamp(adiff(want,k.a)*2.6,-1,1);
   // velocidade-alvo pela curvatura à frente
   let vt=99;const AL=GRIP*DF.al*(1+(k.skill-.97)*2)*(RAIN?1-.45*wetAt(k.s):1)*(1-.3*(1-(k.sd??1)));const LA=Math.max(90,k.v*k.v/24);for(let s=0;s<LA;s+=4){const i=Math.floor(((k.s+s)%L+L)%L/DS)%N;const r=1/Math.max(1e-4,Math.abs(KR[i])+Math.abs(k.lane)*.002);const vc=Math.sqrt(AL*r);vt=Math.min(vt,Math.sqrt(vc*vc+2*(14-4*(1-(k.sd??1)))*s))}
-  const acc=k.v<vt,brk=k.v>vt+2;turboIA(k,CC[cc].v*(CIR.vmul?CIR.vmul[cc]:1)*k.skill*k.rub*DF.v);
+  if(ER)vt*=1.2;const acc=k.v<vt,brk=k.v>vt+2;turboIA(k,CC[cc].v*(CIR.vmul?CIR.vmul[cc]:1)*k.skill*k.rub*DF.v);
   // itens
   k.itemT-=dt;let use=false;if(k.item&&k.roul<=0&&k.itemT<0){if(k.item===1&&vt>25)use=true;if(k.item===2&&(rnd()<.01||KARTS.some(o=>o!==k&&k.prog-o.prog>0&&k.prog-o.prog<25)))use=true;
     if(k.item===3&&KARTS.some(o=>o!==k&&o.prog-k.prog>5&&o.prog-k.prog<45&&Math.abs(o.d-k.d)<3))use=true}
@@ -3039,7 +3047,7 @@ function update(dt){
   if(paused)return;
   raceT+=dt;if(state==='done')finT+=dt;
   // rubber band
-  for(const k of KARTS){if(!k.ai){k.rub=1;continue}const diff=PL.prog-k.prog,R=DIF[cc].rub;k.rub=QL?1:CIR.draft?1+clamp(diff/260,-R[0],R[1]):1+clamp(diff/500,-R[0]-.03,R[1]-.03)}
+  for(const k of KARTS){if(!k.ai){k.rub=1;continue}const diff=PL.prog-k.prog,R=DIF[cc].rub;k.rub=QL?1:CIR.draft?1+clamp(diff/260,-R[0],R[1]):1+clamp(diff/500,-R[0]-.03,R[1]-.03);if(k.rub>1)k.rub=1+(k.rub-1)*(k.sd??1)}
   if(QL&&QL.sim&&!QL.sim.done)simRun(QL.sim,400);
   for(const k of KARTS){let inp;if(k.dq)continue;if(k.net){netKart(k,dt);continue}
     if(k.fin){inp=aiInput(k,dt);const vf=P2P?clamp((L-60-k.place*7-k.s)*.4,0,14):14;inp.acc=k.v<vf-.3;inp.brk=k.v>vf+(P2P?.6:2);if(P2P&&vf<=0){k.v=0;continue}}
@@ -3290,7 +3298,7 @@ function hud(){
 // versão: MAIOR.MENOR.CORREÇÃO (circuito/grande novidade . recurso novo . ajuste)
 // torcida: número de tipos de pessoas
 const NF=32;
-const V3D='0.11.0',VERSION='0.30.0';
+const V3D='0.12.0',VERSION='0.30.0';
 function campMenu(){const o=chLoad();CH=null;if(o){state='cmenu';menuI=0;return}ccNext='camp';state='ccsel'}
 let CHSEL=false;
 function cmenuStep(){chBg();const o=chLoad();txt('CAMPEONATO',256,40,20,'#ffd23f','center');cup(232,80,4,true);
@@ -3363,7 +3371,14 @@ function click(x,y){if(state==='title'){const i=tmHit(y);if(i>=0){if(TMENU[i].sc
 let sqG=null,cbG=null,sirG=null,sirO=null;let AC=null,eng=null,engG=null,music=true,mG=null;
 function audioInit(){if(AC)return;try{AC=new (window.AudioContext||window.webkitAudioContext)();eng=AC.createOscillator();eng.type='sawtooth';const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=900;engG=AC.createGain();engG.gain.value=0;eng.connect(lp);lp.connect(engG);engG.connect(AC.destination);eng.start();mG=AC.createGain();mG.gain.value=MVOL;mG.connect(AC.destination);
   {const b=AC.createBuffer(1,AC.sampleRate,AC.sampleRate),a=b.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1;const src=AC.createBufferSource();src.buffer=b;src.loop=true;sqG=AC.createGain();sqG.gain.value=0;
-    for(const [fq,q,v] of [[1750,9,1],[2350,12,.8],[3100,10,.45]]){const bp=AC.createBiquadFilter();bp.type='bandpass';bp.frequency.value=fq;bp.Q.value=q;const g=AC.createGain();g.gain.value=v;src.connect(bp);bp.connect(g);g.connect(sqG)}sqG.connect(AC.destination);
+    for(const [fq,q,v] of [[560,4,.8],[880,5,.7],[1250,4,.22]]){const bp=AC.createBiquadFilter();bp.type='bandpass';bp.frequency.value=fq;bp.Q.value=q;const g=AC.createGain();g.gain.value=v;src.connect(bp);bp.connect(g);g.connect(sqG)}
+    const F=(t,f,q)=>{const x=AC.createBiquadFilter();x.type=t;x.frequency.value=f;x.Q.value=q;return x},V=v=>{const x=AC.createGain();x.gain.value=v;return x},liga=(...a)=>a.reduce((p,q)=>(p.connect(q),q));
+    liga(sqG,F('lowpass',1600,.5),AC.destination);
+    // o canto do pneu: dois tons quase iguais, com a altura tremendo
+    sqO=[1,1.27].map(m=>{const o=AC.createOscillator();o.type='sawtooth';o.frequency.value=540*m;liga(src,F('lowpass',38,1),V(1500),o.detune);liga(o,F('bandpass',760,1.1),V(m>1?.13:.2),sqG);o.start();return o});
+    // lataria solta: batidas irregulares de lata e de chapa grossa
+    rtG=V(0);rtG.connect(AC.destination);const gt=V(0);gt.connect(rtG);for(const [f,q,v] of [[190,3,1.5],[430,9,1.5],[690,14,.9]])liga(src,F('bandpass',f,q),V(v),gt);
+    for(const [f,v] of [[7.3,.5],[11.9,.5]]){const o=AC.createOscillator();o.type='square';o.frequency.value=f;liga(o,F('lowpass',45,.7),V(v),gt.gain);o.start()}
     {const lp2=AC.createBiquadFilter();lp2.type='lowpass';lp2.frequency.value=170;lp2.Q.value=4;const bp2=AC.createBiquadFilter();bp2.type='bandpass';bp2.frequency.value=420;bp2.Q.value=2;const g2=AC.createGain();g2.gain.value=.25;cbG=AC.createGain();cbG.gain.value=0;sirO=AC.createOscillator();sirO.type='triangle';sirO.frequency.value=700;const o2=AC.createOscillator();o2.type='sine';o2.frequency.value=.42;const og=AC.createGain();og.gain.value=330;o2.connect(og);og.connect(sirO.frequency);sirO.frequency.value=930;sirG=AC.createGain();sirG.gain.value=0;sirO.connect(sirG);sirG.connect(AC.destination);sirO.start();o2.start();src.connect(lp2);lp2.connect(cbG);src.connect(bp2);bp2.connect(g2);g2.connect(cbG);cbG.connect(AC.destination)}
     src.start()}}catch(e){AC=null}}
 function tone(f,d,type,vol,t0,dest){if(!AC)return;const t=t0||AC.currentTime;const o=AC.createOscillator(),g=AC.createGain();o.type=type||'square';o.frequency.value=f;g.gain.setValueAtTime(vol||.08,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(dest||AC.destination);o.start(t);o.stop(t+d+.02)}
@@ -3378,7 +3393,8 @@ let mlG=null,mlA=null;
 function mallSnd(on){const q=MALL&&on&&!paused&&PL&&D.mall?clamp(Math.min((PL.s-D.mall[0]+25)/25,(D.mall[1]+25-PL.s)/25),0,1):0;if(!q&&!mlG)return;
   if(!mlG||mlA!==AC){mlA=AC;const b=AC.createBuffer(1,AC.sampleRate*3,AC.sampleRate),a=b.getChannelData(0);let m=0;for(let i=0;i<a.length;i++){const e=.55+.45*Math.sin(i/AC.sampleRate*2*Math.PI*(2+Math.sin(i/AC.sampleRate*2.1)*.7));m+=(Math.random()*2-1-m)*.12;a[i]=m*e*2}const s=AC.createBufferSource(),f=AC.createBiquadFilter();s.buffer=b;s.loop=true;f.type='bandpass';f.frequency.value=620;f.Q.value=.8;mlG=AC.createGain();mlG.gain.value=0;s.connect(f);f.connect(mlG);mlG.connect(AC.destination);s.start()}
   mlG.gain.setTargetAtTime(q*.16,AC.currentTime,.12)}
-function engine(){if(!AC||!engG)return;mallSnd(state==='race'||state==='done'||state==='count');const on=state==='race'||state==='done'||state==='count';const cb=on&&!paused&&PL?cobK*clamp(Math.abs(PL.v)/18,0,1):0;if(cbG)cbG.gain.setTargetAtTime(cb*.32,AC.currentTime,.06);if(sirG){let sv=0;if(on&&!paused&&PL&&CIR&&CIR.siren)for(const q of CIR.siren){const d=q-PL.s,w=d>0?130:90;sv=Math.max(sv,1-Math.abs(d)/w)}sirG.gain.setTargetAtTime(sv>0?sv*sv*.085:0,AC.currentTime,.12);if(sirO)sirO.detune.setTargetAtTime(PL&&CIR&&CIR.siren&&PL.s>CIR.siren[0]?-90:0,AC.currentTime,.3)}if(sqG)sqG.gain.setTargetAtTime(on&&!paused&&state==='race'&&PL?(PL.sq||0)*.11:0,AC.currentTime,.04);engG.gain.setTargetAtTime(on&&!paused?.035:0,AC.currentTime,.05);eng.frequency.setTargetAtTime(50+Math.abs(PL?PL.v:0)*5.5+(PL&&PL.boost>0?40:0)+(cb?(Math.random()-.5)*9*cb:0),AC.currentTime,.03)}
+let sqO=null,rtG=null;
+function engine(){if(!AC||!engG)return;mallSnd(state==='race'||state==='done'||state==='count');const on=state==='race'||state==='done'||state==='count';const cb=on&&!paused&&PL?cobK*clamp(Math.abs(PL.v)/18,0,1):0;if(cbG)cbG.gain.setTargetAtTime(cb*.32,AC.currentTime,.06);if(sirG){let sv=0;if(on&&!paused&&PL&&CIR&&CIR.siren)for(const q of CIR.siren){const d=q-PL.s,w=d>0?130:90;sv=Math.max(sv,1-Math.abs(d)/w)}sirG.gain.setTargetAtTime(sv>0?sv*sv*.085:0,AC.currentTime,.12);if(sirO)sirO.detune.setTargetAtTime(PL&&CIR&&CIR.siren&&PL.s>CIR.siren[0]?-90:0,AC.currentTime,.3)}if(sqG)sqG.gain.setTargetAtTime(on&&!paused&&state==='race'&&PL?(PL.sq||0)*.22:0,AC.currentTime,.05);if(sqO&&PL)sqO.forEach((o,i)=>o.frequency.setTargetAtTime((i?1.27:1)*(450+Math.min(200,Math.abs(PL.v)*5))*(1.06-.12*(PL.sq||0)),AC.currentTime,.08));if(rtG)rtG.gain.setTargetAtTime(on&&!paused&&state!=='count'&&PL&&!PL.dq?clamp((.4-(PL.sd??1))/.4,0,1)*(.35+.65*(PL.sq||0))*clamp(Math.abs(PL.v)/22,0,1)*.3:0,AC.currentTime,.08);engG.gain.setTargetAtTime(on&&!paused?.035:0,AC.currentTime,.05);eng.frequency.setTargetAtTime(50+Math.abs(PL?PL.v:0)*5.5+(PL&&PL.boost>0?40:0)+(cb?(Math.random()-.5)*9*cb:0),AC.currentTime,.03)}
 // trilhas: uma por circuito, composições originais no espírito das corridas de 16 bits do Super Nintendo
 // (baixo saltando em oitavas, melodia de pulso com vibrato e eco, pratos de virada a cada 8 compassos).
 // Cada trilha: bpm; k = nota MIDI da tônica da melodia; b = tônica do baixo; p = um acorde por compasso ("deslocamento+tipo");
