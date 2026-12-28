@@ -45,7 +45,7 @@
 #pf :focus-visible{outline:3px solid #8fe0ff;outline-offset:2px}
 #pf .gal{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin:0 0 10px}#pf .gal button{padding:0;aspect-ratio:1;overflow:hidden;background:#3a35a0;border-width:3px;display:grid;place-items:center;font-size:12px}#pf .gal canvas{width:100%;height:100%;aspect-ratio:auto;background:none;image-rendering:auto}#pf .gal button[aria-pressed=true]{background:#6a62e0}
 #pf .kt{display:flex;align-items:center;gap:8px;margin-top:8px}#pf .kt b{flex:1;text-align:center;font-size:15px}
-#pf .fim{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:8px}#pf .fim .vai{background:#2fa84f;font-size:16px;padding:10px 22px}
+#pf .fim{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:8px}#pf .fim .nao{background:#b3261e}#pf .fim .vai{background:#2fa84f;font-size:16px;padding:10px 22px}
 #pf .res{font-size:13px;color:#cfe0ff;margin-top:10px}#pf .res a{display:block;margin-top:6px;padding:9px 12px;border-radius:8px;background:#2c2873;color:#fff;font-weight:600;text-align:center;text-decoration:none}
 @media(max-width:620px){#pf .gal{grid-template-columns:repeat(4,minmax(0,1fr))}#pf .g{grid-template-columns:1fr}#pf .foto{max-width:260px;margin:0 auto;width:100%}#pf form{padding:12px}}
 @media(max-height:480px) and (min-width:621px){#pf form{padding:8px 12px}#pf h2{margin-bottom:6px}#pf .foto{aspect-ratio:312/200}}`;
@@ -59,6 +59,9 @@
   function escolhe(p) { E = p ? { de: p.u, nome: p.nome, u: p.u, av: { ...p.av }, kart: p.kart, p } : { de: '', nome: '', u: '', av: galAv(GAL[0]), kart: 0, p: null }; if (cfg.fixo != null) E.kart = cfg.fixo; desenha(); const f = raiz.querySelector(p ? '.vai' : 'input'); f && f.focus({ preventScroll: true }); }
   const fecha = () => { if (raiz) { raiz.remove(); raiz = null; volta = null; } };
   function sai() { const v = volta; fecha(); v && v(null); }
+  // apagar: primeiro toque pede confirmação, o segundo apaga o perfil, o campeonato e o histórico deste aparelho
+  function apaga(b, u) { if (!b.dataset.ok) { b.dataset.ok = 1; b.textContent = 'Apagar ' + u + '? Toque de novo'; b.classList.add('nao'); setTimeout(() => { if (b.isConnected) { delete b.dataset.ok; b.textContent = 'Apagar perfil'; b.classList.remove('nao'); } }, 5000); return; }
+    delete D.lista[u]; if (D.atual === u) D.atual = Object.keys(D.lista)[0] || ''; for (const c of ['lbk3-camp-', 'lbk3-hist-']) try { localStorage.removeItem(c + u); } catch (e) {} guarda(); escolhe(atual()); }
   const reservado = p => !!p && dono(p.u) === p.id;
   function grupo(nome, tit, itens, val, ao, cor) { const g = el('div', { className: 'op', role: 'group', 'aria-label': tit }); itens.forEach((x, i) => { const b = el('button', { type: 'button', 'aria-pressed': String(i === val), textContent: cor ? '' : x, title: cor ? tit + ' ' + (i + 1) : x }); b.dataset.f = nome + i; if (cor) { b.className = 'cor'; b.style.background = x; b.setAttribute('aria-label', tit + ' ' + (i + 1)); } b.addEventListener('click', () => { ao(i); g.querySelectorAll('button').forEach((q, j) => q.setAttribute('aria-pressed', String(j === i))); foto(); }); g.append(b); }); return el('div', {}, el('span', { className: 'r', textContent: tit }), g); }
   function desenha() { raiz.textContent = ''; const A = window.R3D && R3D.AVATAR || { t: ['Menino', 'Menina', 'Homem', 'Mulher'], p: [], k: [], c: [] }, p = E.p;
@@ -71,7 +74,7 @@
       el('div', {}, el('label', { htmlFor: 'pf-nome', textContent: 'Nome completo' }), nome, el('small', { id: 'pf-m1', textContent: 'Fica só neste aparelho. Os outros jogadores não veem.' }), el('label', { htmlFor: 'pf-usu', textContent: 'Nome de usuário' }), usu, el('small', { id: 'pf-m2', 'aria-live': 'polite' }),
         galeria(), grupo('p', 'Tom de pele', A.p, E.av.p, i => { E.av.p = i; }, true), grupo('k', 'Cabelo', A.k, E.av.k, i => { E.av.k = i; }), grupo('c', 'Cor do cabelo', A.c, E.av.c, i => { E.av.c = i; }, true), grupo('o', 'Óculos', ['Sem', 'Com'], E.av.o, i => { E.av.o = i; }),
         ...(troca.children.length ? [el('span', { className: 'r', textContent: 'Outro jogador neste aparelho' }), troca] : []))),
-      el('div', { className: 'fim' }, el('button', { type: 'button', textContent: 'Voltar', onclick: sai }), el('button', { type: 'button', className: 'vai', textContent: cfg.botao || 'CONTINUAR', onclick: confirma })));
+      el('div', { className: 'fim' }, el('button', { type: 'button', textContent: 'Voltar', onclick: sai }), ...(p && cfg.fixo == null ? [el('button', { type: 'button', textContent: 'Apagar perfil', title: 'Apaga o perfil, o campeonato e o histórico deste aparelho', onclick: e => apaga(e.currentTarget, p.u) })] : []), el('button', { type: 'button', className: 'vai', textContent: cfg.botao || 'CONTINUAR', onclick: confirma })));
     f.addEventListener('submit', e => e.preventDefault()); raiz.append(f); foto(); confere(); }
   function galeria() { const g = el('div', { className: 'gal', role: 'group', 'aria-label': 'Escolha o avatar' }); GAL.forEach((x, i) => { const b = el('button', { type: 'button', title: x[5], 'aria-label': x[5], 'aria-pressed': 'false' }); b.dataset.f = 'g' + i; b.addEventListener('click', () => { E.av = galAv(x); 'pkco'.split('').forEach(c => raiz.querySelectorAll(`[data-f^=${c}]`).forEach(q => q.setAttribute('aria-pressed', String(q.dataset.f === c + E.av[c])))); foto(); }); g.append(b); });
     // um rosto por vez, para a tela abrir na hora

@@ -3,15 +3,15 @@ module.exports = (s, troca) => {
   // telas de mais de 60 Hz: há quadros sem nenhum passo de física e a tecla de pulo ou turbo apertada neles se perdia; ela agora espera o próximo passo
   s = troca(s, 'accT+=dt;while(accT>=DT){update(DT);accT-=DT}', 'accT+=dt;SEMP=accT<DT;while(accT>=DT){update(DT);accT-=DT}');
   s = troca(s, 'step(dt);for(const k in pressed)pressed[k]=0}', "SEMP=false;step(dt);for(const k in pressed)if(!SEMP||!TPASSO.includes(k))pressed[k]=0}");
-  s = troca(s, 'let rocket=0;', `let rocket=0,SEMP=false;const TPASSO=['Space','ShiftLeft','KeyC','KeyX','KeyE','ControlLeft'];
+  s = troca(s, 'let rocket=0;', `let rocket=0,FGAP=false,SEMP=false;const TPASSO=['Space','ShiftLeft','KeyC','KeyX','KeyE','ControlLeft'];
 // janela perdeu o foco (Alt+Tab): o navegador não avisa que a tecla foi solta, e o kart seguia acelerando sozinho
 addEventListener('blur',()=>{for(const k in keys)keys[k]=0;gpPrev={}});`);
   // o visor de saúde não leva para a corrida nova a perda da anterior
-  s = troca(s, 'rocket=0;hlStart()}', 'rocket=0;SDF=SDQ=0;if(!MUS||MUS.t!==TX)muroSuave();hlStart()}');
+  s = troca(s, 'rocket=0;hlStart()}', 'rocket=0;FGAP=false;SDF=SDQ=0;if(!MUS||MUS.t!==TX)muroSuave();hlStart()}');
   // pausa também na contagem da largada
   s = troca(s, "if(state==='count'){count-=dt;", "if(state==='count'){if(paused)return;count-=dt;");
-  // largada foguete também com a tecla W, que já acelera
-  s = troca(s, 'if(keys.ArrowUp&&count<1.4&&count>1)rocket=1;else if(keys.ArrowUp&&count>=1.6)rocket=-1;', 'const ac=keys.ArrowUp||keys.KeyW;if(ac&&count<1.4&&count>1)rocket=1;else if(ac&&count>=1.6)rocket=-1;');
+  // largada foguete também com a tecla W; vale só para quem aperta no fim da contagem, não para quem segura desde o início
+  s = troca(s, 'if(keys.ArrowUp&&count<1.4&&count>1)rocket=1;else if(keys.ArrowUp&&count>=1.6)rocket=-1;', 'const ac=!!(keys.ArrowUp||keys.KeyW);if(ac&&!FGAP)rocket=count<1.5&&count>1?1:-1;else if(!ac)rocket=0;FGAP=ac;');
   // empurrão (foguete, derrapagem) não freia de uma vez quem já está acima do limite, como ao sair da pista
   s = troca(s, 'k.boost-=dt;k.v=Math.min(vmax,k.v+40*dt)}', 'k.boost-=dt;if(k.v<vmax)k.v=Math.min(vmax,k.v+40*dt)}');
   // kart x kart: quem passa no viaduto não bate em quem passa na rua de baixo; encostados de lado, a perda de .4 m/s é por
