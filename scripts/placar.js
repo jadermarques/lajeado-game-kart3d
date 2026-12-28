@@ -4,13 +4,8 @@ module.exports = (s, troca) => {
   s = troca(s, `return"--'--\\"--";const m=`, `return"--'--\\"--";t+=1e-6;const m=`);
   // texto que não cabe na largura diminui a letra até caber
   s = troca(s, 'let MINI;\n', `function cabe(t,x,y,size,col,align,w){ctx.font=size+'px '+FONT;while(size>6&&ctx.measureText(t).width>w)ctx.font=--size+'px '+FONT;txt(t,x,y,size,col,align)}\nlet MINI;\n`);
-  s = troca(s, "txt(msg,256,150,24,'#ffd23f','center')", "cabe(msg,256,150,24,'#ffd23f','center',488)");
-  // na qualificação a placa da rua cobria o número da volta
-  s = troca(s, "HL+14,12,QL?12:16,'#ffd23f')", "HL+14,QL?14:12,QL?9:16,'#ffd23f')");
   // clipe final: o aviso ficava no meio da tela, não no canto direito
   s = troca(s, "txt('CÂMERA LENTA',256+OX-10,", "txt('CÂMERA LENTA',502+OX,");
-  // R na pausa vai para a tela inicial, não recomeça a corrida
-  s = troca(s, "'R volta ao início a corrida'", "'R volta à tela inicial'");
   // resultado: nome comprido encostava ou passava por cima do tempo
   s = troca(s, "txt(r.n,140,y,12,'#fff');", "cabe(r.n,132,y+(r.n.length>10?1:0),12,'#fff','left',CH&&!NET?(r.dq?132:156):200);");
   s = troca(s, "'Suas voltas: '+lp.map(fmt).join('  ')", "'Suas voltas: '+(lp.length?lp.map(fmt).join('  '):'nenhuma')");
@@ -18,10 +13,8 @@ module.exports = (s, troca) => {
   // chegada no mesmo quadro: fica na frente quem passou mais da linha (antes valia a ordem do grid)
   s = troca(s, 'k.fin=raceT;if(k===PL){finishRace()}', 'k.fin=raceT;k.fp=k.prog;if(k===PL){finishRace()}');
   s = troca(s, '(a.fin&&b.fin)?a.fin-b.fin:', '(a.fin&&b.fin)?a.fin-b.fin||(b.fp||0)-(a.fp||0):');
-  // recordes: 7 circuitos na tela sem cobrir as últimas corridas; total de corridas não para em 30; dado estragado não derruba a corrida
-  s = troca(s, "const y=94+i*42;", "const y=92+i*36;");
-  s = troca(s, "ctx.fillRect(16,y-7,480,40)", "ctx.fillRect(16,y-5,480,34)");
-  s = troca(s, "x,y+14,7,'#9fe8a8','center');txt(r.runs.length+(r.runs.length===1?' corrida':' corridas'),x,y+25,", "x,y+12,7,'#9fe8a8','center');const n=r.n||r.runs.length;txt(n+(n===1?' corrida':' corridas'),x,y+22,");
+  // recordes: total de corridas não para em 30; dado estragado não derruba a corrida
+  s = troca(s, "txt(r.runs.length+(r.runs.length===1?' corrida':' corridas'),x,y+25,", "txt((r.n||r.runs.length)+((r.n||r.runs.length)===1?' corrida':' corridas'),x,y+25,");
   s = troca(s, 'const d=new Date();r.runs.unshift(', 'const d=new Date();r.n=(r.n||r.runs.length)+1;r.runs.unshift(');
   s = troca(s, 'function recSave(){', `{const n=v=>typeof v==='number'&&v>0&&isFinite(v)?v:null,L={};if(REC&&typeof REC==='object'&&!Array.isArray(REC))for(const k in REC){const r=REC[k];if(r&&typeof r==='object')L[k]=Object.assign(r,{race:n(r.race),lap:n(r.lap),runs:Array.isArray(r.runs)?r.runs.filter(u=>u&&n(u.t)):[]})}REC=L}\nfunction recSave(){`);
   // campeonato salvo: só aceita o que dá para continuar; o grid da qualificação também fica salvo (a tela diz "fica salvo")
