@@ -51,7 +51,7 @@ function render2D(){`);
       const t = at(/^\s*const top=f\.zt;if\(top-h<\.35\)return shade\(/); l[t] = '  {const q=facMod(f,u,h);if(q)return q}\n' + l[t]; }
     s = l.join('\n') + ''; s = troca(s, 'function toSpr(c){', dA + fs.readFileSync(path.join(__dirname, 'revisao.js'), 'utf8') + (bake ? dB + fs.readFileSync(path.join(__dirname, 'moderno.js'), 'utf8') : '') + 'function toSpr(c){'); }
   // quadra da Benjamin refeita pelas fotos (scripts/quadra.js): caixas, pinturas, letreiros e árvores
-  s = troca(s, 'function centroBoxes(){const B=[];', (fs.readFileSync(path.join(__dirname, 'relevo.js'), 'utf8') + fs.readFileSync(path.join(__dirname, 'relevos.js'), 'utf8') + fs.readFileSync(path.join(__dirname, 'alturas.js'), 'utf8') + fs.readFileSync(path.join(__dirname, 'benjamin.js'), 'utf8') + fs.readFileSync(path.join(__dirname, 'centro.js'), 'utf8') + fs.readFileSync(path.join(__dirname, 'quadra.js'), 'utf8')).replace('__Q3PX', bake ? '44' : '9') + 'function centroBoxes(){const B=[];');
+  s = troca(s, 'function centroBoxes(){const B=[];', (fs.readFileSync(path.join(__dirname, 'relevo.js'), 'utf8') + fs.readFileSync(path.join(__dirname, 'relevos.js'), 'utf8') + fs.readFileSync(path.join(__dirname, 'nivela.js'), 'utf8') + fs.readFileSync(path.join(__dirname, 'alturas.js'), 'utf8') + fs.readFileSync(path.join(__dirname, 'benjamin.js'), 'utf8') + fs.readFileSync(path.join(__dirname, 'centro.js'), 'utf8') + fs.readFileSync(path.join(__dirname, 'quadra.js'), 'utf8')).replace('__Q3PX', bake ? '44' : '9') + 'function centroBoxes(){const B=[];');
   s = troca(s, 'return{B,A,C}}\nlet CTB', 'q3Predios(B);benjaCaixas(B);return{B,A,C}}\nlet CTB');
   s = troca(s, 'TRA[i]=t[6]}P2P=!!CIR.p2p;', 'TRA[i]=t[6]}P2P=!!CIR.p2p;benjaLarga();');
   s = troca(s, 'function buildScene(){', 'function buildScene(){q3Zonas();');
@@ -63,7 +63,7 @@ function render2D(){`);
   for (const [n, cs] of Object.entries({ VPQ: '#f3f2ee #dcd8cf #e9e4d8 #f4f3f0 #cfcabd #ece7de #9ca1a5 #e4e5e3 #4a4f55 #d8d2c4 #73777b #bcbfc1 #efece4 #e2dccf #f5f5f3 #f2f0ea #3a3e44 #cbb59c #e8e8e6 #d3d6d8', VPQT: '#eeeae0 #d9dbdc #c3beb0 #f1eee5 #f4f2ee #e3dccb #f4f2ee #4a4d52 #cfc4b4 #9aa0a6 #8fa6b6 #e2e4e4', VBR: '#e9e9e6 #d8d2c2 #2f3236 #eef0f2 #3a3d42 #c9ccd0 #e6e2d6 #f4f4f2 #b9a591 #dfe4e8 #9aa0a6 #ebe6da' })) { const i = s.indexOf('const ' + n + '=['), j = s.indexOf('];', i), q = cs.split(' '); let k = 0; if (i < 0) throw Error('não achei ' + n); const t = s.slice(i, j).replace(/\[([\d.]+),'#\w+',/g, (m, h) => `[${h},'${q[k++]}',`); if (k !== q.length) throw Error(n + ': ' + k + ' cores'); s = s.slice(0, i) + t + s.slice(j); }
   s = troca(s, 'if(underBox(b[3],b[2]))return;const h=b[0],', 'if(underBox(b[3],b[2]))return;const hs=altN(0,bi),h=hs||b[0],');
   s = troca(s, 'if(vb&&!ZM){H=vb[0];', 'if(vb&&!ZM){H=hs||vb[0];');
-  s = troca(s, 'if(D.elv&&D.elv.length===N){', 'if(Q3.on())D.elv=relevo3D(N,DS);else D.elv=relevosN(N,DS)||D.elv;if(D.elv&&D.elv.length===N){');
+  s = troca(s, 'if(D.elv&&D.elv.length===N){', 'if(Q3.on())D.elv=relevo3D(N,DS);else D.elv=pisoPlano(relevosN(N,DS),N,DS)||D.elv;if(D.elv&&D.elv.length===N){');
   s = troca(s, 'for(let i=0;i<N;i++)HMP[i]=humpAt(i*DS)}', 'for(let i=0;i<N;i++)HMP[i]=humpAt(i*DS);pontes3D(N,DS)}if(D.elv)nivela3D(N,DS);');
   s = troca(s, 'for(let i=0;i<N;i++)ELV[i]+=humpAt(i*DS);', 'for(let i=0;i<N;i++)ELV[i]+=HMP?HMP[i]:humpAt(i*DS);');
   s = troca(s, 'if(!CTB||SPEC[nm])return false;', 'if(!CTB||SPEC[nm]&&!(Q3.on()&&/^(CEAT|Colégio Evangélico|Lojas Benoit filial Lajeado III)/.test(nm)))return false;');
