@@ -8,6 +8,8 @@
   let D; try { D = JSON.parse(localStorage.getItem(CH) || 'null'); } catch (e) {} if (!D || !D.lista) D = { atual: '', lista: {} };
   const guarda = () => { try { localStorage.setItem(CH, JSON.stringify(D)); return true; } catch (e) { return false; } };
   const N = { t: 4, p: 6, k: 5, c: 6, o: 2 }, limpaAv = a => { const r = {}; for (const c in N) { const v = a && a[c] | 0; r[c] = v >= 0 && v < N[c] ? v : 0; } return r; };
+  // perfil gravado pela metade ou estragado não derruba o jogo
+  if (typeof D.lista !== 'object' || Array.isArray(D.lista)) D.lista = {}; for (const u in D.lista) { const p = D.lista[u]; if (!p || p.u !== u || !RE.test(u)) { delete D.lista[u]; continue; } p.av = limpaAv(p.av); p.nome = String(p.nome || ''); if (!(p.kart >= 0 && p.kart < 8)) p.kart = 0; }
   const atual = () => D.lista[D.atual] || null;
   const arruma = s => String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[ .-]+/g, '_').replace(/[^a-z0-9_]/g, '').slice(0, 12);
 
@@ -61,7 +63,7 @@
   function grupo(nome, tit, itens, val, ao, cor) { const g = el('div', { className: 'op', role: 'group', 'aria-label': tit }); itens.forEach((x, i) => { const b = el('button', { type: 'button', 'aria-pressed': String(i === val), textContent: cor ? '' : x, title: cor ? tit + ' ' + (i + 1) : x }); b.dataset.f = nome + i; if (cor) { b.className = 'cor'; b.style.background = x; b.setAttribute('aria-label', tit + ' ' + (i + 1)); } b.addEventListener('click', () => { ao(i); g.querySelectorAll('button').forEach((q, j) => q.setAttribute('aria-pressed', String(j === i))); foto(); }); g.append(b); }); return el('div', {}, el('span', { className: 'r', textContent: tit }), g); }
   function desenha() { raiz.textContent = ''; const A = window.R3D && R3D.AVATAR || { t: ['Menino', 'Menina', 'Homem', 'Mulher'], p: [], k: [], c: [] }, p = E.p;
     const nome = el('input', { id: 'pf-nome', value: E.nome, maxLength: 60, autocomplete: 'name', required: true }), usu = el('input', { id: 'pf-usu', value: E.u, maxLength: 12, autocomplete: 'off', autocapitalize: 'none', spellcheck: false, disabled: reservado(p) });
-    nome.addEventListener('input', () => { E.nome = nome.value; }); usu.addEventListener('input', () => { const v = arruma(usu.value); if (v !== usu.value) usu.value = v; E.u = v; confere(); clearTimeout(foto.t); foto.t = setTimeout(foto, 400); });
+    nome.addEventListener('input', () => { E.nome = nome.value; if (E.nome.trim().split(/\s+/).length > 1) msg('#pf-m1', 'Fica só neste aparelho. Os outros jogadores não veem.'); }); usu.addEventListener('input', () => { const v = arruma(usu.value); if (v !== usu.value) usu.value = v; E.u = v; confere(); clearTimeout(foto.t); foto.t = setTimeout(foto, 400); });
     const kt = el('div', { className: 'kt' }), muda = d => { E.kart = (E.kart + d + 8) % 8; foto(); }; if (cfg.fixo == null) kt.append(el('button', { type: 'button', textContent: '◀', 'aria-label': 'Kart anterior', onclick: () => muda(7) })); kt.append(el('b', { id: 'pf-kt' })); if (cfg.fixo == null) kt.append(el('button', { type: 'button', textContent: '▶', 'aria-label': 'Próximo kart', onclick: () => muda(1) }));
     const outros = Object.keys(D.lista).filter(u => u !== E.de), troca = el('div', { className: 'op' }); outros.forEach(u => troca.append(el('button', { type: 'button', textContent: u, onclick: () => escolhe(D.lista[u]) }))); if (p) troca.append(el('button', { type: 'button', textContent: '+ Novo jogador', onclick: () => escolhe(null) }));
     const f = el('form', { noValidate: true }, el('h2', { textContent: cfg.titulo || 'SEU PILOTO E SEU KART' }), el('div', { className: 'g' },
@@ -93,6 +95,7 @@
     for (const b of B) { if (b === at) continue; const [X, Y] = c(b), a = (h ? X - x : Y - y) * s, l = Math.abs(h ? Y - y : X - x); if (a < 6) continue; const q = a + l * (h ? 4 : .6); if (q < d) { d = q; m = b; } } if (m) { m.focus(); m.scrollIntoView({ block: 'nearest' }); } }
 
   // ---------- histórico das corridas de cada usuário (base do ranking) ----------
-  function historico(r) { const p = atual(); if (!p) return; try { const c = 'lbk3-hist-' + p.u, h = JSON.parse(localStorage.getItem(c) || '[]'); h.unshift({ d: new Date().toISOString(), ...r }); h.length = Math.min(h.length, 500); localStorage.setItem(c, JSON.stringify(h)); } catch (e) {} }
+  function lista0(c) { try { const h = JSON.parse(localStorage.getItem(c) || '[]'); return Array.isArray(h) ? h : []; } catch (e) { return []; } }
+  function historico(r) { const p = atual(); if (!p) return; try { const c = 'lbk3-hist-' + p.u, h = lista0(c); h.unshift({ d: new Date().toISOString(), ...r }); h.length = Math.min(h.length, 500); localStorage.setItem(c, JSON.stringify(h)); } catch (e) {} }
   window.LBKP = { atual, abre, fecha, nav, limpaAv, historico, primeiro: () => Object.keys(D.lista).length < 2 };
 })();
