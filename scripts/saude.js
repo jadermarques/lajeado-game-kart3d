@@ -1,15 +1,16 @@
 // Só no Kart 3D (pedido de Jader, 27 dez 2026): saúde do kart, de 100% a 0%, igual para jogador e rivais.
 // Quem perde: muro, árvore ou saída de pista (o que mais tira, pela velocidade contra o obstáculo); quem bate atrás de outro
-// (o da frente não perde nada); de lado tira muito pouco, e quem jogou o kart para cima do outro perde mais.
+// (o da frente não perde nada); de lado tira pouco, e quem jogou o kart para cima do outro perde mais.
+// Valores escolhidos por Jader (27 dez): muro 1 a 12% (repetir soma 20% por vez), fora 3% ou mais, trás até 4%, lado 1 a 4%.
 // O que muda: pouco na velocidade final e mais em arrancada, freio e aderência; abaixo de 50% a suspensão puxa e balança.
 const CODIGO = `
 // ---- saúde do kart (só no Kart 3D)
 function dano(k,q,f,z){// z = parte atingida: 0 frente, 1 direita, 2 traseira, 3 esquerda
  if(k.net||k.sim||k.fin||k.dq||state!=='race'||!(k.sd>0))return;let t=0;
-  if(q==='muro'){if(f<2.5||time<(k.dtM||0))return;k.dtM=time+.7;k.rep=time<(k.dtR||0)?Math.min(3,(k.rep||0)+1):0;k.dtR=time+8;t=Math.min(.2,.012+(f-2.5)*.0085)*(1+.2*k.rep)}
-  else if(q==='fora')t=.008+Math.min(.022,f*.0006);
-  else if(q==='tras'){if(time<(k.dtK||0))return;k.dtK=time+1;t=Math.min(.08,.003+Math.max(0,f-1.5)*.005)}
-  else{if(time<(k.dtK||0))return;k.dtK=time+1;t=Math.min(.05,.002+Math.max(0,Math.abs(f)-3)*.006)*(f<0?.3:1)}
+  if(q==='muro'){if(f<2.5||time<(k.dtM||0))return;k.dtM=time+.7;k.rep=time<(k.dtR||0)?Math.min(3,(k.rep||0)+1):0;k.dtR=time+8;t=Math.min(.12,.01+(f-2.5)*.0055)*(1+.2*k.rep)}
+  else if(q==='fora'){if(time<(k.dtF||0))return;k.dtF=time+1.5;t=.03+Math.min(.02,Math.max(0,f-10)*.0007)}
+  else if(q==='tras'){if(time<(k.dtK||0))return;k.dtK=time+1;t=Math.min(.04,.003+Math.max(0,f-1.5)*.0025)}
+  else{if(time<(k.dtK||0))return;k.dtK=time+1;t=.01+Math.min(.03,Math.max(0,Math.abs(f)-3)*.004)*(f<0?.3:1)}
   const a=k.sd;k.sd=Math.max(0,a-t);if(z>=0)k.pz[z]=Math.min(1,k.pz[z]+t*3.2);if(k===PL){SDZ=z??-1;SDF=1;SDQ+=t;const av=a>0&&k.sd<=0?'KART NO LIMITE!':a>=.25&&k.sd<.25?'KART MUITO AVARIADO':a>=.5&&k.sd<.5?'CONTROLE RUIM':a>=.75&&k.sd<.75?'KART AVARIADO':'';if(av){msg=av;msgT=2;sfx('beep')}}}
 // batida de lado: quanto cada um foi para cima do outro (n = direção de a para b)
 function danoLado(a,b,nx,ny){const va=(Math.cos(a.m)*nx+Math.sin(a.m)*ny)*a.v,vb=-(Math.cos(b.m)*nx+Math.sin(b.m)*ny)*b.v,f=Math.max(0,va+vb);const za=Math.sin(adiff(Math.atan2(ny,nx),a.a))>0?1:3,zb=Math.sin(adiff(Math.atan2(-ny,-nx),b.a))>0?1:3;dano(a,'lado',va>=vb?f:-f,za);dano(b,'lado',vb>va?f:-f,zb)}
