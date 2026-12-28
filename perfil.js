@@ -8,6 +8,8 @@
   let D; try { D = JSON.parse(localStorage.getItem(CH) || 'null'); } catch (e) {} if (!D || !D.lista) D = { atual: '', lista: {} };
   const guarda = () => { try { localStorage.setItem(CH, JSON.stringify(D)); return true; } catch (e) { return false; } };
   const N = { t: 4, p: 6, k: 5, c: 6, o: 2 }, limpaAv = a => { const r = {}; for (const c in N) { const v = a && a[c] | 0; r[c] = v >= 0 && v < N[c] ? v : 0; } return r; };
+  // perfil gravado pela metade ou estragado não derruba o jogo
+  if (typeof D.lista !== 'object' || Array.isArray(D.lista)) D.lista = {}; for (const u in D.lista) { const p = D.lista[u]; if (!p || p.u !== u || !RE.test(u)) { delete D.lista[u]; continue; } p.av = limpaAv(p.av); p.nome = String(p.nome || ''); if (!(p.kart >= 0 && p.kart < 8)) p.kart = 0; }
   const atual = () => D.lista[D.atual] || null;
   const arruma = s => String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[ .-]+/g, '_').replace(/[^a-z0-9_]/g, '').slice(0, 12);
 
@@ -93,6 +95,7 @@
     for (const b of B) { if (b === at) continue; const [X, Y] = c(b), a = (h ? X - x : Y - y) * s, l = Math.abs(h ? Y - y : X - x); if (a < 6) continue; const q = a + l * (h ? 4 : .6); if (q < d) { d = q; m = b; } } if (m) { m.focus(); m.scrollIntoView({ block: 'nearest' }); } }
 
   // ---------- histórico das corridas de cada usuário (base do ranking) ----------
-  function historico(r) { const p = atual(); if (!p) return; try { const c = 'lbk3-hist-' + p.u, h = JSON.parse(localStorage.getItem(c) || '[]'); h.unshift({ d: new Date().toISOString(), ...r }); h.length = Math.min(h.length, 500); localStorage.setItem(c, JSON.stringify(h)); } catch (e) {} }
+  function lista0(c) { try { const h = JSON.parse(localStorage.getItem(c) || '[]'); return Array.isArray(h) ? h : []; } catch (e) { return []; } }
+  function historico(r) { const p = atual(); if (!p) return; try { const c = 'lbk3-hist-' + p.u, h = lista0(c); h.unshift({ d: new Date().toISOString(), ...r }); h.length = Math.min(h.length, 500); localStorage.setItem(c, JSON.stringify(h)); } catch (e) {} }
   window.LBKP = { atual, abre, fecha, nav, limpaAv, historico, primeiro: () => Object.keys(D.lista).length < 2 };
 })();
