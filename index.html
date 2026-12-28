@@ -5,10 +5,10 @@
 <meta http-equiv="Cache-Control" content="no-cache">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lajeado Bit Kart 3D</title>
-<meta name="claude:search" content="Jogo de corrida de kart em pseudo-3D no estilo 16 bits, com pista plana girando em perspectiva. O jogador escolhe um piloto e disputa três voltas contra sete rivais por ruas reais do centro de uma cidade, com prédios, placas, itens e derrapagem com turbo. Tela retrô pixelada dentro de uma moldura de console.">
+<meta name="claude:search" content="Jogo de corrida de kart em pseudo-3D no estilo 16 bits, com pista plana girando em perspectiva. O jogador escolhe um piloto e disputa três voltas contra sete rivais por ruas reais do centro de uma cidade, com prédios, placas e derrapagem com turbo. Tela retrô pixelada dentro de uma moldura de console.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,700;1,700;1,800&family=Press+Start+2P&display=swap" rel="stylesheet">
 <style>
 :root{--ar:1.142857;color-scheme:dark;--bg:#16143a;--ink:#f4f1ff;--acc:#ffd23f;--red:#e8433a}
 *{box-sizing:border-box;min-width:0}
@@ -47,11 +47,11 @@ body[data-mode=CELULAR] .pad{display:flex}body[data-mode=TV] h1,body[data-mode=T
 <div id="stage"><div class="tv"><div class="tela"><canvas id="scr" width="512" height="448" tabindex="0"></canvas></div></div>
 <div class="pad" id="pad">
  <div><button data-k="ArrowLeft">◀</button><button data-k="ArrowRight">▶</button></div>
- <div><button class="y" data-k="KeyX">ITEM</button><button class="x" data-k="Space">PULO</button><button class="b" data-k="ArrowDown">FREIO</button><button class="a" data-k="ArrowUp">ACEL</button></div>
+ <div><button class="y" data-k="KeyX">TURBO</button><button class="x" data-k="Space">PULO</button><button class="b" data-k="ArrowDown">FREIO</button><button class="a" data-k="ArrowUp">ACEL</button></div>
 </div></div>
 <div class="bar"><button id="rst" type="button" title="Reinicia o jogo (tecla R)">↺ REINICIAR</button><button id="ful" type="button" title="Tela cheia (tecla F)">⛶ TELA CHEIA</button><button id="ctl" type="button" title="Configurar o controle (tecla C)">🎮 CONTROLES</button></div>
 <div id="load">Carregando o centro de Lajeado...</div>
-<p class="help"><b>↑</b> acelera · <b>↓</b> freia · <b>← →</b> vira · <b>Espaço</b> pula e derrapa (segure e solte para o turbo) · <b>X</b> usa item · <b>↑ ↓</b> no início escolhe corrida avulsa, campeonato ou online · <b>Enter</b> confirma · <b>P</b> pausa · <b>M</b> som · <b>R</b> ou ↺ reinicia o jogo todo · <b>F</b> tela cheia · <b>C</b> controles (PlayStation, Xbox)</p>
+<p class="help"><b>↑</b> acelera · <b>↓</b> freia · <b>← →</b> vira · <b>Espaço</b> pula e derrapa (segure e solte para um impulso) · <b>X</b> turbo (três por corrida) · <b>↑ ↓</b> no início escolhe corrida avulsa, campeonato ou online · <b>Enter</b> confirma · <b>P</b> pausa · <b>M</b> som · <b>R</b> ou ↺ reinicia o jogo todo · <b>F</b> tela cheia · <b>C</b> controles (PlayStation, Xbox)</p>
 <script>document.getElementById('ful').addEventListener('click',e=>{e.currentTarget.blur();window.lbkFull&&window.lbkFull();document.getElementById('scr').focus()});document.getElementById('ctl').addEventListener('click',e=>{e.currentTarget.blur();window.lbkPad&&window.lbkPad();document.getElementById('scr').focus()});</script>
 <script>document.getElementById('rst').addEventListener('click',e=>{e.currentTarget.blur();window.lbkReset&&window.lbkReset();document.getElementById('scr').focus()})</script>
 <script>// LBK_BASE: pasta dos dados das pistas e do PeerJS
@@ -61,7 +61,7 @@ window.LBK_PRE={};(function(){var P=window.LBK_PRE,pega=function(u){(P[u]=fetch(
 ['pistas/c1/fachadas.json','horizonte/relevo.json'].forEach(pega);
 var V=fetch(window.LBK_BASE+'v.txt',{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){return(t||'').trim().replace(/[^0-9a-z]/gi,'')},function(){return''}).then(function(v){window.LBK_V=v;var q=v?'?v='+v:'',l=document.createElement('link');l.rel='preload';l.as='script';l.href='jogo.js'+q;document.head.appendChild(l);pega(window.LBK_BASE+'data.json'+q);return q});
 window.LBK_VAI=function(){V.then(function(q){[window.LBK_BASE+'peerjs.min.js','jogo.js'+q].forEach(function(u){var s=document.createElement('script');s.async=false;s.src=u;document.body.appendChild(s)})})}})();</script>
-<link rel="modulepreload" href="three.module.min.js"><link rel="modulepreload" href="malha.js"><link rel="modulepreload" href="ceu.js"><link rel="modulepreload" href="pessoas.js"><link rel="modulepreload" href="natureza.js"><link rel="modulepreload" href="obra.js"><link rel="modulepreload" href="lojas.js"><link rel="modulepreload" href="predios.js"><link rel="modulepreload" href="marcos.js"><link rel="modulepreload" href="veiculos.js"><link rel="modulepreload" href="pista.js"><link rel="modulepreload" href="horizonte.js">
+<link rel="modulepreload" href="three.module.min.js"><link rel="modulepreload" href="malha.js"><link rel="modulepreload" href="karts.js"><link rel="modulepreload" href="ceu.js"><link rel="modulepreload" href="pessoas.js"><link rel="modulepreload" href="natureza.js"><link rel="modulepreload" href="obra.js"><link rel="modulepreload" href="lojas.js"><link rel="modulepreload" href="predios.js"><link rel="modulepreload" href="marcos.js"><link rel="modulepreload" href="veiculos.js"><link rel="modulepreload" href="pista.js"><link rel="modulepreload" href="horizonte.js">
 <script type="module" src="mundo.js"></script>
 </body>
 </html>
