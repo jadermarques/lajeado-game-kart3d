@@ -2,6 +2,9 @@
 // o piso do shopping é plano: a pista lá dentro também (antes o asfalto furava o piso na entrada e o kart afundava 1 m na saída)
 function pisoPlano(o,N,DS){if(o&&D.mall){const [a,b]=[D.mall[0]-3,D.mall[1]+3],z=o[Math.round((a+b)/2/DS)],R=60;for(let k=0;k<N;k++){const s=k*DS,x=Math.max(0,1-Math.max(0,a-s,s-b)/R);o[k]+=(z-o[k])*x*x*(3-2*x)}}
   return o}
+// viaduto da BR-386 na Ponte de Ferro: subia 7 m em 24 m (43%); o aterro agora começa antes e a descida se junta ao morro do outro lado
+// a altura da ponte (HMP) não muda, só o chão das cabeceiras, para não mexer nos guarda-corpos nem nas fachadas pintadas
+function rampaBR(N,DS){if(!CIR.br||!HMP)return;const H=s=>{const i=Math.round(s/DS);return ELV[i]+HMP[i]};for(const [a,b] of[[1812,1936],[2004,2112]]){const A=H(a),B=H(b);for(let i=Math.ceil(a/DS);i<=b/DS;i++)ELV[i]=A+(B-A)*smst(a,b,i*DS)-HMP[i]}}
 // onde a pista cruza ou encosta nela mesma no mesmo nível, os dois trechos passam na mesma altura (senão o asfalto de um cobre o kart no outro)
 // a correção se dilui em 60 m; pistas lado a lado com canteiro de até 3 m contam; pontes (diferença grande) ficam como estão
 function nivela3D(N,DS){const H=i=>ELV[i]+(HMP?HMP[i]:0),C=new Map(),K=(x,y)=>Math.floor(x/16)*8192+Math.floor(y/16),par=new Int32Array(N).fill(-1);

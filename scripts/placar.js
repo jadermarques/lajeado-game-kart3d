@@ -30,5 +30,10 @@ module.exports = (s, troca) => {
   // recordes próprios do Kart 3D: antes dividia a chave 'lbk-rec' com o Kart 2D (mesmo site, regras diferentes); na primeira abertura copia os que já existem
   s = troca(s, "try{REC=JSON.parse(localStorage.getItem('lbk-rec')||'{}')||{}}catch(e){REC={}}", "try{REC=JSON.parse(localStorage.getItem('lbk3-rec')||localStorage.getItem('lbk-rec')||'{}')||{}}catch(e){REC={}}");
   s = troca(s, "localStorage.setItem('lbk-rec',JSON.stringify(REC))", "localStorage.setItem('lbk3-rec',JSON.stringify(REC))", 2);
+  // qualificação: parado 1min30 encerra a sessão, mas a volta já completada vale (como ao sair pela pausa)
+  s = troca(s, 'function dsq(k,why){if(k.dq)return;', 'function dsq(k,why){if(k.dq)return;if(why===1&&QL&&k===PL&&k.laps.length){k.v=0;k.fin=raceT;finishRace();return}');
+  // velocidade do menu: a maior medida em corrida, sem turbo, nas três cilindradas
+  s = troca(s, '8,2 km · volta única · até 180 km/h na BR', '8,2 km · volta única · até 300 km/h na BR');
+  s = troca(s, '7,2 km · volta única · sobe e desce, até 200 km/h', '7,2 km · volta única · sobe e desce, até 280 km/h');
   return s;
 };
