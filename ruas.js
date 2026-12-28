@@ -1,7 +1,7 @@
 // Ruas fora do trajeto asfalto, calçadas, faixas, terrenos com muros e jardins, postes, fios e placas.
 // Os dados vêm de horizonte/ruas.json, feito por scripts/ruas.py com o mapa aberto (créditos no README).
 import * as T from './three.module.min.js';
-import { dados, Malha, C, suave, sorteio } from './malha.js';
+import { dados, Malha, C, clamp, suave, sorteio } from './malha.js';
 export const carregaRuas = (base, ci) => dados(base + `horizonte/ruas${ci ? ci + 1 : ''}.json`).catch(() => null);
 
 export async function montaRuas(d, G, P, amb, vale) {
@@ -14,7 +14,11 @@ export async function montaRuas(d, G, P, amb, vale) {
   const setores = new Map(), setor = (x, y) => { const k = Math.floor((x + 2080) / 260) * 99 + Math.floor((y + 2080) / 260); let s = setores.get(k); if (!s) { setores.set(k, s = { x: (Math.floor((x + 2080) / 260) + .5) * 260 - 2080, y: (Math.floor((y + 2080) / 260) + .5) * 260 - 2080 }); for (const n of ['asf', 'par', 'cal', 'cor', 'pin', 'gra']) s[n] = new Malha(); s.f = []; } return s; };
   const passos = (q, m) => { const o = []; for (let i = 0; i + 3 < q.length; i += 2) { const a = q[i], b = q[i + 1], c = q[i + 2], e = q[i + 3], l = Math.hypot(c - a, e - b), n = Math.max(1, Math.ceil(l / m)); for (let k = 0; k < n; k++) o.push([a + (c - a) * k / n, b + (e - b) * k / n]); if (i + 5 > q.length) o.push([c, e]); } return o; };
   const lados = p => p.map((q, i) => { const a = p[Math.max(0, i - 1)], b = p[Math.min(p.length - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [-(b[1] - a[1]) / l, (b[0] - a[0]) / l]; });
-  const chapa = (m, a, b, c, e, h, cor, esc) => { const V = q => [q[0], alt(q[0], q[1]) + h, q[1]]; if ((b[0] - a[0]) * (e[1] - a[1]) - (b[1] - a[1]) * (e[0] - a[0]) > 0) [b, e] = [e, b]; m.quad(V(a), V(b), V(c), V(e), cor, esc && [a, b, c, e].flatMap(q => [q[0] / esc, q[1] / esc]), [0, 1, 0]); };
+  // por cima do asfalto da pista não vai rua (se couber inteira nele) nem pintura de rua (se encostar nele)
+  // a mesma avenida desenhada pelo mapa também não cobre o canteiro entre as duas mãos da pista
+  const canteiro = (x, y, u, v) => { const p = G.proj(x, y, -1), l = P.lim(p.i, p.d); return !!l && Math.abs(p.d) < l[0] && Math.abs(u * G.TNX[p.i] + v * G.TNY[p.i]) > .9 * Math.hypot(u, v); };
+  const naPista = (a, b, c, e, m) => { const x = (a[0] + b[0] + c[0] + e[0]) / 4, y = (a[1] + b[1] + c[1] + e[1]) / 4; if (!G.onTrack(x, y, 0)) return canteiro(x, y, e[0] - a[0], e[1] - a[1]); for (const s of setores.values()) if (s.pin === m) return true; return [a, b, c, e].every(q => G.onTrack(q[0], q[1], -.1)); };
+  const chapa = (m, a, b, c, e, h, cor, esc) => { if (naPista(a, b, c, e, m)) return; const V = q => [q[0], alt(q[0], q[1]) + h, q[1]]; if ((b[0] - a[0]) * (e[1] - a[1]) - (b[1] - a[1]) * (e[0] - a[0]) > 0) [b, e] = [e, b]; m.quad(V(a), V(b), V(c), V(e), cor, esc && [a, b, c, e].flatMap(q => [q[0] / esc, q[1] / esc]), [0, 1, 0]); };
   const AS = ['#f2f0ec', '#ffffff', '#e8e6e2', '#f6f2ea'].map(c => C(c)), FA = C('#d9d6cb'), AM = C('#d9a92c'), MF = C('#b9b5aa');
   // asfalto e pintura
   for (let k = 0; k < d.r.length; k++) { const [w, pedra, fam, vista, q] = d.r[k]; if (!await pausa()) return null;
@@ -50,5 +54,8 @@ export async function montaRuas(d, G, P, amb, vale) {
   // malhas por setor, para desenhar só o que está na frente da câmera
   const lam = o => uso(new T.MeshLambertMaterial({ side: T.DoubleSide, vertexColors: true, ...o })), pol = (f) => ({ polygonOffset: true, polygonOffsetFactor: f, polygonOffsetUnits: f }), M = { asf: lam({ map: tx.asf, ...pol(-1) }), par: lam({ map: tx.par, ...pol(-1) }), cal: lam({ map: tx.cal }), gra: lam({ map: tx.gra }), cor: lam({}), pin: lam(pol(-3)) }, fio = uso(new T.LineBasicMaterial({ color: '#17181b' }));
   const detalhe = []; for (const s of setores.values()) { if (!await pausa()) return null; for (const k in M) if (s[k].k) { const o = new T.Mesh(uso(s[k].geo()), M[k]); o.receiveShadow = true; o.castShadow = k === 'cor'; if (k !== 'asf' && k !== 'par') detalhe.push([o, s]); g.add(o); } if (s.f.length) { const q = uso(new T.BufferGeometry()); q.setAttribute('position', new T.Float32BufferAttribute(s.f, 3)); const o = new T.LineSegments(q, fio); detalhe.push([o, s]); g.add(o); } }
-  return { g, alt, arvores: d.a, perto(x, y, k = 1) { for (const [o, s] of detalhe) o.visible = Math.max(Math.abs(s.x - x), Math.abs(s.y - y)) < 130 + 330 * k; }, dispose() { for (const o of solta) o.dispose(); } };
+  // dentro do asfalto destas ruas? (o mato e as árvores plantados antes de as ruas chegarem saem de cima delas)
+  const seg = new Map(); for (const [w, , , , q] of d.r) for (let i = 0; i + 3 < q.length; i += 2) { const a = q[i], b = q[i + 1], c = q[i + 2], e = q[i + 3], S = [a, b, c - a, e - b, w / 2]; for (let x = Math.floor((Math.min(a, c) - w / 2) / 32); x <= (Math.max(a, c) + w / 2) / 32; x++) for (let y = Math.floor((Math.min(b, e) - w / 2) / 32); y <= (Math.max(b, e) + w / 2) / 32; y++) { const k = x * 8192 + y; if (!seg.has(k)) seg.set(k, []); seg.get(k).push(S); } }
+  const dentro = (x, y) => (seg.get(Math.floor(x / 32) * 8192 + Math.floor(y / 32)) || []).some(([a, b, u, v, m]) => { const t = clamp(((x - a) * u + (y - b) * v) / (u * u + v * v || 1), 0, 1); return Math.hypot(a + u * t - x, b + v * t - y) < m && !canteiro(x, y, u, v); });
+  return { dentro, g, alt, arvores: d.a, perto(x, y, k = 1) { for (const [o, s] of detalhe) o.visible = Math.max(Math.abs(s.x - x), Math.abs(s.y - y)) < 130 + 330 * k; }, dispose() { for (const o of solta) o.dispose(); } };
 }
