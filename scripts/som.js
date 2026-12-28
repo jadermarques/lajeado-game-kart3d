@@ -13,5 +13,9 @@ module.exports = (s, troca) => {
     for(const [f,v] of [[7.3,.5],[11.9,.5]]){const o=AC.createOscillator();o.type='square';o.frequency.value=f;liga(o,F('lowpass',45,.7),V(v),gt.gain);o.start()}`);
   s = troca(s, 'function engine(){', 'let sqO=null,rtG=null;\nfunction engine(){');
   s = troca(s, "(PL.sq||0)*.11:0,AC.currentTime,.04);", "(PL.sq||0)*.22:0,AC.currentTime,.05);if(sqO&&PL)sqO.forEach((o,i)=>o.frequency.setTargetAtTime((i?1.27:1)*(450+Math.min(200,Math.abs(PL.v)*5))*(1.06-.12*(PL.sq||0)),AC.currentTime,.08));if(rtG)rtG.gain.setTargetAtTime(on&&!paused&&state!=='count'&&PL&&!PL.dq?clamp((.4-(PL.sd??1))/.4,0,1)*(.35+.65*(PL.sq||0))*clamp(Math.abs(PL.v)/22,0,1)*.3:0,AC.currentTime,.08);");
+  // o motor (e o pneu cantando) só era atualizado com a corrida andando: ficava preso na pausa e nos menus
+  s = troca(s, "function musicTick(){if(!AC", "function musicTick(){engine();if(!AC");
+  // tecla M também nas telas do online (menos quando se está digitando o código)
+  s = troca(s, "function netStep(dt){time+=dt;", "function netStep(dt){time+=dt;if(!NETIN&&hit('KeyM')){music=!music;if(mG)mG.gain.value=music?MVOL:0}");
   return s;
 };
