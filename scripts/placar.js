@@ -27,5 +27,8 @@ module.exports = (s, troca) => {
   // "você está em Nº": mesma ordem de desempate da tabela, e nada antes da 1ª etapa
   s = troca(s, 'const t=[0,1,2,3,4,5,6,7].map(ci=>({ci,p:o.pts[ci]})).sort((a,b)=>b.p-a.p),me=', 'const C0=CH;CH=o;const t=chTable();CH=C0;const me=');
   s = troca(s, "txt('Você está em '+me+'º com '+o.pts[o.sel]+' pts',", "txt(o.round?'Você está em '+me+'º com '+o.pts[o.sel]+' pts':o.q?'Qualificação feita: você larga em '+(o.q.findIndex(r=>r.ci===o.sel)+1)+'º':'Nenhuma etapa corrida ainda',");
+  // recordes próprios do Kart 3D: antes dividia a chave 'lbk-rec' com o Kart 2D (mesmo site, regras diferentes); na primeira abertura copia os que já existem
+  s = troca(s, "try{REC=JSON.parse(localStorage.getItem('lbk-rec')||'{}')||{}}catch(e){REC={}}", "try{REC=JSON.parse(localStorage.getItem('lbk3-rec')||localStorage.getItem('lbk-rec')||'{}')||{}}catch(e){REC={}}");
+  s = troca(s, "localStorage.setItem('lbk-rec',JSON.stringify(REC))", "localStorage.setItem('lbk3-rec',JSON.stringify(REC))", 2);
   return s;
 };
