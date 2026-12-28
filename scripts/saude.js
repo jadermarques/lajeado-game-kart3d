@@ -2,7 +2,7 @@
 // Quem perde: muro, árvore ou saída de pista (o que mais tira, pela velocidade contra o obstáculo); quem bate atrás de outro
 // (o da frente não perde nada); de lado tira pouco, e quem jogou o kart para cima do outro perde mais.
 // Valores escolhidos por Jader (27 dez): muro 1 a 12% (repetir soma 20% por vez), fora 3% ou mais, trás até 4%, lado 1 a 4%.
-// Valem inteiros em 150cc; em 100cc o estrago é 70% disso e em 50cc, 40% (pedido de Jader, 27 dez). Em 0% a traseira escapa.
+// Valem inteiros em 150cc; em 100cc o estrago é 70% disso e em 50cc, 40% (pedido de Jader, 27 dez). De 25% para baixo a traseira escapa, cada vez mais.
 // O que muda: pouco na velocidade final e mais em arrancada, freio e aderência; abaixo de 50% a suspensão puxa e balança.
 const CODIGO = `
 // ---- saúde do kart (só no Kart 3D)
@@ -34,7 +34,9 @@ function visor(HL){const dt=Math.min(.1,Math.max(0,time-VST));VST=time;if(PL.dq)
     cz=i=>SDF>.45&&SDZ===i&&(time*12|0)&1?'#fff':corDano(Math.max(1-h,Math.min(.8,PL.pz[i])));
   // rodas (balançam quando a suspensão está ruim), eixos, laterais, corpo, frente, traseira, banco
   R(9,12,18,2,'#8a90a0');R(8,38,20,2,'#8a90a0');for(const [x,y,w,q,g] of [[5,8,5,9,1],[26,8,5,9,-1],[3,33,6,11,-1],[27,33,6,11,1]])R(x+tr*g,y,w,q,rd,1.5);
-  R(6,19,5,12,cz(3),2,1);R(25,19,5,12,cz(1),2,1);R(12,8,12,34,corDano(1-h),3,1);R(7,3,22,5,cz(0),2.5,1);R(8,44,20,4,cz(2),2,1);R(14,22,8,11,'rgba(8,10,30,.75)',3);
+  R(6,19,5,12,cz(3),2,1);R(25,19,5,12,cz(1),2,1);R(12,8,12,34,corDano(1-h),3,1);
+  // de 65% para baixo o bico e a traseira entortam, a traseira mais
+  const td=clamp(1-h/.65,0,1),tor=(x,y,a,f)=>{ctx.save();ctx.translate(x,y);ctx.rotate(a);ctx.translate(-x,-y);f();ctx.restore()};tor(18,5,-td*.16,()=>R(7,3,22,5,cz(0),2.5,1));tor(18,45,td*.34,()=>{R(8,44-td*3,20-td*9,4,cz(2),2,1);if(td>.3)R(18+td*3,44-td*5,10-td*3,4,cz(2),1.5,1)});R(14,22,8,11,'rgba(8,10,30,.75)',3);
   // luz de alerta no canto do desenho
   if(VSM>.02){const lz=h<=0?.8+.2*Math.sin(time*4):(time*2.6%1)<.5?1:.12;ctx.save();ctx.globalAlpha*=VSM;const gr=ctx.createRadialGradient(32,3,1,32,3,13);gr.addColorStop(0,'rgba(255,60,40,'+.85*lz+')');gr.addColorStop(1,'rgba(255,60,40,0)');ctx.fillStyle=gr;ctx.fillRect(19,-10,26,26);ctx.beginPath();ctx.arc(32,3,4.6,0,7);ctx.fillStyle=lz>.5?'#ff3a28':'#5c1712';ctx.fill();ctx.strokeStyle='rgba(255,255,255,.9)';ctx.lineWidth=1.1;ctx.stroke();ctx.restore()}
   ctx.globalAlpha=VSA;if(VSA<.02){ctx.restore();return}
@@ -53,8 +55,8 @@ module.exports = (s, troca) => {
   s = troca(s, '(k.v>0?26*vm*kc*', '(k.v>0?26*vm*kc*(1-.35*DN)*');
   s = troca(s, 'k.steer+=(inp.st-k.steer)*Math.min(1,10*dt);', 'k.steer+=(inp.st-k.steer)*Math.min(1,10*(1-.4*DN)*dt);');
   s = troca(s, '  if(TP)turn*=1-.22*TP;\n', '  if(TP)turn*=1-.22*TP;\n  if(SP>0&&av>8&&k.hz===0)turn+=SP*(k.pux*.1+Math.sin(time*5.3+k.ci)*.13+Math.sin(time*12.7+k.ci*2)*.07);\n');
-  // perto de 0% a traseira solta: escorrega mais e, a cada 2 a 4 s, escapa para um lado (nos rivais, pela metade)
-  s = troca(s, '  const wt=RAIN?wetAt(k.s):0,gv=', "  const RT=clamp(1-(k.sd??1)/.1,0,1)*(k.ai?.5:1);if(RT>0&&av>9&&k.hz===0){k.tz=(k.tz??1)-dt;if(k.tz<=0){k.tz=2+Math.random()*2.2;k.tf=.6;k.ty=Math.abs(k.steer)>.2?Math.sign(k.steer):Math.random()<.5?-1:1;dust(k,.6)}if(k.tf>0){k.tf-=dt;k.a+=k.ty*RT*.95*Math.min(1,av/22)*Math.sin(Math.PI*clamp(k.tf/.6,0,1))*dt}k.a+=k.steer*RT*.3*dt}\n  const wt=RAIN?wetAt(k.s):0,gv=");
+  // de 25% até 0% a traseira solta cada vez mais: escorrega mais e, a cada 2 a 4 s, escapa para um lado (nos rivais, pela metade)
+  s = troca(s, '  const wt=RAIN?wetAt(k.s):0,gv=', "  const RT=clamp(1-(k.sd??1)/.25,0,1)*(k.ai?.5:1);if(RT>0&&av>9&&k.hz===0){k.tz=(k.tz??1)-dt;if(k.tz<=0){k.tz=2+Math.random()*2.2;k.tf=.6;k.ty=Math.abs(k.steer)>.2?Math.sign(k.steer):Math.random()<.5?-1:1;dust(k,.6)}if(k.tf>0){k.tf-=dt;k.a+=k.ty*RT*.95*Math.min(1,av/22)*Math.sin(Math.PI*clamp(k.tf/.6,0,1))*dt}k.a+=k.steer*RT*.3*dt}\n  const wt=RAIN?wetAt(k.s):0,gv=");
   s = troca(s, 'const grip=(k.drift?3.2:12)*', 'const grip=(k.drift?3.2:12*(1-.66*RT))*');
   s = troca(s, '(1-.14*TP),al=', '(1-.14*TP)*(1-.28*DN),al=');
   s = troca(s, 'if(into>.12){if(k.v>6', "if(into>.12){dano(k,'muro',Math.abs(k.v)*into,parte(k,p.nx*sg,p.ny*sg));if(k.v>6");

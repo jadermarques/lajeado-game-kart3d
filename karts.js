@@ -63,7 +63,7 @@ export const AVATAR = { t: ['Menino', 'Menina', 'Homem', 'Mulher'], p: ['#f6d3bb
 const escuro = (h, f) => '#' + [1, 3, 5].map(i => Math.round(parseInt(h.slice(i, i + 2), 16) * f).toString(16).padStart(2, '0')).join('');
 const ficha = (i, av, nome) => { const d = PILOTOS[i]; return av ? { ...d, id: 'av', av, n: nome, placa: nome || d.placa, pele: AVATAR.p[av.p], roupa: d.kart, calca: escuro(d.kart, .45), crianca: av.t < 2 } : d; };
 function piloto(k, d, pose) { // pose: sem nada = sentado; dn, up, up2, w0, w1 = em pé no pódio
-  const c = new Peca(), R = mt(d.roupa, 'tecido'), P = mt(d.pele, 'pele'), K = mt(d.calca, 'tecido'), L = mt('#202124', 'fosco'); k.corpo.add(c); k.piloto = c;
+  const c = new Peca(), R = mt(d.roupa, 'tecido'), P = mt(d.pele, 'pele'), K = mt(d.calca, 'tecido'), L = mt('#202124', 'fosco'); k.corpo.add(c); k.piloto = c; c.userData.gente = true;
   if (d.crianca) { const e = .8, [x, y] = pose ? [-.36, -.415] : [.255, .64]; c.scale.setScalar(e); c.position.set(x * (1 - e), y * (1 - e), 0); } // criança: menor, com as mãos no volante
   const f = d.id === 'cuca' || d.id === 'nina' || d.id === 'garca' || !!d.av && d.av.t !== 2, gordo = d.id === 'astor' || d.id === 'capi' ? 1.16 : f ? .92 : 1;
   if (pose) { const p = pose === 'w0' ? .16 : pose === 'w1' ? -.16 : 0, alto = pose[0] === 'u', e = pose === 'up2' ? .06 : 0, M = d.id === 'capi' || d.id === 'garca' ? P : L, bota = mt(d.id === 'capi' ? '#5b2f1c' : '#1a1a1c');
@@ -139,11 +139,11 @@ function materiais() { if (brilho) return; brilho = new T.MeshStandardMaterial({
     s.vertexShader = 'attribute vec3 mal;varying vec3 vMal;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvMal=mal;');
     s.fragmentShader = 'varying vec3 vMal;\n' + s.fragmentShader.replace('#include <roughnessmap_fragment>', 'float roughnessFactor=vMal.y;').replace('#include <metalnessmap_fragment>', 'float metalnessFactor=vMal.x;').replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance+=diffuseColor.rgb*vMal.z;'); }; }
 function junta(raiz) { // devolve [malha das peças, malha das placas ou null]
-  materiais(); raiz.updateMatrixWorld(true); const p = [], n = [], c = [], q = [], ix = [], pl = [], v = new T.Vector3(), N = new T.Matrix3();
-  raiz.traverse(o => { if (!o.isMesh || !o.visible) return; if (o.material.tela) { pl.push(o); return; } const g = o.geometry, P = g.attributes.position, W = g.attributes.normal, k = p.length / 3, f = TIPO[o.material.tipo]; N.getNormalMatrix(o.matrixWorld); cor.set(o.material.cor);
-    for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i).applyMatrix4(o.matrixWorld); p.push(v.x, v.y, v.z); v.fromBufferAttribute(W, i).applyMatrix3(N).normalize(); n.push(v.x, v.y, v.z); c.push(cor.r, cor.g, cor.b); q.push(...f); }
+  materiais(); raiz.updateMatrixWorld(true); const p = [], n = [], c = [], q = [], ix = [], pl = [], ge = [], v = new T.Vector3(), N = new T.Matrix3();
+  raiz.traverse(o => { if (!o.isMesh || !o.visible) return; if (o.material.tela) { pl.push(o); return; } const g = o.geometry, P = g.attributes.position, W = g.attributes.normal, k = p.length / 3, f = TIPO[o.material.tipo]; let gt = 0; for (let u = o; u; u = u.parent) if (u.userData.gente) gt = 1; N.getNormalMatrix(o.matrixWorld); cor.set(o.material.cor);
+    for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i).applyMatrix4(o.matrixWorld); p.push(v.x, v.y, v.z); v.fromBufferAttribute(W, i).applyMatrix3(N).normalize(); n.push(v.x, v.y, v.z); c.push(cor.r, cor.g, cor.b); q.push(...f); ge.push(gt); }
     const I = g.index, m = I ? I.count : P.count, vira = o.matrixWorld.determinant() < 0; for (let i = 0; i < m; i += 3) { const a = I ? I.getX(i) : i, b = I ? I.getX(i + 1) : i + 1, d = I ? I.getX(i + 2) : i + 2; ix.push(k + a, k + (vira ? d : b), k + (vira ? b : d)); } g.dispose(); });
-  const g = new T.BufferGeometry(); for (const [nm, a] of [['position', p], ['normal', n], ['color', c], ['mal', q]]) g.setAttribute(nm, new T.Float32BufferAttribute(a, 3)); g.setIndex(ix); const malha = new T.Mesh(g, brilho); malha.castShadow = malha.receiveShadow = true;
+  const g = new T.BufferGeometry(); for (const [nm, a] of [['position', p], ['normal', n], ['color', c], ['mal', q]]) g.setAttribute(nm, new T.Float32BufferAttribute(a, 3)); g.setIndex(ix); const malha = new T.Mesh(g, brilho); malha.castShadow = malha.receiveShadow = true; malha.userData.gente = ge;
   if (!pl.length) return [malha, null]; const A = document.createElement('canvas'), H = pl.length * 80; A.width = 256; A.height = H; const x = A.getContext('2d'), P = [], Nn = [], U = [], I = [];
   pl.forEach((o, j) => { const w = o.material.tela; x.drawImage(w, 0, j * 80 + 2, 256, 76); const G = o.geometry, a = G.attributes, k = P.length / 3; N.getNormalMatrix(o.matrixWorld); for (let i = 0; i < a.position.count; i++) { v.fromBufferAttribute(a.position, i).applyMatrix4(o.matrixWorld); P.push(v.x, v.y, v.z); v.fromBufferAttribute(a.normal, i).applyMatrix3(N).normalize(); Nn.push(v.x, v.y, v.z); U.push(a.uv.getX(i), 1 - (j * 80 + 2 + (1 - a.uv.getY(i)) * 76) / H); } for (let i = 0; i < G.index.count; i++) I.push(k + G.index.getX(i)); G.dispose(); });
   const t = new T.CanvasTexture(A); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; const G = new T.BufferGeometry(); G.setAttribute('position', new T.Float32BufferAttribute(P, 3)); G.setAttribute('normal', new T.Float32BufferAttribute(Nn, 3)); G.setAttribute('uv', new T.Float32BufferAttribute(U, 2)); G.setIndex(I);
@@ -151,7 +151,29 @@ function junta(raiz) { // devolve [malha das peças, malha das placas ou null]
 // kart com piloto: g (posição), corpo (balança), rodas (giram e esterçam) e fogo (turbo)
 export function criaKart(i, av, nome) { const d = ficha(i, av, nome), pc = new Peca(), k = { g: new T.Group(), corpo: pc, rodas: [] }; competicao(k, d); piloto(k, d); if (d.id === 'capi') maleta(k);
   const g = new T.Group(), corpo = new T.Group(), rodas = k.rodas.map(w => { const pivo = new T.Group(), roda = new T.Group(); pivo.position.copy(w.pivo.position); w.pivo.remove(w.roda); roda.add(junta(w.roda)[0]); pivo.add(roda); g.add(pivo); return { pivo, roda, r: w.r, frente: w.frente }; });
-  for (const m of junta(pc)) if (m) corpo.add(m); const fogo = new T.Mesh(new T.ConeGeometry(.1, .7, 8).rotateZ(Math.PI / 2).translate(-.35, 0, 0), new T.MeshBasicMaterial({ color: '#ff9a1f' })); fogo.position.set(-1.12, .36, .4); fogo.visible = false; corpo.add(fogo); g.add(corpo); return { g, corpo, rodas, fogo }; }
+  for (const m of junta(pc)) if (m) corpo.add(m); const fogo = new T.Mesh(new T.ConeGeometry(.1, .7, 8).rotateZ(Math.PI / 2).translate(-.35, 0, 0), new T.MeshBasicMaterial({ color: '#ff9a1f' })); fogo.position.set(-1.12, .36, .4); fogo.visible = false; corpo.add(fogo); g.add(corpo); return { g, corpo, rodas, fogo, nd: 0 }; }
+// ---------- lataria amassada: n de 0 (inteira) a 1 (destruída); o piloto e os braços ficam como estão ----------
+// ruído suave de -1 a 1, sempre o mesmo para o mesmo ponto
+const rd = (x, y, z) => { const s = Math.sin(x * 127.1 + y * 311.7 + z * 74.7) * 43758.5453; return (s - Math.floor(s)) * 2 - 1; }, sv = t => t * t * (3 - 2 * t);
+function rug(x, y, z) { const X = Math.floor(x), Y = Math.floor(y), Z = Math.floor(z), u = sv(x - X), v = sv(y - Y), w = sv(z - Z), m = (a, b, t) => a + (b - a) * t, f = (a, b, c) => rd(X + a, Y + b, Z + c); return m(m(m(f(0, 0, 0), f(1, 0, 0), u), m(f(0, 1, 0), f(1, 1, 0), u), v), m(m(f(0, 0, 1), f(1, 0, 1), u), m(f(0, 1, 1), f(1, 1, 1), u), v), w); }
+const faixa = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return sv(t); };
+function amassado(x, y, z, n, i) { // para onde vai cada ponto; i = kart, para cada um amassar de um jeito
+  const lado = i % 2 ? 1 : -1, tras = faixa(-.38, -.95, x), fr = faixa(.72, 1.1, x), lat = faixa(.42, .66, Math.abs(z)) * (1 - tras) * (1 - fr); if (tras + fr + lat < .01) return [x, y, z, 0, 0]; const a = rug(x * 4.2 + i * 7, y * 4.2, z * 4.2), b = rug(x * 9 + i * 3, y * 9 + 5, z * 9), o = Math.max(tras, fr * .8, lat * .7);
+  const cai = tras * n * n; let X = x, Y = y, Z = z;
+  X += tras * n * (.19 + .15 * a + .16 * z * lado) - fr * n * (.12 + .1 * a + .16 * Math.max(0, z * lado)); // bate atrás: encolhe para a frente; o bico recua de um lado
+  Y += -cai * (.05 + .27 * Math.max(0, -z * lado)) + tras * n * .15 * a - fr * n * n * .07 * Math.max(0, z * lado) * 2 + lat * n * .05 * a; // traseira caída de um lado
+  Z += tras * n * (.08 * lado * n + .11 * b) - Math.sign(z) * lat * n * (.05 + .07 * Math.max(0, a)) + fr * n * .05 * b;
+  X += o * n * .035 * b; Y += o * n * .045 * rug(x * 13, y * 13 + i, z * 13); return [X, Math.max(.05, Y), Z, o, b]; }
+const FER = new T.Color('#2a211c'), LATA = new T.Color('#8b8f96');
+export function amassa(k, n, i) { if (k.nd === n) return; k.nd = n;
+  for (const m of k.corpo.children) { if (m === k.fogo) continue; const g = m.geometry, P = g.attributes.position, C = g.attributes.color, Q = g.attributes.mal, u = m.userData, ge = u.gente || []; if (!u.orig) u.orig = { p: P.array.slice(), n: g.attributes.normal.array.slice(), c: C && C.array.slice(), q: Q && Q.array.slice() };
+    const O = u.orig; P.array.set(O.p); if (C) { C.array.set(O.c); Q.array.set(O.q); }
+    if (n) for (let j = 0; j < P.count; j++) { if (ge[j]) continue; const x = O.p[j * 3], y = O.p[j * 3 + 1], z = O.p[j * 3 + 2], [X, Y, Z, o, b] = amassado(x, y, z, n, i); P.setXYZ(j, X, Y, Z);
+      if (C && O.q[j * 3 + 2] < .3) { // pintura: fuligem atrás, riscos até a lata nas pontas
+        const s = Math.min(.88, n * (.3 + 1.05 * o) * (.55 + .5 * rug(x * 6, y * 6, z * 6 + i))), r = o * n > .3 && b > .34 ? .6 : 0; for (let c = 0; c < 3; c++) { const v = O.c[j * 3 + c] * (1 - s) + [FER.r, FER.g, FER.b][c] * s; C.array[j * 3 + c] = v * (1 - r) + [LATA.r, LATA.g, LATA.b][c] * r; } Q.array[j * 3 + 1] = Math.min(1, O.q[j * 3 + 1] + n * .45); } }
+    if (n) { g.computeVertexNormals(); const N = g.attributes.normal; for (let j = 0; j < P.count; j++) if (ge[j]) N.setXYZ(j, O.n[j * 3], O.n[j * 3 + 1], O.n[j * 3 + 2]); } else g.attributes.normal.array.set(O.n);
+    P.needsUpdate = g.attributes.normal.needsUpdate = true; if (C) C.needsUpdate = Q.needsUpdate = true; }
+  const l = i % 2 ? 1 : -1; k.rodas.forEach(w => { const s = Math.sign(w.pivo.position.z) || 1, pior = !w.frente && s === l ? 1 : w.frente ? .35 : .55; w.pivo.rotation.order = 'YXZ'; w.pivo.rotation.x = s * n * n * .42 * pior; w.torta = n * n * .16 * pior * s; }); }
 // piloto em pé, com os pés no zero
 export function criaPiloto(i, pose, av) { const d = ficha(i, av), k = { corpo: new Peca() }; const c = piloto(k, d, pose); void c; const o = new T.Group(); for (const m of junta(k.corpo)) if (m) { m.position.set(.36, .415, 0); o.add(m); } return o; }
 // reflexo de estúdio na pintura; força = quanto o ambiente ilumina (menos à noite)
