@@ -55,6 +55,8 @@ module.exports = (s, troca) => {
   // online: a força do turbo vai junto com a posição, para a chama aparecer na tela dos outros
   s = troca(s, 'r(k.boost),k.dq|0]', 'r(k.boost),k.dq|0,r(k.tp||0)]'); s = troca(s, 'dq:a[13]|0,t:performance.now()', 'dq:a[13]|0,tp:a[14]||0,t:performance.now()'); s = troca(s, 'k.drift=s.drift;k.boost=s.boost;\n', 'k.drift=s.drift;k.boost=s.boost;k.tp=s.tp;\n');
   // tela
+  // sem os avisos amarelos com o nome dos locais (pedido de Jader, 27 dez): a placa de curva ficou no lugar
+  { const i = s.indexOf('{let best=null,bd=1e9;for(const p of PLACES)'), f = "txt(t,256,108,12,'#111','center',false)}}", j = s.indexOf(f, i); if (i < 0 || j < 0) throw Error('aviso de local'); s = s.slice(0, i) + s.slice(j + f.length); }
   s = troca(s, "const col=p===1?'#ffd23f':p<=3?'#ff9a3c':'#7fd6ff';txt(p+'º',HL+18,370,52,col)", 'posHud(HL,p)');
   s = troca(s, '  // turbo da derrapagem\n', '  turboHud(HL);curvaHud();\n  // turbo da derrapagem\n');
   s = troca(s, 'if(CIR.vmul&&PL.v>28){const a=clamp((PL.v-28)/14,0,1);', 'if(CIR.vmul&&PL.v>28||PL.tp>.05){const a=Math.max(CIR.vmul?clamp((PL.v-28)/14,0,1):0,(PL.tp||0)*.7);');

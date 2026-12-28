@@ -17,21 +17,26 @@ function danoLado(a,b,nx,ny){const va=(Math.cos(a.m)*nx+Math.sin(a.m)*ny)*a.v,vb
 let SDF=0,SDQ=0,SDZ=-1;
 // batida em muro ou árvore: a parte do kart virada para o obstáculo (nx,ny)
 function parte(k,nx,ny){const a=adiff(Math.atan2(ny,nx),k.a);return Math.abs(a)<.7?0:Math.abs(a)>2.4?2:a>0?1:3}
-// cor conforme o estrago: cor do piloto, amarelo, laranja, vermelho e, no limite, cinza
-function corDano(f,c){const E=[[0,c],[.3,'#ffd23f'],[.6,'#ff8a2a'],[.9,'#ff3324'],[1,'#ff3324']];let i=0;while(i<3&&f>E[i+1][0])i++;const u=clamp((f-E[i][0])/(E[i+1][0]-E[i][0]),0,1),h=(x,j)=>parseInt(x.slice(j,j+2),16);return 'rgb('+[1,3,5].map(j=>Math.round(h(E[i][1],j)+(h(E[i+1][1],j)-h(E[i][1],j))*u)).join()+')'}
-// visor: kart visto de cima (cada parte com a cor do seu estrago), porcentagem e os três turbos
-let TBG=0;
-function visor(HL){if(PL.dq)return;const h=PL.sd,X=HL+(QL?194:150),Y=344,W=QL?84:126,H=52,ruim=h<.25,pis=(time*(ruim?3:9)|0)&1;if(SDF>0)SDF-=1/60;else SDQ=0;ctx.save();
-  ctx.fillStyle='rgba(8,10,40,.5)';ctx.beginPath();ctx.roundRect(X,Y,W,H,6);ctx.fill();if(ruim&&pis||SDF>.7){ctx.strokeStyle='#ff4a34';ctx.lineWidth=2;ctx.stroke()}
-  const cb=CHARS[PL.ci].kart,cz=i=>SDF>.45&&SDZ===i&&(time*12|0)&1?'#fff':corDano(h<=0?1:Math.max(PL.pz[i],(1-h)*.9),cb),R=(x,y,w,q,c,r)=>{ctx.fillStyle=c;ctx.beginPath();ctx.roundRect(X+x,Y+y,w,q,r||2);ctx.fill()},rd=h<.5?'#ff8a6a':'#d9dde6',tr=h<.5?Math.sin(time*14)*(.5-h)*3:0;
-  // rodas (balançam quando a suspensão está ruim), eixos, frente, laterais, traseira, banco
+// cor da saúde (f = estrago de 0 a 1): verde em 100%, amarelo em 60%, vermelho em 20% e preto (vazio) perto de 0%
+const CSD=[[0,'#35d04f'],[.4,'#ffd23f'],[.8,'#ff2e20'],[.96,'#121216'],[1,'#121216']];
+function corDano(f){let i=0;while(i<3&&f>CSD[i+1][0])i++;const u=clamp((f-CSD[i][0])/(CSD[i+1][0]-CSD[i][0]),0,1),h=(x,j)=>parseInt(x.slice(j,j+2),16);return 'rgb('+[1,3,5].map(j=>Math.round(h(CSD[i][1],j)+(h(CSD[i+1][1],j)-h(CSD[i][1],j))*u)).join()+')'}
+// visor em cima da posição: kart visto de cima, porcentagem e os três turbos.
+// Só aparece na largada e quando algo muda (batida ou turbo); some sozinho 4 s depois
+let VSF=0,VSA=0,VST=0,VSQ=1;
+function visor(HL){const dt=Math.min(.1,Math.max(0,time-VST));VST=time;if(PL.dq)return;const h=PL.sd;if(SDF>0)SDF-=dt;else SDQ=0;
+  if(state==='count'||state==='race'&&raceT<4||PL.tt>0||h!==VSQ)VSF=time+(state==='count'?1:4);if(VSF>time+5)VSF=0;VSQ=h;
+  const quer=VSF>time&&!PL.fin?1:0;VSA+=clamp(quer-VSA,-dt*3,dt*8);if(VSA<.02)return;
+  const W=QL?86:131,H=50,ruim=h<.25,pis=(time*(ruim?3:9)|0)&1;ctx.save();ctx.globalAlpha=VSA;ctx.translate(HL+12,QL?290:327);ctx.scale(.84,.84);
+  ctx.fillStyle='rgba(8,10,40,.55)';ctx.beginPath();ctx.roundRect(0,0,W,H,6);ctx.fill();if(ruim&&pis||SDF>.7){ctx.strokeStyle='#ff4a34';ctx.lineWidth=2;ctx.stroke()}
+  const R=(x,y,w,q,c,r,b)=>{ctx.fillStyle=c;ctx.beginPath();ctx.roundRect(x,y-1,w,q,r||2);ctx.fill();if(b){ctx.strokeStyle=h<.25?'rgba(255,255,255,.85)':'rgba(255,255,255,.3)';ctx.lineWidth=.9;ctx.stroke()}},rd=h<.05?'#4a4c58':h<.5?'#ff9a80':'#d9dde6',tr=h<.5?Math.sin(time*14)*(.5-h)*3:0,
+    cz=i=>SDF>.45&&SDZ===i&&(time*12|0)&1?'#fff':corDano(Math.max(1-h,Math.min(.8,PL.pz[i])));
+  // rodas (balançam quando a suspensão está ruim), eixos, laterais, corpo, frente, traseira, banco
   R(9,12,18,2,'#8a90a0');R(8,38,20,2,'#8a90a0');for(const [x,y,w,q,g] of [[5,8,5,9,1],[26,8,5,9,-1],[3,33,6,11,-1],[27,33,6,11,1]])R(x+tr*g,y,w,q,rd,1.5);
-  R(7,3,22,5,cz(0),2.5);R(12,8,12,34,corDano(1-h,cb),3);R(6,19,5,12,cz(3));R(25,19,5,12,cz(1));R(8,44,20,4,cz(2));R(14,22,8,11,'rgba(8,10,30,.75)',3);
-  ctx.textBaseline='alphabetic';ctx.textAlign='left';ctx.fillStyle=h>.6?'#fff':h>.3?'#ffd23f':'#ff7a5c';ctx.font='800 21px '+FPOS;ctx.fillText(Math.ceil(h*100)+'%',X+38,Y+25);ctx.font='700 10px '+FPOS;if(SDF>0&&SDQ>=.005){ctx.fillStyle='#ff8a6a';ctx.font='700 13px '+FPOS;ctx.fillText('-'+Math.max(1,Math.round(SDQ*100))+'%',X+38,Y+40)}else{ctx.fillStyle='rgba(255,255,255,.7)';ctx.fillText('SAÚDE',X+38,Y+40)}
-  // cilindros de turbo: cheio azul, em uso laranja esvaziando, usado vazio; brilham quando há reta para aproveitar
-  if(!QL){if((time*4|0)!==TBG){TBG=time*4|0;PL.boa=PL.tb>0&&!(PL.tt>0)&&state==='race'&&PL.v>10&&turboReta(PL,CC[cc].v*(CIR.vmul?CIR.vmul[cc]:1),.85)}
-    for(let i=0;i<TBN;i++){const x=80+i*14,cheio=i<PL.tb,uso=i===PL.tb&&PL.tt>0;R(x+3,4,4,4,cheio||uso?'#dfe5f0':'#5a5f74',1);R(x,8,10,28,'rgba(255,255,255,.16)',3);const f=cheio?1:uso?PL.tt/TBT:0;if(f>.03)R(x+1,9+26*(1-f),8,26*f,uso?'#ffa02e':PL.boa&&i===PL.tb-1&&(time*3|0)&1?'#b8ecff':'#38b6ff',2.5)}
-    ctx.fillStyle=PL.boa?'#b8ecff':'rgba(255,255,255,.7)';ctx.font='700 10px '+FPOS;ctx.textAlign='center';ctx.fillText('TURBO',X+99,Y+47)}
+  R(6,19,5,12,cz(3),2,1);R(25,19,5,12,cz(1),2,1);R(12,8,12,34,corDano(1-h),3,1);R(7,3,22,5,cz(0),2.5,1);R(8,44,20,4,cz(2),2,1);R(14,22,8,11,'rgba(8,10,30,.75)',3);
+  ctx.textBaseline='alphabetic';ctx.textAlign='left';ctx.fillStyle=h>.2?corDano(1-h):'#ff5a48';ctx.font='800 22px '+FPOS;ctx.fillText(Math.ceil(h*100)+'%',37,24);if(SDF>0&&SDQ>=.005){ctx.fillStyle='#ff8a6a';ctx.font='700 15px '+FPOS;ctx.fillText('-'+Math.max(1,Math.round(SDQ*100))+'%',37,40)}else{ctx.font='700 12px '+FPOS;ctx.fillStyle='rgba(255,255,255,.75)';ctx.fillText('SAÚDE',37,39)}
+  // cilindros de turbo: cheio azul, em uso laranja esvaziando, usado vazio
+  if(!QL){for(let i=0;i<TBN;i++){const x=87+i*14,cheio=i<PL.tb,uso=i===PL.tb&&PL.tt>0;R(x+3,4,4,4,cheio||uso?'#dfe5f0':'#5a5f74',1);R(x,8,10,26,'rgba(255,255,255,.16)',3);const f=cheio?1:uso?PL.tt/TBT:0;if(f>.03)R(x+1,9+24*(1-f),8,24*f,uso?'#ffa02e':'#38b6ff',2.5)}
+    ctx.fillStyle='rgba(255,255,255,.75)';ctx.font='700 12px '+FPOS;ctx.textAlign='center';ctx.fillText("TURBO",106,45)}
   ctx.restore()}
 `;
 module.exports = (s, troca) => {
