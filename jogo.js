@@ -2801,7 +2801,7 @@ function newRace(net){
   BOXES=[];if(false)for(const off of BOXS)for(const f of[-.62,-.21,.21,.62]){const p=ptAt(S0+off,f*HWA[idxOf(S0+off)]);BOXES.push({x:p[0],y:p[1],t:0})}
   if(QL)QL.sim=simStart();
   cam.a=PL.a;cam.x=PL.x-CAMD*Math.cos(cam.a);cam.y=PL.y-CAMD*Math.sin(cam.a);
-  state='count';count=4.8;raceT=0;finT=0;gapT=0;gapN=0;results=null;lightState=0;msg=O.q?'QUALIFICAÇÃO':'';msgT=O.q?3:0;rocket=0;SDF=SDQ=0;hlStart()}
+  state='count';count=4.8;raceT=0;finT=0;gapT=0;gapN=0;results=null;lightState=0;msg=O.q?'QUALIFICAÇÃO':'';msgT=O.q?3:0;rocket=0;SDF=SDQ=0;if(!MUS||MUS.t!==TX)muroSuave();hlStart()}
 // volta simulada: um kart da IA sozinho na pista, com a mesma física, 2 voltas; dá o tempo de referência da qualificação.
 // roda aos pedaços (um pouco a cada quadro) para não travar a tela
 // qualificação: 2 voltas nos circuitos curtos; 1 volta nos longos (os de volta única, 7 a 8 km), pedido de Jader
@@ -3017,7 +3017,11 @@ function physics(k,inp,dt){
   if(k===PL){const vf=clamp(k.v/vmax0,0,1.2),slip=Math.abs(adiff(k.a,k.m));let q=0;if(k.v>9){q=Math.max(clamp((Math.abs(turn)*vf-1.15)/.6,0,1),k.drift?.8:0,clamp((slip-.1)/.25,0,1),clamp(k.slide*2,0,.9),inp.brk&&k.v>14?.7*vf:0)}k.sq=(k.sq||0)+(q-(k.sq||0))*Math.min(1,dt*9)}
   moveK(k,dt)}
 let MUS=null;
-function muroSuave(){const f=(W)=>{const o=new Float32Array(N);for(let i=0;i<N;i++)o[i]=Math.max(HWA[i]+.3,W[i]-1);const g=DS*.5,q=P2P?1:2;for(let i=1;i<N*q;i++)o[i%N]=Math.max(HWA[i%N]+.3,Math.min(o[i%N],o[(i-1)%N]+g));for(let i=N*q-2;i>=0;i--)o[i%N]=Math.max(HWA[i%N]+.3,Math.min(o[i%N],o[(i+1)%N]+g));return o};MUS={t:TX,l:f(WLA),r:f(WRA)}}
+function muroSuave(){const FL=new Float32Array(N).fill(1e9),FR=new Float32Array(N).fill(1e9);
+  // prédio de esquina que avança para dentro do limite: o kart para na parede, não dentro dela
+  for(const w of FAC){if(w.tr||w.ln||w.zb>1||w.zt<1.2)continue;const ln=Math.hypot(w.x2-w.x1,w.y2-w.y1),m=Math.max(1,Math.ceil(ln/.7));let h=-1;
+    for(let t=0;t<=m;t++){const x=w.x1+(w.x2-w.x1)*t/m,y=w.y1+(w.y2-w.y1)*t/m,p=proj(x,y,h),i=p.i,e=Math.abs(p.d);h=i;if(e<HWA[i]+.3||e>(p.d>0?WRA:WLA)[i]+.5||Math.hypot(x-TX[i],y-TY[i])>e+DS*1.5||w.el&&Math.abs(w.el-elv(p.s))>2.5)continue;const A=p.d>0?FR:FL;for(let j=i-1;j<=i+1;j++){const q=P2P?clamp(j,0,N-1):(j+N)%N;A[q]=Math.min(A[q],e)}}}
+  const f=(W,F)=>{const o=new Float32Array(N);for(let i=0;i<N;i++)o[i]=Math.max(HWA[i]+.3,Math.min(W[i],F[i])-1);const g=DS*.5,q=P2P?1:2;for(let i=1;i<N*q;i++)o[i%N]=Math.max(HWA[i%N]+.3,Math.min(o[i%N],o[(i-1)%N]+g));for(let i=N*q-2;i>=0;i--)o[i%N]=Math.max(HWA[i%N]+.3,Math.min(o[i%N],o[(i+1)%N]+g));return o};MUS={t:TX,l:f(WLA,FL),r:f(WRA,FR)}}
 function moveK(k,dt){
   k.x+=Math.cos(k.m)*k.v*dt;k.y+=Math.sin(k.m)*k.v*dt;
   if(P2P&&(k.idx<20||k.idx>N-22)){const c=k.idx<20,i=c?2:N-4,g=c?-1:1,u=((k.x-TX[i])*TNX[i]+(k.y-TY[i])*TNY[i])*g;if(u>0&&u<60){const nx=TNX[i]*g,ny=TNY[i]*g,into=(Math.cos(k.m)*nx+Math.sin(k.m)*ny)*Math.sign(k.v);k.x-=nx*u;k.y-=ny*u;if(into>.12){dano(k,'muro',Math.abs(k.v)*into,parte(k,nx,ny));if(k.v>6&&k.bump<=0){k.bump=.3;if(k===PL)sfx('bump')}k.v*=Math.abs(k.v)>5?.6:.85}}}
