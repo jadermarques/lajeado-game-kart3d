@@ -64,7 +64,7 @@ function render2D(){`);
   s = troca(s, 'if(underBox(b[3],b[2]))return;const h=b[0],', 'if(underBox(b[3],b[2]))return;const hs=altN(0,bi),h=hs||b[0],');
   s = troca(s, 'if(vb&&!ZM){H=vb[0];', 'if(vb&&!ZM){H=hs||vb[0];');
   s = troca(s, 'if(D.elv&&D.elv.length===N){', 'if(Q3.on())D.elv=relevo3D(N,DS);else D.elv=relevosN(N,DS)||D.elv;if(D.elv&&D.elv.length===N){');
-  s = troca(s, 'for(let i=0;i<N;i++)HMP[i]=humpAt(i*DS)}', 'for(let i=0;i<N;i++)HMP[i]=humpAt(i*DS);pontes3D(N,DS)}');
+  s = troca(s, 'for(let i=0;i<N;i++)HMP[i]=humpAt(i*DS)}', 'for(let i=0;i<N;i++)HMP[i]=humpAt(i*DS);pontes3D(N,DS)}if(D.elv)nivela3D(N,DS);');
   s = troca(s, 'for(let i=0;i<N;i++)ELV[i]+=humpAt(i*DS);', 'for(let i=0;i<N;i++)ELV[i]+=HMP?HMP[i]:humpAt(i*DS);');
   s = troca(s, 'if(!CTB||SPEC[nm])return false;', 'if(!CTB||SPEC[nm]&&!(Q3.on()&&/^(CEAT|Colégio Evangélico|Lojas Benoit filial Lajeado III)/.test(nm)))return false;');
   s = troca(s, '.push({s:paintSpr(n,0),s2:b.anim', '.push({n,s:paintSpr(n,0),s2:b.anim');
