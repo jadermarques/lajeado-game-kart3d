@@ -100,5 +100,7 @@
   // ---------- histórico das corridas de cada usuário (base do ranking) ----------
   function lista0(c) { try { const h = JSON.parse(localStorage.getItem(c) || '[]'); return Array.isArray(h) ? h : []; } catch (e) { return []; } }
   function historico(r) { const p = atual(); if (!p) return; try { const c = 'lbk3-hist-' + p.u, h = lista0(c); h.unshift({ d: new Date().toISOString(), ...r }); h.length = Math.min(h.length, 500); localStorage.setItem(c, JSON.stringify(h)); } catch (e) {} }
-  window.LBKP = { atual, abre, fecha, nav, limpaAv, historico, primeiro: () => Object.keys(D.lista).length < 2 };
+  // todos os perfis com o histórico conferido, para o ranking (scripts/ranking.js)
+  const todos = () => Object.values(D.lista).map(p => ({ u: p.u, av: p.av, me: p.u === D.atual, h: lista0('lbk3-hist-' + p.u).filter(r => r && Number.isInteger(r.c) && Number.isInteger(r.cc) && Number.isInteger(r.p) && (r.t === null || Number.isFinite(r.t))) }));
+  window.LBKP = { atual, abre, fecha, nav, limpaAv, historico, todos, primeiro: () => Object.keys(D.lista).length < 2 };
 })();

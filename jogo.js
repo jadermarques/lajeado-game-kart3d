@@ -2848,7 +2848,7 @@ function gpPoll(){let gp=null;try{for(const g of navigator.getGamepads?navigator
     const nb=gp.buttons.map((x,i)=>b(i));if(padWait){for(let i=0;i<nb.length;i++)if(nb[i]&&!gpBtn[i]){const ka=GACT[padSel][1];for(const q in CFG.pad)if(CFG.pad[q]===i)CFG.pad[q]=CFG.pad[ka];CFG.pad[ka]=i;padWait=false;saveCfg();sfx('item')}gpBtn=nb;return}gpBtn=nb;
     if(b(14)||ax<-.4)G.ArrowLeft=1;if(b(15)||ax>.4)G.ArrowRight=1;
     if(race){const liv=i=>b(i)&&!Object.values(P).includes(i);if(b(P.acc)||liv(7))G.ArrowUp=1;if(b(P.brk)||liv(6))G.ArrowDown=1;if(paused&&b(8))G.Escape=1;if(b(P.hop))G.Space=1;if(b(P.item))G.KeyX=1;if(b(P.pause))G.KeyP=1}
-    else{if(b(12)||ay<-.5)G.ArrowUp=1;if(b(13)||ay>.5)G.ArrowDown=1;if(P.acc!==1&&b(P.acc)||b(0)||b(9))G.Enter=1;if(b(3))G.KeyC=1;if(b(1)&&(state==='perfil'||state==='pad'||state==='net'||state==='title'||state==='recs'||state==='cmenu'||state==='camp'||state==='circ'||state==='ccsel'||(state==='select'&&!NET)))G.Escape=1}}
+    else{if(b(12)||ay<-.5)G.ArrowUp=1;if(b(13)||ay>.5)G.ArrowDown=1;if(P.acc!==1&&b(P.acc)||b(0)||b(9))G.Enter=1;if(b(3))G.KeyC=1;if(b(1)&&(state==='perfil'||state==='pad'||state==='net'||state==='title'||state==='rank'||state==='recs'||state==='cmenu'||state==='camp'||state==='circ'||state==='ccsel'||(state==='select'&&!NET)))G.Escape=1}}
   else padName='';
   for(const k in G)if(!gpPrev[k])kd(k);for(const k in gpPrev)if(!G[k])ku(k);gpPrev=G}
 function padScreen(){ctx.fillStyle='#16143a';ctx.fillRect(-OX,0,WL,448);txt('CONTROLES',256,26,22,'#ffd23f','center');
@@ -3159,6 +3159,34 @@ function recFinish(){const r=recOf(recK),t=PL.fin;if(!t)return;const had=r.race!
 function cup(x,y,s,glow){ctx.save();ctx.translate(x,y);ctx.scale(s,s);if(glow){ctx.fillStyle='rgba(255,230,120,'+(.35+.25*Math.sin(time*10)).toFixed(2)+')';ctx.beginPath();ctx.arc(6,6,9,0,7);ctx.fill()}
   ctx.fillStyle='#8a5a00';ctx.fillRect(1,0,10,1);ctx.fillRect(1,0,1,6);ctx.fillRect(10,0,1,6);ctx.fillStyle='#ffd23f';ctx.fillRect(2,0,8,6);ctx.fillRect(3,6,6,1);ctx.fillRect(5,7,2,2);ctx.fillRect(3,9,6,1);ctx.fillStyle='#b07800';ctx.fillRect(3,10,6,2);
   ctx.fillStyle='#ffd23f';ctx.fillRect(-1,1,2,1);ctx.fillRect(-1,1,1,3);ctx.fillRect(0,3,2,1);ctx.fillRect(11,1,2,1);ctx.fillRect(12,1,1,3);ctx.fillRect(10,3,2,1);ctx.fillStyle='#fff6c0';ctx.fillRect(3,1,1,3);ctx.restore()}
+// no celular a lista é menor porque os botões de toque cobrem a parte de baixo
+let RK=null,RKP=0,RKC=2;
+function rankOpen(){RK=(window.LBKP?LBKP.todos():[]).map(p=>{const h=p.h.filter(r=>CIRCS[r.c]&&CC[r.cc]),b={};for(const r of h)if(r.t>0){const k=r.c+'-'+r.cc;if(!(b[k]<=r.t))b[k]=r.t}
+    return{u:p.u,av:p.av,me:p.me,n:h.length,v:h.filter(r=>r.p===1).length,pd:h.filter(r=>r.p>0&&r.p<4).length,b}}).filter(p=>p.n);
+  RKP=0;RKC=cc;state='rank'}
+// geral: vitórias, depois pódios, depois menos corridas para chegar lá; circuito: tempo na cilindrada escolhida
+function rankLista(){if(!RKP)return RK.slice().sort((a,b)=>b.v-a.v||b.pd-a.pd||a.n-b.n||(a.u<b.u?-1:1));
+  const t=p=>p.b[RKP-1+'-'+RKC]||1e9,A=RK.filter(p=>CC.some((c,j)=>p.b[RKP-1+'-'+j]));return A.sort((a,b)=>t(a)-t(b)||(a.u<b.u?-1:1))}
+function rankMuda(dx,dy){sfx('item');if(dx)RKP=(RKP+dx+CIRCS.length+1)%(CIRCS.length+1);if(dy&&RKP)RKC=(RKC+dy+CC.length)%CC.length}
+function rankStep(){const NL=MODE===2?8:10;chBg();cup(118,16,2,true);cup(370,16,2,true);txt('RANKING',256,20,20,'#ffd23f','center');
+  const L=rankLista(),X=RKP?[250,340,430]:[250,340,430],nome=RKP?CIRCS[RKP-1].n.replace(/^CIRCUITO (D[OA] )?/,''):'GERAL';
+  txt('◀',60,56,14,'#fff','center');txt(nome,256,58,11,'#fff','center');txt('▶',452,56,14,'#fff','center');
+  (RKP?CC.map(c=>c.n):['VITÓRIAS','PÓDIOS','CORRIDAS']).forEach((t,j)=>{if(RKP&&j===RKC){ctx.fillStyle='#3a35a0';ctx.fillRect(X[j]-40,80,80,20)}txt(t,X[j],86,8,!RKP||j===RKC?'#ffd23f':'#b9b3ff','center')});
+  txt('JOGADOR',82,86,8,'#b9b3ff');
+  const V=L.map((p,i)=>[p,i]).slice(0,NL),m=L.findIndex(p=>p.me);if(m>=NL)V[NL-1]=[L[m],m];
+  const M=RKP?CC.map((c,j)=>Math.min(...L.map(p=>p.b[RKP-1+'-'+j]||1e9))):null;
+  V.forEach(([p,i],k)=>{const y=106+k*28;ctx.fillStyle=p.me?'#3a35a0':k%2?'rgba(255,255,255,.04)':'rgba(255,255,255,.08)';ctx.fillRect(16,y,480,26);
+    const sem=RKP&&!p.b[RKP-1+'-'+RKC];txt(sem?'—':(i+1)+'º',36,y+9,9,i<3&&!sem?'#ffd23f':'#cfe0ff','center');
+    if(window.R3D&&R3D.on&&p.av){const o=R3D.rostoAv(p.av);ctx.drawImage(o,54,y+1,24*o.width/o.height,24)}
+    txt(p.u.toUpperCase(),84,y+9,9,'#fff');
+    if(!RKP)[p.v,p.pd,p.n].forEach((v,j)=>txt(''+v,X[j],y+8,10,j?'#fff':'#ffd23f','center'));
+    else CC.forEach((c,j)=>{const t=p.b[RKP-1+'-'+j];txt(t?fmt(t):'—',X[j],y+9,9,!t?'#6a6696':t===M[j]?'#ffd23f':'#fff','center')})});
+  if(!L.length){const s=RK.length?['Ninguém terminou uma corrida','neste circuito ainda.']:['Nenhuma corrida de jogador ainda.','Corra no CAMPEONATO ou no ONLINE','com o seu perfil para entrar aqui.'];s.forEach((t,k)=>txt(t,256,190+k*20,9,'#cfe0ff','center'))}
+  txt('Valem as corridas do campeonato e do online neste aparelho',256,MODE===2?340:396,6,'#b9b3ff','center');
+  txt((MODE===2?'':'← → ')+'TROCA A PÁGINA'+(RKP?' · '+(MODE===2?'TOQUE NA CILINDRADA':'↑ ↓ CILINDRADA'):'')+' · '+(MODE===2?'TOQUE AQUI PARA VOLTAR':'ESC VOLTA'),256,MODE===2?356:418,7,'#cfe0ff','center');
+  if(hit('ArrowLeft'))rankMuda(-1,0);if(hit('ArrowRight'))rankMuda(1,0);if(hit('ArrowUp'))rankMuda(0,-1);if(hit('ArrowDown'))rankMuda(0,1);if(hit('Escape')||ok()){sfx('item');state='title'}}
+function rankToque(x,y){if(y>334)return pressed.Escape=1,true;if(y>44&&y<78){if(x<256)rankMuda(-1,0);else rankMuda(1,0);return true}
+  if(y>=78&&y<104&&RKP){const j=[250,340,430].findIndex(q=>Math.abs(x-q)<44);if(j>=0){RKC=j;sfx('item')}}return true}
 function recsScreen(){ctx.fillStyle='#16143a';ctx.fillRect(-OX,0,WL,448);cup(118,16,2,true);txt('RECORDES',256,20,20,'#ffd23f','center');cup(370,16,2,true);
   txt('CORRIDA (VOLTA) · NÚMERO DE CORRIDAS',256,52,7,'#b9b3ff','center');
   CC.forEach((c,j)=>txt(c.n,214+j*104,74,8,'#ffd23f','center'));
@@ -3352,7 +3380,7 @@ function hud(){if(SOBN--<=0){SOBN=30;sobrepoe()}pausaHud();
 // versão: MAIOR.MENOR.CORREÇÃO (circuito/grande novidade . recurso novo . ajuste)
 // torcida: número de tipos de pessoas
 const NF=32;
-const V3D='0.14.0',VERSION='0.30.0';
+const V3D='0.15.0',VERSION='0.30.0';
 function campMenu(){const o=chLoad();CH=null;if(o){state='cmenu';menuI=0;return}ccNext='camp';state='ccsel'}
 let CHSEL=false;
 function cmenuStep(){chBg();const o=chLoad();txt('CAMPEONATO',256,40,20,'#ffd23f','center');cup(232,80,4,true);
@@ -3365,7 +3393,7 @@ function cmenuStep(){chBg();const o=chLoad();txt('CAMPEONATO',256,40,20,'#ffd23f
 // tela inicial: primeiro o jeito de jogar (CORRIDA AVULSA, CAMPEONATO, ONLINE); o circuito só é perguntado na corrida avulsa (tela 'circ')
 let TMOPEN=true,tmI=0;
 const CCD=['FÁCIL','MÉDIO','DIFÍCIL'];let ccNext='circ';
-const TMENU=[{n:'CORRIDA AVULSA',d:'Você escolhe o circuito e corre contra o computador',go:()=>{CH=null;ccNext='circ';state='ccsel'}},{n:'CAMPEONATO',d:'Os 7 circuitos em ordem, com qualificação e pontos',go:()=>campMenu()},{n:'ONLINE',d:'Corra com um amigo pela internet',go:()=>netOpen()},{n:'TELA',d:'',scr:1,go:()=>setMode(1)}];
+const TMENU=[{n:'CORRIDA AVULSA',d:'Você escolhe o circuito e corre contra o computador',go:()=>{CH=null;ccNext='circ';state='ccsel'}},{n:'CAMPEONATO',d:'Os 7 circuitos em ordem, com qualificação e pontos',go:()=>campMenu()},{n:'ONLINE',d:'Corra com um amigo pela internet',go:()=>netOpen()},{n:'RANKING',d:'Vitórias, pódios e melhores tempos de cada jogador',go:()=>rankOpen()},{n:'TELA',d:'',scr:1,go:()=>setMode(1)}];
 const TMY=164;
 function setMode(d){MODE=CFG.mode=(CFG.mode+d+3)%3;CFG.mset=true;AUTOQ=-1;delete CFG.aq;saveCfg();LITE=false;setQ(qual());fitW();sfx('item')}
 function titleBg(){ctx.fillStyle='#1d1b4a';ctx.fillRect(-OX,0,WL,448);
@@ -3424,7 +3452,7 @@ function pausaToque(){const b=(y,t,c)=>{ctx.fillStyle=c;ctx.beginPath();ctx.roun
 function toque(x,y){const T=k=>{pressed[k]=1;return true};
   if(state==='race'||state==='count'){if(paused){if(MODE!==2)return true;if(x>106&&x<406){if(y>226&&y<270)return T('KeyP');if(y>274&&y<316)return T('Escape')}return true}
     if(PAUB()&&x>OX+456&&y<54)return T('KeyP');return false}
-  if(state==='recs')return T('Escape');
+  if(state==='rank')return rankToque(x,y);if(state==='recs')return T('Escape');
   if(state==='title'&&y>406&&y<430){const p=['T RECORDES','F TELA CHEIA','C CONTROLES','Q QUALIDADE '+QNAME[qual()]+(CFG.q<0?' (AUTO)':'')],s=p.join(' · ')+(padName?' · CONTROLE LIGADO':'');let e=256-s.length*3;for(const o of p){const w=(o.length+3)*6;if(x>e-9&&x<e+w-9)return T('Key'+o[0]);e+=w}return true}
   if(state==='ccsel'&&y>326&&y<348||state==='circ'&&y>330&&y<356)return T('Escape');
   if(state==='select'){if(NET){if(y>406)return x<256&&NET.host?T('Enter'):x>=256?T('Escape'):true;return false}if(y>352&&y<396||y>410&&x>(CHSEL?346:306))return T('Escape');return false}
@@ -4073,7 +4101,7 @@ function step(dt){
   if(NET)netTick();
   if(hit('KeyM')){music=!music;if(mG)mG.gain.value=music?MVOL:0}
   if(hit('KeyR')&&state!=='pad'){resetGame();return}
-  if(hit('KeyF'))fullScr();if(state==='pad'){time+=dt;padStep();musicTick();return}if(state==='recs'){time+=dt;recsScreen();if(hit('KeyT')||hit('Escape')||ok())state='title';musicTick();return}
+  if(hit('KeyF'))fullScr();if(state==='pad'){time+=dt;padStep();musicTick();return}if(state==='rank'){time+=dt;rankStep();musicTick();return}if(state==='recs'){time+=dt;recsScreen();if(hit('KeyT')||hit('Escape')||ok())state='title';musicTick();return}
   if(hit('KeyT')&&state==='title'){state='recs';sfx('item');return}
   if(hit('KeyQ')&&state!=='race'&&state!=='count'){CFG.q=CFG.q===1?-1:[1,2,0][qual()];delete CFG.aq;AUTOQ=-1;LITE=false;saveCfg();LITE=false;setQ(qual());sfx('item')}if(hit('KeyC')){openPad();return}
   if(state==='title'||state==='circ'||state==='ccsel'){time+=dt;demoA+=dt;const s=S0+demoA*14,i=Math.floor(((s%L)+L)%L/DS)%N;const p=ptAt(s,0);cam.a=Math.atan2(TNY[i],TNX[i]);cam.x=p[0];cam.y=p[1];
