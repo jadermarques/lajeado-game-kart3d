@@ -1,4 +1,4 @@
-// Lugares marcantes, Av. Alberto Pasqualini, Júlio de Castilhos e o viaduto da BR-386, iguais nas sete pistas.
+// Lugares marcantes, Av. Alberto Pasqualini, Júlio de Castilhos e o viaduto da BR-386, iguais em todas as pistas.
 // planeja(): antes da pista, decide onde cada prédio cabe e o que do desenho antigo sai. constroi(): faz a malha.
 import * as T from './three.module.min.js';
 import { Malha, C, clamp } from './malha.js';
