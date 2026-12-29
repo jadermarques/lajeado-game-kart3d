@@ -12,7 +12,7 @@ import { montaPista, hx } from './pista.js';
 import { carregaHorizonte, montaHorizonte } from './horizonte.js';
 import { carregaJulio, planeja, constroi, trafego, chassi, tabelaLyall, tamanhoLyall } from './marcos.js';
 
-const VERSAO3D = '0.16.1';
+const VERSAO3D = '0.17.0';
 const cv = document.getElementById('scr'), gl3 = document.createElement('canvas'); gl3.id = 'gl';
 const lam = o => new T.MeshLambertMaterial(o), M4 = new T.Matrix4(), QT = new T.Quaternion(), QI = new T.Quaternion(), EZ = new T.Vector3(0, 0, 1), V1 = new T.Vector3(), V2 = new T.Vector3(), UP = new T.Vector3(0, 1, 0), COR = new T.Color(), FAROL = new T.Color('#fff0c0'), LANTERNA = new T.Color('#ff2a1a');
 let R = null, cena, camera, ceu, sol, hemi, G = null, P = null, tempo = { value: 0 }, Q = 0, esc = 1, gente, fr = null, esp = null, matPl, karts = [];
@@ -276,7 +276,12 @@ function desenhaKarts(t, dt) {
     const s = k.s, e = G.elv(s) + (k.hz || 0), i = k.idx ?? G.idxOf(s), sl = Math.atan(G.SLP[i] * Math.cos(adiff(k.a, Math.atan2(G.TNY[i], G.TNX[i])))), dr = k === G.PL && k.drift ? k.drift * .35 : k.drift ? k.drift * .3 : 0; o.g.visible = true; o.g.position.set(k.x, e, k.y); { const sb = k === G.PL || Math.hypot(k.x - G.PL.x, k.y - G.PL.y) < 45; if (o.sb !== sb) { o.sb = sb; o.g.traverse(m => { if (m.isMesh) m.castShadow = sb; }); } } o.g.rotation.set(0, -(k.a + dr), sl);
     const st = k.steer || 0; o.corpo.rotation.x = clamp(st * (k.v || 0) * .0022 + (k.drift || 0) * .07, -.14, .14); o.corpo.position.y = Math.sin(t * 38 + k.ci) * .006 * Math.min(1, (k.v || 0) / 8); o.roda = (o.roda || 0) + (k.v || 0) * dt; for (const w of o.rodas) { w.roda.rotation.z = -o.roda / w.r; w.pivo.rotation.y = (w.frente ? -st * .38 : 0) + (w.torta || 0) * (1 + .6 * Math.sin(o.roda / w.r)); } const fg = Math.max(k.boost > 0 ? 1 : 0, (k.tp || 0) * 1.5); o.fogo.visible = fg > .05; if (fg > .05) o.fogo.scale.set((.8 + Math.random() * .7) * fg, .8 + Math.random() * .4, .8 + Math.random() * .4); }
   karts.forEach((o, i) => { if (!vis.has(i)) o.g.visible = false; });
+  // fantasma do contra o relógio: o kart da melhor volta, transparente e sem sombra
+  { const f = G.FANT, on = f && f.on && (G.state === 'race' || G.state === 'done'); for (const i in fants) fants[i].g.visible = false;
+    if (on) { let o = fants[f.ci]; if (!o) { o = fants[f.ci] = criaKart(f.ci); o.g.rotation.order = 'YZX'; o.g.traverse(m => { if (!m.isMesh) return; const um = q => { const c = q.clone(); c.transparent = true; c.opacity = .4; c.depthWrite = false; return c; }; m.material = Array.isArray(m.material) ? m.material.map(um) : um(m.material); m.castShadow = false; m.receiveShadow = false; }); if (o.fogo) o.fogo.visible = false; cena.add(o.g); }
+      o.g.visible = true; o.g.position.set(f.x, G.elv(f.s), f.y); o.g.rotation.set(0, -f.a, 0); } }
 }
+const fants = {};
 const ALF = new T.Color(), giraPara = giro => QT.setFromAxisAngle(UP, giro), deita = new T.Quaternion().setFromAxisAngle(new T.Vector3(1, 0, 0), -Math.PI / 2);
 function itens(t, dx, dy, giro, noi) {
   const p = pecas, cam = G.cam, zera = {}, por = (m, x, h, y, s, q, cor, sy) => { const n = zera[m] || 0; if (n >= p[m].instanceMatrix.count) return; p[m].setMatrixAt(n, M4.compose(V1.set(x, h, y), q, V2.set(s, sy || s, s))); if (cor) p[m].setColorAt(n, cor); zera[m] = n + 1; }, lx = -dy, ly = dx, alfa = a => ALF.setRGB(a, a, a), perto = (x, y, d) => (x - cam.x) ** 2 + (y - cam.y) ** 2 < d * d; const face = new T.Quaternion().setFromAxisAngle(UP, giro);

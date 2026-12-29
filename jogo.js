@@ -2797,7 +2797,7 @@ function mkKart(ci,g,pid,NS,me){const s=S0-6-g*7,d=gridD(g);const p=ptAt(s,d);co
 function newRace(net){
   if(net&&net.t==='start'&&NET)avNet(net.slots.filter(q=>q.pid>=0).map(q=>({...NET.players.find(p=>p.id===q.pid),ci:q.ci})));else avSet(CH?{[CH.sel]:avMeu()}:null);
   if(net&&net.t==='start'&&!NET)net=null;if(net&&net.t==='start')cc=net.cc;
-  const O=(!net&&NXT)||{};NXT=null;QL=O.q?{t0:0,sim:null,ai:null}:null;LAPS=O.q?qLaps():CIR.laps;
+  const O=(!net&&NXT)||{};NXT=null;if(net||CH)TTM=null;if(TTM&&!O.q){O.tt=1;O.rain=null}QL=O.q?{t0:0,sim:null,ai:null}:null;LAPS=O.q?qLaps():CIR.laps;
   recStart();paused=false;
   RAIN=null;restorePud();
   if(net&&net.t==='start'){RAIN=net.rain;if(RAIN&&CIR.pud){if(net.pud){PUD=net.pud.map(a=>({s:a[0],d:a[1],r:a[2],x:a[3],y:a[4]}));paintPud()}else makePud()}}
@@ -2807,10 +2807,10 @@ function newRace(net){
   KARTS=[];PEELS=[];SHOTS=[];const order=[];for(let i=0;i<8;i++)if(i!==sel)order.push(i);
   const NS=net&&net.t==='start'?net.slots:null,me=NET?NET.myId:0;
   // player sai em 5º; no campeonato pela ordem da qualificação; na qualificação sai sozinho
-  const slots=NS?NS.map(q=>q.ci):O.q?[sel]:O.grid?O.grid:[...order.slice(0,4),sel,...order.slice(4)];
+  const slots=NS?NS.map(q=>q.ci):O.q||O.tt?[sel]:O.grid?O.grid:[...order.slice(0,4),sel,...order.slice(4)];
   slots.forEach((ci,g)=>{const pid=NS?NS[g].pid:(ci===sel?0:-1);const k=mkKart(ci,g,pid,NS,me);KARTS.push(k);if(NS?pid===me:!k.ai)PL=k});
   BOXES=[];if(false)for(const off of BOXS)for(const f of[-.62,-.21,.21,.62]){const p=ptAt(S0+off,f*HWA[idxOf(S0+off)]);BOXES.push({x:p[0],y:p[1],t:0})}
-  if(QL)QL.sim=simStart();
+  if(QL)QL.sim=simStart();ttIni(O.tt);
   cam.a=PL.a;cam.x=PL.x-CAMD*Math.cos(cam.a);cam.y=PL.y-CAMD*Math.sin(cam.a);
   state='count';count=4.8;raceT=0;finT=0;gapT=0;gapN=0;results=null;lightState=0;msg=O.q?'QUALIFICAÇÃO':'';msgT=O.q?3:0;rocket=0;FGAP=false;SDF=SDQ=0;if(!MUS||MUS.t!==TX)muroSuave();hlStart()}
 // volta simulada: um kart da IA sozinho na pista, com a mesma física, 2 voltas; dá o tempo de referência da qualificação.
@@ -2848,7 +2848,7 @@ function gpPoll(){let gp=null;try{for(const g of navigator.getGamepads?navigator
     const nb=gp.buttons.map((x,i)=>b(i));if(padWait){for(let i=0;i<nb.length;i++)if(nb[i]&&!gpBtn[i]){const ka=GACT[padSel][1];for(const q in CFG.pad)if(CFG.pad[q]===i)CFG.pad[q]=CFG.pad[ka];CFG.pad[ka]=i;padWait=false;saveCfg();sfx('item')}gpBtn=nb;return}gpBtn=nb;
     if(b(14)||ax<-.4)G.ArrowLeft=1;if(b(15)||ax>.4)G.ArrowRight=1;
     if(race){const liv=i=>b(i)&&!Object.values(P).includes(i);if(b(P.acc)||liv(7))G.ArrowUp=1;if(b(P.brk)||liv(6))G.ArrowDown=1;if(paused&&b(8))G.Escape=1;if(b(P.hop))G.Space=1;if(b(P.item))G.KeyX=1;if(b(P.pause))G.KeyP=1}
-    else{if(b(12)||ay<-.5)G.ArrowUp=1;if(b(13)||ay>.5)G.ArrowDown=1;if(P.acc!==1&&b(P.acc)||b(0)||b(9))G.Enter=1;if(b(3))G.KeyC=1;if(b(1)&&(state==='perfil'||state==='pad'||state==='net'||state==='title'||state==='rank'||state==='recs'||state==='cmenu'||state==='camp'||state==='circ'||state==='ccsel'||(state==='select'&&!NET)))G.Escape=1}}
+    else{if(b(12)||ay<-.5)G.ArrowUp=1;if(b(13)||ay>.5)G.ArrowDown=1;if(P.acc!==1&&b(P.acc)||b(0)||b(9))G.Enter=1;if(b(3))G.KeyC=1;if(b(1)&&(state==='perfil'||state==='pad'||state==='net'||state==='title'||state==='rank'||state==='recs'||state==='cmenu'||state==='camp'||state==='circ'||state==='ccsel'||(state==='select'&&!NET)||state==='tt'))G.Escape=1}}
   else padName='';
   for(const k in G)if(!gpPrev[k])kd(k);for(const k in gpPrev)if(!G[k])ku(k);gpPrev=G}
 function padScreen(){ctx.fillStyle='#16143a';ctx.fillRect(-OX,0,WL,448);txt('CONTROLES',256,26,22,'#ffd23f','center');
@@ -3091,7 +3091,7 @@ function update(dt){
   raceT+=dt;if(state==='done')finT+=dt;
   // rubber band
   for(const k of KARTS){if(!k.ai){k.rub=1;continue}const diff=PL.prog-k.prog,R=DIF[cc].rub;k.rub=QL?1:CIR.draft?1+clamp(diff/260,-R[0],R[1]):1+clamp(diff/500,-R[0]-.03,R[1]-.03);if(k.rub>1)k.rub=1+(k.rub-1)*(k.sd??1)}
-  if(QL&&QL.sim&&!QL.sim.done)simRun(QL.sim,400);
+  if(QL&&QL.sim&&!QL.sim.done)simRun(QL.sim,400);ttPasso();
   for(const k of KARTS){let inp;if(k.dq)continue;if(k.net){netKart(k,dt);continue}
     if(k.fin){inp=aiInput(k,dt);const vf=P2P?clamp((L-60-k.place*7-k.s)*.4,0,14):14;inp.acc=k.v<vf-.3;inp.brk=k.v>vf+(P2P?.6:2);if(P2P&&vf<=0){k.v=0;continue}}
     else if(k.ai||(PERF&&PERF.auto))inp=aiInput(k,dt);
@@ -3103,7 +3103,7 @@ function update(dt){
     const lapsDone=Math.floor((k.prog)/LF);
     if(lapsDone>k.lap-1+(k.lap===0?1:0)&&k.prog>0){}
     const nl=Math.floor(k.prog/LF)+1;// volta atual (1..)
-    if(nl>Math.max(1,k.lap)&&k.prog>0){if(k.lap>=1){k.laps.push(raceT-k.lapStart);k.lapStart=raceT;if(k===PL)recLap(k.laps[k.laps.length-1]);if(k===PL&&!k.fin){if(nl===LAPS){msg='VOLTA FINAL!';msgT=2;sfx('final')}}}k.lap=nl;
+    if(nl>Math.max(1,k.lap)&&k.prog>0){if(k.lap>=1){k.laps.push(raceT-k.lapStart);k.lapStart=raceT;if(k===PL){if(TTM&&TTS)ttVolta(k.laps[k.laps.length-1]);else recLap(k.laps[k.laps.length-1])}if(k===PL&&!k.fin){if(nl===LAPS){msg='VOLTA FINAL!';msgT=2;sfx('final')}}}k.lap=nl;
       if(k.lap>LAPS&&!k.fin){k.fin=raceT;k.fp=k.prog;if(k===PL){finishRace()}}}
     if(k.lap===0&&k.prog>0){k.lap=1;k.lapStart=raceT}
     // parado (sem andar 8 m para a frente) por 1min30 = desclassificado, mesmo liderando
@@ -3122,7 +3122,7 @@ function update(dt){
     p.x+=Math.cos(p.a)*p.v*dt;p.y+=Math.sin(p.a)*p.v*dt;let gone=p.life<0||Math.abs(pr.d)>(pr.d>0?WRA[pr.i]:WLA[pr.i]);
     for(const k of KARTS){if(k.net)continue;if(k===p.o&&p.life>3.2)continue;if(Math.hypot(k.x-p.x,k.y-p.y)<1.4){spinOut(k);gone=true;if(p.o===PL&&k!==PL&&!PL.fin)hlEv('hit',4.5,k.ci);if(NET&&p.id)netEv({e:'rm',id:p.id});break}}if(gone)SHOTS.splice(i,1)}
   // parciais: a cada 1/4 da volta guarda a hora em que cada kart passou
-  {const Q=LF/4;for(const k of KARTS){const c=Math.floor(k.prog/Q);while(k.cpN<c){k.cpN++;k.cpT[k.cpN]=raceT;if(k===PL&&k.cpN<=LAPS*4&&!QL){gapN=k.cpN;gapT=6}}}}
+  {const Q=LF/4;for(const k of KARTS){const c=Math.floor(k.prog/Q);while(k.cpN<c){k.cpN++;k.cpT[k.cpN]=raceT;if(k===PL&&k.cpN<=LAPS*4&&!QL&&!TTM){gapN=k.cpN;gapT=6}}}}
   if(gapT>0)gapT-=dt;
   // colocação
   const rk=[...KARTS].sort((a,b)=>(a.dq||b.dq)?(a.dq?1:0)-(b.dq?1:0)||b.prog-a.prog:(a.fin&&b.fin)?a.fin-b.fin||(b.fp||0)-(a.fp||0):a.fin?-1:b.fin?1:b.prog-a.prog);rk.forEach((k,i)=>k.place=i+1);
@@ -3167,7 +3167,7 @@ function e1Dica(){const toque=MODE===2,D=E1.dica;if(DCT>0){DCT-=1/60;if(DCT<=0){
 function e1DicaHud(x,y){if(!DCA||DCT<=0)return;const toque=MODE===2,T={d:['DERRAPAGEM',toque?'Na curva, segure PULO e vire.':'Na curva, segure ESPAÇO e vire.','Solte na saída e ganhe impulso.'],v:['VÁCUO','Colado atrás de um rival','você ganha velocidade para passar.'],t:['TURBO',toque?'Reta livre: toque em TURBO.':'Reta livre: aperte X.','São 3 por corrida.']}[DCA];
   ctx.save();ctx.globalAlpha=Math.min(1,DCT*3,1);e1Caixa(x-176,y,176,50,'#5fd2ff');e1Txt('DICA · '+T[0],x-168,y+5,'700 11px','#9fdcff');e1Txt(T[1],x-168,y+19,'600 12px','#fff');e1Txt(T[2],x-168,y+33,'600 12px','#fff');ctx.restore()}
 function e1Hud(HL,HR){if(!PL||QL)return;
-  if(E1S!==KARTS&&state==='race'){E1S=KARTS;if(!CH&&!NET){E1.ult={ci:CI,cc,sel};e1Salva()}}
+  if(E1S!==KARTS&&state==='race'){E1S=KARTS;if(!CH&&!NET&&!TTM){E1.ult={ci:CI,cc,sel};e1Salva()}}
   if(state!=='race'||PL.dq||PL.fin)return;const X=HR+504,Y=MODE===2?108:46;
   const r=rivalDe();if(r&&!r.dq){const t=e1Seg(r),fr=t>0,rt=window.R3D&&R3D.on&&!r.pname&&!AVS[r.ci]?R3D.retrato(r.ci):null;
     e1Caixa(X-132,Y,132,36,'#b16cff');if(rt){ctx.save();ctx.beginPath();ctx.roundRect(X-128,Y+4,32,28,3);ctx.clip();ctx.imageSmoothingEnabled=true;ctx.drawImage(rt,rt.width*.3,rt.height*.04,rt.width*.44,rt.height*.47,X-128,Y+4,32,28);ctx.restore()}else{ctx.fillStyle=CHARS[r.ci].kart;ctx.fillRect(X-128,Y+4,32,28)}
@@ -3184,6 +3184,141 @@ function e1Corre(ci){CH=null;if(ci===LOADED){newRace();return}pick=ci;state='loa
   setTimeout(async()=>{await loadCircuit(ci);CH=null;newRace();snap()},40)}
 function jogarAgora(){const u=e1Ult();cc=u.cc;sel=u.sel;e1Corre(u.ci)}
 function proximaPista(){e1Corre((CI+1)%CIRCS.length)}
+
+// ---------------------------------------------------------------- etapas 2 e 3: contra o relógio, desafios, cartão e foto
+const GDT=.2,SITE='https://jadermarques.github.io/lajeado-game-kart3d/',MEDF=[1.16,1.07,1],MEDN=['','BRONZE','PRATA','OURO'],MEDC=['#55527a','#d98a4a','#d5dbe2','#ffd23f'],DIAP=[0,3,1,5,2,6,4];
+let TTM=null,TTD=null,GRV=null,FANT=null,TTS=null,TTI=0,TTL=null,TTN='',TTNT=0,FOTO=null,FOTOQ=0,CARD=null;
+function ttLoad(){let o={};try{o=JSON.parse(localStorage.getItem('lbk3-tt'))||{}}catch(e){}const q=x=>x&&typeof x==='object'&&!Array.isArray(x)?x:{};TTD={r:q(o.r),ref:q(o.ref),dia:q(o.dia)};
+  for(const k in TTD.r){const r=TTD.r[k];if(!r||!(r.t>0)||!Array.isArray(r.g))delete TTD.r[k]}}
+ttLoad();
+function ttSalva(){try{localStorage.setItem('lbk3-tt',JSON.stringify(TTD))}catch(e){}}
+const ttK=()=>CI+'-'+cc,ttPista=ci=>CIRCS[ci].n.replace(/^CIRCUITO (D[AO] )?/,'');
+function ttRef(k){const r=TTD.ref[k];return r&&r.v===VERSION+'/'+V3D?r.t:0}
+// medalha: 0 nenhuma, 1 bronze, 2 prata, 3 ouro (ouro = a volta do computador sozinho na pista)
+function ttMed(t,ref){if(!(t>0)||!(ref>0))return 0;return t<=ref*MEDF[2]?3:t<=ref*MEDF[1]?2:t<=ref*MEDF[0]?1:0}
+function medalha(x,y,r,m){ctx.fillStyle=m?'#c43c3c':'#3a3760';ctx.fillRect(x-r*.45,y-r*1.7,r*.9,r*1.1);ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fillStyle=MEDC[m];ctx.fill();ctx.lineWidth=Math.max(1,r*.18);ctx.strokeStyle=m?'rgba(0,0,0,.35)':'#6a6696';ctx.stroke();
+  if(m){ctx.beginPath();ctx.arc(x-r*.3,y-r*.3,r*.28,0,7);ctx.fillStyle='rgba(255,255,255,.55)';ctx.fill()}}
+// desafio do dia: a mesma pista para todo mundo naquele dia, sempre em 100cc
+function diaN(){const d=new Date();return Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)}
+function diaDe(){return{ci:DIAP[diaN()%7]%CIRCS.length,cc:1}}
+function diaSeq(){let n=0,d=diaN();if(!TTD.dia[d])d--;while(TTD.dia[d]){n++;d--}return n}
+function diaTxt(){const d=new Date();return String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')}
+function ttNome(){let n='';try{n=pf()?pf().u:''}catch(e){}return(n||nomeDe(sel)).toUpperCase().replace(/[^0-9A-ZÀ-Ú ]/g,'').trim().slice(0,14)||'ALGUÉM'}
+function ttNota(t){TTN=t;TTNT=4}
+// começa: carrega a pista e vai para a escolha do piloto
+function ttVai(tipo,ci,c,alvo){TTM={tipo,alvo:alvo||null};CH=null;cc=c;pick=ci;goPick()}
+function ttAbre(){TTM=null;state='tt';TTI=0}
+// largada: prepara a gravação, a volta de referência e o fantasma
+function ttIni(on){FANT=null;GRV=null;TTS=null;if(!on||!TTM)return;GRV=[];const k=ttK(),r=TTD.r[k],ref=ttRef(k);let sim=null;if(!ref){sim=simStart();sim.k.tb=0}
+  TTS={sim,ref,best:null,novo:0,ant:r?r.t:null,gi:0,dl:null,med0:r?ttMed(r.t,ref):0};const a=TTM.alvo;
+  if(a&&a.gp&&!a.g){try{a.g=fantAbre(a.gp)}catch(e){a.g=null}}
+  if(a&&a.g&&a.g.length>=4)FANT={g:a.g,dt:a.dur/Math.max(1,a.g.length/2-1),t:a.t,ci:a.sel,on:0,x:0,y:0,a:0,s:0};
+  else if(!a&&r&&r.g.length>=4)FANT={g:r.g,dt:GDT,t:r.t,ci:r.sel??sel,on:0,x:0,y:0,a:0,s:0}}
+function ttPasso(){if(!TTS||!PL)return;
+  if(TTS.sim){if(!TTS.sim.done)simRun(TTS.sim,300);else{TTS.ref=TTS.sim.best||0;TTS.sim=null;if(TTS.ref){TTD.ref[ttK()]={v:VERSION+'/'+V3D,t:TTS.ref};ttSalva()}}}
+  if(state!=='race'||PL.lap<1||PL.fin||PL.dq){if(FANT&&(PL.fin||PL.dq))FANT.on=0;return}
+  const tau=raceT-PL.lapStart,pl=PL.prog-(PL.lap-1)*LF;
+  if(GRV&&tau>=GRV.length/2*GDT)GRV.push(Math.round(pl*10),Math.round(PL.d*10));
+  if(FANT){const g=FANT.g,n=g.length/2,f=tau/FANT.dt,i=Math.floor(f);
+    if(i>=n-1)FANT.on=0;else{const u=f-i,dp=(g[2*i+2]-g[2*i])/10,dd=(g[2*i+3]-g[2*i+1])/10,p=g[2*i]/10+dp*u,d=g[2*i+1]/10+dd*u,q=ptAt(S0+p,d);
+      FANT.on=1;FANT.x=q[0];FANT.y=q[1];FANT.s=((S0+p)%L+L)%L;FANT.a=q[2]+Math.atan2(dd,Math.max(.6,dp))}
+    // diferença ao vivo: em que instante o fantasma passou por este ponto da volta
+    let j=TTS.gi;const P=pl*10;while(j<n-2&&g[2*j+2]<=P)j++;TTS.gi=j;
+    if(P>=g[2*j]&&P<=g[2*j+2]){const w=(P-g[2*j])/Math.max(1,g[2*j+2]-g[2*j]);TTS.dl=tau-(j+w)*FANT.dt}else if(j>=n-2&&tau>FANT.t)TTS.dl=tau-FANT.t}}
+function ttVolta(t){const k=ttK(),r=TTD.r[k];TTS.gi=0;TTS.dl=null;TTS.ult=t;if(TTS.best==null||t<TTS.best)TTS.best=t;
+  if(!r||t<r.t){TTD.r[k]={t,g:GRV,sel,n:r&&r.n||0};TTS.novo=1;sfx('item');if(!TTM.alvo)FANT={g:GRV,dt:GDT,t,ci:sel,on:0,x:0,y:0,a:0,s:0};ttSalva()}
+  GRV=[]}
+function ttFim(){const b=TTS.best,r=TTD.r[ttK()];if(r)r.n=(r.n||0)+1;
+  if(TTM.tipo==='dia'&&b!=null){const n=diaN(),o=TTD.dia[n];if(!o||b<o.t)TTD.dia[n]={t:b};for(const q in TTD.dia)if(+q<n-40)delete TTD.dia[q]}
+  ttSalva();msg='';msgT=0;musFin(!PL.dq&&b!=null)}
+// placar da corrida contra o relógio
+function ttLapHud(HL){const lp=PL.laps,b=lp.length?Math.min(...lp):null;txt('MELHOR VOLTA',HL+18,350,8,'#9fe8a8');txt(fmt(b),HL+18,364,14,'#fff');
+  txt('ESTA VOLTA',HL+18,392,8,'#cfe0ff');txt(fmt(PL.lap>=1&&!PL.fin?raceT-PL.lapStart:null),HL+18,406,14,'#ffd23f')}
+function ttHud(HL,HR){if(TTNT>0&&state!=='result'&&state!=='tt'){TTNT-=1/60;e1Txt(TTN,HR+504,MODE===2?92:30,'700 11px','#9ff0dc','right')}
+  if(!TTM||!TTS||!PL||(state!=='race'&&state!=='count'))return;const X=HR+504,Y=MODE===2?108:46,a=TTM.alvo,W=150;
+  e1Caixa(X-W,Y,W,50,'#5fe0c0');e1Txt(a?'DESAFIO DE '+a.n:FANT?'SEU FANTASMA':'CONTRA O RELÓGIO',X-W+7,Y+4,'700 9px','#9ff0dc');
+  e1Txt(a?fmt(a.t):FANT?fmt(FANT.t):'Faça a primeira volta',X-W+7,Y+13,a||FANT?'italic 800 15px':'600 12px','#fff');
+  if(TTS.dl!=null&&state==='race'){const d=TTS.dl;e1Txt((d<0?'-':'+')+Math.abs(d).toFixed(2).replace('.',',')+' s',X-7,Y+13,'italic 800 15px',d<0?'#8ff0b0':'#ff9f9f','right')}
+  const ref=TTS.ref;if(ref){const m=ttMed(TTS.best,ref),p=m<3?m+1:3;e1Txt(m>=3?'OURO GARANTIDO':(p===2?'PARA A PRATA: ':'PARA O '+MEDN[p]+': ')+fmt(ref*MEDF[p-1]),X-W+7,Y+33,'700 10px',MEDC[p])}
+  else e1Txt('calculando as medalhas...',X-W+7,Y+33,'600 10px','#b9b3ff')}
+// tela do resultado
+const TTO=['TENTAR DE NOVO','DESAFIAR UM AMIGO (COPIA O LINK)','CARTÃO DO RESULTADO','SAIR'];
+function ttResult(){if(TTS&&TTS.sim){while(!TTS.sim.done)simRun(TTS.sim,4000);ttPasso()}
+  ctx.fillStyle='rgba(10,8,40,.86)';ctx.fillRect(40,30,432,388);ctx.strokeStyle='#5fe0c0';ctx.lineWidth=4;ctx.strokeRect(40,30,432,388);
+  const a=TTM.alvo,b=TTS?TTS.best:null,ref=TTS?TTS.ref:0,m=ttMed(b,ref),k=ttK(),r=TTD.r[k];
+  txt(TTM.tipo==='dia'?'DESAFIO DO DIA · '+diaTxt():a?'DESAFIO DE '+a.n:'CONTRA O RELÓGIO',256,44,13,'#5fe0c0','center');
+  txt(ttPista(CI)+' · '+CC[cc].n,256,66,8,'#cfe0ff','center');
+  const lp=PL.laps;if(!lp.length)txt('NENHUMA VOLTA COMPLETA',256,128,10,'#ff9a8a','center');
+  lp.forEach((t,i)=>{const x=256+(i-(lp.length-1)/2)*118;txt('VOLTA '+(i+1),x,88,7,'#8f8cc8','center');txt(fmt(t),x,100,10,t===b?'#9fe8a8':'#fff','center')});
+  if(b!=null){txt('MELHOR VOLTA',256,128,8,'#cfe0ff','center');txt(fmt(b),256,142,26,'#ffd23f','center');
+    medalha(104,152,17,m);txt(m?MEDN[m]:'SEM MEDALHA',104,176,7,m?MEDC[m]:'#8f8cc8','center')}
+  let y=198;const L1=(t,c)=>{txt(t,256,y,8,c,'center');y+=16};
+  if(b!=null&&ref)L1(m===3?'VOCÊ BATEU O TEMPO DO COMPUTADOR':(m===1?'PARA A PRATA':m===2?'PARA O OURO':'PARA O BRONZE')+' FALTAM '+(b-ref*MEDF[m]).toFixed(2).replace('.',',')+' s',MEDC[m===3?3:m+1]);
+  if(a&&b!=null){const d=b-a.t;L1(Math.abs(d)<.005?'EMPATE COM '+a.n+': MESMO TEMPO':d<0?'VOCÊ VENCEU '+a.n+' POR '+(-d).toFixed(2).replace('.',',')+' s':a.n+' SEGUE NA FRENTE POR '+d.toFixed(2).replace('.',',')+' s',d<.005?'#9fe8a8':'#ff9a8a')}
+  if(TTS&&TTS.novo&&b!=null)L1(TTS.ant?'NOVO RECORDE! ANTES: '+fmt(TTS.ant):a?'SEU PRIMEIRO TEMPO NESTA PISTA':'PRIMEIRO TEMPO NESTA PISTA: O FANTASMA É VOCÊ','#ffd23f');else if(r)L1('SEU RECORDE: '+fmt(r.t),'#9fe8a8');
+  if(TTM.tipo==='dia'){const o=TTD.dia[diaN()],s=diaSeq();L1('HOJE: '+fmt(o?o.t:null)+(s>1?' · '+s+' DIAS SEGUIDOS':''),'#cfe0ff')}
+  if(ref)L1('OURO '+fmt(ref*MEDF[2])+' · PRATA '+fmt(ref*MEDF[1])+' · BRONZE '+fmt(ref*MEDF[0]),'#8f8cc8');
+  TTO.forEach((o,i)=>txt((menuI===i?'▶ ':'  ')+o,256,318+i*18,9,menuI===i?'#ffd23f':b==null&&(i===1||i===2)?'#6a6696':'#fff','center'));
+  if(TTNT>0){TTNT-=1/60;txt(TTN,256,398,7,'#9ff0dc','center')}cardHud()}
+function ttResultKeys(){if(CARD){if(ok()||hit('Escape'))CARD=null;return}if(hit('ArrowUp'))menuI=(menuI+3)%4;if(hit('ArrowDown'))menuI=(menuI+1)%4;if(hit('Escape')){ttAbre();return}if(ok())ttOpt(menuI)}
+function ttOpt(i){const b=TTS?TTS.best:null;sfx('item');if(i===0)newRace();else if(i===1){if(b!=null)ttCopia()}else if(i===2){if(b!=null)cardFaz()}else ttAbre()}
+function ttClick(x,y){if(CARD){CARD=null;return}const i=Math.floor((y-312)/18);if(i>=0&&i<4){menuI=i;ttOpt(i)}}
+// ---- menu CONTRA O RELÓGIO: desafio do dia e as 7 pistas, com as medalhas de cada cilindrada
+function ttTela(){chBg();const n=CIRCS.length+1,D=diaDe();
+  if(TTL){ctx.fillStyle='rgba(13,11,42,.94)';ctx.fillRect(66,120,380,200);ctx.strokeStyle='#5fe0c0';ctx.lineWidth=3;ctx.strokeRect(66,120,380,200);
+    txt(TTL.n+' DESAFIOU VOCÊ',256,140,14,'#5fe0c0','center');txt(ttPista(TTL.ci)+' · '+CC[TTL.cc].n,256,172,10,'#fff','center');txt('VOLTA A BATER',256,200,8,'#cfe0ff','center');txt(fmt(TTL.t),256,214,26,'#ffd23f','center');
+    txt(TTL.gp?'Você corre contra o fantasma de '+TTL.n:'Vale a sua melhor volta',256,256,7,'#cfe0ff','center');txt('ENTER ACEITA · ESC DEPOIS',256,288,8,'#fff','center');
+    if(hit('Escape')){TTL=null;sfx('item')}else if(ok()){const a=TTL;TTL=null;sel=sel??0;ttVai('link',a.ci,a.cc,a)}return}
+  txt('CONTRA O RELÓGIO',256,18,18,'#5fe0c0','center');txt('Sozinho na pista, contra o seu fantasma. Vale a melhor volta.',256,44,7,'#cfe0ff','center');
+  for(let i=0;i<n;i++){const y=66+i*42-(i?0:0),on=i===TTI,dia=i===0,ci=dia?D.ci:i-1,c=dia?D.cc:cc,k=ci+'-'+c,r=TTD.r[k];
+    ctx.fillStyle=on?'#3a35a0':dia?'rgba(95,224,192,.12)':'rgba(10,8,40,.55)';ctx.fillRect(40,y-4,432,36);if(on){ctx.strokeStyle='#ffd23f';ctx.lineWidth=2;ctx.strokeRect(40,y-4,432,36)}
+    if(dia){const o=TTD.dia[diaN()],s=diaSeq();txt((on?'▶ ':'')+'DESAFIO DO DIA · '+diaTxt(),52,y,10,on?'#ffd23f':'#5fe0c0');txt(ttPista(ci)+' · '+CC[c].n+(s>1?' · '+s+' dias seguidos':''),52,y+16,7,'#cfe0ff');
+      txt(o?fmt(o.t):'AINDA NÃO CORREU',460,y+6,o?11:7,o?'#fff':'#ff9a8a','right')}
+    else{txt((on?'▶ ':'')+ttPista(ci),52,y+2,10,on?'#ffd23f':'#fff');txt(r?(r.n||1)+(r.n>1?' tentativas':' tentativa'):'sem tempo',52,y+17,6,'#8f8cc8');
+      for(let j=0;j<3;j++){const q=TTD.r[ci+'-'+j];medalha(300+j*26,y+16,7,q?ttMed(q.t,ttRef(ci+'-'+j)):0);if(j===cc){ctx.strokeStyle='#fff';ctx.lineWidth=1;ctx.strokeRect(289+j*26,y-1,22,28)}}
+      txt(r?fmt(r.t):"--'--\"--",460,y+6,11,r?'#fff':'#6a6696','right')}}
+  txt('← → CILINDRADA: '+CC[cc].n+' (as três medalhas são de 50, 100 e 150cc)',256,66+n*42,7,'#ffd23f','center');txt('↑ ↓ ESCOLHE · ENTER CORRE · ESC VOLTA',256,82+n*42,7,'#cfe0ff','center');
+  if(hit('ArrowUp')){TTI=(TTI+n-1)%n;sfx('item')}if(hit('ArrowDown')){TTI=(TTI+1)%n;sfx('item')}if(hit('ArrowLeft')){cc=(cc+2)%3;sfx('item')}if(hit('ArrowRight')){cc=(cc+1)%3;sfx('item')}
+  if(hit('Escape')){state='title';sfx('item')}else if(ok())ttEscolhe(TTI)}
+function ttEscolhe(i){if(i===0){const D=diaDe();ttVai('dia',D.ci,D.cc)}else ttVai('livre',i-1,cc)}
+function ttTelaClick(x,y){if(TTL){pressed[y>270?'Enter':'Escape']=1;return}const n=CIRCS.length+1,i=Math.floor((y-62)/42);if(i>=0&&i<n){if(TTI===i||MODE===2){TTI=i;ttEscolhe(i)}else{TTI=i;sfx('item')}}else if(y>=62+n*42&&y<78+n*42){cc=(cc+1)%3;sfx('item')}else if(y>=78+n*42)pressed.Escape=1}
+// ---- desafio por link: ?d=1.pista.cc.piloto.tempo(ms).duração(ms).nome.fantasma
+function b64u(u){let s='';for(const b of u)s+=String.fromCharCode(b);return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+function u64b(t){const s=atob(t.replace(/-/g,'+').replace(/_/g,'/'));const u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u}
+function fantFecha(g){const n0=g.length/2;if(n0<2)return'';const m=Math.min(n0,300),u=new Uint8Array(m*3);for(let j=0;j<m;j++){const f=j*(n0-1)/(m-1),i=Math.min(n0-2,Math.floor(f)),w=f-i,p=g[2*i]+(g[2*i+2]-g[2*i])*w,d=g[2*i+1]+(g[2*i+3]-g[2*i+1])*w;
+    const P=clamp(Math.round(p/10/LF*65535),0,65535),D=clamp(Math.round(d/2)+128,0,255);u[3*j]=P>>8;u[3*j+1]=P&255;u[3*j+2]=D}return b64u(u)}
+function fantAbre(t){const u=u64b(t),g=[];for(let j=0;j+2<u.length;j+=3)g.push(Math.round((u[j]<<8|u[j+1])/65535*LF*10),(u[j+2]-128)*2);return g}
+function ttUrl(){const r=TTD.r[ttK()],t=TTS.best,meu=r&&r.t===t,base=/github\.io$|^localhost$|^127\./.test(location.hostname)?location.origin+location.pathname:SITE;
+  return base+'?d='+[1,CI,cc,sel,Math.round(t*1000),meu?Math.round((r.g.length/2-1)*GDT*1000):0,encodeURIComponent(ttNome()).replace(/\./g,''),meu?fantFecha(r.g):''].join('.')}
+function ttCopia(){const u=ttUrl(),t='Fiz '+fmt(TTS.best)+' em '+ttPista(CI)+' ('+CC[cc].n+') no Lajeado Bit Kart 3D. Consegue bater? '+u;
+  const velho=()=>{try{const a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();const k=document.execCommand('copy');a.remove();ttNota(k?'LINK COPIADO: COLE NO WHATSAPP':'NÃO DEU PARA COPIAR NESTE NAVEGADOR')}catch(e){ttNota('NÃO DEU PARA COPIAR NESTE NAVEGADOR')}};
+  window.lbkLink=u;try{if(MODE===2&&navigator.share){navigator.share({text:t}).catch(()=>{});return}navigator.clipboard.writeText(t).then(()=>ttNota('LINK COPIADO: COLE NO WHATSAPP'),velho)}catch(e){velho()}}
+function ttLink(){try{const q=new URLSearchParams(location.search).get('d');if(!q)return;const p=q.split('.');if(p[0]!=='1'||p.length<7)return;const ci=+p[1],c=+p[2],s=+p[3],t=+p[4]/1000,dur=+p[5]/1000;
+    if(!(ci>=0&&ci<CIRCS.length&&c>=0&&c<3&&s>=0&&s<8&&t>5&&t<3600))return;const n=decodeURIComponent(p[6]).toUpperCase().replace(/[^0-9A-ZÀ-Ú ]/g,'').trim().slice(0,14)||'ALGUÉM';
+    TTL={ci:ci|0,cc:c|0,sel:s|0,t,dur,n,gp:dur>0&&p[7]&&/^[\w-]+$/.test(p[7])?p[7]:''};state='tt'}catch(e){}}
+// ---- foto da corrida (tecla G) e cartão do resultado
+function fotoPega(r){try{if(r&&window.R3D&&R3D.on)render();const src=window.R3D&&R3D.on?R3D.tela:buf,c=cnv(src.width,src.height);c.getContext('2d').drawImage(src,0,0);return c}catch(e){return null}}
+function imgSalva(c,nome){try{c.toBlob(b=>{if(!b)return;try{const f=new File([b],nome,{type:'image/jpeg'});if(MODE===2&&navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f]}).catch(()=>{});return}}catch(e){}
+    const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=nome;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000)},'image/jpeg',.9)}catch(e){}}
+function cTxt(g,t,x,y,f,c,al){g.font=f;g.textAlign=al||'left';g.textBaseline='top';g.fillStyle='rgba(0,0,0,.75)';g.fillText(t,x+3,y+3);g.fillStyle=c;g.fillText(t,x,y)}
+function cFundo(g,W,H){if(FOTO){const s=Math.max(W/FOTO.width,H/FOTO.height),w=FOTO.width*s,h=FOTO.height*s;g.imageSmoothingEnabled=true;g.drawImage(FOTO,(W-w)/2,(H-h)/2,w,h)}else{g.fillStyle='#1d1b4a';g.fillRect(0,0,W,H)}}
+function fotoSalva(){const f=fotoPega();if(!f)return;const W=f.width,H=f.height,c=cnv(W,H),g=c.getContext('2d'),u=H/448;g.drawImage(f,0,0);
+  const gr=g.createLinearGradient(0,H-90*u,0,H);gr.addColorStop(0,'rgba(10,8,40,0)');gr.addColorStop(1,'rgba(10,8,40,.85)');g.fillStyle=gr;g.fillRect(0,H-90*u,W,90*u);
+  cTxt(g,'LAJEADO BIT KART 3D',14*u,H-40*u,'italic 800 '+22*u+'px '+FPOS,'#ffd23f');cTxt(g,(lastName?lastName+' · ':'')+ttPista(CI),14*u,H-18*u,'600 '+11*u+'px '+FPOS,'#fff');
+  cTxt(g,'jadermarques.github.io/lajeado-game-kart3d',W-14*u,H-18*u,'600 '+11*u+'px '+FPOS,'#cfe0ff','right');imgSalva(c,'lajeado-kart-foto.jpg');ttNota('FOTO SALVA');sfx('item')}
+function cardFaz(){const W=1080,H=1080,c=cnv(W,H),g=c.getContext('2d'),F=FPOS;cFundo(g,W,H);
+  let gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,'rgba(10,8,40,.78)');gr.addColorStop(.22,'rgba(10,8,40,.1)');gr.addColorStop(.5,'rgba(10,8,40,.25)');gr.addColorStop(1,'rgba(10,8,40,.94)');g.fillStyle=gr;g.fillRect(0,0,W,H);
+  cTxt(g,'LAJEADO BIT',60,48,'italic 800 76px '+F,'#ffd23f');cTxt(g,'KART 3D',60,122,'italic 800 104px '+F,'#ff5a4a');
+  const tt=TTM&&TTS,a=tt?TTM.alvo:null,b=tt?TTS.best:null,m=tt?ttMed(b,TTS.ref):0,nome=ttNome(),pil=nomeDe(sel).toUpperCase();
+  const rot=tt?(TTM.tipo==='dia'?'DESAFIO DO DIA · '+diaTxt():a?'DESAFIO DE '+a.n:'CONTRA O RELÓGIO'):(PL.dq?'CORRIDA':PL.place+'º LUGAR'),tempo=tt?fmt(b):fmt(PL.fin||null);
+  cTxt(g,rot,60,620,'700 54px '+F,tt?'#5fe0c0':'#ffd23f');cTxt(g,ttPista(CI).toUpperCase()+' · '+CC[cc].n,60,686,'700 46px '+F,'#fff');
+  cTxt(g,tempo,60,744,'italic 800 190px '+F,'#fff');cTxt(g,tt?'MELHOR VOLTA':'TEMPO DA CORRIDA',64,944,'700 34px '+F,'#cfe0ff');
+  if(m){g.fillStyle='#c43c3c';g.fillRect(880,690,70,90);g.beginPath();g.arc(915,820,78,0,7);g.fillStyle=MEDC[m];g.fill();g.lineWidth=12;g.strokeStyle='rgba(0,0,0,.35)';g.stroke();g.beginPath();g.arc(890,795,22,0,7);g.fillStyle='rgba(255,255,255,.55)';g.fill();cTxt(g,MEDN[m],915,912,'800 40px '+F,MEDC[m],'center')}
+  if(a&&b!=null&&b<a.t-.005)cTxt(g,'VENCI '+a.n+' POR '+(a.t-b).toFixed(2).replace('.',',')+' s',1020,620,'700 44px '+F,'#9fe8a8','right');
+  cTxt(g,(nome!==pil?nome+' · ':'')+pil,60,994,'700 36px '+F,'#ffd23f');cTxt(g,'Consegue bater?  jadermarques.github.io/lajeado-game-kart3d',1020,1000,'600 30px '+F,'#fff','right');
+  CARD={c,t:0};imgSalva(c,'lajeado-kart-resultado.jpg');sfx('item')}
+function cardHud(){if(!CARD)return;ctx.fillStyle='rgba(6,5,24,.9)';ctx.fillRect(-OX,0,WL,448);ctx.imageSmoothingEnabled=true;ctx.drawImage(CARD.c,96,34,320,320);ctx.imageSmoothingEnabled=false;ctx.strokeStyle='#ffd23f';ctx.lineWidth=3;ctx.strokeRect(96,34,320,320);
+  txt(MODE===2?'ESCOLHA PARA ONDE MANDAR A IMAGEM':'IMAGEM SALVA NA PASTA DE DOWNLOADS',256,372,8,'#9ff0dc','center');txt('Mande no WhatsApp ou poste junto com o link do desafio',256,390,7,'#cfe0ff','center');txt('ENTER FECHA',256,412,8,'#fff','center')}
 let camD=CAMD;
 function camLivre(){const M=.7,R=CAMD+M,ax=PL.x,ay=PL.y,bx=-Math.cos(cam.a)*R,by=-Math.sin(cam.a)*R;let u=1;
   for(const f of FAC){if(f.tr||f.ln||f.zb>2||f.zt<1.5)continue;const px=f.x1-ax,py=f.y1-ay;if(px*px+py*py>10000)continue;const qx=f.x2-f.x1,qy=f.y2-f.y1,D=bx*qy-by*qx;if(Math.abs(D)<1e-6)continue;
@@ -3245,7 +3380,7 @@ function recsScreen(){ctx.fillStyle='#16143a';ctx.fillRect(-OX,0,WL,448);cup(118
   const r=REC[(LOADED>=0?LOADED:pick)+'-'+cc];if(r&&r.runs.length){txt('ÚLTIMAS CORRIDAS · '+CIRCS[LOADED>=0?LOADED:pick].n.replace(/^CIRCUITO (D[OA] )?/,'')+' '+CC[cc].n,256,352,7,'#ffd23f','center');
     r.runs.slice(0,3).forEach((u,k)=>txt(u.d+'  '+u.pil+'  '+u.p+'º  '+fmt(u.t)+(u.t===r.race?' ★':''),256,368+k*14,7,'#fff','center'))}
   txt('ESC OU T VOLTA',256,424,7,'#b9b3ff','center')}
-function finishRace(){state='done';finT=0;const lp=PL.laps;const best=Math.min(...lp);
+function finishRace(){state='done';finT=0;const lp=PL.laps;const best=Math.min(...lp);FOTO=NET?null:fotoPega(1);if(TTM&&TTS){ttFim();return}
   if(QL){msg=PL.dq?'SEM TEMPO':'QUALIFICAÇÃO ENCERRADA';msgT=3;musFin(!PL.dq);return}
   if(PL.dq){msg=PL.dq===2?'ABANDONO':'DESCLASSIFICADO';msgT=5;sfx('bump');musFin(0);return}
   msg=PL.place===1?'VITÓRIA!':PL.place+'º LUGAR';msgT=5;musFin(PL.place<=3);
@@ -3399,14 +3534,14 @@ function hud(){if(SOBN--<=0){SOBN=30;sobrepoe()}pausaHud();
   // posição
   if(QL){const lp=PL.laps,b=lp.length?Math.min(...lp):null;txt('MELHOR VOLTA',HL+SOBE+18,350,8,'#9fe8a8');txt(fmt(b),HL+SOBE+18,364,14,'#fff');if(PL.lap>=1&&!PL.fin)txt('VOLTA ATUAL '+fmt(raceT-PL.lapStart),HL+SOBE+18,388,8,'#cfe0ff')}
   else if(PL.dq)txt(PL.dq===2?'ABANDONO':'DESQ.',HL+SOBE+18,380,20,'#ff7a6a');
-  else{const p=PL.place;posHud(HL+SOBE,p)}
+  else if(TTM&&TTS)ttLapHud(HL+SOBE);else{const p=PL.place;posHud(HL+SOBE,p)}
   if(CH&&!NET&&!QL)txt('CAMPEONATO · ETAPA '+(CH.round+1)+'/'+CIRCS.length,HR+492,98,6,'#ffd23f','right');
   // parado: aviso a partir de 30 s; com 1min30 desclassifica
   if(PL.stopT>30&&!PL.fin&&!PL.dq&&state==='race'&&!paused){const r=Math.ceil(STOPMAX-PL.stopT);ctx.fillStyle='rgba(120,0,0,.78)';ctx.fillRect(96,206,320,52);
     txt('KART PARADO!',256,212,14,(time*4|0)&1?'#fff':'#ffd23f','center');txt('DESCLASSIFICAÇÃO EM '+r+' s',256,236,10,'#fff','center')}
   // velocidade
   txt(Math.max(0,Math.round(PL.v*3.6))+' km/h',Math.max(HL+150,Math.min(HL+150+SOBE,160)),416,12,'#fff');
-  visor(HL+SOBE);curvaHud();e1Hud(HL,HR);
+  visor(HL+SOBE);curvaHud();e1Hud(HL,HR);ttHud(HL,HR);
   // turbo da derrapagem
   if(PL.drift){const c=PL.dc>2?'#ff9a1f':PL.dc>1?'#5fd2ff':'#888';ctx.fillStyle='#000';ctx.fillRect(HL+150,398,104,12);ctx.fillStyle=c;ctx.fillRect(HL+152,400,Math.min(100,PL.dc/2*100),8)}
   if(CIR.vmul&&PL.v>28||PL.tp>.05){const a=Math.max(CIR.vmul?clamp((PL.v-28)/14,0,1):0,(PL.tp||0)*.7);ctx.strokeStyle='rgba(255,255,255,'+(.18+.4*a).toFixed(2)+')';ctx.lineWidth=2;ctx.beginPath();
@@ -3429,7 +3564,7 @@ function hud(){if(SOBN--<=0){SOBN=30;sobrepoe()}pausaHud();
 // versão: MAIOR.MENOR.CORREÇÃO (circuito/grande novidade . recurso novo . ajuste)
 // torcida: número de tipos de pessoas
 const NF=32;
-const V3D='0.16.1',VERSION='0.30.0';
+const V3D='0.17.0',VERSION='0.30.0';
 function campMenu(){const o=chLoad();CH=null;if(o){state='cmenu';menuI=0;return}ccNext='camp';state='ccsel'}
 let CHSEL=false;
 function cmenuStep(){chBg();const o=chLoad();txt('CAMPEONATO',256,40,20,'#ffd23f','center');cup(232,80,4,true);
@@ -3443,7 +3578,7 @@ function cmenuStep(){chBg();const o=chLoad();txt('CAMPEONATO',256,40,20,'#ffd23f
 let TMOPEN=true,tmI=0;
 const CCD=['FÁCIL','MÉDIO','DIFÍCIL'];let ccNext='circ';
 const TMENU=[{n:'CORRIDA AVULSA',d:'Você escolhe o circuito e corre contra o computador',go:()=>{CH=null;ccNext='circ';state='ccsel'}},{n:'CAMPEONATO',d:'Os 7 circuitos em ordem, com qualificação e pontos',go:()=>campMenu()},{n:'ONLINE',d:'Corra com um amigo pela internet',go:()=>netOpen()},{n:'RANKING',d:'Vitórias, pódios e melhores tempos de cada jogador',go:()=>rankOpen()},{n:'TELA',d:'',scr:1,go:()=>setMode(1)}];
-const TMY=138;
+const TMY=112;
 function setMode(d){MODE=CFG.mode=(CFG.mode+d+3)%3;CFG.mset=true;AUTOQ=-1;delete CFG.aq;saveCfg();LITE=false;setQ(qual());fitW();sfx('item')}
 function titleBg(){ctx.fillStyle='#1d1b4a';ctx.fillRect(-OX,0,WL,448);
   limpa(0);ctx.fillStyle='rgba(15,12,50,.45)';ctx.fillRect(-OX,0,WL,448);
@@ -3456,10 +3591,11 @@ function titleMenu(){const n=TMENU.length,h=40+n*34;ctx.fillStyle='rgba(13,11,42
   TMENU.forEach((m,i)=>{const y=TMY+34+i*34,on=i===tmI;if(on){ctx.fillStyle='#3a35a0';ctx.fillRect(96,y-6,320,30)}
     if(m.scr){txt((on?'▶ ':'')+'TELA:',150,y+4,9,on?'#ffd23f':'#cfe0ff','center');MODES.forEach((md,j)=>txt(md,232+j*70,y+4,9,j===CFG.mode?'#ffd23f':'#7a78b8','center'));if(on)txt('← → troca',256,y+16,6,'#cfe0ff','center');return}
     txt((on?'▶ ':'')+m.n,256,y,11,on?'#ffd23f':'#fff','center');txt(m.d,256,y+14,6,on?'#cfe0ff':'#8f8cc8','center')});
-  txt('↑ ↓ ESCOLHE · ENTER CONFIRMA',256,TMY+h+7,7,'#cfe0ff','center');if(window.R3D&&R3D.on)txt('L LENTE DE VELOCIDADE: '+(E1.lente?'LIGADA':'DESLIGADA'),-OX+8,436,6,'#8f8cc8')}
+  txt('↑ ↓ ESCOLHE · ENTER CONFIRMA',256,TMY+h+7,7,'#cfe0ff','center');if(window.R3D&&R3D.on)txt('L LENTE DE VELOCIDADE: '+(E1.lente?'LIGADA':'DESLIGADA')+' · G TIRA FOTO NA CORRIDA',-OX+8,436,6,'#8f8cc8')}
 function tmHit(y){for(let i=0;i<TMENU.length;i++){const yy=TMY+34+i*34;if(y>yy-6&&y<yy+24)return i}return -1}
 TMENU.unshift({n:'JOGAR AGORA',get d(){const u=e1Ult();return CIRCS[u.ci].n.replace(/^CIRCUITO (D[AO] )?/,'')+' · '+CC[u.cc].n+' · '+nomeDe(u.sel)+(E1.ult?' (a última corrida)':'')},go:()=>jogarAgora()});
-function tmGo(i){tmI=i;if(!TMENU[i].scr)sfx('item');TMENU[i].go()}
+TMENU.splice(2,0,{n:'CONTRA O RELÓGIO',get d(){const D=diaDe();return 'Fantasma, medalhas e o desafio do dia: '+ttPista(D.ci)},go:()=>ttAbre()});
+function tmGo(i){TTM=null;tmI=i;if(!TMENU[i].scr)sfx('item');TMENU[i].go()}
 // cilindrada: perguntada logo depois de escolher corrida avulsa ou campeonato (no online quem escolhe é o dono da sala)
 function ccScreen(){titleBg();ctx.fillStyle='rgba(13,11,42,.92)';ctx.fillRect(86,150,340,170);ctx.strokeStyle='#ffd23f';ctx.lineWidth=3;ctx.strokeRect(86,150,340,170);
   txt((ccNext==='camp'?'CAMPEONATO':'CORRIDA AVULSA')+' · CILINDRADA',256,162,10,'#ffd23f','center');
@@ -3482,12 +3618,12 @@ function selectScreen(){avNet(NET?[...NET.players].sort((a,b)=>(a.id===NET.myId)
   const best=(REC[CI+'-'+cc]||{}).lap;
   txt('Melhor volta: '+(best?fmt(best):'--'),256,404,8,'#9fe8a8','center');
   txt(CHSEL?'ENTER começa o campeonato · Esc volta':NET?'ENTER para correr':'ENTER para correr · Esc volta',256,424,10,Math.floor(time*2)&1?'#ffd23f':'#fff','center')}
-function resultScreen(){ctx.fillStyle='rgba(10,8,40,.82)';ctx.fillRect(40,30,432,388);ctx.strokeStyle='#ffd23f';ctx.lineWidth=4;ctx.strokeRect(40,30,432,388);
+function resultScreen(){if(TTM){ttResult();return}ctx.fillStyle='rgba(10,8,40,.82)';ctx.fillRect(40,30,432,388);ctx.strokeStyle='#ffd23f';ctx.lineWidth=4;ctx.strokeRect(40,30,432,388);
   txt((CH&&!NET?'ETAPA '+CH.round+' · ':'RESULTADO · ')+CC[cc].n,256,46,14,'#ffd23f','center');
   results.forEach((r,i)=>{const y=80+i*30;if(r.me){ctx.fillStyle='#3a35a0';ctx.fillRect(56,y-6,400,26)}ctx.fillStyle=CHARS[r.ci].kart;ctx.fillRect(66,y,14,14);
     txt(r.dq?'--':(i+1)+'º',92,y,12,i===0?'#ffd23f':'#fff');cabe(r.n,132,y+(r.n.length>10?1:0),12,'#fff','left',CH&&!NET?(r.dq?132:156):200);txt(r.dq?(r.dq===2?'ABANDONO':'DESCLASSIF.'):r.t?fmt(r.t):PL.dq?'NA PISTA':'+'+Math.max(1,Math.round(r.gap))+' m',CH?380:440,y,10,r.dq?'#ff7a6a':'#cfe0ff','right');if(CH&&!NET)txt(r.pts?'+'+r.pts:'0',440,y,10,r.pts?'#9fe8a8':'#6a6696','right')});
   const lp=PL.laps;if(!P2P)txt('Suas voltas: '+(lp.length?lp.map(fmt).join('  '):'nenhuma'),256,330,8,'#fff','center');{const r=REC[recK]||{};txt('Recorde: '+fmt(r.race)+(P2P?'':'  ·  volta '+fmt(r.lap)),256,348,8,recNew||recLapNew?'#ffd23f':'#9fe8a8','center');if(recNew||recLapNew){cup(64,326,2,true);cup(424,326,2,true)}}
-  const opts=CH&&!NET?['VER A CLASSIFICAÇÃO']:NET?['CORRER DE NOVO','TROCAR PILOTO']:['CORRER DE NOVO','PRÓXIMA PISTA','TROCAR PILOTO'];opts.forEach((o,i)=>txt((menuI===i?'▶ ':'  ')+o,256,(opts.length>2?368+i*16:374+i*20),10,menuI===i?'#ffd23f':'#fff','center'))}
+  const opts=CH&&!NET?['VER A CLASSIFICAÇÃO']:NET?['CORRER DE NOVO','TROCAR PILOTO']:['CORRER DE NOVO','PRÓXIMA PISTA','TROCAR PILOTO'];opts.forEach((o,i)=>txt((menuI===i?'▶ ':'  ')+o,256,(opts.length>2?368+i*16:374+i*20),10,menuI===i?'#ffd23f':'#fff','center'));if(!NET&&!PL.dq)txt(MODE===2?'TOQUE AQUI: CARTÃO DO RESULTADO':'G CARTÃO DO RESULTADO PARA COMPARTILHAR',256,428,7,'#9ff0dc','center');cardHud()}
 // ---- telas e toque
 // no celular deitado (e em tela cheia) os botões ficam por cima do jogo: o placar desvia deles
 let SOBE=0,SOBM=0,SOBN=0;
@@ -3513,13 +3649,14 @@ function toque(x,y){const T=k=>{pressed[k]=1;return true};
 function solta(){for(const k in keys)keys[k]=0}
 addEventListener('blur',solta);document.addEventListener('visibilitychange',()=>{if(document.hidden)solta()});
 function click(x,y){if(toque(x,y))return;if(state==='title'){const i=tmHit(y);if(i>=0){if(TMENU[i].scr){tmI=i;setMode(x<256?-1:1);return}tmGo(i)}return}
+  if(state==='tt'){ttTelaClick(x,y);return}
   if(state==='ccsel'){const i=Math.floor((y-184)/38);if(i>=0&&i<3){if(cc===i)ccGo();else{cc=i;sfx('item')}}return}
   if(state==='circ'){if(y>150&&y<270){pick=(pick+(x<256?CIRCS.length-1:1))%CIRCS.length;sfx('item');return}if(y>280&&y<320)goPick();return}
   if(state==='net'){for(const h of netHits)if(y>=h[0]&&y<h[1]){h[2](x);return}return}
   if(state==='cmenu'){const i=Math.floor((y-232)/26);if(i>=0&&i<3){menuI=i;pressed.Enter=1}return}
   if(state==='select'){const X=x,Y=y;for(let i=0;i<8;i++){const cx=i%4,cy=i/4|0,bx=20+cx*120,by=50+cy*150;if(X>bx&&X<bx+112&&Y>by&&Y<by+138){if(NET){if(sel!==i){sel=i;sfx('item');const me=NET.players.find(p=>p.id===NET.myId);if(me)me.sel=sel;if(NET.host)netBroadcastPlayers();else netSendAll({t:'sel',sel})}return}if(sel===i){if(CHSEL){CHSEL=false;chNew()}else{CH=null;newRace()}return}sel=i;sfx('item');return}}
     if(Y>350&&Y<395){if(NET&&NET.host){cc=(cc+(X>256?1:2))%3;sfx('item');netSendAll({t:'cc',cc})}return}if(Y>410){if(CHSEL){CHSEL=false;chNew()}else{CH=null;newRace()}}return}
-  if(state==='result'){const Y=y;if(CH&&!NET){if(Y>365){state='camp';CHP='table';menuI=0}return}if(NET){if(Y>365&&Y<392){newRace()}else if(Y>392){state='select'}return}if(Y>362&&Y<=381)newRace();else if(Y>381&&Y<=397)proximaPista();else if(Y>397)state='select';return}
+  if(state==='result'){const Y=y;if(TTM){ttClick(x,y);return}if(CARD){CARD=null;return}if(!NET&&!CH&&Y>420){cardFaz();return}if(CH&&!NET){if(Y>365){state='camp';CHP='table';menuI=0}return}if(NET){if(Y>365&&Y<392){newRace()}else if(Y>392){state='select'}return}if(Y>362&&Y<=381)newRace();else if(Y>381&&Y<=397)proximaPista();else if(Y>397)state='select';return}
   if(state==='clip'||state==='podio'){pressed.Enter=1;return}
   if(state==='camp'){if(y>366){const i=y>388?1:0;if(CHP==='end'||i===0){menuI=i;pressed.Enter=1}else{menuI=1;pressed.Enter=1}}return}}
 
@@ -4168,20 +4305,21 @@ function step(dt){
   hlBack(dt);
   if(state==='camp'){time+=dt;campStep();musicTick();return}
   if(state==='cmenu'){time+=dt;cmenuStep();musicTick();return}
-  if(state==='select'){time+=dt;selectScreen();netSelectBar();const s0=sel;if(hit('ArrowLeft')){sel=(sel+7)%8;sfx('item')}if(hit('ArrowRight')){sel=(sel+1)%8;sfx('item')}
+  if(state==='tt'){time+=dt;ttTela();musicTick();return}
+  if(state==='select'){time+=dt;selectScreen();if(TTM&&!NET)txt(TTM.alvo?'DESAFIO DE '+TTM.alvo.n+': BATA '+fmt(TTM.alvo.t):TTM.tipo==='dia'?'DESAFIO DO DIA · '+ttPista(CI)+' · '+CC[cc].n:'CONTRA O RELÓGIO · '+ttPista(CI)+' · '+CC[cc].n,256,36,7,'#5fe0c0','center');netSelectBar();const s0=sel;if(hit('ArrowLeft')){sel=(sel+7)%8;sfx('item')}if(hit('ArrowRight')){sel=(sel+1)%8;sfx('item')}
     if(NET&&sel!==s0){const me=NET.players.find(p=>p.id===NET.myId);if(me)me.sel=sel;if(NET.host)netBroadcastPlayers();else netSendAll({t:'sel',sel})}
     if(NET&&NET.host){const c0=cc;if(hit('ArrowUp')){cc=(cc+1)%3;sfx('item')}if(hit('ArrowDown')){cc=(cc+2)%3;sfx('item')}if(NET&&cc!==c0)netSendAll({t:'cc',cc})}
-    if(NET){if(hit('Escape')){netLeave();state='net';NP='menu'}else if(NET.host&&ok())netStart()}else if(hit('Escape')){state=CHSEL?'title':'circ';CHSEL=false;sfx('item')}else if(ok()){if(CHSEL){CHSEL=false;chNew()}else{CH=null;newRace()}}musicTick();return}
+    if(NET){if(hit('Escape')){netLeave();state='net';NP='menu'}else if(NET.host&&ok())netStart()}else if(hit('Escape')){state=CHSEL?'title':TTM?'tt':'circ';CHSEL=false;sfx('item')}else if(ok()){if(CHSEL){CHSEL=false;chNew()}else{CH=null;newRace()}}musicTick();return}
   if(state==='result'&&NET&&KARTS.some(k=>!k.fin&&!k.dq)){accT+=dt;state='done';FF=1;try{while(accT>=DT){update(DT);accT-=DT}}finally{FF=0;state='result'}netResult()}
   if(state==='result'&&NET&&hit('Escape')){netLeave();state='net';NP='menu';return}
-  if(state==='result'){render();limpa(0);resultScreen();time+=dt;
+  if(state==='result'){render();limpa(0);resultScreen();time+=dt;if(TTM){ttResultKeys();musicTick();return}
     if(NET&&!NET.host){ctx.fillStyle='rgba(10,8,40,.95)';ctx.fillRect(60,366,392,44);txt('ESPERANDO '+((NET.players.find(p=>p.id===0)||{}).name||'O ANFITRIÃO')+' · ESC SAI',256,380,9,'#fff','center');musicTick();return}
-    if(CH&&!NET){if(ok()){state='camp';CHP='table';menuI=0;sfx('item')}musicTick();return}
+    if(CARD){if(ok()||hit('Escape')||hit('KeyG'))CARD=null;musicTick();return}if(!NET&&!PL.dq&&hit('KeyG')){cardFaz();musicTick();return}if(CH&&!NET){if(ok()){state='camp';CHP='table';menuI=0;sfx('item')}musicTick();return}
     if(NET){if(hit('ArrowUp')||hit('ArrowDown'))menuI^=1}else{if(hit('ArrowUp'))menuI=(menuI+2)%3;if(hit('ArrowDown'))menuI=(menuI+1)%3}if(netCorre()){ctx.fillStyle='rgba(10,8,40,.95)';ctx.fillRect(60,366,392,44);txt(netCorre()+' AINDA ESTÁ CORRENDO',256,380,9,'#fff','center');musicTick();return}if(ok()){if(NET){if(menuI===0)netStart();else{netSendAll({t:'toselect'});state='select'}}else if(menuI===0)newRace();else if(menuI===1)proximaPista();else state='select'}musicTick();return}
   const esc=hit('Escape'),pk=hit('KeyP');if(NET){if(esc){netLeave();state='net';NP='menu';return}}else if(paused&&esc){if(CH){chAbandon();return}paused=false;state='select';return}if(!NET&&(pk||esc))paused=!paused;
   accT+=dt;SEMP=accT<DT;while(accT>=DT){update(DT);accT-=DT}
   frameN++;if((MODE||RS>1)&&LITE&&(frameN&1)){musicTick();return}
-  const t0=performance.now();render();ctx.imageSmoothingEnabled=false;{const sy=cobY()+tremor();if(window.R3D)R3D.treme=sy;limpa(sy)};hud();const t1=performance.now()-t0;rT=rT?rT*.92+t1*.08:t1;
+  const t0=performance.now();render();ctx.imageSmoothingEnabled=false;{const sy=cobY()+tremor();if(window.R3D)R3D.treme=sy;limpa(sy)};if(hit('KeyG')&&!NET&&(state==='race'||state==='done'))fotoSalva();hud();const t1=performance.now()-t0;rT=rT?rT*.92+t1*.08:t1;
   // pesado por mais de 1,5 s: no automático baixa um degrau (ALTA → NORMAL → LEVE); só pula quadros quando já está no mais leve ou a qualidade foi escolhida com Q
   slowT=rT>13?slowT+dt:Math.max(0,slowT-dt);
   if(window.R3D&&R3D.on)slowT=0;if(slowT>1.5&&CFG.q<0&&RS>.5){AUTOQ=RS>1?0:2;CFG.aq=[MODE,AUTOQ];saveCfg();slowT=0;LITE=false;setQ(AUTOQ)}
@@ -4235,7 +4373,7 @@ async function boot(saved){
   document.body.dataset.mode=MODES[CFG.mode];setQ(qual());SPRITES=makeArt();centroArt(SPRITES);await loadCircuit(pick);buildSky();buildBanner();fitW();
   ld.textContent='Pintando os karts...';await new Promise(r=>setTimeout(r,20));
   buildKarts();
-  ld.remove();saveCfg();state='title';{const q=new URLSearchParams(location.search).get('sala');if(q&&/^\d{4}$/.test(q)){state='net';if(!pf())pfAbre({titulo:'ONLINE · SEU PILOTO E SEU KART',botao:'ENTRAR NA SALA'},()=>netJoin(q),()=>{state='title'});else{netName=pf().u.toUpperCase();sel=pf().kart;netJoin(q)}}}snap();cv.focus();shutOthers();cv.addEventListener('pointerdown',wakeHere);requestAnimationFrame(frame)}
-window.KG={get K(){return K},get sel(){return sel},get PODS(){return PODS},get PODX(){return PODX},get PODH(){return PODH},get PODC(){return PODC},get cam(){return cam},get CAMH(){return CAMH},get camE(){return camE},get camP(){return camP},get camL(){return camL},get H0(){return H0},get F(){return F},get CX(){return CX},get VH(){return VH},get VW(){return VW},get WL(){return WL},get Y0(){return Y0},get CIR(){return CIR},get CI(){return CI},get D(){return D},get L(){return L},get N(){return N},get DS(){return DS},get S0(){return S0},get P2P(){return P2P},get LF(){return LF},get LAPS(){return LAPS},get TX(){return TX},get TY(){return TY},get TNX(){return TNX},get TNY(){return TNY},get HWA(){return HWA},get WLA(){return WLA},get WRA(){return WRA},get TLA(){return TLA},get TRA(){return TRA},get ELV(){return ELV},get SLP(){return SLP},get HMP(){return HMP},get HV(){return HV},get DKL(){return DKL},get DKR(){return DKR},get FAC(){return FAC},get FARF(){return FARF},get SPR(){return SPR},get TREES(){return TREES},get PLACES(){return PLACES},get LM2(){return LM2},get BOXES(){return BOXES},get PEELS(){return PEELS},get SHOTS(){return SHOTS},get SPL(){return SPL},get XTRA(){return XTRA},get WALK(){return WALK},get WOK(){return WOK},get NWK(){return NWK},get KARTS(){return KARTS},get PL(){return PL},get state(){return state},get lightState(){return lightState},get time(){return time},get raceT(){return raceT},get paused(){return paused},get count(){return count},get DUSK(){return DUSK},get NW(){return NW},get WIN(){return WIN},get rainK(){return rainK},get RAIN(){return RAIN},get PUD(){return PUD},get NLT(){return NLT},get MALL(){return MALL},get TL(){return TL},get TCW(){return TCW},get TCH(){return TCH},get RES(){return RES},get BX0(){return BX0},get BY0(){return BY0},get GROUND(){return GROUND},get ledOrd(){return ledOrd},get LEDP(){return LEDP},get SPRITES(){return SPRITES},get KSPR(){return KSPR},get KF(){return KF},get CHARS(){return CHARS},get CTB(){return CTB},get EDG(){return EDG},get MODE(){return MODE},get cobK(){return cobK},get NF(){return NF},get MOONA(){return MOONA},get BRL(){return BRL},get BRV(){return BRV},get RS6(){return RS6},get POD(){return POD},get PODS(){return PODS},get TGRID(){return TGRID},standModel,elv,belv,hmp,elo,ptAt,idxOf,proj,onTrack,wetAt,tilt7,facCol,kartModel,mallWalk,mallPlane,stepNWK,drawBR,drawRS,rsPath,moonSpr,cobY,rnd,adiff,clamp,altN};
+  ld.remove();saveCfg();state='title';ttLink();{const q=new URLSearchParams(location.search).get('sala');if(q&&/^\d{4}$/.test(q)){state='net';if(!pf())pfAbre({titulo:'ONLINE · SEU PILOTO E SEU KART',botao:'ENTRAR NA SALA'},()=>netJoin(q),()=>{state='title'});else{netName=pf().u.toUpperCase();sel=pf().kart;netJoin(q)}}}snap();cv.focus();shutOthers();cv.addEventListener('pointerdown',wakeHere);requestAnimationFrame(frame)}
+window.KG={get FANT(){return typeof FANT==='undefined'?null:FANT},get K(){return K},get sel(){return sel},get PODS(){return PODS},get PODX(){return PODX},get PODH(){return PODH},get PODC(){return PODC},get cam(){return cam},get CAMH(){return CAMH},get camE(){return camE},get camP(){return camP},get camL(){return camL},get H0(){return H0},get F(){return F},get CX(){return CX},get VH(){return VH},get VW(){return VW},get WL(){return WL},get Y0(){return Y0},get CIR(){return CIR},get CI(){return CI},get D(){return D},get L(){return L},get N(){return N},get DS(){return DS},get S0(){return S0},get P2P(){return P2P},get LF(){return LF},get LAPS(){return LAPS},get TX(){return TX},get TY(){return TY},get TNX(){return TNX},get TNY(){return TNY},get HWA(){return HWA},get WLA(){return WLA},get WRA(){return WRA},get TLA(){return TLA},get TRA(){return TRA},get ELV(){return ELV},get SLP(){return SLP},get HMP(){return HMP},get HV(){return HV},get DKL(){return DKL},get DKR(){return DKR},get FAC(){return FAC},get FARF(){return FARF},get SPR(){return SPR},get TREES(){return TREES},get PLACES(){return PLACES},get LM2(){return LM2},get BOXES(){return BOXES},get PEELS(){return PEELS},get SHOTS(){return SHOTS},get SPL(){return SPL},get XTRA(){return XTRA},get WALK(){return WALK},get WOK(){return WOK},get NWK(){return NWK},get KARTS(){return KARTS},get PL(){return PL},get state(){return state},get lightState(){return lightState},get time(){return time},get raceT(){return raceT},get paused(){return paused},get count(){return count},get DUSK(){return DUSK},get NW(){return NW},get WIN(){return WIN},get rainK(){return rainK},get RAIN(){return RAIN},get PUD(){return PUD},get NLT(){return NLT},get MALL(){return MALL},get TL(){return TL},get TCW(){return TCW},get TCH(){return TCH},get RES(){return RES},get BX0(){return BX0},get BY0(){return BY0},get GROUND(){return GROUND},get ledOrd(){return ledOrd},get LEDP(){return LEDP},get SPRITES(){return SPRITES},get KSPR(){return KSPR},get KF(){return KF},get CHARS(){return CHARS},get CTB(){return CTB},get EDG(){return EDG},get MODE(){return MODE},get cobK(){return cobK},get NF(){return NF},get MOONA(){return MOONA},get BRL(){return BRL},get BRV(){return BRV},get RS6(){return RS6},get POD(){return POD},get PODS(){return PODS},get TGRID(){return TGRID},standModel,elv,belv,hmp,elo,ptAt,idxOf,proj,onTrack,wetAt,tilt7,facCol,kartModel,mallWalk,mallPlane,stepNWK,drawBR,drawRS,rsPath,moonSpr,cobY,rnd,adiff,clamp,altN};
 const h=window.claude?.hot;if(h?.ready)h.ready(boot);else boot(h?.data??{});
 }
