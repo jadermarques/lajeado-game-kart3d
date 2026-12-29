@@ -1,0 +1,32 @@
+// Circuito 8, GP Lajeado (só no Kart 3D): três voltas entre o Triângulo da Faleiro e a torre Lyall.
+// O traçado sai de scripts/circuito8.py (data8.json e circuito8.json). Aqui a pista entra na lista do jogo com o cenário
+// das pistas 4 e 7 levado para a posição nova, o shopping de dia, a tarde que vira noite ao longo das voltas e a trilha.
+// Mudou aqui: rodar monta.js e gera.js 8.
+const fs = require('fs'), path = require('path');
+module.exports = (s, troca) => {
+  const M = JSON.parse(fs.readFileSync(path.join(__dirname, 'circuito8.json'), 'utf8')), rel = M.relevo; delete M.relevo;
+  const mus = fs.readFileSync(path.join(__dirname, 'musica8.js'), 'utf8');
+  s = troca(s, 'const CIRCS=[', `// ---------------------------------------------------------------- circuito 8: GP Lajeado (trechos das pistas 4 e 7)
+const C8=${JSON.stringify(M)},c8a=s=>s>=C8.A4&&s<=C8.B4?(s-C8.A4)*C8.k:null,c8b=s=>s>=C8.A7&&s<=C8.B7?C8.oB+(s-C8.A7)*C8.k:null;
+const c8F=(T,f)=>T.map(r=>{const a=f(r[0]),b=f(r[1]);return a==null||b==null?null:[a,b].concat(r.slice(2))}).filter(Boolean);   // [s0,s1,...]
+const c8P=(T,f)=>T.map(r=>{if(r[4]==='xy')return r;const a=f(r[1]);return a==null?null:[r[0],a].concat(r.slice(2))}).filter(Boolean); // [nome,s,...]
+const c8X=(T,f)=>T.map(o=>{const a=f(o.s0),b=f(o.s1);return a==null||b==null?null:Object.assign({},o,{s0:a,s1:b})}).filter(Boolean);
+const c8R=(T,f,lo,hi)=>T.map(([a,b])=>[f(Math.max(a,lo)),f(Math.min(b,hi))]).filter(q=>q[0]!=null&&q[1]!=null&&q[1]>q[0]+4);
+const C8Z=C8.oB+(5330-C8.A7)*C8.k; // largada: Alberto Pasqualini, sentido norte, em frente à Desco
+const CIRC8={n:'GP LAJEADO',sub:'Faleiro · viaduto · shopping · Lyall · Sicredi',file:'data8.json',km:'3,9 km por volta · 3 voltas · a tarde vira noite',laps:3,gp:1,dupla:C8.dupla,paineis:[C8Z-650,C8Z-470,C8Z-290,C8Z-120],dusk:1,vmul:[1.7,1.65,1.65],sk:2.4,dmax:1.2,draft:1,svd:45,party:1,
+ vary:[[0,C8.L,VPQ,VPQT,.4]],xb:[],fx:c8X(FX7,c8b),flatX:[],zebra:[],veg:[],crowd:[[C8Z-95,C8Z+110]],stu:[[C8Z-150,C8Z+60]].concat(c8R(CIRC7.stu,c8b,C8.A7,C8.B7)),sz:C8Z,boxs:[400,900,1500,2100,2700,3300],res:2,tex:140,hill:0,fans:.4,hw2:1,
+ cut:['BRADESCO','CASAS BAHIA','DROGA RAIA','CHIQUINHO SORVETES','LOJAS COLOMBO','CONNECT','PONTE DO RIO TAQUARI','HAVAN','PRAÇA DA LYALL','UNIVATES'],logo:{'BANCO DO BRASIL':['#ffe600','#1f3f9a']},
+ SV:c8F(SV4,c8a).concat(c8F(SV7,c8b)),SPEC:SPEC6,SIGNS:c8P(SIGNS4,c8a).concat(c8P(SIGNS7,c8b)),LM2:c8P(LM24,c8a).concat(c8P(LM27,c8b)),PROPS:c8P(PROPS4,c8a).concat(c8P(PROPS7,c8b).filter(p=>!PROPS4.some(q=>q[0]===p[0]&&q[1]===p[1]&&q[2]===p[2])))};
+// de dia a pista 8 só precisa do shopping da pista 7 (paredes, lojas e piso); as luzes da noite ficam de fora
+function gp8(){mall7();/* ipês amarelos no canteiro da avenida (inventado: decoração do evento) */const [a,b]=C8.dupla[1];for(let s=a+13;s<b;s+=26){const i=idxOf(s);if(TLA[i]!==4||WLA[i]-HWA[i]<1.2||Math.hypot(TX[i]+53,TY[i]+1110)<55||Math.abs(s-S0-8)<16||CIR.paineis.some(p=>Math.abs(p-s)<9))continue;const q=ptAt(s,-WLA[i]);SPR.push({x:q[0],y:q[1],z:0,img:'treeipe',w:5.2})}}
+const CIRCS=[`);
+  s = troca(s, 'CIRC5,CIRC6,CIRC7];', 'CIRC5,CIRC6,CIRC7,CIRC8];');
+  s = troca(s, 'if(CIR.night)night7();buildMini();', 'if(CIR.night)night7();else if(CIR.gp)gp8();buildMini();');
+  // a tarde vira noite ao longo de todas as voltas, não só da primeira
+  s = troca(s, 'PL?clamp(PL.prog/LF,0,1)', 'PL?clamp(PL.prog/(LF*LAPS),0,1)', 2);
+  s = troca(s, 'const RELEVOS={', `const RELEVOS={8:${JSON.stringify(rel)},`);
+  s = troca(s, 'function altN(q,i){', 'ALTURAS[7]=ALTURAS[6];function altN(q,i){'); // mesmos prédios da pista 7, na mesma ordem
+  s = troca(s, '//M7>', mus + '\n//M7>');
+  s = troca(s, 'Os 7 circuitos em ordem', 'Os 8 circuitos em ordem');
+  return s;
+};
