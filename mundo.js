@@ -12,7 +12,7 @@ import { montaPista, hx } from './pista.js';
 import { carregaHorizonte, montaHorizonte } from './horizonte.js';
 import { carregaJulio, planeja, constroi, trafego, chassi, tabelaLyall, tamanhoLyall } from './marcos.js';
 
-const VERSAO3D = '0.15.0';
+const VERSAO3D = '0.16.0';
 const cv = document.getElementById('scr'), gl3 = document.createElement('canvas'); gl3.id = 'gl';
 const lam = o => new T.MeshLambertMaterial(o), M4 = new T.Matrix4(), QT = new T.Quaternion(), QI = new T.Quaternion(), EZ = new T.Vector3(0, 0, 1), V1 = new T.Vector3(), V2 = new T.Vector3(), UP = new T.Vector3(0, 1, 0), COR = new T.Color(), FAROL = new T.Color('#fff0c0'), LANTERNA = new T.Color('#ff2a1a');
 let R = null, cena, camera, ceu, sol, hemi, G = null, P = null, tempo = { value: 0 }, Q = 0, esc = 1, gente, fr = null, esp = null, matPl, karts = [];
@@ -217,7 +217,7 @@ function quadro() {
   U.uTopo.value.copy(l.topo); U.uHor.value.copy(l.hor); U.uNuv.value.copy(l.nuv); U.uCob.value = l.cob; U.uMorro.value.copy(l.morro); U.uNoite.value = noi; U.uSolC.value.copy(l.sol).multiplyScalar(CIR.winter || G.rainK > .5 ? .15 : 1); U.uSol.value.set(...l.dir).normalize(); U.uLua.value.set(Math.cos(G.MOONA), .34, Math.sin(G.MOONA)).normalize();
   sol.color.copy(l.sol); sol.intensity = l.si; hemi.color.copy(l.ceu); hemi.groundColor.copy(l.ter); hemi.intensity = l.hi; forcaReflexo(noi > .5 ? .22 : clamp(l.si / 2.5, .3, .75)); cena.fog.color.copy(l.nev); cena.fog.near = l.n0; cena.fog.far = l.n1 * (Q === 2 ? .7 : 1); amb.uCeuR.value.copy(l.hor).lerp(l.topo, .35); amb.uNW.value = G.NW; amb.uMolha.value = CIR.winter || CIR.wx ? clamp(G.rainK, 0, 1) : 0; amb.uLuz.value = .55 + .45 * Math.max(noi, G.NW);
   // câmera: a mesma do jogo (altura, inclinação e recorte do horizonte)
-  const ch = G.camE + G.CAMH, Y0 = G.Y0 + (R3D.treme || 0), n = .3, f = amb.longe || 6000, F = G.F, k = G.WL / 2; R3D.treme = 0; camera.position.set(cam.x, ch, cam.y); camera.rotation.set(0, -cam.a - Math.PI / 2, 0); camera.projectionMatrix.makePerspective(-n * k / F, n * k / F, n * Y0 / F, -n * (G.VH - Y0) / F, n, f, camera.coordinateSystem); camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert(); const dx = Math.cos(cam.a), dy = Math.sin(cam.a), giro = -cam.a - Math.PI / 2;
+  const ch = G.camE + G.CAMH, Y0 = G.Y0 + (R3D.treme || 0), n = .3, f = amb.longe || 6000, F = G.F / (1 + (G.state === 'race' || G.state === 'count' || G.state === 'done' ? R3D.lente || 0 : 0)), k = G.WL / 2; R3D.treme = 0; camera.position.set(cam.x, ch, cam.y); camera.rotation.set(0, -cam.a - Math.PI / 2, 0); camera.projectionMatrix.makePerspective(-n * k / F, n * k / F, n * Y0 / F, -n * (G.VH - Y0) / F, n, f, camera.coordinateSystem); camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert(); const dx = Math.cos(cam.a), dy = Math.sin(cam.a), giro = -cam.a - Math.PI / 2;
   const fx = cam.x + dx * 38, fy = cam.y + dy * 38, q = 124 / sol.shadow.mapSize.x; sol.target.position.set(Math.round(fx / q) * q, G.camE, Math.round(fy / q) * q); sol.position.copy(sol.target.position).add(V1.set(...l.dir).normalize().multiplyScalar(200)); sol.castShadow = Q !== 2 && l.si > .6;
   P.fazPocas();
   // o que está por perto

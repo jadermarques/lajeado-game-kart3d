@@ -1,6 +1,6 @@
 # Lajeado Bit Kart 3D
 
-Corrida de kart em 3D (Three.js) pelas ruas reais de Lajeado (RS), com as 7 pistas e regras próprias em cima das do [Lajeado Bit Kart](https://github.com/jadermarques/lajeado-game-kart) 0.30.0: sem objetos, três turbos por corrida e saúde do kart. Versão atual: **0.15.0** (28 dez 2026).
+Corrida de kart em 3D (Three.js) pelas ruas reais de Lajeado (RS), com as 7 pistas e regras próprias em cima das do [Lajeado Bit Kart](https://github.com/jadermarques/lajeado-game-kart) 0.30.0: sem objetos, três turbos por corrida e saúde do kart. Versão atual: **0.16.0** (28 dez 2026).
 
 **Jogar no navegador:** https://jadermarques.github.io/lajeado-game-kart3d/
 
@@ -14,7 +14,7 @@ Corrida de kart em 3D (Three.js) pelas ruas reais de Lajeado (RS), com as 7 pist
 6. **Jardim Botânico** (`data6.json`)
 7. **Lajeado by Night** (`data7.json`), noturno
 
-Tem corrida avulsa, campeonato e online. As teclas e os modos de tela são os do Kart: F tela cheia, C controles, Q qualidade, T recordes, O online.
+Tem corrida avulsa, campeonato e online. As teclas e os modos de tela são os do Kart: F tela cheia, C controles, Q qualidade, T recordes, O online. L liga e desliga a lente de velocidade.
 
 ## Como rodar
 
@@ -36,6 +36,7 @@ O jogo precisa de um servidor web. Nesta pasta: `python3 -m http.server 8000` e 
 | `scripts/fisica.js` | Correções de física e de teclas: batida entre karts, muros, pontas das pistas abertas, pausa na contagem, teclas em telas de mais de 60 Hz. Mudou aqui: rodar `monta.js`. |
 | `scripts/tela.js` | Telas e toque: pausa e saída pelo toque, botões de voltar, placar que desvia dos botões, recordes. Mudou aqui: rodar `monta.js`. |
 | `scripts/online.js`, `scripts/camera.js` | Consertos da sala online (terceiro recusado, entrada atrasada, resultado e revanche) e a câmera que não entra nos prédios. Mudou aqui: rodar `monta.js`. |
+| `scripts/corrida.js` | Lente que abre com a velocidade e tremor (lidos em `mundo.js` por `R3D.lente`), rival da corrida e distâncias ao vivo, JOGAR AGORA e PRÓXIMA PISTA, dicas da primeira corrida. Guarda as escolhas em `lbk3-e1`. Mudou aqui: rodar `monta.js`. |
 | `perfil.js`, `scripts/perfil.js` | Perfil do jogador no campeonato e no online: nome completo (só no aparelho), nome de usuário, avatar e kart. O primeiro é a tela e os dados; o segundo liga o perfil às regras (rodar `monta.js`). |
 | `scripts/usuarios.js`, `.github/workflows/usuarios.yml` | Reserva de nome de usuário: o botão do jogo abre uma issue `usuario: nome`, a automação confere e grava em `usuarios.json`, no galho `usuarios`, que o jogo consulta. |
 | `malha.js`, `pessoas.js`, `natureza.js`, `veiculos.js`, `ceu.js` | Peças do cenário. |
