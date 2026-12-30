@@ -4,7 +4,7 @@ import * as T from './three.module.min.js';
 import { dados, Malha, C, clamp, sorteio, tela } from './malha.js';
 const LYALL = 480; // altura no jogo; o prédio de verdade tem perto de 150 m, mas nessa medida as fachadas da rua o escondem em todo o circuito
 export async function carregaHorizonte(base, ci = 0, hz = 0) {
-  const nn = hz || (ci ? (ci === 7 ? 7 : ci + 1) : ''); /* a pista 8 fica dentro da área da 7: mesmo horizonte */ let d; try { d = await dados(base + `horizonte/relevo${nn}.json`); } catch (e) { return null; }
+  const nn = hz || (ci ? (ci === 7 ? 7 : ci === 8 ? 3 : ci + 1) : ''); /* a pista 8 fica dentro da área da 7: mesmo horizonte; pistas novas dizem de quem emprestam (CIR.hz) */ let d; try { d = await dados(base + `horizonte/relevo${nn}.json`); } catch (e) { return null; }
   const ox = d.ox || 0, oy = d.oy || 0, pega = (z, r, p, k) => { const n = 2 * r / p + 1; return (x, y) => { const a = clamp((x - ox + r) / p, 0, n - 1.001), b = clamp((y - oy + r) / p, 0, n - 1.001), i = a | 0, j = b | 0, s = a - i, t = b - j, q = j * n + i; return ((z[q] * (1 - s) + z[q + 1] * s) * (1 - t) + (z[q + n] * (1 - s) + z[q + n + 1] * s) * t) * k; }; };
   d.lh = LYALL; return { d, resto: nn ? () => dados(base + `horizonte/cidade${nn}.json`).catch(() => null) : dados(base + 'horizonte/centro.json').catch(() => null), alt: pega(d.z1, d.r1, d.p1, .5), longe: pega(d.z2, d.r2, d.p2, 1) };
 }
