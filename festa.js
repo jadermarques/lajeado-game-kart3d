@@ -97,6 +97,7 @@ export function montaFesta(G) {
   const pos = new Float32Array(NF * NP * 3), lin = new Float32Array(NF * NP * 6), cor = new Float32Array(NF * NP * 6), vel = new Float32Array(NF * NP * 3), fg = new T.BufferGeometry(); fg.setAttribute('position', new T.BufferAttribute(lin, 3)); fg.setAttribute('color', new T.BufferAttribute(cor, 3));
   const fm = new T.LineBasicMaterial({ vertexColors: true, transparent: true, blending: T.AdditiveBlending, depthWrite: false, fog: false }), fogos = new T.LineSegments(fg, fm); fogos.frustumCulled = false; fogos.visible = false; g.add(fogos); lixo.push(fg, fm);
   const vida = new Float32Array(NF), dura = new Float32Array(NF), peso = new Float32Array(NF), tom = [], centro = []; let prox = 0, ate = -1, forte = -1, voltaV = 1, chegou = false;
+  if (window.lbkFogoPrep) window.lbkFogoPrep(); // sintetiza os sons dos fogos aos poucos, enquanto a pista carrega
   const clarao = { v: 0, c: new T.Color('#ffffff') }, e0 = elv(S0);
   const estoura = (n, cam, dx, dy) => {
     let x, y, z; const tipo = rnd();
@@ -106,7 +107,7 @@ export function montaFesta(G) {
     const anel = tipo > .82, ax = rnd() * 6.2832, in2 = rnd() * 1.2 - .6;
     for (let k = 0; k < NP; k++) { const o = (n * NP + k) * 3; let a = rnd() * 6.2832, u = rnd() * 2 - 1, r = Math.sqrt(1 - u * u), w = v * (.72 + rnd() * .32); if (anel) { a = k / NP * 6.2832; u = Math.sin(a) * in2; r = 1; w = v; } const vx = Math.cos(a + ax) * r * w, vz = Math.sin(a + ax) * r * w; pos[o] = x; pos[o + 1] = y; pos[o + 2] = z; vel[o] = vx; vel[o + 1] = u * w + (anel ? 4 : 0); vel[o + 2] = vz; }
     clarao.v = Math.min(1, clarao.v + .55); clarao.c.lerp(tom[n], .6);
-    if (window.lbkFogo) window.lbkFogo(Math.hypot(x - cam.x, z - cam.y), tipo < .2); // estouro: mais baixo e abafado quanto mais longe
+    if (window.lbkFogo) { const D = Math.hypot(x - cam.x, z - cam.y); window.lbkFogo(D, tipo < .2, ((z - cam.y) * dx - (x - cam.x) * dy) / (D + 40), prox); } // o som muda com a distância e o lado; prox dá o tempo do assobio do próximo
   };
   return {
     g, clarao, dispose() { for (const o of lixo) o.dispose(); },
