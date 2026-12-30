@@ -1,6 +1,6 @@
 // Arquibancadas do GP da BR-386 (pista 13). Cenário de evento, inventado: não existem na rodovia.
 // Cada módulo é um lote de marcos.js: assim árvores, postes e muros do cenário não nascem dentro dele.
-export const ARQ = { FR: 1.1, NR: 8, RD: .85, RH: .42, H0: 1.55, DEP: 9.2, PASSO: .62 };
+export const ARQ = { FR: 1.1, NR: 14, RD: .85, RH: .42, H0: 1.55, DEP: 14.2, PASSO: .62 };
 const CORES = [['#c8202a', '#f4f4f0'], ['#1f4fb8', '#f4f4f0'], ['#f2b21f', '#22252b'], ['#1f8a4a', '#f4f4f0']], FAIXAS = ['GP DA BR-386', 'LAJEADO', 'KART 3D', 'VALE DO TAQUARI'];
 function fazArq(n, cob) {
   return (Q, L) => {
@@ -28,7 +28,7 @@ export function arqLotes(G, add) {
     for (let k = 0; k < q; k++, n++) {
       const sa = s0 + k * len + 1.4, sb = s0 + (k + 1) * len - 1.4; let W = 0; for (let s = sa; s <= sb; s += 2) { const i = idxOf(s); W = Math.max(W, sd > 0 ? WRA[i] : WLA[i]); }
       const A = ptAt(sa, sd * (W + 2.3)), B = ptAt(sb, sd * (W + 2.3)), [p, r] = sd > 0 ? [B, A] : [A, B], sm = (sa + sb) / 2;
-      const o = add('ARQUIBANCADA', p[0], p[1], r[0], r[1], ARQ.DEP, 1e9, fazArq(n, n % 3 !== 2), { arq: 1, nivel: Math.min(elv(sa), elv(sb), elv(sm)) - .12, s: sm, sd, n });
+      const o = add('ARQUIBANCADA', p[0], p[1], r[0], r[1], ARQ.DEP, 1e9, fazArq(n, true), { arq: 1, nivel: Math.min(elv(sa), elv(sb), elv(sm)) - .12, s: sm, sd, n });
       if (o) feitos.push(o);
     }
   }
