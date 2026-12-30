@@ -2,7 +2,7 @@
 // Coordenadas do jogo: x = leste, y = sul (metros). No Three.js: X = x, Z = y, Y = altura.
 import * as T from './three.module.min.js';
 import { Malha, C, clamp, adiff, sorteio, tela, textura } from './malha.js';
-import { criaKart, criaPiloto, reflexo, forcaReflexo, AVATAR, amassa } from './karts.js';
+import { criaKart, criaPiloto, reflexo, forcaReflexo, ambiente, AVATAR, amassa } from './karts.js';
 import { AG, GLSL, guarda } from './agua.js';
 import { criaCeu, LUZ, mistura } from './ceu.js';
 import { Gente, aparencia, POSE } from './pessoas.js';
@@ -10,16 +10,18 @@ import { achaAbrigos, criaToldos, passoAbrigo, SAI } from './abrigo.js';
 import { especies, matPlanta, uVento } from './natureza.js';
 import { criaTemporal, luzTempo } from './temporal.js';
 import { frota } from './veiculos.js';
+import { TROCA, BancoDuplo, matModerno } from './modernos.js';
 import { montaPista, hx } from './pista.js';
 import { carregaHorizonte, montaHorizonte } from './horizonte.js';
 import { montaEvento, limpaBeira } from './evento.js';
 import { montaVerao } from './verao.js';
+import { montaNeblina, luzNebl } from './neblina.js';
 import { montaFesta } from './festa.js';
 import { montaGP386 } from './gp386.js';
 import { escondeGalo, montaGalo, temGalo } from './galo.js';
 import { carregaFixas, planeja, constroi, trafego, chassi, tabelaLyall, tamanhoLyall } from './marcos.js';
 
-const VERSAO3D = '0.26.0';
+const VERSAO3D = '0.29.1';
 const cv = document.getElementById('scr'), gl3 = document.createElement('canvas'); gl3.id = 'gl';
 const lam = o => new T.MeshLambertMaterial(o), M4 = new T.Matrix4(), QT = new T.Quaternion(), QI = new T.Quaternion(), EZ = new T.Vector3(0, 0, 1), V1 = new T.Vector3(), V2 = new T.Vector3(), UP = new T.Vector3(0, 1, 0), COR = new T.Color(), FAROL = new T.Color('#fff0c0'), LANTERNA = new T.Color('#ff2a1a');
 let R = null, cena, camera, ceu, sol, hemi, G = null, P = null, tempo = { value: 0 }, Q = 0, esc = 1, gente, fr = null, esp = null, matPl, karts = [];
@@ -204,6 +206,7 @@ async function monta(ci, KG) {
   galo = null; if (temGalo(G) >= 0) { galo = montaGalo(G); g.add(galo.g); solta.push(galo); }
   evento = null; if (CIR.gp) { evento = montaEvento(G, window.LBK_ASSETS || ''); g.add(evento.g); solta.push(evento); } // GP Lajeado: pórtico, painéis, fita de luz e fogos
   if (CIR.pro) { evento = montaGP386(G, PLN, tempo, P); g.add(evento.g); solta.push(evento); } // GP da BR-386: torcida nas arquibancadas e equipes no grid
+  if (CIR.nebl) { evento = montaNeblina(G); g.add(evento.g); solta.push(evento); } // pista 14: mar de neblina no vale
   if (CIR.verao) { evento = montaVerao(G, P, LUZ.verao.dir, tempo, amb.uCeuR, Q === 2); g.add(evento.g); solta.push(evento); } // pista 12: nuvens, sol, miragem, pandorgas e barcos
   if (obj.k) { const q = obj.geo(), o = new T.Mesh(q, matV); o.castShadow = o.receiveShadow = true; solta.push(q); g.add(o); }
   // placas e objetos únicos: chapa com espessura; prédios e brinquedos ficam virados para a câmera
@@ -231,12 +234,17 @@ function quadro() {
   // nitidez se ajusta sozinha à placa de vídeo
   if (corrida && !G.paused && dt < .09 && dt > .002) { media += (dt * 1000 - media) * .05; if (media > 24 && esc > .45) { if ((lento += dt) > 1.6) { esc = Math.max(.45, esc * .84); lento = 0; media = 18; } } else lento = 0; }
   tamanho();
+  // câmera: 0 normal, 1 baixa e colada no kart, 2 do capacete (tecla V, scripts/ladeira.js); no salto ela sobe um pouco com o kart
+  let camX = cam.x, camY = G.camE + G.CAMH, camZ = cam.y; { const cv = corrida ? R3D.camv | 0 : 0, p = G.PL, vk = R3D.vooK || 0;
+    if (cv === 1) { camX += Math.cos(cam.a) * 3.6; camZ += Math.sin(cam.a) * 3.6; camY -= 1.3; }
+    else if (cv === 2 && p) { camX = p.x + Math.cos(cam.a) * .1; camZ = p.y + Math.sin(cam.a) * .1; camY = G.elv(p.s) + (p.hz || 0) + 1.02; }
+    if (cv !== 2 && p) camY += (p.hz || 0) * .45 * vk; }
   // luz
-  let l = CIR.night ? LUZ.noite : CIR.winter ? mistura(LUZ.inverno, LUZ.chuva, G.rainK * .8) : G.DUSK >= 0 ? DK(G.DUSK) : CIR.verao ? LUZ.verao : LUZ.dia; if (CIR.wx) l = mistura(l, LUZ.chuva, clamp(G.rainK, 0, 1)); const TPO = CIR.temp && G.state !== 'title' ? R3D.tempo : null; if (CIR.temp) l = TPO ? luzTempo(TPO, G.paused) : LUZ.limpo; const noi = CIR.night ? 1 : TPO ? clamp((TPO.esc - .5) / .4, 0, 1) : G.DUSK > 0 ? clamp((G.DUSK - .55) / .4, 0, 1) : 0, U = ceu.U; if (galo) galo.quadro(noi); if (evento && (CIR.gp || CIR.verao)) evento.quadro(G, dt, noi); if (festa && CIR.festa) festa.quadro(G, dt, noi, cam, Math.cos(cam.a), Math.sin(cam.a));
+  let l = CIR.night ? LUZ.noite : CIR.winter ? mistura(LUZ.inverno, LUZ.chuva, G.rainK * .8) : G.DUSK >= 0 ? DK(G.DUSK) : CIR.verao ? LUZ.verao : CIR.nebl ? luzNebl(G, camY) : LUZ.dia; if (CIR.wx) l = mistura(l, LUZ.chuva, clamp(G.rainK, 0, 1)); const TPO = CIR.temp && G.state !== 'title' ? R3D.tempo : null; if (CIR.temp) l = TPO ? luzTempo(TPO, G.paused) : LUZ.limpo; const noi = CIR.night ? 1 : TPO ? clamp((TPO.esc - .5) / .4, 0, 1) : G.DUSK > 0 ? clamp((G.DUSK - .55) / .4, 0, 1) : 0, U = ceu.U; if (galo) galo.quadro(noi); if (evento && (CIR.gp || CIR.verao)) evento.quadro(G, dt, noi); if (festa && CIR.festa) festa.quadro(G, dt, noi, cam, Math.cos(cam.a), Math.sin(cam.a));
   U.uTopo.value.copy(l.topo); U.uHor.value.copy(l.hor); U.uNuv.value.copy(l.nuv); U.uCob.value = l.cob; U.uMorro.value.copy(l.morro); U.uNoite.value = TPO ? 0 : noi; U.uAn.value += dt * (TPO ? 2 + 16 * TPO.vt : 1); { const r = TPO && TPO.raio; U.uRaio.value.set(r ? r.az : 0, r && !G.paused ? TPO.clarao : 0, r ? r.sem : 0, r && r.perto ? 1 : 0); } U.uSolC.value.copy(l.sol).multiplyScalar(CIR.temp ? .15 + .85 * (TPO ? TPO.sol : 1) : CIR.winter || G.rainK > .5 ? .15 : 1); U.uSol.value.set(...l.dir).normalize(); U.uLua.value.set(Math.cos(G.MOONA), .34, Math.sin(G.MOONA)).normalize();
-  sol.color.copy(l.sol); sol.intensity = l.si; hemi.color.copy(l.ceu); hemi.groundColor.copy(l.ter); hemi.intensity = l.hi; forcaReflexo(noi > .5 ? .22 : clamp(l.si / 2.5, .3, .75)); cena.fog.color.copy(l.nev); cena.fog.near = l.n0; cena.fog.far = l.n1 * (Q === 2 ? .7 : 1); amb.uCeuR.value.copy(l.hor).lerp(l.topo, .35); amb.uNW.value = TPO ? .62 * noi : G.NW; amb.uMolha.value = TPO ? TPO.molha : CIR.temp ? 0 : CIR.winter || CIR.wx ? clamp(G.rainK, 0, 1) : 0; AG.uAgua.value = TPO ? TPO.agua : 0; amb.uLuz.value = .55 + .45 * Math.max(noi, G.NW);
+  sol.color.copy(l.sol); sol.intensity = l.si; hemi.color.copy(l.ceu); hemi.groundColor.copy(l.ter); hemi.intensity = l.hi; { const f = noi > .5 ? .22 : clamp(l.si / 2.5, .3, .75); forcaReflexo(f); for (const k of matMod) k.envMapIntensity = f; } cena.fog.color.copy(l.nev); cena.fog.near = l.n0; cena.fog.far = l.n1 * (Q === 2 ? .7 : 1); amb.uCeuR.value.copy(l.hor).lerp(l.topo, .35); amb.uNW.value = TPO ? .62 * noi : G.NW; amb.uMolha.value = TPO ? TPO.molha : CIR.temp ? 0 : CIR.winter || CIR.wx ? clamp(G.rainK, 0, 1) : 0; AG.uAgua.value = TPO ? TPO.agua : 0; amb.uLuz.value = .55 + .45 * Math.max(noi, G.NW);
   // câmera: a mesma do jogo (altura, inclinação e recorte do horizonte)
-  const ch = G.camE + G.CAMH, Y0 = G.Y0 + (R3D.treme || 0), n = .3, f = amb.longe || 6000, F = G.F / (1 + (G.state === 'race' || G.state === 'count' || G.state === 'done' ? R3D.lente || 0 : 0)), k = G.WL / 2; R3D.treme = 0; camera.position.set(cam.x, ch, cam.y); camera.rotation.set(0, -cam.a - Math.PI / 2, 0); camera.projectionMatrix.makePerspective(-n * k / F, n * k / F, n * Y0 / F, -n * (G.VH - Y0) / F, n, f, camera.coordinateSystem); camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert(); const dx = Math.cos(cam.a), dy = Math.sin(cam.a), giro = -cam.a - Math.PI / 2;
+  const ch = G.camE + G.CAMH, Y0 = G.Y0 + (R3D.treme || 0), n = .3, f = amb.longe || 6000, F = G.F / (1 + (G.state === 'race' || G.state === 'count' || G.state === 'done' ? (R3D.lente || 0) + .18 * (R3D.vooK || 0) : 0)), k = G.WL / 2; R3D.treme = 0; camera.position.set(camX, camY, camZ); camera.rotation.set(0, -cam.a - Math.PI / 2, 0); camera.projectionMatrix.makePerspective(-n * k / F, n * k / F, n * Y0 / F, -n * (G.VH - Y0) / F, n, f, camera.coordinateSystem); camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert(); const dx = Math.cos(cam.a), dy = Math.sin(cam.a), giro = -cam.a - Math.PI / 2;
   const fx = cam.x + dx * 38, fy = cam.y + dy * 38, q = 124 / sol.shadow.mapSize.x; sol.target.position.set(Math.round(fx / q) * q, G.camE, Math.round(fy / q) * q); sol.position.copy(sol.target.position).add(V1.set(...l.dir).normalize().multiplyScalar(200)); sol.castShadow = Q !== 2 && l.si > .6;
   P.fazPocas();
   // o que está por perto
@@ -268,13 +276,17 @@ function sombraVeiculo(geo) { geo.computeBoundingBox(); const b = geo.boundingBo
 let trans = null;
 // nas pontas da rodovia o veículo cresce e some aos poucos, longe da pista, em vez de surgir inteiro de um quadro para o outro
 const surge = (u, L, k = 70) => { const q = clamp(Math.min(u, L - u) / k, .02, 1); return q * q * (3 - 2 * q); };
+// pista 9 (CIR.rush): a frota moderna de modernos.js no lugar dos veículos simples. n escolhe o modelo e a cor, sempre os mesmos para o mesmo veículo
+let modernos = null; const matMod = [];
+function criaModernos() { modernos = {}; const mt = matModerno(ambiente()); matMod.push(mt); for (const k of new Set(Object.values(TROCA).flat())) { const b = modernos[k] = trans[k] = new BancoDuplo(Banco, k, mt, 30, 900, Q === 2 ? 28 : 60); cena.add(b.o); b.chao = new Banco(sombraVeiculo(b.geo), MSV, 60, 260, false); b.chao.o.receiveShadow = false; b.chao.o.renderOrder = 2; cena.add(b.chao.o); } }
+function poeVeiculo(k, n, x, h, y, g, s, cor, incl) { const L = G.CIR.rush && TROCA[k]; if (!L) return trans[k].soma(x, h, y, g, s, cor, 0, incl); n = Math.abs(Math.floor(n)); const b = trans[L[n % L.length]], P = b.geo.userData.cores; b.soma(x, h, y, g, s, C(P[Math.floor(n / L.length) % P.length]), 0, incl); }
 function transito(cam, dx, dy, t) {
-  if (!trans) { trans = {}; for (const k in fr) if (k !== 'samu') { const b = trans[k] = new Banco(fr[k], lam({ vertexColors: true, side: T.DoubleSide }), 90, 900); cena.add(b.o); b.chao = new Banco(sombraVeiculo(fr[k]), MSV = MSV || matSombraV(), 90, 260, false); b.chao.o.receiveShadow = false; b.chao.o.renderOrder = 2; cena.add(b.chao.o); } } for (const k in trans) trans[k].it.length = 0; const { CIR, D } = G, V = G.BRV, CC = ['#e8e6e0', '#c9ccd0', '#c8202a', '#f08a2a', '#f4f4f2', '#1f5fb8', '#2a2e36', '#2a7a4a', '#8d9196', '#1f4fa8', '#b8261f', '#f2c230'];
-  if (CIR.br && D.br && D.br[1]) { G.drawBR(() => { }, G.idxOf(0), 1, 0); const m = (CIR.hump[0][1] + CIR.hump[0][2]) / 2, mp = G.ptAt(m, 0); if (Math.hypot(cam.x - mp[0], cam.y - mp[1]) < 900) { G.drawBR(() => { }, m, dx, dy); if (G.BRL) for (const { P: Q0, o, v, car } of G.BRL) for (const [s0, n] of car) { const c = chassi(s => { let i = 1; while (i < Q0.c.length - 1 && Q0.c[i] < s) i++; const a = Q0.q[i - 1], b = Q0.q[i], l = Q0.c[i] - Q0.c[i - 1] || 1, f = (s - Q0.c[i - 1]) / l, ux = (b[0] - a[0]) / l, uy = (b[1] - a[1]) / l, x = a[0] + (b[0] - a[0]) * f - uy * o, y = a[1] + (b[1] - a[1]) * f + ux * o; return [x, y, P.terra(x, y) + .05]; }, (s0 + t * v) % Q0.len, V[n][0]); trans[V[n][2]].soma(c[0], c[1], c[2], c[3], surge((s0 + t * v) % Q0.len, Q0.len), C(CC[n]), 0, c[4]); } } }
+  if (!trans) { trans = {}; for (const k in fr) if (k !== 'samu') { const b = trans[k] = new Banco(fr[k], lam({ vertexColors: true, side: T.DoubleSide }), 90, 900); cena.add(b.o); b.chao = new Banco(sombraVeiculo(fr[k]), MSV = MSV || matSombraV(), 90, 260, false); b.chao.o.receiveShadow = false; b.chao.o.renderOrder = 2; cena.add(b.chao.o); } } if (G.CIR.rush) { if (!modernos) criaModernos(); matMod[0].giro.value = t * 14; } for (const k in trans) trans[k].it.length = 0; const { CIR, D } = G, V = G.BRV, CC = ['#e8e6e0', '#c9ccd0', '#c8202a', '#f08a2a', '#f4f4f2', '#1f5fb8', '#2a2e36', '#2a7a4a', '#8d9196', '#1f4fa8', '#b8261f', '#f2c230'];
+  if (CIR.br && D.br && D.br[1]) { G.drawBR(() => { }, G.idxOf(0), 1, 0); const m = (CIR.hump[0][1] + CIR.hump[0][2]) / 2, mp = G.ptAt(m, 0); if (Math.hypot(cam.x - mp[0], cam.y - mp[1]) < 900) { G.drawBR(() => { }, m, dx, dy); if (G.BRL) for (const { P: Q0, o, v, car } of G.BRL) for (const [s0, n] of car) { const c = chassi(s => { let i = 1; while (i < Q0.c.length - 1 && Q0.c[i] < s) i++; const a = Q0.q[i - 1], b = Q0.q[i], l = Q0.c[i] - Q0.c[i - 1] || 1, f = (s - Q0.c[i - 1]) / l, ux = (b[0] - a[0]) / l, uy = (b[1] - a[1]) / l, x = a[0] + (b[0] - a[0]) * f - uy * o, y = a[1] + (b[1] - a[1]) * f + ux * o; return [x, y, P.terra(x, y) + .05]; }, (s0 + t * v) % Q0.len, V[n][0]); poeVeiculo(V[n][2], s0 * 7, c[0], c[1], c[2], c[3], surge((s0 + t * v) % Q0.len, Q0.len), C(CC[n]), c[4]); } } }
   // trânsito dentro da corrida (scripts/transito.js): cada veículo segue a pista na sua faixa
-  for (const v of window.LBTRF || []) { if (v.off > 0 || !trans[v.g]) continue; const q = G.ptAt(v.s, v.d); if (Math.hypot(q[0] - cam.x, q[1] - cam.y) > 520) continue; const c = chassi(u => { const p = G.ptAt(u, v.d); return [p[0], p[1], G.elv(u) + .04]; }, v.s, v.len); trans[v.g].soma(c[0], c[1], c[2], c[3], v.al, C(v.cor), 0, c[4]); }
-  if (amb.fora) trafego(amb.fora.VI, t, dx, dy, cam, (k, x, h, y, g, n, incl, u, L) => trans[k].soma(x, h, y, g, surge(u, L, 40), C(CC[n % CC.length]), 0, incl));
-  if (CIR.over && G.RS6) { const Z = G.RS6, mp = Z.at(Z.m, 0); if (Math.hypot(cam.x - mp[0], cam.y - mp[1]) < 900) for (const [o, v, z] of [[2.4, 21, 0], [-2.4, 18, 1]]) { let s = z * 17, n = z * 5; const ini = Z.m - (z ? 225 : 360), LT = 585; while (s < LT - 40) { const k = n % V.length, uu = (s + t * v) % LT, tt = ini + uu; s += V[k][0] + 16 + ((n * 37) % 22); n++; const c = chassi(u => { const w = z ? 2 * Z.m - u : u, p = Z.at(w, o), g = P.terra(p[0], p[1]) + .05; return [p[0], p[1], Math.abs(w - Z.m) < 171 ? Math.max(g, Z.E + Z.H(w) + .02) : g]; }, tt, V[k][0]); trans[V[k][2]].soma(c[0], c[1], c[2], c[3], surge(uu, LT), C(CC[k]), 0, c[4]); } } }
+  for (const v of window.LBTRF || []) { if (v.off > 0 || !trans[v.g]) continue; const q = G.ptAt(v.s, v.d); if (Math.hypot(q[0] - cam.x, q[1] - cam.y) > 520) continue; const c = chassi(u => { const p = G.ptAt(u, v.d); return [p[0], p[1], G.elv(u) + .04]; }, v.s, v.len); poeVeiculo(v.g, v.jo * 1e5, c[0], c[1], c[2], c[3], v.al, C(v.cor), c[4]); }
+  if (amb.fora) trafego(amb.fora.VI, t, dx, dy, cam, (k, x, h, y, g, n, incl, u, L) => poeVeiculo(k, n, x, h, y, g, surge(u, L, 40), C(CC[n % CC.length]), incl));
+  if (CIR.over && G.RS6) { const Z = G.RS6, mp = Z.at(Z.m, 0); if (Math.hypot(cam.x - mp[0], cam.y - mp[1]) < 900) for (const [o, v, z] of [[2.4, 21, 0], [-2.4, 18, 1]]) { let s = z * 17, n = z * 5; const ini = Z.m - (z ? 225 : 360), LT = 585; while (s < LT - 40) { const k = n % V.length, uu = (s + t * v) % LT, tt = ini + uu; s += V[k][0] + 16 + ((n * 37) % 22); n++; const c = chassi(u => { const w = z ? 2 * Z.m - u : u, p = Z.at(w, o), g = P.terra(p[0], p[1]) + .05; return [p[0], p[1], Math.abs(w - Z.m) < 171 ? Math.max(g, Z.E + Z.H(w) + .02) : g]; }, tt, V[k][0]); poeVeiculo(V[k][2], n, c[0], c[1], c[2], c[3], surge(uu, LT), C(CC[k]), c[4]); } } }
   for (const k in trans) if (trans[k].it.length || trans[k].o.count) { trans[k].atualiza(cam.x, cam.y, dx, dy); trans[k].chao.it = trans[k].it; trans[k].chao.atualiza(cam.x, cam.y, dx, dy); }
 }
 const COD = ['#6ad0ff', '#ffb03a', '#ff5ac8'];
@@ -325,7 +337,7 @@ function itens(t, dx, dy, giro, noi) {
   for (const o of mv.fixos) if (o.tl !== undefined && perto(o.x, o.y, 200)) { const c = t % 14, on = c < 8 ? 2 : c < 10 ? 1 : 0; por('halo', o.x, o.h, o.y, (2 - o.tl) === on ? .5 : .0001, face, o.cor); }
   for (const [x, h, y, i] of mv.giros) if (perto(x, y, 260)) { const f = (t * 3 + i * .37) % 1; const q = f < .5 ? 1 : -1; por('halo', x + q * .4, h, y, 1.6, face, C(f < .5 ? '#ff2020' : '#3060ff')); por('halo', x + q * .4, h, y, 4.5, face, C(f < .5 ? '#5a0808' : '#08185a')); }
   // faróis e lanternas do trânsito à noite
-  if (noi > .3 && trans) for (const k in trans) { const h = fr[k].boundingBox || (fr[k].computeBoundingBox(), fr[k].boundingBox), m = k === 'carro' || k === 'suv' || k === 'pick'; for (const [x, y, z, g] of trans[k].it) { if (!perto(x, z, 260)) continue; const c = Math.cos(g), n = -Math.sin(g), f = c * (cam.x - x) + n * (cam.y - z) > 0, a = f ? h.max.x + .12 : h.min.x - .12, l = k === 'moto' ? .05 : m ? .6 : .92; for (const v of [-l, l]) por('halo', x + c * a - n * v, y + (f ? m ? .64 : .82 : m ? .74 : .95), z + n * a + c * v, f ? .9 : .6, face, f ? FAROL : LANTERNA); } }
+  if (noi > .3 && trans) for (const k in trans) { const ge = trans[k].geo || fr[k], ud = trans[k].geo ? ge.userData : null, h = ge.boundingBox || (ge.computeBoundingBox(), ge.boundingBox), m = ud ? ud.leve : k === 'carro' || k === 'suv' || k === 'pick'; for (const [x, y, z, g] of trans[k].it) { if (!perto(x, z, 260)) continue; const c = Math.cos(g), n = -Math.sin(g), f = c * (cam.x - x) + n * (cam.y - z) > 0, a = f ? h.max.x + .12 : h.min.x - .12, l = ud ? ud.zl * .85 : k === 'moto' ? .05 : m ? .6 : .92; for (const v of [-l, l]) por('halo', x + c * a - n * v, y + (ud ? f ? ud.yf : ud.yt : f ? m ? .64 : .82 : m ? .74 : .95), z + n * a + c * v, f ? .9 : .6, face, f ? FAROL : LANTERNA); } }
   for (const m of ['po', 'gota', 'faisca', 'halo', 'poca', 'spr', 'som', 'leq']) { const o = p[m]; o.count = zera[m] || 0; o.visible = o.count > 0; o.instanceMatrix.needsUpdate = true; if (o.instanceColor) o.instanceColor.needsUpdate = true; }
 }
 function qualidade(q) { if (!R) return; const antes = amb.leve; Q = q; esc = 1; tam = ''; amb.leve = q === 2; amb.alcTex = q === 2 ? 240 : q === 1 ? 480 : 380; const s = q === 1 ? 2048 : 1536; if (sol.shadow.mapSize.x !== s) { sol.shadow.mapSize.set(s, s); sol.shadow.map?.dispose(); sol.shadow.map = null; } }
