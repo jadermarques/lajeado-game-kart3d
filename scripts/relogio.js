@@ -5,7 +5,7 @@
 // O fantasma é a melhor volta gravada a cada 0,2 s (distância na volta e posição lateral), desenhado em mundo.js.
 const CODIGO = String.raw`
 // ---------------------------------------------------------------- etapas 2 e 3: contra o relógio, desafios, cartão e foto
-const GDT=.2,SITE='https://jadermarques.github.io/lajeado-game-kart3d/',MEDF=[1.16,1.07,1],MEDN=['','BRONZE','PRATA','OURO'],MEDC=['#55527a','#d98a4a','#d5dbe2','#ffd23f'],DIAP=[0,3,1,5,2,6,4,7,8];
+const GDT=.2,SITE='https://jadermarques.github.io/lajeado-game-kart3d/',MEDF=[1.16,1.07,1],MEDN=['','BRONZE','PRATA','OURO'],MEDC=['#55527a','#d98a4a','#d5dbe2','#ffd23f'],DIAP=[0,3,1,5,2,6,4,7];
 let TTM=null,TTD=null,GRV=null,FANT=null,TTS=null,TTI=0,TTL=null,TTN='',TTNT=0,FOTO=null,FOTOQ=0,CARD=null;
 function ttLoad(){let o={};try{o=JSON.parse(localStorage.getItem('lbk3-tt'))||{}}catch(e){}const q=x=>x&&typeof x==='object'&&!Array.isArray(x)?x:{};TTD={r:q(o.r),ref:q(o.ref),dia:q(o.dia)};
   for(const k in TTD.r){const r=TTD.r[k];if(!r||!(r.t>0)||!Array.isArray(r.g))delete TTD.r[k]}}

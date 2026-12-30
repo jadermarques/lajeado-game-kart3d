@@ -31,6 +31,12 @@ function rankToque(x,y){if(y>334)return pressed.Escape=1,true;if(y>44&&y<78){if(
 `;
 module.exports = (s, troca) => {
   s = troca(s, 'function recsScreen(){', CODIGO + 'function recsScreen(){');
+  // recordes: linhas mais juntas e só a última corrida embaixo, para caber com qualquer número de pistas
+  s = troca(s, "const y=94+i*36;ctx.fillStyle=i%2?'rgba(255,255,255,.04)'", "const hl=Math.min(36,Math.floor(312/CIRCS.length)),y=94+i*hl;ctx.fillStyle=i%2?'rgba(255,255,255,.04)'");
+  s = troca(s, 'ctx.fillRect(16,y-6,480,34);', 'ctx.fillRect(16,y-6,480,hl-2);');
+  s = troca(s, "txt('ÚLTIMAS CORRIDAS · '+", "const u=r.runs[0];txt('ÚLTIMA CORRIDA · '+");
+  s = troca(s, "+' '+CC[cc].n,256,352,7,'#ffd23f','center');\n    r.runs.slice(0,3).forEach((u,k)=>txt(u.d+'  '+u.pil+'  '+u.p+'º  '+fmt(u.t)+(u.t===r.race?' ★':''),256,368+k*14,7,'#fff','center'))}", "+' '+CC[cc].n+': '+u.p+'º  '+fmt(u.t)+(u.t===r.race?' ★':''),256,410,7,'#ffd23f','center')}");
+
   s = troca(s, "go:()=>netOpen()},{n:'TELA'", "go:()=>netOpen()},{n:'RANKING',d:'Vitórias, pódios e melhores tempos de cada jogador',go:()=>rankOpen()},{n:'TELA'");
   s = troca(s, "if(state==='recs'){time+=dt;", "if(state==='rank'){time+=dt;rankStep();musicTick();return}if(state==='recs'){time+=dt;");
   s = troca(s, "state==='title'||state==='recs'||state==='cmenu'", "state==='title'||state==='rank'||state==='recs'||state==='cmenu'");

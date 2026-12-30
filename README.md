@@ -1,6 +1,6 @@
 # Lajeado Bit Kart 3D
 
-Corrida de kart em 3D (Three.js) pelas ruas reais de Lajeado (RS), com as 9 pistas e regras próprias em cima das do [Lajeado Bit Kart](https://github.com/jadermarques/lajeado-game-kart) 0.30.0: sem objetos, três turbos por corrida e saúde do kart. Versão atual: **0.20.0** (30 dez 2026).
+Corrida de kart em 3D (Three.js) pelas ruas reais de Lajeado (RS), com as 10 pistas e regras próprias em cima das do [Lajeado Bit Kart](https://github.com/jadermarques/lajeado-game-kart) 0.30.0: sem objetos, três turbos por corrida e saúde do kart. Versão atual: **0.20.0** (30 dez 2026).
 
 **Jogar no navegador:** https://jadermarques.github.io/lajeado-game-kart3d/
 
@@ -13,8 +13,9 @@ Corrida de kart em 3D (Three.js) pelas ruas reais de Lajeado (RS), com as 9 pist
 5. **Ponte de Ferro** (`data5.json`)
 6. **Jardim Botânico** (`data6.json`)
 7. **Lajeado by Night** (`data7.json`), noturno
-8. **GP Lajeado** (`data8.json`, 3 voltas)
-9. **Verão na Beira Rio** (`data12.json`, 2 voltas), dia de sol e calor; no código é a pista de `id: 12`
+8. **GP Lajeado** (`data8.json`, 3 voltas), a tarde vira noite
+9. **Hora do Rush** (`data9.json`), fim de tarde, com trânsito na ponte, na BR-386 e na Alberto Pasqualini
+10. **Verão na Beira Rio** (`data12.json`, 2 voltas), dia de sol e calor; no código é a pista de `id: 12`
 
 Tem corrida avulsa, campeonato e online. As teclas e os modos de tela são os do Kart: F tela cheia, C controles, Q qualidade, T recordes, O online. L liga e desliga a lente de velocidade.
 
@@ -35,6 +36,8 @@ O jogo precisa de um servidor web. Nesta pasta: `python3 -m http.server 8000` e 
 | `scripts/nivela.js` | Cruzamentos da pista com ela mesma na mesma altura e piso plano no shopping. Mudou aqui: rodar `monta.js`. |
 | `scripts/movimento.js` | Trânsito da BR-386 e da RS-130 e pedestres da noite: espaço entre veículos, rampas e altura do chão. |
 | `scripts/pilotos.js`, `scripts/turbo.js`, `scripts/saude.js`, `scripts/som.js`, `scripts/placar.js` | O que muda nas regras do Kart: pilotos e retirada dos objetos; turbos, placa de curva e posição; saúde do kart, erros dos rivais e visor; som da derrapagem e da avaria. `placar.js` acerta tempos, resultado, recordes e campeonato salvo. Mudou aqui: rodar `monta.js`. |
+| `scripts/circuito9.py`, `scripts/circuito9.js`, `scripts/musica9.js` | Pista 9, Hora do Rush: traçado (a pista 3 sem o quarteirão da Praça da Matriz), ficha da pista e trilha. Mudou: rodar `circuito9.py`, `monta.js` e `gera.js 9`. |
+| `scripts/transito.js` | Trânsito dentro da corrida (pista 9): veículos que andam, trocam de faixa e batem no kart; desvio dos rivais; carro que corre junto. O desenho fica em `mundo.js` (`window.LBTRF`). Mudou aqui: rodar `monta.js`. |
 | `scripts/fisica.js` | Correções de física e de teclas: batida entre karts, muros, pontas das pistas abertas, pausa na contagem, teclas em telas de mais de 60 Hz. Mudou aqui: rodar `monta.js`. |
 | `scripts/tela.js` | Telas e toque: pausa e saída pelo toque, botões de voltar, placar que desvia dos botões, recordes. Mudou aqui: rodar `monta.js`. |
 | `scripts/lugares.js` | Lugar de cada elemento na tela de corrida, para nada ficar em cima de nada. Entra por último em `monta.js`. Elemento novo na tela: escolher um lugar livre pelo mapa no começo do arquivo, incluir a função em `G` de `scripts/testa-tela.js` e rodar `node scripts/testa-tela.js`. |
