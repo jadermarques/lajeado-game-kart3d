@@ -1,6 +1,6 @@
 # Lajeado Bit Kart 3D
 
-Corrida de kart em 3D (Three.js) pelas ruas reais de Lajeado (RS), com as 17 pistas e regras próprias em cima das do [Lajeado Bit Kart](https://github.com/jadermarques/lajeado-game-kart) 0.30.0: sem objetos, três turbos por corrida e saúde do kart. Versão atual: **0.38.0** (30 dez 2026).
+Corrida de kart em 3D (Three.js) pelas ruas reais de Lajeado (RS), com as 17 pistas e regras próprias em cima das do [Lajeado Bit Kart](https://github.com/jadermarques/lajeado-game-kart) 0.30.0: sem objetos, três turbos por corrida e saúde do kart. Versão atual: **0.43.0** (30 dez 2026).
 
 **Jogar no navegador:** https://jadermarques.github.io/lajeado-game-kart3d/
 
@@ -22,6 +22,7 @@ Corrida de kart em 3D (Three.js) pelas ruas reais de Lajeado (RS), com as 17 pis
 14. **Lomba do Montanha** (`data14.json`, 2 voltas), amanhecer com neblina no vale, saltos de ladeira, paralelepípedo e chão batido
 15. **Dois Caminhos** (`data15.json`, 2 voltas), manhã de sol; em dois pontos da volta a pista se divide: avenida longa e rápida ou atalho curto e estreito
 16. **Rio Taquari** (`data16.json`, só largada e chegada, 4,6 km), dia de sol de verão; larga no Parque Ney Santos Arruda, desce para a areia na beira do rio, corre 2,1 km numa pista flutuante de madeira por baixo da ponte da BR-386 e chega na Rua da Amizade
+17. **Da Lua ao Sol** (`data17.json`, só largada e chegada, 7,1 km), da madrugada de lua cheia ao amanhecer; larga na BR-386, passa pelo Parque Ney Santos Arruda, pela areia e pela pista flutuante do Taquari, volta pela Bento Rosa e chega em frente ao shopping
 
 Tem corrida avulsa, campeonato e online. As teclas e os modos de tela são os do Kart: F tela cheia, C controles, Q qualidade, T recordes, O online. L liga e desliga a lente de velocidade. V troca a câmera durante a corrida.
 
