@@ -75,8 +75,10 @@ function render2D(){`);
   // Pão Quente na esquina certa: saem os contornos da casa de arcos (271) e do prédio da esquina (273), refeitos em centro.js
   s = troca(s, 'drop:[216]', 'drop:[216,271,273]');
   s = troca(s, '["PÃO QUENTE",1014,1]', '["PÃO QUENTE",1020,1]');
-  s = require('./circuito8')(s, troca); s = require('./circuito11')(s, troca); // pista 8: vale também para a pintura das fachadas
-  if (!bake) for (const m of ['pilotos', 'turbo', 'saude', 'perfil', 'som', 'chuva', 'movimento', 'fisica', 'placar', 'tela', 'online', 'camera', 'ranking', 'corrida', 'relogio', 'tempestade']) s = require('./' + m)(s, troca);
+  s = require('./circuito8')(s, troca); // pista 8: vale também para a pintura das fachadas
+  s = require('./circuito9')(s, troca); // pista 9
+  s = require('./circuito11')(s, troca); // pista 11
+  if (!bake) for (const m of ['pilotos', 'turbo', 'saude', 'perfil', 'som', 'chuva', 'movimento', 'fisica', 'placar', 'tela', 'online', 'camera', 'ranking', 'corrida', 'relogio', 'lugares', 'transito', 'tempestade']) s = require('./' + m)(s, troca);
   const v3 = /VERSAO3D *= *'([^']+)'/.exec(fs.readFileSync(path.join(K, 'mundo.js'), 'utf8'));
   s = troca(s, "const VERSION='", `const V3D='${v3 ? v3[1] : ''}',VERSION='`);
   s = troca(s, "txt('v'+VERSION,", "txt('3D '+V3D+' (regras '+VERSION+')',", 3);

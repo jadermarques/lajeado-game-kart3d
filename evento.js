@@ -11,7 +11,7 @@ export function montaEvento(G, base) {
   const creme = C('#f1e9d6'), mad = C('#4a2f1c'), telha = C('#8a3324'), ferro = C('#2a2d33');
   // ---------- pórtico enxaimel, só na pista de quem larga ----------
   {
-    const s = S0 + 34, i = idxOf(s), e = elv(s), rot = -Math.atan2(TNY[i], TNX[i]), lado = HWA[i] + 1;
+    const s = S0 + 34, i = idxOf(s), e = elv(s), rot = -Math.atan2(TNY[i], TNX[i]), lado = HWA[i] + 1.7; /* os pilares ficam fora do limite onde o kart anda */
     for (const d of [-lado, lado]) {
       const q = ptAt(s, d); m.box(q[0], e + 3.2, q[1], .8, 3.2, .8, rot, creme);
       for (const h of [.12, 2.2, 4.3, 6.32]) m.box(q[0], e + h, q[1], .86, .1, .86, rot, mad);
@@ -25,7 +25,8 @@ export function montaEvento(G, base) {
   }
   // ---------- painéis no canteiro: um cartão-postal para cada sentido ----------
   const paineis = [];
-  (CIR.paineis || []).forEach((s, n) => {
+  (CIR.paineis || []).forEach((s0, n) => {
+    let s = s0; busca: for (let d = 0; d < 80; d += 4) for (const t of [s0 + d, s0 - d]) { const j = idxOf(t); if (G.TLA[j] === 4 && WLA[j] - HWA[j] >= 1.5) { s = t; break busca; } } // o poste fica onde o canteiro tem largura
     const i = idxOf(s), e = elv(s), rot = -Math.atan2(TNY[i], TNX[i]), q = ptAt(s, -WLA[i]); m.box(q[0], e + 2.2, q[1], .14, 2.2, .14, rot, ferro); m.box(q[0], e + 5.7, q[1], .12, 1.42, 2.62, rot, ferro);
     for (const k of [-1, 1]) {
       const qual = (n * 2 + (k > 0)) % CARTOES.length, cv = tela(512, 256, (c, w, h) => { c.fillStyle = '#10131a'; c.fillRect(0, 0, w, h); }), tx = textura(cv), mt = new T.MeshBasicMaterial({ map: tx }), o = new T.Mesh(new T.PlaneGeometry(5, 2.6), mt), p = ptAt(s + k * .135, -WLA[i]);
@@ -62,4 +63,14 @@ export function montaEvento(G, base) {
       fogos.visible = algum; if (algum) { fg.attributes.position.needsUpdate = true; fg.attributes.color.needsUpdate = true; }
     }
   };
+}
+
+// GP Lajeado: construção pequena do mapa que ficou colada no asfalto (em cima do asfalto ou a menos de 35 cm dele) sai de cena inteiro
+export function limpaBeira(G, sai) {
+  const { TX, TY, TNX, TNY, HWA, FAC } = G, n = TX.length, cel = 10, H = new Map(), pr = new Set();
+  for (let i = 0; i < n; i++) { const k = Math.floor(TX[i] / cel) + ',' + Math.floor(TY[i] / cel); (H.get(k) || H.set(k, []).get(k)).push(i); }
+  const perto = (x, y) => { const cx = Math.floor(x / cel), cy = Math.floor(y / cel); for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) { const L = H.get((cx + a) + ',' + (cy + b)); if (L) for (const i of L) { const dx = x - TX[i], dy = y - TY[i]; if (Math.abs(dx * TNX[i] + dy * TNY[i]) <= 1.2 && Math.abs(-dx * TNY[i] + dy * TNX[i]) < HWA[i] + .35) return true; } } return false; };
+  for (const f of FAC) if (f.bi !== undefined && !f.tr && !f.ln && f.zt > 2 && !(f.zb > 1) && !pr.has(f.bi)) for (const t of [0, .25, .5, .75, 1]) if (perto(f.x1 + (f.x2 - f.x1) * t, f.y1 + (f.y2 - f.y1) * t)) { pr.add(f.bi); break; }
+  const nb = new Map(); for (const f of FAC) if (pr.has(f.bi)) nb.set(f.bi, (nb.get(f.bi) || 0) + 1); for (const [b, k] of nb) if (k > 6) pr.delete(b); // só construção pequena (quiosque, guarita): prédio grande já é tratado pelo plano de fachadas
+  for (const f of FAC) if (pr.has(f.bi)) sai.add(f); return pr;
 }
