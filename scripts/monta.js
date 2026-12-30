@@ -88,6 +88,7 @@ function render2D(){`);
   s = require('./circuito17')(s, troca); // pista 17
   s = require('./circuito18')(s, troca); // pista 18
   s = require('./circuito20')(s, troca); // pista 20
+  s = require('./circuito19')(s, troca); // pista 19: entrou depois da 20, por isso é a última do menu
   if (!bake) for (const m of ['pilotos', 'turbo', 'saude', 'perfil', 'som', 'chuva', 'movimento', 'fisica', 'placar', 'tela', 'online', 'camera', 'ranking', 'corrida', 'relogio', 'lugares', 'transito', 'tempestade', 'ladeira', 'desvio', 'rio', 'luar', 'susto', 'camponline', 'cidade', 'menu', 'telas', 'rivais', 'publico', 'obras', 'desempenho']) s = require('./' + m)(s, troca);
   const v3 = /VERSAO3D *= *'([^']+)'/.exec(fs.readFileSync(path.join(K, 'mundo.js'), 'utf8'));
   s = troca(s, "const VERSION='", `const V3D='${v3 ? v3[1] : ''}',VERSION='`);

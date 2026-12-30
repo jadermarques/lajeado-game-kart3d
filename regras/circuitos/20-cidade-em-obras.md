@@ -3,7 +3,7 @@
 Complementa as [regras gerais](../REGRAS-GERAIS.md). Aqui fica só o que é desta pista.
 
 ## Ficha
-- **Posição no menu:** a última da lista · **Número no código:** 20
+- **Posição no menu:** 19 · **Número no código:** 20
 - **Formato:** fechada, 3 voltas · **Extensão:** 2,7 km por volta
 - **Trajeto:** Av. 7 de Setembro, Rua Pedro Kolling, Rua Irmão Emílio Conrado, Av. Benjamin Constant, Rua Carlos Jacob Kieling e de volta à 7 de Setembro
 - **Desvios:** sul (José Schmatz e João Ruthner), leste (transversal da José Mathias Dresch, Padre Theodoro Amstad e Júlio Francisco Born) e norte (José Schmatz e Zélia Dutra Abichequer)
