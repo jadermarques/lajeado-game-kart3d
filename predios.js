@@ -18,13 +18,22 @@ const PAL = (a, d, s = 1) => ['jeriva', a, d, s], ARV = (a, d, s = 1, t = 'ruaA'
 // ---------- Prefeitura: bloco claro com faixa de vidro, painel metálico perfurado cor de ferrugem, pátio com as bandeiras DENTRO
 export function prefeitura(Q, L, dep, pl) {
   // ala da frente, sobre a Júlio
-  const V = []; for (let i = 0; i < 6; i++) V.push([20.6 + i * 1.6, 21.9 + i * 1.6, 1, 3.3, .2, 'j' + i % 5]); for (let i = 0; i < 3; i++) V.push([20.6 + i * 3.1, 23.4 + i * 3.1, 5.2, 7.4, .2, 'vf']);
-  Q.parede(0, L, -2.5, 9.2, 0, '#f2efe6', 'reb', V); caixa(Q, 0, L, -11, -.02, -2.5, 9.2, '#f2efe6', 'reb'); Q.cx(-.1, L + .1, 9.2, 9.5, -11, .15, '#d8d3c6', 'br', 'fedct'); Q.cx(0, L, 4.2, 4.55, 0, .12, '#d8d3c6');
-  // painel perfurado
-  Q.at.faz('ferrugem', 256, 160, (g, w, h) => { R(g, '#b4552a', 0, 0, w, h); for (let i = 0; i < 8; i++) { R(g, i & 1 ? '#bb5c2f' : '#ad5027', i * 32, 0, 32, h); R(g, '#7a3517', i * 32, 0, 1.5, h); } for (let y = 4; y < h; y += 7) for (let x = 4; x < w; x += 7) { const k = 1 + 1.6 * Math.abs(Math.sin(x * .021 + y * .034)); g.fillStyle = '#5a240e'; g.beginPath(); g.arc(x, y, k, 0, 7); g.fill(); } }, .1);
-  Q.cx(-.6, 20, 1.6, 11.6, .5, .85, '#8a3f1d', 'br', 'edcbt'); for (let i = 0; i < 2; i++) Q.pl(-.6 + i * 10.3, 9.7 + i * 10.3, 1.6, 11.6, .86, W, 'ferrugem'); for (let i = 0; i < 6; i++) Q.cx(.2 + i * 3.8, .4 + i * 3.8, -1, 1.8, .55, .75, '#4a4e52', 'br', 'fedt');
-  Q.at.faz('brasao', 150, 200, g => { g.clearRect(0, 0, 150, 200); R(g, '#f4f1e8', 0, 0, 150, 200); brasao(g, 27, 26, 96, 152); }, .7); Q.cx(1, 4.4, 5.4, 9.9, .86, 1.05, '#f4f1e8', 'br', 'edcb'); Q.pl(1, 4.4, 5.4, 9.9, 1.06, W, 'brasao');
-  Q.placa(['PREFEITURA', '#b4552a', W, 'b'], 5, 18.8, 7.2, 9.7, .86, .1); Q.placa(['DE LAJEADO', '#b4552a', W, 'b'], 5, 18.8, 5.2, 7, .86, .1);
+  const V = []; for (let i = 0; i < Math.floor((L - 1) / 4.8); i++) V.push([1 + i * 4.8, 5.2 + i * 4.8, .5, 2.5, .3, 'vc']);
+  Q.parede(0, L, -2.5, 12, 0, '#e9e4d6', 'reb', V); caixa(Q, 0, L, -11, -.02, -2.5, 12, '#f2efe6', 'reb'); Q.cx(-.35, L + .35, 11.45, 12.15, -11, .55, '#efe9da', 'br', 'fedct');
+  // pela foto de rua (Mapillary, 15 mar 2023): chapa perfurada cor de aço corten em toda a frente, do alto do térreo até a faixa de vidro; brasão e letreiro escuros na própria chapa
+  const n = 3, w = L / n, pa = L * .56;
+  for (let k = 0; k < n; k++) Q.at.faz('corten' + k, 640, 372, (g, W2, H2) => { R(g, '#c4824c', 0, 0, W2, H2); const s = W2 / (w / 1.22);
+    for (let i = 0; i * s < W2; i++) for (let j = 0; j < 5; j++) { const t = Math.sin(i * 12.9 + j * 7.3 + k * 3.1) * .5 + .5; R(g, t > .66 ? '#cc8a52' : t > .33 ? '#c17d47' : '#b67340', i * s, j * H2 / 5, s, H2 / 5); R(g, 'rgba(70,34,14,.55)', i * s, j * H2 / 5, 1.6, H2 / 5); R(g, 'rgba(70,34,14,.55)', i * s, j * H2 / 5, s, 1.6); }
+    g.fillStyle = 'rgba(64,30,12,.5)'; for (let y = 4; y < H2; y += 6.5) for (let x = 4; x < W2; x += 6.5) { const r = .9 + 1.3 * Math.abs(Math.sin(x * .019 + y * .031 + k)); g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); }
+    const G = g.createLinearGradient(0, 0, 0, H2); G.addColorStop(0, 'rgba(255,220,170,.10)'); G.addColorStop(1, 'rgba(60,25,8,.20)'); g.fillStyle = G; g.fillRect(0, 0, W2, H2);
+    const u = W2 / w, a0 = pa - k * w; // brasão e letras em metal escuro
+    if (a0 > -9 && a0 < w) { const bx = a0 * u, by = H2 * .2, bh = H2 * .46, bw = bh * .66; g.save(); g.translate(bx, by); g.fillStyle = '#3a2517'; R(g, '#3a2517', 0, bh * .02, bw, bh * .15); for (let i = 0; i < 4; i++) R(g, '#3a2517', i * bw / 3.6, -bh * .06, bw / 7, bh * .1);
+      g.beginPath(); g.moveTo(bw * .04, bh * .2); g.lineTo(bw * .96, bh * .2); g.lineTo(bw * .96, bh * .66); g.quadraticCurveTo(bw * .9, bh * .9, bw * .5, bh); g.quadraticCurveTo(bw * .1, bh * .9, bw * .04, bh * .66); g.closePath(); g.fill(); g.fillStyle = '#6a4a30'; R(g, '#6a4a30', bw * .46, bh * .24, bw * .08, bh * .7); g.beginPath(); g.arc(bw / 2, bh * .5, bw * .15, 0, 7); g.fill(); g.restore();
+      g.fillStyle = '#33211a'; g.textBaseline = 'alphabetic'; g.font = `600 ${Math.round(H2 * .075)}px Arial, sans-serif`; g.fillText('PREFEITURA DE', bx + bw + u * .7, by + bh * .36); g.font = `900 ${Math.round(H2 * .2)}px Arial, sans-serif`; g.fillText('LAJEADO', bx + bw + u * .62, by + bh * .86); } }, .1);
+  Q.cx(-.3, L + .3, 2.75, 8.85, .25, .8, '#7d4a26', 'br', 'edcbt'); for (let k = 0; k < n; k++) Q.pl(k * w - (k ? 0 : .3), (k + 1) * w + (k === n - 1 ? .3 : 0), 2.75, 8.85, .81, W, 'corten' + k);
+  // faixa de vidro em cima da chapa, com montantes claros
+  Q.at.faz('vidropref', 512, 128, (g, W2, H2) => { const G = g.createLinearGradient(0, 0, 0, H2); G.addColorStop(0, '#a9bcc6'); G.addColorStop(1, '#6f8794'); g.fillStyle = G; g.fillRect(0, 0, W2, H2); for (let i = 0; i < 8; i++) { R(g, i % 3 ? 'rgba(255,255,255,.05)' : 'rgba(20,40,55,.10)', i * W2 / 8, 0, W2 / 8, H2); R(g, '#dedbd0', i * W2 / 8 - 2, 0, 4, H2); } R(g, '#dedbd0', 0, H2 / 2 - 2, W2, 4); R(g, '#dedbd0', 0, 0, W2, 5); R(g, '#dedbd0', 0, H2 - 5, W2, 5); }, .5);
+  for (let k = 0; k < n; k++) Q.pl(k * w, (k + 1) * w, 8.95, 11.4, .06, W, 'vidropref');
   // bloco principal, recuado, virado também para a Júlio May
   const M = Q.sub(-11, -14), m = 32, X = []; X.push([.5, m - .5, 5.6, 7.9, .3, 'vf'], [.5, m - .5, 9.2, 11.4, .3, 'vf'], [1, 9.6, .1, 3.7, .6, 'por'], [10.2, 13.6, .3, 3.5, .3, 'l_limpo']);
   M.parede(0, m, -2.5, 12.6, 0, '#f6f3ea', 'reb', X); M.cx(-.15, m + .15, 12.6, 13, -20, .2, '#dcd7ca', 'br', 'fedct'); M.chao(0, m, -20, 0, 12.6, '#aaa69c'); for (let i = 1; i < 10; i++) M.cx(i * 3.2 - .1, i * 3.2 + .1, 4.6, 12.6, 0, .35, '#e6e1d4', 'br', 'fed');
