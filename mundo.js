@@ -124,7 +124,7 @@ let toldos = null, HZ = null, RU = null, evento = null, rio = null, galo = null,
 async function monta(ci, KG) {
   G = KG; if (P) { cena.remove(P.g); P.solta(); } if (mv) { cena.remove(mv.g); mv.solta(); mv = null; } P = null;
   if (HZ) { cena.remove(HZ.g); HZ.dispose(); HZ = null; } if (RU) { cena.remove(RU.g); RU.dispose(); RU = null; } amb.horiz = null; /* o que ainda estava montando da pista anterior para aqui */ amb.horiz = await carregaHorizonte(window.LBK_ASSETS || '', G.CI, G.CIR.hz);
-  amb.noite = !!G.CIR.night; amb.festa = !!G.CIR.festa; const PLN = amb.fora = planeja(G, await carregaFixas(window.LBK_ASSETS || '', G.CIR.id || G.CI + 1)); // prédios modelados um a um: marcos.js
+  amb.noite = !!G.CIR.night; amb.festa = !!G.CIR.festa; const JNF = await carregaFixas(window.LBK_ASSETS || '', G.CIR.id || G.CI + 1); amb.pasta = JNF && JNF.pasta || {}; const PLN = amb.fora = planeja(G, JNF); // prédios modelados um a um: marcos.js
   { const g = { ...G, FAC: [...G.FAC, ...PLN.faces], CIR: G.CIR, ptAt: G.ptAt, idxOf: G.idxOf }; escondeGalo(g, PLN.sai); if (G.CIR.gp) window.R3D.beira = [...limpaBeira(g, PLN.sai)]; } // a Galo Pneus é modelada (galo.js), a mesma em todas as pistas
   P = await montaPista(G, amb, window.LBK_ASSETS || ''); cena.add(P.g); ceu.U.uSerra.value = amb.horiz ? 0 : 1; amb.longe = amb.horiz ? 24000 : 6000;
   // o fundo distante chega depois: o jogo já abre enquanto ele é montado

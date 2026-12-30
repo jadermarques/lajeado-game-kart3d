@@ -4,7 +4,8 @@
 // (a segunda passada tira os prédios que o próprio dono já não mostra, porque o do vizinho ficou no lugar); confira com scripts/testa-fachadas.js
 // Sai em pistas/fixas/: donos.json (eixo das pistas donas) e N.json (prédios de outras pistas que a pista N mostra).
 const fs = require('fs'), path = require('path'), zlib = require('zlib'), R = path.join(__dirname, '..'), OUT = path.join(R, 'pistas/fixas');
-const DONAS = [1, 2, 3, 4, 5, 6, 7], VE = 150; // VE: até onde, a partir do eixo, a outra pista mostra o prédio do dono
+const DONAS = [1, 2, 3, 4, 5, 6, 7], VE = 150, EXTRA = { 18: { 8: 12 } }; // EXTRA: pista nova que divide um trecho com outra que não é dona (a 18 e a 12 na Arnoldo Uhry). {código livre de 8 a 9: pista que empresta os prédios da beira da rua dela}
+const EMP = [...new Set(Object.values(EXTRA).flatMap(o => Object.values(o)))]; // VE: até onde, a partir do eixo, a outra pista mostra o prédio do dono
 const le = n => JSON.parse(fs.readFileSync(path.join(R, `data${n === 1 ? '' : n}.json`), 'utf8')).tk.map(r => [r[0], r[1]]);
 (async () => {
   const todas = fs.readdirSync(R).map(f => /^data(\d*)\.json$/.exec(f)).filter(Boolean).map(m => +(m[1] || 1)).sort((a, b) => a - b), T = {}, usa = {}; for (const n of todas) T[n] = le(n);
@@ -12,11 +13,11 @@ const le = n => JSON.parse(fs.readFileSync(path.join(R, `data${n === 1 ? '' : n}
   for (const n of todas) usa[n] = DONAS.filter(d => d !== n && T[n].some((p, i) => i % 4 === 0 && perto(T[d], p[0], p[1], VE)));
   const manter = process.argv[2] === 'manter'; fs.mkdirSync(OUT, { recursive: true }); if (!manter) for (const f of fs.readdirSync(OUT)) fs.unlinkSync(path.join(OUT, f));
   const donos = { eixo: {} }; for (const d of DONAS) donos.eixo[d] = T[d].filter((_, i) => i % 3 === 0).flatMap(p => [Math.round(p[0] * 10) / 10, Math.round(p[1] * 10) / 10]); fs.writeFileSync(path.join(OUT, 'donos.json'), JSON.stringify(donos)); if (!manter) for (const n of todas) fs.writeFileSync(path.join(OUT, n + '.json'), '{"alt":[],"g":[]}');
-  const { b } = await require('./abre')(8399, false), saida = {}, fila = [...DONAS]; const um = async d => { const p = await b.newPage(); p.on('console', m => { if (/fixas|fachadas|error/i.test(m.type() + m.text()) && !/404/.test(m.text())) console.log(' >', m.text().slice(0, 300)); }); await p.addInitScript('window.LBK_JA=1');
+  const { b } = await require('./abre')(8399, false), saida = {}, fila = [...DONAS, ...EMP]; const um = async d => { const p = await b.newPage(); p.on('console', m => { if (/fixas|fachadas|error/i.test(m.type() + m.text()) && !/404/.test(m.text())) console.log(' >', m.text().slice(0, 300)); }); await p.addInitScript('window.LBK_JA=1');
     await p.goto('http://localhost:8399/?perf=auto'); await p.waitForFunction(() => window.lbkEval && window.KG && window.R3D && R3D.on && KG.state !== 'load' && !document.getElementById('load') && R3D.marcos, null, { timeout: 40000 });
-    if (d !== 1) { await p.evaluate(`R3D.marcos=null;window.__ok=0;lbkEval("(async()=>{await loadCircuit(${d - 1});newRace();window.__ok=1})()")`); await p.waitForFunction(() => window.__ok && R3D.marcos, null, { timeout: 60000 }); }
+    if (d !== 1) { await p.evaluate(`R3D.marcos=null;window.__ok=0;lbkEval("(async()=>{const i=CIRCS.findIndex(c=>c.id===${d});await loadCircuit(i<0?${d - 1}:i);newRace();window.__ok=1})()")`); await p.waitForFunction(() => window.__ok && R3D.marcos, null, { timeout: 60000 }); }
     let man = JSON.parse(fs.readFileSync(path.join(R, `pistas/c${d}/fachadas.json`), 'utf8')); if (typeof man.z === 'string') man = JSON.parse(zlib.inflateSync(Buffer.from(man.z, 'base64')).toString());
-    const vis = todas.filter(n => n !== d && usa[n].includes(d)).map(n => T[n].filter((_, i) => i % 6 === 0));
+    const vis = todas.filter(n => n !== d && (usa[n].includes(d) || Object.values(EXTRA[n] || {}).includes(d))).map(n => T[n].filter((_, i) => i % 6 === 0));
     const g = await p.evaluate(([m, d, vis, VE]) => {
       const { FAC, FARF, EDG } = KG, PLN = R3D.marcos.PLN, F = [...FAC, ...FARF], B = new Map(), r2 = v => Math.round(v * 100) / 100, r3 = v => Math.round(v * 1e3) / 1e3, r4 = v => Math.round(v * 1e4) / 1e4, lets = new Map(); let ix = 0;
       for (const s of m.s || []) { if (!lets.has(s[0])) lets.set(s[0], []); lets.get(s[0]).push(s.slice(1).map(r4)); }
@@ -29,6 +30,10 @@ const le = n => JSON.parse(fs.readFileSync(path.join(R, `data${n === 1 ? '' : n}
   await Promise.all([0, 1, 2, 3].map(async () => { while (fila.length) await um(fila.shift()); })); // quatro por vez
   for (const n of todas) { // um arquivo por pista, só com os prédios que ela mostra
     const alt = [], g = []; for (const d of DONAS) if (d !== n && usa[n].includes(d)) { const A = T[n].filter((_, i) => i % 4 === 0), l = saida[d].g.filter(l => { let x = 0, y = 0; for (const f of l) { x += (f.x1 + f.x2) / 2 / l.length; y += (f.y1 + f.y2) / 2 / l.length; } return perto(A, x, y, VE + 10); }); if (!l.length) continue; saida[d].alt.forEach((v, i) => alt[d * 100 + i] = v); g.push(...l.map(k => [d, k])); } // folha i da pista d = código d*100+i
-    const f = path.join(OUT, n + '.json'); fs.writeFileSync(f, JSON.stringify({ z: zlib.deflateSync(JSON.stringify({ alt, g }), { level: 9 }).toString('base64') })); console.log('  usa', n, g.length, 'prédios', Math.round(fs.statSync(f).size / 1024) + ' KB'); }
+    const ex = {}, pasta = {}; for (const [c, d] of Object.entries(EXTRA[n] || {})) { // só os lotes com parede a menos de 45 m do eixo da pista que empresta (a mesma conta de dono() em marcos.js)
+      const E = T[d].filter((_, i) => i % 3 === 0).map(p => [Math.round(p[0] * 10) / 10, Math.round(p[1] * 10) / 10]), A = T[n].filter((_, i) => i % 4 === 0), de = (x, y) => { let m = 1e9; for (const p of E) m = Math.min(m, Math.hypot(p[0] - x, p[1] - y)); return m; };
+      const l = saida[d].g.filter(l => { let x = 0, y = 0, v = 1e9; for (const f of l) { x += (f.x1 + f.x2) / 2 / l.length; y += (f.y1 + f.y2) / 2 / l.length; for (const t of [0, .25, .5, .75, 1]) v = Math.min(v, de(f.x1 + (f.x2 - f.x1) * t, f.y1 + (f.y2 - f.y1) * t)); } return v < 45 && perto(A, x, y, VE + 10); });
+      saida[d].alt.forEach((v, i) => alt[c * 100 + i] = v); g.push(...l.map(k => [+c, k])); ex[c] = E.flat(); pasta[c] = d; }
+    const f = path.join(OUT, n + '.json'); fs.writeFileSync(f, JSON.stringify({ z: zlib.deflateSync(JSON.stringify(Object.keys(ex).length ? { alt, g, ex, pasta } : { alt, g }), { level: 9 }).toString('base64') })); console.log('  usa', n, g.length, 'prédios', Math.round(fs.statSync(f).size / 1024) + ' KB'); }
   await b.close(); process.exit();
 })().catch(e => { console.log('FALHA', e.message); process.exit(1); });
