@@ -123,7 +123,7 @@
       return topo('NOVO CAMPEONATO', `${A.CIRCS.length} ETAPAS · ESCOLHA A VELOCIDADE`) + `<div class="cols v3">${A.CC.map((c, i) => `<div class="col${A.cc === i ? ' f' : ''}"${a(() => A.cc_(i))}><div class="ro">${A.CCD[i]}</div><div class="no t gde">${c.n}</div><div class="de">${D[i]}</div></div>`).join('')}</div>` + pe(['◀ ▶', 'escolher'], [SIM, 'continuar'], [NAO, 'voltar']);
     },
     camp() {
-      const CH = A.CH; if (!CH) return ''; const n = A.CIRCS.length, ci = Math.min(CH.round, n - 1), v = A.CC[CH.cc].n, pes = pe(['◀ ▶', 'escolher'], [SIM, 'confirmar'], [NAO, CH.on ? 'sair da sala' : 'sair, fica salvo']), sai = '‹ SAIR', camp = CH.on ? 'CAMPEONATO ONLINE · ' : 'CAMPEONATO · ';
+      const CH = A.CH; if (!CH) return ''; const n = A.CIRCS.length, ci = Math.min(CH.round, n - 1), v = A.CC[CH.cc].n, pes = pe(['◀ ▶', 'escolher'], [SIM, 'confirmar'], [NAO, CH.on ? (A.NET && A.NET.host && CH.round < n ? 'sair da sala, fica salvo' : 'sair da sala') : 'sair, fica salvo']), sai = '‹ SAIR', camp = CH.on ? 'CAMPEONATO ONLINE · ' : 'CAMPEONATO · ';
       if (A.CHP === 'intro') {
         const g = CH.grid ? CH.grid.indexOf(CH.sel) + 1 : 0, q = A.qLaps();
         return topo(`ETAPA ${CH.round + 1} DE ${n}`, camp + v, sai) + `<div class="meio d2">${cartaz(ci, 'PISTA', g ? `Você larga em <span class="am">${g}º</span>, a sua chegada na etapa anterior.` : `Primeiro a qualificação: ${q} ${q > 1 ? 'voltas' : 'volta'} sem rivais e sem turbo. Ela só existe nesta etapa.`)}${tabela(false)}</div>` + campBt([CH.grid ? 'LARGAR' : 'QUALIFICAÇÃO', 'SAIR']) + pes;
