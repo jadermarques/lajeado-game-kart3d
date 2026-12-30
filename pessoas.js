@@ -4,9 +4,9 @@ import * as T from './three.module.min.js';
 
 export const POSE = { parado: 0, anda: 1, torce: 2, palma: 3, filma: 4, senta: 5, aceno: 6 };
 // osso: 0 tronco, 1/2 perna e/d, 3/4 braço e/d, 5 cabeça; parte: 0 camisa, 1 perna, 2 braço, 3 pele, 4 cabelo curto, 5 cabelo longo, 6 saia, 7 sapato, 8 cabeça, 9 pescoço
-function corpo(n, det) {
+function corpo(N, det) { const n = N;
   const p = [], b = [], ix = [];
-  const tubo = (an, osso, parte, dobra, f) => { // anéis [y, rx, rz, x, z]
+  const tubo = (an, osso, parte, dobra, f, nn) => { const n = nn || N; // anéis [y, rx, rz, x, z]
     const base = p.length / 3, m = an.length;
     an.forEach(([y, rx, rz, x = 0, z = 0]) => { for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2; let q = [x + Math.sin(a) * rx, y, z + Math.cos(a) * rz]; if (f) q = f(q, a, y); p.push(...q); b.push(osso, parte, dobra ? dobra(q[1]) : 0, y); } });
     for (let r = 0; r < m - 1; r++) for (let i = 0; i < n; i++) { const j = (i + 1) % n, A = base + r * n + i, B = base + r * n + j, C = A + n, D = B + n; ix.push(A, B, D, A, D, C); }
@@ -23,13 +23,20 @@ function corpo(n, det) {
   tubo(det ? HC : HC.filter((_, i) => i % 2 || i === 0), 5, 4, null, (q, a, y) => { const h = testa(a, 1.60, 1.685), g = testa(a, 1.545, 1.685); q[1] = Math.max(y, g < 1.56 ? g : h); return q; });
   const HL = [[1.30, .085, .05, 0, -.075], [1.38, .1, .058, 0, -.07], [1.46, .098, .068, 0, -.045], [1.54, .09, .092, 0, -.024], [1.60, .0865, .102, 0, -.01], [1.65, .0845, .105, 0, -.006], [1.69, .078, .099, 0, -.007], [1.722, .06, .078, 0, -.009], [1.746, .034, .046, 0, -.01], [1.757, .003, .003, 0, -.01]];
   tubo(det ? HL : HL.filter((_, i) => i % 2 || i === 0), 5, 5, null, (q, a, y) => { const h = testa(a, 1.30, 1.685, 1.15, 2.0); if (y < h) { q[1] = Math.min(h, 1.70); q[0] *= .0795 / Math.max(.0795, Math.abs(.1)); } return q; });
+  // boné: copa e aba (parte 10), só aparece em quem usa
+  tubo([[1.672, .084, .106, 0, -.004], [1.70, .083, .104, 0, -.005], [1.735, .066, .082, 0, -.007], [1.757, .036, .046, 0, -.008], [1.764, .003, .003, 0, -.008]], 5, 10);
+  tubo([[1.668, .062, .062, 0, .118], [1.676, .066, .068, 0, .118], [1.682, .06, .06, 0, .112], [1.683, .003, .003, 0, .1]], 5, 10);
   tubo([[.50, .235, .2], [.62, .215, .18], [.76, .195, .155], [.9, .172, .122], [.975, .15, .102]], 0, 6);
   for (const s of [-1, 1]) {
     const x = s * .088, o = s < 0 ? 1 : 2;
     tubo(corta([[.93, .07, .08, x], [.86, .088, .1, x], [.74, .083, .092, x], [.62, .068, .076, x], [.52, .058, .066, x, .004], [.46, .054, .062, x, .004], [.36, .055, .064, x, -.01], [.25, .044, .05, x, -.008], [.14, .036, .042, x, -.004], [.07, .036, .044, x]]), o, 1, y => sm(.54, .44, y));
     tubo([[.002, .038, .118, x, .05], [.03, .046, .13, x, .05], [.06, .043, .115, x, .04], [.095, .036, .062, x, .006], [.12, .036, .046, x, 0]], o, 7, () => 1);
     const bx = s * .2, ob = s < 0 ? 3 : 4;
-    tubo(corta([[1.425, .02, .03, s * .165], [1.405, .05, .05, s * .185], [1.36, .052, .054, s * .203], [1.27, .046, .05, s * .213], [1.17, .041, .045, s * .221], [1.11, .038, .042, s * .226], [1.04, .038, .042, s * .231, .003], [.95, .032, .034, s * .236, .008], [.87, .025, .027, s * .24, .012], [.835, .024, .032, s * .241, .014], [.79, .019, .043, s * .241, .018], [.745, .015, .037, s * .239, .02], [.715, .011, .026, s * .237, .022], [.705, .003, .008, s * .236, .022]]), ob, 2, y => sm(1.17, 1.07, y));
+    tubo(corta([[1.425, .02, .03, s * .165], [1.405, .05, .05, s * .185], [1.36, .052, .054, s * .203], [1.27, .046, .05, s * .213], [1.17, .041, .045, s * .221], [1.11, .038, .042, s * .226], [1.04, .038, .042, s * .231, .003], [.95, .032, .034, s * .236, .008], [.87, .025, .027, s * .24, .012], [.835, .024, .032, s * .241, .014], [.79, .017, .041, s * .241, .018], ...(det ? [[.757, .014, .038, s * .239, .02], [.748, .004, .02, s * .239, .02]] : [[.745, .015, .037, s * .239, .02], [.715, .011, .026, s * .237, .022], [.705, .003, .008, s * .236, .022]])]), ob, 2, y => sm(1.17, 1.07, y));
+    if (det) { // dedos soltos e polegar
+      [[-.009, .69], [.01, .676], [.029, .679], [.047, .697]].forEach(([z, y1]) => tubo([[.765, .009, .0095, s * .239, z], [(.765 + y1) / 2, .0085, .009, s * .235, z + .002], [y1 + .006, .007, .0075, s * .228, z + .003], [y1, .002, .002, s * .226, z + .003]], ob, 2, () => 1, null, 6));
+      tubo([[.815, .009, .01, s * .232, .05], [.785, .01, .011, s * .226, .066], [.755, .0085, .009, s * .222, .074], [.747, .002, .002, s * .222, .075]], ob, 2, () => 1, null, 6);
+    }
   }
   const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setAttribute('osso', new T.Float32BufferAttribute(b, 4)); g.setIndex(ix); g.computeVertexNormals(); return g;
 }
@@ -40,27 +47,38 @@ varying vec3 vL; varying vec2 vPt; varying vec4 vC; varying vec4 vO; varying flo
 mat3 rx(float a){float c=cos(a),s=sin(a);return mat3(1.,0.,0.,0.,c,s,0.,-s,c);}
 mat3 rz(float a){float c=cos(a),s=sin(a);return mat3(c,s,0.,-s,c,0.,0.,0.,1.);}
 void gente(inout vec3 p,inout vec3 n){
-  float b=osso.x,pt=osso.y,k=osso.z,pose=iA.x,f=iA.y,mul=iO.z,t=uT*(pose==1.?1.:.9+fract(f*3.7)*.5)+f*6.283; vL=p; vPt=vec2(pt,osso.w); vC=iC; vO=iO; vSap=fract(f*7.31);
+  float b=osso.x,pt=osso.y,k=osso.z,pose=iA.x,f=iA.y,mul=iO.z,t=uT*(pose==1.?1.:.9+fract(f*3.7)*.5)+f*6.283; vL=p; vPt=vec2(pt,osso.w); vC=iC; vO=iO; vSap=fract(f*7.31); float v1=fract(f*11.3),v2=fract(f*5.7),lado=v2<.5?1.:-1.; float bone=step(.76,fract(iC.x*.00137+iC.y*.000071)); if(pt==10.&&bone<.5){p=vec3(0.,1.6,-.02);n=vec3(0.,1.,0.);} if(pt==4.&&bone>.5&&p.y>1.67)p.xz*=.93;
   if((pt==4.&&mul>.5)||(pt==5.&&mul<.5)||(pt==6.&&iO.y>-.5)){p=vec3(0.,1.6,-.02);n=vec3(0.,1.,0.);}
   if(mul>.5){ if(b<.5&&pt<1.){float c=smoothstep(1.28,1.05,p.y)*smoothstep(.93,1.05,p.y);p.x*=1.-.13*c;p.x*=mix(1.,.92,smoothstep(1.2,1.4,p.y));p.x*=1.+.07*smoothstep(1.02,.92,p.y);p.z+=.045*smoothstep(.06,0.,abs(p.y-1.26))*step(0.,p.z);} if(b>2.5&&b<4.5){p.x*=.93;p.z*=.94;} }
   float esq=(b==1.||b==3.)?-1.:1.,an=t*6.2,sw=sin(an)*esq;
   if(b==1.||b==2.){
-    float q=0.,j=0.; if(pose==1.){q=-sw*.52;j=max(0.,cos(an)*esq)*.95+.08;} else if(pose==5.){q=-1.45;j=1.45;} else if(pose==2.){float h=max(0.,sin(t*7.));q=-.1*h;j=.25*h;}else q=.02*esq;
+    float q=0.,j=0.; if(pose==1.){q=-sw*.52;j=max(0.,cos(an)*esq)*.95+.08;} else if(pose==5.){q=-1.45;j=1.45;} else if(pose==2.){float h=max(0.,sin(t*7.))*step(.4,v1);q=-.1*h;j=.25*h;if(v1<.4&&esq==lado){q=-.16;j=.24;}}else {q=.02*esq;if(esq==lado){q=-.17;j=.26;}}
     vec3 J=vec3(0.,.49,0.);p=mix(p,rx(j)*(p-J)+J,k);n=normalize(mix(n,rx(j)*n,k)); J=vec3(0.,.9,0.);p=rx(q)*(p-J)+J;n=rx(q)*n;
     if(pose!=5.){float a=.035*esq*(1.-mul*.6);p=rz(a)*(p-J)+J;}
   }
   if(pt==6.&&pose==1.){p.z+=sin(an)*.05*(.97-p.y);p.x+=cos(an)*.03*(.97-p.y);}
   if(b==3.||b==4.){
-    float q=0.,j=-.18,l=.07; if(pose==1.){q=sw*.5;j=-.35-.2*max(0.,-sw);} else if(pose==2.){q=-2.75+sin(t*8.+esq)*.22;j=-.35-.3*sin(t*8.+esq*2.);l=.22;} else if(pose==3.){q=-.75;j=-1.25;l=-.32+.2*abs(sin(t*7.));} else if(pose==4.){q=esq>0.?-1.25:-.1;j=esq>0.?-.95:-.3;l=esq>0.?-.18:.06;} else if(pose==5.){q=-.55;j=-.75;l=.02;} else if(pose==6.){q=esq>0.?-2.7:.05;j=esq>0.?-.3:-.2;l=esq>0.?.25+sin(t*8.)*.32:.06;} else {q=sin(t*1.3)*.04;j=-.25-.9*step(.72,fract(f*5.3));l=.07-.12*step(.72,fract(f*5.3));}
+    float q=0.,j=-.18,l=.07; if(pose==1.){q=sw*.5;j=-.35-.2*max(0.,-sw);} else if(pose==2.){ if(v2<.34){q=-2.6+sin(t*6.+esq)*.2;j=-.55-.3*sin(t*6.+esq*2.);l=.3+.1*v1;} else if(v2<.72){ if(esq==lado){q=-2.45+sin(t*8.)*.3;j=-.75-.45*sin(t*8.);l=.2;} else {q=-.3;j=-1.5;l=.1;} } else {q=-1.75+sin(t*7.)*.12;j=-1.75;l=-.06;} } else if(pose==3.){q=-.75;j=-1.25;l=-.32+.2*abs(sin(t*7.));} else if(pose==4.){q=esq>0.?-1.25:-.1;j=esq>0.?-.95:-.3;l=esq>0.?-.18:.06;} else if(pose==5.){q=-.55;j=-.75;l=.02;} else if(pose==6.){q=esq>0.?-2.7:.05;j=esq>0.?-.3:-.2;l=esq>0.?.25+sin(t*8.)*.32:.06;} else {q=sin(t*1.3)*.04;j=-.25-.9*step(.72,fract(f*5.3));l=.07-.12*step(.72,fract(f*5.3));}
     vec3 J=vec3(esq*.225,1.12,0.);p=mix(p,rx(j)*(p-J)+J,k);n=normalize(mix(n,rx(j)*n,k)); J=vec3(esq*.19,1.395,0.);mat3 R=rz(l*esq)*rx(q);p=R*(p-J)+J;n=R*n;
   }
   if(b==5.){float a=sin(t*.9+f*9.)*.28;if(pose==1.)a*=.4;float c=cos(a),s=sin(a);mat3 R=mat3(c,0.,-s,0.,1.,0.,s,0.,c);float q=smoothstep(1.44,1.54,p.y);p=mix(p,R*p,q);n=R*n;if(iA.z<.8){vec3 J=vec3(0.,1.5,0.);p=(p-J)*1.22+J;}}
-  if(pose==1.)p.y+=abs(cos(an))*.03-.02; if(pose==2.)p.y+=max(0.,sin(t*7.))*.11; if(pose==5.)p.y-=.44; if(pose==0.||pose==4.)p.x+=sin(t*.7)*.012*p.y;
+  if(pose!=1.&&pose!=5.){ float k2=max(0.,p.y-.9),bal=(v1-.5)*.12+sin(t*(1.1+v1))*.022*(pose==2.?2.2:1.); p.x+=k2*bal-smoothstep(0.,.9,p.y)*bal*.35; p.z+=k2*(.05+.1*v2)*(pose==2.||pose==3.?1.:.25); float gi=(v2-.5)*.5*smoothstep(.85,1.35,p.y),c2=cos(gi),s2=sin(gi); mat3 G2=mat3(c2,0.,-s2,0.,1.,0.,s2,0.,c2); p=G2*p; n=G2*n; }
+  if(pose==1.)p.y+=abs(cos(an))*.03-.02; if(pose==2.)p.y+=max(0.,sin(t*7.))*.11*step(.4,v1); if(pose==5.)p.y-=.44; if(pose==0.||pose==4.)p.x+=sin(t*.7)*.012*p.y;
   p*=vec3(iA.w,1.,iA.w)*iA.z; float c=cos(iPos.w),s=sin(iPos.w);mat3 R=mat3(c,0.,-s,0.,1.,0.,s,0.,c);p=R*p+iPos.xyz;n=R*n;
 }`;
 const FPARS = `varying vec3 vL; varying vec2 vPt; varying vec4 vC; varying vec4 vO; varying float vSap;
 vec3 cor(float f){return vec3(floor(f/65536.),floor(mod(f/256.,256.)),mod(f,256.))/255.;}
-vec3 lin(vec3 c){return pow(c,vec3(2.2));}`;
+vec3 lin(vec3 c){return pow(c,vec3(2.2));}
+float hg(vec3 p){return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5);}
+float rg(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(hg(i),hg(i+vec3(1,0,0)),f.x),mix(hg(i+vec3(0,1,0)),hg(i+vec3(1,1,0)),f.x),f.y),mix(mix(hg(i+vec3(0,0,1)),hg(i+vec3(1,0,1)),f.x),mix(hg(i+vec3(0,1,1)),hg(i+vec3(1,1,1)),f.x),f.y),f.z);}
+// relevo do pano: rugas na cintura, no cotovelo e no joelho; fios no cabelo
+float relevo(){float pt=floor(vPt.x+.5),y=vL.y,s=vSap*31.;vec3 q=vec3(vL.x,y+vL.x*.5*sin(s),vL.z);
+  if(pt==0.){if(y>1.46||y<.95)return 0.;return .013*rg(q*vec3(13.,20.,13.)+s)*(.45+smoothstep(1.2,.98,y)+.5*smoothstep(1.25,1.36,y))+.004*rg(q*42.+s);}
+  if(pt==1.&&y>vO.y&&vO.y>-.5)return .012*rg(q*vec3(16.,24.,16.)+s)*(.3+smoothstep(.2,.0,abs(y-.5))+smoothstep(.3,.08,y))+.003*rg(q*46.);
+  if(pt==2.&&y>vO.x)return .010*rg(q*vec3(20.,30.,20.)+s)*(.5+smoothstep(.13,.0,abs(y-1.13)));
+  if(pt==6.)return .010*sin(atan(vL.x,vL.z)*13.+sin(y*9.)*.6);
+  if(pt==4.||pt==5.)return .0035*rg(vec3(atan(vL.x,vL.z)*19.,y*7.,s));
+  return 0.;}`;
 const FCOR = `{ vec3 pele=cor(vC.x),cam=cor(vC.y),cal=cor(vC.z),cab=cor(vC.w),q=pele; float pt=floor(vPt.x+.5),y=vL.y,pad=vO.w;
   if(pt==0.){ q=y<.955?cal:cam; float dob=sin(vL.x*46.+sin(y*17.)*2.2)*sin(y*23.+vL.x*9.); q*=1.+.045*dob; if(y>.955){ if(pad>.5&&pad<1.5)q=mix(q,vec3(.95),step(.5,fract(y*9.5))*.85); if(pad>1.5&&pad<2.5&&vL.z>0.&&abs(vL.x)<.055&&abs(y-1.27)<.05)q=mix(q,vec3(1.),.8); if(pad>2.5&&pad<3.5&&vL.z>0.&&abs(vL.x)<.045-.02*(1.35-y))q=vec3(.93); if(pad>3.5&&vL.z>0.&&abs(vL.x)<.007)q*=.6;
       if(pad>4.5)q=mix(q,q*.55,step(.5,fract(y*7.))*.5+step(.5,fract(vL.x*7.+.25))*.5); } if(abs(y-.955)<.014)q=cal*.45; if(y>1.458-(vL.z>0.?max(0.,.045-abs(vL.x))*(pad>2.5?1.6:.7):0.))q=pele; }
@@ -69,11 +87,14 @@ const FCOR = `{ vec3 pele=cor(vC.x),cam=cor(vC.y),cal=cor(vC.z),cab=cor(vC.w),q=
   else if(pt==4.||pt==5.){ q=cab*(.86+.26*fract(sin(floor(atan(vL.x,vL.z)*26.))*43.7)); }
   else if(pt==6.){ q=(vO.y<-1.5?cam:cal)*(1.+.12*sin(atan(vL.x,vL.z)*13.)); }
   else if(pt==7.){ q=vSap<.35?vec3(.92):vSap<.6?vec3(.12,.12,.13):vSap<.8?vec3(.36,.22,.13):vec3(.2,.24,.34); if(y<.018)q=vec3(.8); }
+  else if(pt==10.){ float k=fract(vC.z*.00019); q=k<.3?vec3(.09,.10,.13):k<.5?vec3(.9,.89,.86):k<.72?vec3(.72,.13,.11):vec3(.13,.24,.5); if(vL.z>.09||y<1.683)q*=.82; q*=1.-.18*smoothstep(.004,.0,abs(vL.x))*step(1.69,y); }
   else if(pt==8.){ vec2 u=vec2(abs(vL.x),y); if(vL.z>.035){ q=mix(q,q*vec3(1.05,.84,.8),smoothstep(.03,.008,length((u-vec2(.043,1.578))*vec2(1.,1.2)))*.5);
       float e=length((u-vec2(.0285,1.618))*vec2(1.,1.75)); q=mix(q,vec3(.97),smoothstep(.0145,.0118,e)); q=mix(q,vec3(.16,.09,.05),smoothstep(.0082,.0062,length((u-vec2(.0285,1.6185))*vec2(1.,1.15)))); q=mix(q,q*.35,smoothstep(.0032,.0012,abs(y-1.6265+(u.x-.0285)*(u.x-.0285)*14.))*step(abs(u.x-.0285),.0165));
-      q=mix(q,cab*.8,smoothstep(.0052,.0024,abs(y-1.6425+(u.x-.03)*(u.x-.03)*9.))*step(abs(u.x-.03),.0195)); float bo=abs(y-1.547-(vL.x*vL.x)*3.2); q=mix(q,mix(vec3(.62,.27,.24),vec3(.76,.2,.23),vO.z),smoothstep(.0065,.0036,bo)*step(u.x,.0225)); q=mix(q,q*.7,smoothstep(.006,.002,abs(y-1.578))*step(abs(u.x-.009),.004)); }
+      q=mix(q,cab*.8,smoothstep(.0052,.0024,abs(y-1.6425+(u.x-.03)*(u.x-.03)*9.))*step(abs(u.x-.03),.0195)); float bo=abs(y-1.547-(vL.x*vL.x)*3.2); q=mix(q,mix(vec3(.62,.27,.24),vec3(.76,.2,.23),vO.z),smoothstep(.0065,.0036,bo)*step(u.x,.0225)); q=mix(q,q*.7,smoothstep(.006,.002,abs(y-1.578))*step(abs(u.x-.009),.004)); if(fract(vC.y*.00031+vSap)<.2){ float L=length((u-vec2(.031,1.617))*vec2(1.,1.25)); q=mix(q,vec3(.035,.035,.045)+.16*smoothstep(1.60,1.635,y),smoothstep(.0245,.022,L)); q=mix(q,vec3(.05),step(abs(y-1.624),.0028)*step(u.x,.07)); } q*=1.-.2*smoothstep(1.53,1.505,y); }
     if(vO.z<.5&&vSap>.72&&y<1.585&&vL.z>-.02&&!(abs(y-1.547)<.007&&abs(vL.x)<.02))q=mix(q,cab,.55); }
-  diffuseColor.rgb=lin(q); }`;
+  float ao=1.; if(pt==9.||(pt==0.&&y>1.44))ao*=mix(1.,.62,smoothstep(1.47,1.53,y)); if(pt==1.||pt==0.)ao*=mix(1.,.6,smoothstep(.045,.0,abs(vL.x))*smoothstep(.95,.8,y)*smoothstep(.35,.7,y)); if(pt==1.)ao*=mix(.72,1.,smoothstep(.06,.2,y)); if(pt==2.)ao*=mix(1.,.72,smoothstep(1.3,1.38,y)*smoothstep(.2,.17,abs(vL.x))); if(pt==0.)ao*=mix(1.,.74,smoothstep(.13,.17,abs(vL.x))*smoothstep(1.4,1.3,y)*smoothstep(1.0,1.15,y)); if(pt==8.&&vL.z<.02)ao*=.92;
+  float rv=relevo(); q*=.93+rv*7.*step(.0001,rv)+.07*step(rv,.0001);
+  diffuseColor.rgb=lin(q)*ao; }`;
 
 const PELE = ['#f2c9a8', '#eab98f', '#f6d4b8', '#e2ab7f', '#d99c6e', '#f0c4a0', '#c98a5c', '#a86a42', '#7d4a2c'], CABELO = ['#2a1a12', '#3b2417', '#1a1310', '#5a3a20', '#7a5230', '#b98a4a', '#d8b06a', '#8d8d8d', '#e4e2de', '#4a2a1a'];
 const CAMISA = ['#e8e6e1', '#c8322b', '#2a5fa8', '#1f2a44', '#2f7d4f', '#f0b83a', '#7a8894', '#b8c9d8', '#d97b9c', '#5b3f7a', '#e07a35', '#3aa0a8', '#20242a', '#8a2433', '#c9b48a', '#4a6a3a', '#f4f4f2', '#6fa3d0'], CALCA = ['#2b3a55', '#3d4f70', '#1d2230', '#5a6478', '#26292e', '#8a7a60', '#a89878', '#4a4038', '#30343c', '#6a7c98'];
@@ -98,7 +119,7 @@ export class Gente {
       const g0 = corpo(n, det), g = new T.InstancedBufferGeometry(); g.index = g0.index; for (const k in g0.attributes) g.setAttribute(k, g0.attributes[k]);
       const at = {}; for (const k of ['iPos', 'iA', 'iC', 'iO']) { at[k] = new T.InstancedBufferAttribute(new Float32Array(cap * 4), 4); at[k].setUsage(T.DynamicDrawUsage); g.setAttribute(k, at[k]); }
       const m = new T.MeshLambertMaterial(), dm = new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking });
-      const liga = (mat, frag) => { mat.onBeforeCompile = s => { s.uniforms.uT = relogio; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + VPARS).replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\nvec3 gp=position;vec3 gn=normal;gente(gp,gn);objectNormal=gn;').replace('#include <begin_vertex>', frag ? 'vec3 transformed=gp;' : 'vec3 transformed=position;{vec3 gn=normal;gente(transformed,gn);}'); if (frag) s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n' + FPARS).replace('#include <color_fragment>', FCOR); }; };
+      const liga = (mat, frag) => { mat.onBeforeCompile = s => { s.uniforms.uT = relogio; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + VPARS).replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\nvec3 gp=position;vec3 gn=normal;gente(gp,gn);objectNormal=gn;').replace('#include <begin_vertex>', frag ? 'vec3 transformed=gp;' : 'vec3 transformed=position;{vec3 gn=normal;gente(transformed,gn);}'); if (frag) s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n' + FPARS).replace('#include <color_fragment>', FCOR).replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n{ float h=relevo(),fd=length(fwidth(vL)); if(fd<.03){ vec3 P=-vViewPosition,sx=dFdx(P),sy=dFdy(P),r1=cross(sy,normal),r2=cross(normal,sx); float de=dot(sx,r1); vec3 gr=sign(de)*(dFdx(h)*r1+dFdy(h)*r2); normal=normalize(mix(normal,normalize(abs(de)*normal-gr*1.5),smoothstep(.03,.008,fd))); } }'); }; };
       liga(m, 1); liga(dm, 0); const o = new T.Mesh(g, m); o.customDepthMaterial = dm; o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false; g.instanceCount = 0; cena.add(o); this.niveis.push({ g, at, cap, n: 0, o });
     }
   }

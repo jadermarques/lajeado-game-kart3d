@@ -3585,7 +3585,7 @@ function hud(){if(SOBN--<=0){SOBN=30;sobrepoe()}pausaHud();
 // versão: MAIOR.MENOR.CORREÇÃO (circuito/grande novidade . recurso novo . ajuste)
 // torcida: número de tipos de pessoas
 const NF=32;
-const V3D='0.18.2',VERSION='0.30.0';
+const V3D='0.19.0',VERSION='0.30.0';
 function campMenu(){const o=chLoad();CH=null;if(o){state='cmenu';menuI=0;return}ccNext='camp';state='ccsel'}
 let CHSEL=false;
 function cmenuStep(){chBg();const o=chLoad();txt('CAMPEONATO',256,40,20,'#ffd23f','center');cup(232,80,4,true);
@@ -3683,7 +3683,7 @@ function click(x,y){if(toque(x,y))return;if(state==='title'){const i=tmHit(y);if
 
 // ---------------------------------------------------------------- som (WebAudio, chiptune original)
 let sqG=null,cbG=null,sirG=null,sirO=null;let AC=null,eng=null,engG=null,music=true,mG=null;
-function audioInit(){if(AC)return;try{AC=new (window.AudioContext||window.webkitAudioContext)();eng=AC.createOscillator();eng.type='sawtooth';const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=900;engG=AC.createGain();engG.gain.value=0;eng.connect(lp);lp.connect(engG);engG.connect(AC.destination);eng.start();mG=AC.createGain();mG.gain.value=MVOL;mG.connect(AC.destination);
+function audioInit(){if(AC||window.LBKM&&LBKM.filme)return;try{AC=new (window.AudioContext||window.webkitAudioContext)();eng=AC.createOscillator();eng.type='sawtooth';const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=900;engG=AC.createGain();engG.gain.value=0;eng.connect(lp);lp.connect(engG);engG.connect(AC.destination);eng.start();mG=AC.createGain();mG.gain.value=MVOL;mG.connect(AC.destination);
   {const b=AC.createBuffer(1,AC.sampleRate,AC.sampleRate),a=b.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1;const src=AC.createBufferSource();src.buffer=b;src.loop=true;sqG=AC.createGain();sqG.gain.value=0;
     for(const [fq,q,v] of [[560,4,.8],[880,5,.7],[1250,4,.22]]){const bp=AC.createBiquadFilter();bp.type='bandpass';bp.frequency.value=fq;bp.Q.value=q;const g=AC.createGain();g.gain.value=v;src.connect(bp);bp.connect(g);g.connect(sqG)}
     const F=(t,f,q)=>{const x=AC.createBiquadFilter();x.type=t;x.frequency.value=f;x.Q.value=q;return x},V=v=>{const x=AC.createGain();x.gain.value=v;return x},liga=(...a)=>a.reduce((p,q)=>(p.connect(q),q));
@@ -4333,7 +4333,18 @@ function netSelectBar(){if(!NET)return;ctx.fillStyle='#14123e';ctx.fillRect(-OX,
   txt(NET.host&&netFalta()?netFalta()+' ESTÁ MONTANDO A PISTA...':NET.host?'ENTER LARGA PARA TODOS · ESC SAI DA SALA':'ESPERANDO '+((NET.players.find(p=>p.id===0)||{}).name||'O ANFITRIÃO')+' LARGAR · ESC SAI',256,416,8,(time*2|0)&1?'#ffd23f':'#fff','center');
   if(NET.ping)txt(NET.ping+' ms',500,436,6,'#b9b3ff','right')}
 window.lbkNet=()=>({rooms:netRooms,netK,TMOPEN,NET:!!NET,host:NET&&NET.host,NP,code:NET&&NET.code,players:NET&&NET.players,state,ping:NET&&NET.ping});
+const MAPI={get CIRCS(){return CIRCS},get CHARS(){return CHARS},CC,get cc(){return cc},set cc(v){cc=v},get sel(){return sel},set sel(v){sel=v},hit,ok,sfx,ult:e1Ult,dia:diaDe,
+ rec(ci,c){const r=TTD&&TTD.r&&TTD.r[ci+'-'+c];return r&&r.t>0?r.t:0},
+ corre(ci,modo){TTM=modo?{tipo:modo===2?'dia':'livre',alvo:null}:null;e1Corre(ci)},
+ camp(){TTM=null;campMenu()},online(){TTM=null;netOpen()},rank(){TTM=null;rankOpen()},recs(){state='recs'},
+ perfil(){pfAbre({titulo:'MEU PERFIL',botao:'SALVAR'},()=>{})},pad(){openPad()},
+ get modo(){return MODES[MODE]},tela(d){setMode(d)},cheia(){fullScr()},
+ get qual(){return (CFG.q<0?'AUTOMÁTICA · ':'')+QNAME[qual()]},qualMuda(){CFG.q=CFG.q===1?-1:[1,2,0][qual()];delete CFG.aq;AUTOQ=-1;LITE=false;saveCfg();setQ(qual())},
+ get som(){return !!music},somMuda(){music=!music;if(mG)mG.gain.value=music?MVOL:0},
+ get lente(){return !!E1.lente},lenteMuda(){E1.lente=E1.lente?0:1;e1Salva()},
+ mudo(v){if(mG)mG.gain.value=v||!music?0:MVOL},get temCamp(){return !!chLoad()},get versao(){return V3D}};
 function step(dt){
+  if(window.LBKM)LBKM.ve(state);
   if(state==='perfil'){time+=dt;perfilStep();musicTick();return}
   if(state==='net'){netStep(dt);return}
   if(netProbe)netProbeStop();
@@ -4341,6 +4352,7 @@ function step(dt){
   if(hit('KeyM')){music=!music;if(mG)mG.gain.value=music?MVOL:0}
   if(hit('KeyR')&&state!=='pad'){resetGame();return}
   if(hit('KeyF'))fullScr();if(state==='pad'){time+=dt;padStep();musicTick();return}if(state==='rank'){time+=dt;rankStep();musicTick();return}if(state==='recs'){time+=dt;recsScreen();if(hit('KeyT')||hit('Escape')||ok())state='title';musicTick();return}
+  if(state==='title'&&window.LBKM&&LBKM.on()){time+=dt;ctx.clearRect(-OX,0,WL,448);LBKM.passo(MAPI);musicTick();return}
   if(hit('KeyL')&&state==='title'){E1.lente=E1.lente?0:1;e1Salva();sfx('item')}if(hit('KeyT')&&state==='title'){state='recs';sfx('item');return}
   if(hit('KeyQ')&&state!=='race'&&state!=='count'){CFG.q=CFG.q===1?-1:[1,2,0][qual()];delete CFG.aq;AUTOQ=-1;LITE=false;saveCfg();LITE=false;setQ(qual());sfx('item')}if(hit('KeyC')){openPad();return}
   if(state==='title'||state==='circ'||state==='ccsel'){time+=dt;demoA+=dt;const s=S0+demoA*14,i=Math.floor(((s%L)+L)%L/DS)%N;const p=ptAt(s,0);cam.a=Math.atan2(TNY[i],TNX[i]);cam.x=p[0];cam.y=p[1];

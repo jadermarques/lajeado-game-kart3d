@@ -68,7 +68,7 @@ export function planeja(G, JN) {
   for (const f of todas) if (f.zt > 100 && Math.hypot((f.x1 + f.x2) / 2 + 105, (f.y1 + f.y2) / 2 + 1623) < 62) sai.add(f);
   { const p = obras.find(o => o.nome === 'Prefeitura'); if (p) for (const g of gr.values()) { const dx = g.x / g.n - p.x, dy = g.y / g.n - p.y, a = dx * p.ux + dy * p.uy, d = -dx * p.uy + dy * p.ux; if (a > -16 && a < p.L && d > -6 && d < 9) for (const f of g.l) sai.add(f); } } // mastros antigos, que ficavam na calçada
   for (const f of todas) if (f.k === 1 && !sai.has(f) && dentro((f.x1 + f.x2) / 2, (f.y1 + f.y2) / 2, .3)) sai.add(f);
-  const praca = dist(238, 587) < 420, QP = [[181, 580], [264, 549], [292, 632], [205, 665]], naPraca = (x, y) => praca && QP.every(([a, b], i) => { const [c, d] = QP[(i + 1) % 4]; return (c - a) * (y - b) - (d - b) * (x - a) > 0; });
+  const praca = dist(238, 587) < 420, QP = [[181, 580], [264, 549], [292, 632], [205, 665]], naPraca = (x, y, m = 0) => praca && QP.every(([a, b], i) => { const [c, d] = QP[(i + 1) % 4]; return (c - a) * (y - b) - (d - b) * (x - a) > -m * Math.hypot(c - a, d - b); });
   for (const f of todas) if (f.k && naPraca((f.x1 + f.x2) / 2, (f.y1 + f.y2) / 2)) sai.add(f);
   // árvore antiga na frente de um marco esconde a fachada
   const tapa = (x, y) => obras.some(o => { if (o.o || x < o.bb[0] - 14 || y < o.bb[1] - 14 || x > o.bb[2] + 14 || y > o.bb[3] + 14) return false; const dx = x - o.x, dy = y - o.y, p = dx * o.ux + dy * o.uy, q = -dx * o.uy + dy * o.ux; return p > -8 && p < o.L + 8 && q > -o.dep && q < 12; });
