@@ -3,10 +3,10 @@
 import * as T from './three.module.min.js';
 import { dados, Malha, C, clamp, sorteio, tela } from './malha.js';
 const LYALL = 480; // altura no jogo; o prédio de verdade tem perto de 150 m, mas nessa medida as fachadas da rua o escondem em todo o circuito
-export async function carregaHorizonte(base, ci = 0) {
-  const nn = ci ? (ci === 7 ? 7 : ci + 1) : ''; /* a pista 8 fica dentro da área da 7: mesmo horizonte */ let d; try { d = await dados(base + `horizonte/relevo${nn}.json`); } catch (e) { return null; }
+export async function carregaHorizonte(base, ci = 0, id = 0) {
+  const nn = id || (ci ? (ci === 7 ? 7 : ci + 1) : ''); /* a pista 8 fica dentro da área da 7: mesmo horizonte */ let d; try { d = await dados(base + `horizonte/relevo${nn}.json`); } catch (e) { return null; }
   const ox = d.ox || 0, oy = d.oy || 0, pega = (z, r, p, k) => { const n = 2 * r / p + 1; return (x, y) => { const a = clamp((x - ox + r) / p, 0, n - 1.001), b = clamp((y - oy + r) / p, 0, n - 1.001), i = a | 0, j = b | 0, s = a - i, t = b - j, q = j * n + i; return ((z[q] * (1 - s) + z[q + 1] * s) * (1 - t) + (z[q + n] * (1 - s) + z[q + n + 1] * s) * t) * k; }; };
-  d.lh = LYALL; return { d, resto: nn ? () => dados(base + `horizonte/cidade${nn}.json`).catch(() => null) : dados(base + 'horizonte/centro.json').catch(() => null), alt: pega(d.z1, d.r1, d.p1, .5), longe: pega(d.z2, d.r2, d.p2, 1) };
+  d.lh = LYALL; d.galpoes = id === 12; return { d, resto: nn ? () => dados(base + `horizonte/cidade${nn}.json`).catch(() => null) : dados(base + 'horizonte/centro.json').catch(() => null), alt: pega(d.z1, d.r1, d.p1, .5), longe: pega(d.z2, d.r2, d.p2, 1) };
 }
 // neblina própria: some bem mais devagar que a da rua, para os morros aparecerem no fundo
 const neblina = m => { m.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <fog_fragment>', 'float nf=1.-exp(-vFogDepth/(fogFar*4.6));gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor,min(nf,.86));'); }; m.customProgramCacheKey = () => 'horizonte' + (m.map ? 1 : 0); return m; };
@@ -27,8 +27,9 @@ export async function montaHorizonte(H, amb, ret) {
   const mP = lam({ map: jan, vertexColors: true }), mT = lam({ vertexColors: true, side: T.DoubleSide });
   const PAR = ['#f0ebe0', '#e6d6bb', '#d9c3a5', '#efefec', '#cfd8d4', '#e2c9b6', '#d8dadb', '#c9b8a0', '#aebcc6'].map(c => C(c)), TEL = ['#a45c40', '#b06a4c', '#8f4f38', '#a8a29a', '#9a5a42'].map(c => C(c)), LAJ = ['#a9a8a4', '#bdbab4', '#8f9294'].map(c => C(c));
   const set = new Map(), setor = (x, y) => { const k = nn ? Math.floor((x + 9e3) / 700) * 99 + Math.floor((y + 9e3) / 700) : Math.floor((Math.atan2(y, x) / Math.PI + 1) * 5.999) * 2 + (x * x + y * y > 1e6 ? 1 : 0); let s = set.get(k); if (!s) set.set(k, s = [new Malha(), new Malha()]); return s; };
-  const caixa = (P, L, x, y, a, w, l, h, z, cor, ct, casa) => { const c = Math.cos(a), s = Math.sin(a), q = [[-w / 2, -l / 2], [w / 2, -l / 2], [w / 2, l / 2], [-w / 2, l / 2]].map(([u, v]) => [x + u * c - v * s, y + u * s + v * c]), b = z - 5, nv = h / 12;
-    for (let i = 0; i < 4; i++) { const A = q[i], B = q[(i + 1) % 4], m = Math.hypot(B[0] - A[0], B[1] - A[1]) || 1, U = Math.max(.25, Math.round(m / 3.2) / 4); P.quad([A[0], z + h, A[1]], [B[0], z + h, B[1]], [B[0], b, B[1]], [A[0], b, A[1]], cor, [0, 0, U, 0, U, nv + 5 / 12, 0, nv + 5 / 12], [(B[1] - A[1]) / m, 0, -(B[0] - A[0]) / m]); }
+  const caixa = (P, L, x, y, a, w, l, h, z, cor, ct, casa) => { const c = Math.cos(a), s = Math.sin(a), q = [[-w / 2, -l / 2], [w / 2, -l / 2], [w / 2, l / 2], [-w / 2, l / 2]].map(([u, v]) => [x + u * c - v * s, y + u * s + v * c]), b = z - 5, nv = h / 12, gal = d.galpoes && Math.min(w, l) > 30 && h < 20; // galpão de fábrica: parede lisa, sem janelas de apartamento
+    if (gal) { cor = PAR[(Math.abs(x + y) | 0) % 2 ? 3 : 6]; ct = LAJ[1]; }
+    for (let i = 0; i < 4; i++) { const A = q[i], B = q[(i + 1) % 4], m = Math.hypot(B[0] - A[0], B[1] - A[1]) || 1, U = Math.max(.25, Math.round(m / 3.2) / 4); P.quad([A[0], z + h, A[1]], [B[0], z + h, B[1]], [B[0], b, B[1]], [A[0], b, A[1]], cor, gal ? [.03, .97, .03, .97, .03, .97, .03, .97] : [0, 0, U, 0, U, nv + 5 / 12, 0, nv + 5 / 12], [(B[1] - A[1]) / m, 0, -(B[0] - A[0]) / m]); }
     const T4 = q.map(p => [p[0], z + h, p[1]]);
     if (!casa) { L.quad(T4[0], T4[3], T4[2], T4[1], ct, 0, [0, 1, 0]); return; }
     const k = Math.min(w, l) * .24, lg = w > l, M = lg ? [[(q[0][0] + q[3][0]) / 2, (q[0][1] + q[3][1]) / 2], [(q[1][0] + q[2][0]) / 2, (q[1][1] + q[2][1]) / 2]] : [[(q[0][0] + q[1][0]) / 2, (q[0][1] + q[1][1]) / 2], [(q[2][0] + q[3][0]) / 2, (q[2][1] + q[3][1]) / 2]], c0 = [M[0][0], z + h + k, M[0][1]], c1 = [M[1][0], z + h + k, M[1][1]];

@@ -76,6 +76,7 @@ function render2D(){`);
   s = troca(s, 'drop:[216]', 'drop:[216,271,273]');
   s = troca(s, '["PÃO QUENTE",1014,1]', '["PÃO QUENTE",1020,1]');
   s = require('./circuito8')(s, troca); // pista 8: vale também para a pintura das fachadas
+  s = require('./circuito12')(s, troca); // pista 12
   if (!bake) for (const m of ['pilotos', 'turbo', 'saude', 'perfil', 'som', 'chuva', 'movimento', 'fisica', 'placar', 'tela', 'online', 'camera', 'ranking', 'corrida', 'relogio','lugares']) s = require('./' + m)(s, troca);
   const v3 = /VERSAO3D *= *'([^']+)'/.exec(fs.readFileSync(path.join(K, 'mundo.js'), 'utf8'));
   s = troca(s, "const VERSION='", `const V3D='${v3 ? v3[1] : ''}',VERSION='`);

@@ -25,6 +25,7 @@ void main(){vec3 r=normalize(d);float e=r.y,az=atan(r.z,r.x);vec3 c=mix(uHor,uTo
 const K = (h) => C(h).clone();
 export const LUZ = {
   dia: { topo: K('#2a72cc'), hor: K('#cfe4f2'), nuv: K('#ffffff'), cob: .52, morro: K('#5c8c74'), sol: K('#fff1d6'), si: 2.55, ceu: K('#dbe9fa'), ter: K('#97907c'), hi: 1.55, nev: K('#cfe2ef'), n0: 220, n1: 1700, dir: [-60, 95, -80] },
+  verao: { topo: K('#1668d2'), hor: K('#cdeafb'), nuv: K('#ffffff'), cob: .34, morro: K('#5c9470'), sol: K('#fff0cc'), si: 3.05, ceu: K('#dcebff'), ter: K('#a8977a'), hi: 1.5, nev: K('#cbe6f6'), n0: 420, n1: 3000, dir: [-84, 41, 36] },
   tarde: { topo: K('#3d63a8'), hor: K('#ffc27a'), nuv: K('#ffd9b0'), cob: .5, morro: K('#6a6a72'), sol: K('#ffb066'), si: 2.7, ceu: K('#e2d3cf'), ter: K('#8f7460'), hi: 1.25, nev: K('#eec39a'), n0: 200, n1: 1500, dir: [-120, 42, 10] },
   ocaso: { topo: K('#2b3a7c'), hor: K('#f0786e'), nuv: K('#e08a8c'), cob: .5, morro: K('#4a4460'), sol: K('#ff7a5a'), si: 1.1, ceu: K('#b7a3c4'), ter: K('#6a5560'), hi: 1.45, nev: K('#b87f88'), n0: 160, n1: 1300, dir: [-120, 24, 10] },
   noite: { topo: K('#0b1236'), hor: K('#3a3a72'), nuv: K('#39406e'), cob: .34, morro: K('#1b2042'), sol: K('#9fb4ff'), si: .5, ceu: K('#8f9cd8'), ter: K('#4a4462'), hi: 1.15, nev: K('#2c2e58'), n0: 150, n1: 1300, dir: [90, 60, 8] },
