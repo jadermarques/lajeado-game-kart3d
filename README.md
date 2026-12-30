@@ -24,6 +24,10 @@ Corrida de kart em 3D (Three.js) pelas ruas reais de Lajeado (RS), com as 15 pis
 
 Tem corrida avulsa, campeonato e online. As teclas e os modos de tela são os do Kart: F tela cheia, C controles, Q qualidade, T recordes, O online. L liga e desliga a lente de velocidade. V troca a câmera durante a corrida.
 
+## Especificação
+
+A pasta `especificacao/` descreve o jogo inteiro (versão 0.33.0) em texto, sem o código, para outra IA refazer ou alterar o mesmo jogo. Comece por `especificacao/LEIA-ME.md`. Ela não vai para o site.
+
 ## Como rodar
 
 O jogo precisa de um servidor web. Nesta pasta: `python3 -m http.server 8000` e abra http://localhost:8000.
