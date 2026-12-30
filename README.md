@@ -1,6 +1,6 @@
 # Lajeado Bit Kart 3D
 
-Corrida de kart em 3D (Three.js) pelas ruas reais de Lajeado (RS), com as 16 pistas e regras próprias em cima das do [Lajeado Bit Kart](https://github.com/jadermarques/lajeado-game-kart) 0.30.0: sem objetos, três turbos por corrida e saúde do kart. Versão atual: **0.41.0** (30 dez 2026).
+Corrida de kart em 3D (Three.js) pelas ruas reais de Lajeado (RS), com as 17 pistas e regras próprias em cima das do [Lajeado Bit Kart](https://github.com/jadermarques/lajeado-game-kart) 0.30.0: sem objetos, três turbos por corrida e saúde do kart. Versão atual: **0.43.0** (30 dez 2026).
 
 **Jogar no navegador:** https://jadermarques.github.io/lajeado-game-kart3d/
 
@@ -22,6 +22,7 @@ Corrida de kart em 3D (Three.js) pelas ruas reais de Lajeado (RS), com as 16 pis
 14. **Lomba do Montanha** (`data14.json`, 2 voltas), amanhecer com neblina no vale, saltos de ladeira, paralelepípedo e chão batido
 15. **Dois Caminhos** (`data15.json`, 2 voltas), manhã de sol; em dois pontos da volta a pista se divide: avenida longa e rápida ou atalho curto e estreito
 16. **Rio Taquari** (`data16.json`, só largada e chegada, 4,6 km), dia de sol de verão; larga no Parque Ney Santos Arruda, desce para a areia na beira do rio, corre 2,1 km numa pista flutuante de madeira por baixo da ponte da BR-386 e chega na Rua da Amizade
+17. **Da Lua ao Sol** (`data17.json`, só largada e chegada, 7,1 km), da madrugada de lua cheia ao amanhecer; larga na BR-386, passa pelo Parque Ney Santos Arruda, pela areia e pela pista flutuante do Taquari, volta pela Bento Rosa e chega em frente ao shopping
 
 Tem corrida avulsa, campeonato e online. As teclas e os modos de tela são os do Kart: F tela cheia, C controles, Q qualidade, T recordes, O online. L liga e desliga a lente de velocidade. V troca a câmera durante a corrida.
 
@@ -56,6 +57,7 @@ O jogo precisa de um servidor web. Nesta pasta: `python3 -m http.server 8000` e 
 | `neblina.js` | Pista 14: luz do amanhecer, neblina por altura (`CIR.nebl` = cota em que é fechada e cota em que acaba) e o mar de neblina visto do alto. |
 | `scripts/circuito15.py`, `scripts/circuito15.js`, `scripts/musica15.js` | Pista 15, Dois Caminhos: traçado (Castelo Branco, Benjamin Constant, 7 de Setembro e Carlos Spohr Filho; atalhos pelo bairro), ficha da pista e trilha. São inventados: piso dos atalhos, sinalização, largura da Castelo Branco e a falta do canteiro central. Mudou: rodar `circuito15.py <pasta>`, `monta.js`, `horizontes.py <pasta> 15`, `ruas.py <pasta> 15`, `gera.js 15`, `fixas.js`, `fixas.js manter` e `testa-fachadas.js`. |
 | `scripts/circuito16.py`, `scripts/circuito16.js`, `scripts/musica16.js`, `scripts/rio.js`, `rio.js` | Pista 16, Rio Taquari: traçado (Rua Osvaldo Aranha, beira do rio, Rua Bento Rosa, Rua da Amizade), ficha e trilha; `scripts/rio.js` é a física (areia que puxa de leve, pulinho e batida a cada emenda da madeira, som das tábuas) e `rio.js` o cenário (módulos que boiam, cavaletes, ponte com trânsito e público, parque com chafariz, lanchas, gente nas ruas). São reais o lugar do parque, da ponte e das ruas. São inventados: a pista flutuante, a faixa de areia e a trilha que sobe até a Bento Rosa, o desenho do chafariz e dos enfeites do parque, as lanchas e o público. |
+| `scripts/circuito17.py`, `scripts/circuito17.js`, `scripts/musica17.js`, `scripts/luar.js`, `luar.js` | Pista 17, Da Lua ao Sol: traçado (BR-386, Osvaldo Aranha, beira do rio, Rua Bento Rosa, BR-386 até o shopping), ficha e trilha; `scripts/luar.js` é a hora do dia (`LUK`, de 0 a 1 pelo metro do jogador, tabela `CIR.luar`) e a câmera que se vira para o sol na chegada; `luar.js` é o céu, a lua, o brilho na água e os barcos que navegam. São inventados: a pista flutuante, a areia, o retorno no fim da madeira, os barcos e o ritmo acelerado do amanhecer. Mudou: rodar `circuito17.py <pasta>`, `monta.js`, `coleta.js <pasta> 17`, `horizontes.py <pasta> 17`, `ruas.py <pasta> 17`, `gera.js 17`, `fixas.js`, `fixas.js manter` e `testa-fachadas.js`. |
 | `scripts/bento.py`, `horizonte/bento.json`, `bento.js` | Rua Bento Rosa depois da BR-386 (mata, casas simples, obras), por coordenada da cidade. `python3 scripts/bento.py DADOS` gera `horizonte/bento.json`; pista nova que passe ali usa `from bento import tira_casas, baixa` no gerador do traçado e `CIR.rural` no trecho |
 | `scripts/desvio.js` | Pista que se divide e se junta (`D.dv`): a avenida e o atalho têm listas de amostras do mesmo tamanho e cada kart usa as do caminho em que está. `CIR.dvp` = chance de o rival pegar o atalho; `CIR.dvv` = velocidade no atalho em 50, 100 e 150cc. Mudou aqui: rodar `monta.js`. |
 | `bifurca.js` | Pórtico AVENIDA e ATALHO, setas no asfalto e canto listrado da bifurcação. |
