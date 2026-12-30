@@ -1,6 +1,6 @@
 # Lajeado Bit Kart 3D
 
-Corrida de kart em 3D (Three.js) pelas ruas reais de Lajeado (RS), com as 14 pistas e regras próprias em cima das do [Lajeado Bit Kart](https://github.com/jadermarques/lajeado-game-kart) 0.30.0: sem objetos, três turbos por corrida e saúde do kart. Versão atual: **0.26.0** (30 dez 2026).
+Corrida de kart em 3D (Three.js) pelas ruas reais de Lajeado (RS), com as 14 pistas e regras próprias em cima das do [Lajeado Bit Kart](https://github.com/jadermarques/lajeado-game-kart) 0.30.0: sem objetos, três turbos por corrida e saúde do kart. Versão atual: **0.27.0** (30 dez 2026).
 
 **Jogar no navegador:** https://jadermarques.github.io/lajeado-game-kart3d/
 
@@ -35,6 +35,7 @@ O jogo precisa de um servidor web. Nesta pasta: `python3 -m http.server 8000` e 
 | `jogo.js` | Regras, menus e placar. **Gerado** por `scripts/monta.js` a partir de `base/game.js`; não editar direto. |
 | `mundo.js` | Câmera, luz, clima, karts, trânsito, itens e pódio. A versão fica em `VERSAO3D`. |
 | `pista.js` | Ruas, calçadas, relevo, pontes, fachadas e shopping. |
+| `menu.js`, `menu/` | Abertura em vídeo, tela inicial de cartazes, "Preparar corrida", Garagem e Opções: camada por cima do jogo, ligada a ele por `scripts/menu.js`. |
 | `karts.js` | Karts e pilotos em 3D (corrida, pódio e retratos do menu) e a lataria amassada pela saúde (`amassa`). |
 | `agua.js` | Pista molhada, reflexos e pingos (usado por `pista.js` e pelas poças de `mundo.js`). As poças e respingos do motor ficam em `scripts/chuva.js`. |
 | `scripts/nivela.js` | Cruzamentos da pista com ela mesma na mesma altura e piso plano no shopping. Mudou aqui: rodar `monta.js`. |

@@ -20,7 +20,7 @@ import { montaGP386 } from './gp386.js';
 import { escondeGalo, montaGalo, temGalo } from './galo.js';
 import { carregaFixas, planeja, constroi, trafego, chassi, tabelaLyall, tamanhoLyall } from './marcos.js';
 
-const VERSAO3D = '0.26.0';
+const VERSAO3D = '0.27.0';
 const cv = document.getElementById('scr'), gl3 = document.createElement('canvas'); gl3.id = 'gl';
 const lam = o => new T.MeshLambertMaterial(o), M4 = new T.Matrix4(), QT = new T.Quaternion(), QI = new T.Quaternion(), EZ = new T.Vector3(0, 0, 1), V1 = new T.Vector3(), V2 = new T.Vector3(), UP = new T.Vector3(0, 1, 0), COR = new T.Color(), FAROL = new T.Color('#fff0c0'), LANTERNA = new T.Color('#ff2a1a');
 let R = null, cena, camera, ceu, sol, hemi, G = null, P = null, tempo = { value: 0 }, Q = 0, esc = 1, gente, fr = null, esp = null, matPl, karts = [];
@@ -154,6 +154,7 @@ async function monta(ci, KG) {
     if (vg) { const w = s.w || 3; if (base === 'tree') planta(['redonda', 'larga', 'redonda', 'alta', 'larga'][i % 5], s.x, s.y, w / 3.6 * (.85 + (i % 7) * .05), i); else planta(vg[0], s.x, s.y, w * vg[1] * (.9 + (i % 5) * .05), i); if (base === 'treeipe') B.larga.it[B.larga.it.length - 1][5] = C('#ffe04a'); if (base === 'treerosa') B.larga.it[B.larga.it.length - 1][5] = new T.Color(3.6, .62, 6); if (/agap|iris|orquid|canteiro/.test(base)) B.flor.it[B.flor.it.length - 1][5] = C(['#c8b8ff', '#ff9ac0', '#fff0a0', '#ffffff'][i & 3]); continue; }
     const e = (sh ? G.MALL.e : P.pe(s.x, s.y)) + (s.z || 0), dir = Math.atan2(G.TNY[p.i], G.TNX[p.i]);
     if (base === 'jcar' && CIR.centro && Math.abs(p.d) > P.W(p.i, p.d)) continue; // ruas transversais do centro sem carros parados
+    if (base === 'jcar' && PLN.naPraca(s.x, s.y, 16)) continue; // nem em volta da Praça da Matriz: pareciam estacionados na grama
     if (base === 'jcar' && PLN.dentro(s.x, s.y, 1)) continue; // nas lojas da rua ninguém estaciona na calçada
     if (base === 'jcar' || /^br\d/.test(im)) { const br = /^br(\d+)\d\d$/.exec(im); const vt = 'v_' + (br ? G.BRV[+br[1]][2] : ['carro', 'suv', 'carro', 'pick'][i & 3]), vg = -dir + (i % 3 ? 0 : Math.PI) + (!br && Math.abs(p.d) > P.W(p.i, p.d) + 2 ? 1.35 : 0); B[vt].soma(s.x, e, s.y, vg, 1, CARC[i % 10]); PARA.push([s.x, s.y, vg, vt, e]); continue; }
     if (/^samu/.test(im)) { B.v_samu.soma(s.x, e, s.y, -dir + .35, 1); PARA.push([s.x, s.y, -dir + .35, 'v_samu', e]); giros.push([s.x, e + 2.62, s.y, i]); continue; }
