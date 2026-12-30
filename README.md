@@ -1,6 +1,6 @@
 # Lajeado Bit Kart 3D
 
-Corrida de kart em 3D (Three.js) pelas ruas reais de Lajeado (RS), com as 9 pistas e regras próprias em cima das do [Lajeado Bit Kart](https://github.com/jadermarques/lajeado-game-kart) 0.30.0: sem objetos, três turbos por corrida e saúde do kart. Versão atual: **0.18.0** (29 dez 2026).
+Corrida de kart em 3D (Three.js) pelas ruas reais de Lajeado (RS), com as 9 pistas e regras próprias em cima das do [Lajeado Bit Kart](https://github.com/jadermarques/lajeado-game-kart) 0.30.0: sem objetos, três turbos por corrida e saúde do kart. Versão atual: **0.19.0** (30 dez 2026).
 
 **Jogar no navegador:** https://jadermarques.github.io/lajeado-game-kart3d/
 
@@ -39,6 +39,7 @@ O jogo precisa de um servidor web. Nesta pasta: `python3 -m http.server 8000` e 
 | `scripts/transito.js` | Trânsito dentro da corrida (pista 9): veículos que andam, trocam de faixa e batem no kart; desvio dos rivais; carro que corre junto. O desenho fica em `mundo.js` (`window.LBTRF`). Mudou aqui: rodar `monta.js`. |
 | `scripts/fisica.js` | Correções de física e de teclas: batida entre karts, muros, pontas das pistas abertas, pausa na contagem, teclas em telas de mais de 60 Hz. Mudou aqui: rodar `monta.js`. |
 | `scripts/tela.js` | Telas e toque: pausa e saída pelo toque, botões de voltar, placar que desvia dos botões, recordes. Mudou aqui: rodar `monta.js`. |
+| `scripts/lugares.js` | Lugar de cada elemento na tela de corrida, para nada ficar em cima de nada. Entra por último em `monta.js`. Elemento novo na tela: escolher um lugar livre pelo mapa no começo do arquivo, incluir a função em `G` de `scripts/testa-tela.js` e rodar `node scripts/testa-tela.js`. |
 | `scripts/online.js`, `scripts/camera.js` | Consertos da sala online (terceiro recusado, entrada atrasada, resultado e revanche) e a câmera que não entra nos prédios. Mudou aqui: rodar `monta.js`. |
 | `scripts/relogio.js` | CONTRA O RELÓGIO (corrida sozinho, fantasma da melhor volta, medalhas), desafio do dia, desafio por link (`?d=`), cartão do resultado e foto da corrida (tecla G). O fantasma é desenhado em `mundo.js` a partir de `KG.FANT`. Guarda em `lbk3-tt`. Mudou aqui: rodar `monta.js`. |
 | `scripts/corrida.js` | Lente que abre com a velocidade e tremor (lidos em `mundo.js` por `R3D.lente`), rival da corrida e distâncias ao vivo, JOGAR AGORA e PRÓXIMA PISTA, dicas da primeira corrida. Guarda as escolhas em `lbk3-e1`. Mudou aqui: rodar `monta.js`. |
