@@ -121,7 +121,7 @@ const MATA = [ // por circuito: lugares onde as fotos de rua mostram mata ou pra
 const PESSOA = /^(fan|stu|noi|shp|fren|chair)/, VEG = { tree: ['redonda', 1], treepalm: ['palmeira', .2], palm7: ['palmeira', .2], jeriva: ['jeriva', .2], arau: ['arau', .19], treecip: ['cipreste', .33], treemilho: ['milho', .55], treeeuc: ['alta', .4], treeipe: ['larga', .24], treerosa: ['larga', .3], bambu: ['bambu', .35], agap: ['flor', .45], iris: ['flor', .5], canteiro: ['flor', .5], orquid: ['flor', .5], vaso: ['moita', .5] };
 const PLACA = /^(led|duo|placa|certel|univ|uboard|utotem|umtotem|mcm|parque|jbplaca|jbmapa|jbseta|gate|ubld|sicr|ccult|boibrasa|charrua|flood|nat)/, LADO = /^(stop|xis7|banco|play|fonte|cascata)/;
 let mv = null, TMP11 = null;
-let BR16; // Bento Rosa (bento.json), carregada uma vez
+let BR16; // Bento Rosa (horizonte/bento.json), carregada uma vez
 let toldos = null, HZ = null, RU = null, evento = null, rio = null, galo = null, hosp = null, festa = null, lampadas = []; // horizonte real (circuito do centro)
 async function monta(ci, KG) {
   G = KG; if (P) { cena.remove(P.g); P.solta(); } if (mv) { cena.remove(mv.g); mv.solta(); mv = null; } P = null;
