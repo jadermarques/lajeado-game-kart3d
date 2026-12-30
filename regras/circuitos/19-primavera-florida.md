@@ -3,7 +3,7 @@
 Complementa as [regras gerais](../REGRAS-GERAIS.md). Aqui fica só o que é desta pista.
 
 ## Ficha
-- **Posição no menu:** 19 · **Número no código:** 19
+- **Posição no menu:** 20 (entrou depois da Cidade em Obras) · **Número no código:** 19
 - **Formato:** fechada, 2 voltas · **Extensão:** 3,8 km por volta
 - **Trajeto:** Av. dos Ipês, Av. Benjamin Constant, Rua João Sebastiany, Rua das Cerejeiras, Rua Paulo José Schlabitz, Rua das Laranjeiras, Av. João Alberto Schmidt, Rua João Weiler Klein, Rua dos Cinamomos e de volta à Av. dos Ipês
 - **Relevo:** sobe 82 m por volta (cota 2 a 53); rampa mais forte de 12%
@@ -12,7 +12,7 @@ Complementa as [regras gerais](../REGRAS-GERAIS.md). Aqui fica só o que é dest
 - **Trânsito na corrida:** não
 - **Novidade da pista:** a estação do ano, com as árvores floridas por rua
 - **Tempos no piloto automático:** 3min47 em 50cc, 3min05 em 100cc, 2min49 em 150cc
-- **Versão em que entrou:** 0.47.0
+- **Versão em que entrou:** 0.49.0
 
 ## O que Jader pediu
 - 30 dez 2026, 17h08: escolheu "Primavera florida" no cartão de temas: dia claro com ipês floridos e pétalas no asfalto, sem mudar a disputa.

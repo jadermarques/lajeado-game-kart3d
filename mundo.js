@@ -21,6 +21,7 @@ import { carregaBento, pertoDaBento, montaBento } from './bento.js';
 import { montaNeblina, luzNebl } from './neblina.js';
 import { montaMata, luzBreu } from './mata.js';
 import { montaBifurca } from './bifurca.js';
+import { montaCanteiro } from './canteiro.js';
 import { montaLuar, luzLuar, ceuLuar, kLuar } from './luar.js';
 import { montaFesta } from './festa.js';
 import { montaGP386 } from './gp386.js';
@@ -29,7 +30,7 @@ import { carregaFixas, planeja, constroi, trafego, chassi } from './marcos.js';
 import { tabelaLyall, tamanhoLyall } from './lyall.js';
 import { montaHospital } from './hospital.js';
 
-const VERSAO3D = '0.47.0';
+const VERSAO3D = '0.49.0';
 const cv = document.getElementById('scr'), gl3 = document.createElement('canvas'); gl3.id = 'gl';
 const lam = o => new T.MeshLambertMaterial(o), M4 = new T.Matrix4(), QT = new T.Quaternion(), QI = new T.Quaternion(), EZ = new T.Vector3(0, 0, 1), V1 = new T.Vector3(), V2 = new T.Vector3(), UP = new T.Vector3(0, 1, 0), COR = new T.Color(), FAROL = new T.Color('#fff0c0'), LANTERNA = new T.Color('#ff2a1a');
 let R = null, cena, camera, ceu, sol, hemi, G = null, P = null, tempo = { value: 0 }, Q = 0, esc = 1, gente, fr = null, esp = null, matPl, karts = [];
@@ -125,7 +126,7 @@ const PESSOA = /^(fan|stu|noi|shp|fren|chair)/, VEG = { tree: ['redonda', 1], tr
 const PLACA = /^(led|duo|placa|certel|univ|uboard|utotem|umtotem|mcm|parque|jbplaca|jbmapa|jbseta|gate|ubld|sicr|ccult|boibrasa|charrua|flood|nat)/, LADO = /^(stop|xis7|banco|play|fonte|cascata)/;
 let mv = null, TMP11 = null;
 let BR16; // Bento Rosa (horizonte/bento.json), carregada uma vez
-let toldos = null, HZ = null, RU = null, evento = null, luar = null, rio = null, galo = null, hosp = null, festa = null, lampadas = []; // horizonte real (circuito do centro)
+let toldos = null, HZ = null, RU = null, evento = null, canteiro = null, luar = null, rio = null, galo = null, hosp = null, festa = null, lampadas = []; // horizonte real (circuito do centro)
 async function monta(ci, KG) {
   G = KG; if (P) { cena.remove(P.g); P.solta(); } if (mv) { cena.remove(mv.g); mv.solta(); mv = null; } P = null;
   if (HZ) { cena.remove(HZ.g); HZ.dispose(); HZ = null; } if (RU) { cena.remove(RU.g); RU.dispose(); RU = null; } amb.horiz = null; /* o que ainda estava montando da pista anterior para aqui */ amb.horiz = await carregaHorizonte(window.LBK_ASSETS || '', G.CI, G.CIR.hz);
@@ -222,7 +223,8 @@ async function monta(ci, KG) {
   if (CIR.pro || CIR.shop) { evento = montaGP386(G, PLN, tempo, P); g.add(evento.g); solta.push(evento); } // GP da BR-386: torcida nas arquibancadas e equipes no grid
   if (CIR.breu) { evento = montaMata(G, PLN); g.add(evento.g); solta.push(evento); } // pista 18: lua, farol, cerração, olhos na mata e o bicho que pula
   if (CIR.nebl) { evento = montaNeblina(G); g.add(evento.g); solta.push(evento); } // pista 14: mar de neblina no vale
-  if (D.dv) { evento = montaBifurca(G); g.add(evento.g); solta.push(evento); } // pista 15: placas e setas dos dois caminhos
+  canteiro = null; if (CIR.obras) { canteiro = montaCanteiro(G, tempo); g.add(canteiro.g); solta.push(canteiro); } // pista 20: obras que mudam a cada volta
+  if (D.dv && !CIR.obras) { evento = montaBifurca(G); g.add(evento.g); solta.push(evento); } // pista 15: placas e setas dos dois caminhos
   if (CIR.primav) { evento = montaPrimavera(G, P, PLN, banco, tempo, Q === 2); g.add(evento.g); solta.push(evento); } // pista 19: árvores floridas, pétalas, canteiros e nuvens
   if (CIR.verao) { evento = montaVerao(G, P, LUZ.verao.dir, tempo, amb.uCeuR, Q === 2); g.add(evento.g); solta.push(evento); } // pista 12: nuvens, sol, miragem, pandorgas e barcos
   rio = null; if (CIR.rio16) { rio = montaRio(G, P, tempo); g.add(rio.g); solta.push(rio); } luar = null; if (CIR.luar) { luar = montaLuar(G, P, tempo, rio, Q === 2); R3D.barcos = luar.barcos; g.add(luar.g); solta.push(luar); } // pista 17: lua, sol nascendo, barcos e luzes
@@ -299,7 +301,7 @@ function quadro() {
   // peças únicas
   for (const o of mv.fixos) if (o.o) { const d = Math.hypot(o.x - cam.x, o.y - cam.y), v = o.o.visible = d < 900; if (!v) continue; if (o.gira === null) o.o.rotation.y = giro; if (o.s.led || o.s.scr || o.s.anim !== undefined) { const m = rec.mat(sprite(o, t)); if (o.o.material !== m) o.o.material = m; } }
   // pódio e brilhos do jogo
-  podioUsados.clear(); const nome = rec.nome; for (const x of G.XTRA) { if (podio3D(x, P.pe(x[0], x[1]))) continue; const s = nome.get(x[3]), m = s && /^fan(\d+)([01])$/.exec(s), e = P.pe(x[0], x[1]); if (m) { const c = G.ptAt(S0c(), 0); poe(aparencia(+m[1] * 3 + 1, 'fan', CIR.winter), x[0], e + (+m[1] === 5 && m[1].length === 1 ? x[2] : 0), x[1], Math.atan2(cam.x - x[0], cam.y - x[1]), POSE.torce, (Math.abs(x[0] * 7 + x[1] * 3) % 1)); } else rec.poe(x[3], x[0], e + x[2], x[1], x[4], giro); } rec.fim(); gente.fim(); if (evento && (CIR.pro || CIR.breu)) evento.quadro(G, dt, cam, dx, dy, Q === 2); if (rio && CIR.rio16) rio.quadro(G, dt, cam, dx, dy, Q === 2); for (const [k, m] of podioMalhas) m.visible = podioUsados.has(k);
+  podioUsados.clear(); const nome = rec.nome; for (const x of G.XTRA) { if (podio3D(x, P.pe(x[0], x[1]))) continue; const s = nome.get(x[3]), m = s && /^fan(\d+)([01])$/.exec(s), e = P.pe(x[0], x[1]); if (m) { const c = G.ptAt(S0c(), 0); poe(aparencia(+m[1] * 3 + 1, 'fan', CIR.winter), x[0], e + (+m[1] === 5 && m[1].length === 1 ? x[2] : 0), x[1], Math.atan2(cam.x - x[0], cam.y - x[1]), POSE.torce, (Math.abs(x[0] * 7 + x[1] * 3) % 1)); } else rec.poe(x[3], x[0], e + x[2], x[1], x[4], giro); } rec.fim(); gente.fim(); if (evento && (CIR.pro || CIR.breu)) evento.quadro(G, dt, cam, dx, dy, Q === 2); if (canteiro && CIR.obras) canteiro.quadro(G, dt, cam, dx, dy, Q === 2); if (rio && CIR.rio16) rio.quadro(G, dt, cam, dx, dy, Q === 2); for (const [k, m] of podioMalhas) m.visible = podioUsados.has(k);
   // trânsito da rodovia
   if (hosp) hosp.quadro(cam, t);
   if (HZ && HZ.ly && R3D.marcos) tamanhoLyall(R3D.marcos.TL, HZ.ly, cam.x, cam.y, camera.position.y);
