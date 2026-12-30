@@ -4,11 +4,11 @@ import * as T from './three.module.min.js';
 import { arqLotes } from './arquibancada.js';
 import { Malha, C, clamp, dados } from './malha.js';
 import { Atlas, Quadro, predio, BRANCO } from './obra.js';
-import { EIXO, AV_O, AV_L, JU_O, JU_L, BE_O, BE_L } from './lojas.js';
+import { EIXO, AV_O, AV_L, JU_O, JU_L, BE_O, BE_L, MD_O, MD_L, SS_O, SS_L, EX_O, EX_L, SF_O, SF_L } from './lojas.js';
 import * as PR from './predios.js';
 
 const eixo = p => { const q = []; let t = 0; for (let i = 0; i < p.length; i += 2) { if (i) t += Math.hypot(p[i] - p[i - 2], p[i + 1] - p[i - 1]); q.push([t, p[i], p[i + 1]]); } return (t, d = 0) => { let i = 1; while (i < q.length - 1 && q[i][0] < t) i++; const a = q[i - 1], b = q[i], l = b[0] - a[0], f = (t - a[0]) / l, ux = (b[1] - a[1]) / l, uy = (b[2] - a[2]) / l; return [a[1] + (b[1] - a[1]) * f - uy * d, a[2] + (b[2] - a[2]) * f + ux * d, ux, uy]; }; };
-export const av = eixo(EIXO.av), ju = eixo(EIXO.ju), be = eixo(EIXO.be);
+export const av = eixo(EIXO.av), ju = eixo(EIXO.ju), be = eixo(EIXO.be), md = eixo(EIXO.md), ss = eixo(EIXO.ss), ex = eixo(EIXO.ex), sf = eixo(EIXO.sf);
 // marcos por coordenada do mundo (metros): [nome, x, y da ponta esquerda, x, y da ponta direita da frente, fundo, alcance, desenho, ajustes]
 const MARCOS = [
   ['Prefeitura', 151, 504, 162, 532, 34, 420, PR.prefeitura, { zona: [[-12, 31, -34, 3], [20, 31, -12, 1]], fixo: 1 }],
@@ -48,6 +48,8 @@ export function planeja(G, JN) {
   const lote = (E, s, l, alc, rua) => { const [t0, t1, d, dep, o] = l; if (rua === 'av' && (CIR.centro || JN) && t0 < 186) return; /* começo da avenida: prédios da pista 1, iguais em todas */ const a = E(s < 0 ? t0 : t1, s * d), b = E(s < 0 ? t1 : t0, s * d), es = Object.keys(ESP).find(k => o[k]); add(o.S ? o.S[0] && o.S[0][0] : es || 'posto', a[0], a[1], b[0], b[1], dep, es === 'hbb' ? 420 : alc, es ? ESP[es] : o.posto ? PR.posto : null, { eixo: E, t: (t0 + t1) / 2 }, o); };
   for (const l of AV_O) lote(av, -1, l, 150, 'av'); for (const l of AV_L) lote(av, 1, l, 150, 'av'); for (const l of JU_O) lote(ju, -1, l, 130, 'ju'); for (const l of JU_L) lote(ju, 1, l, 130, 'ju');
   for (const l of BE_L) lote(be, -1, l, 130, 'be'); for (const l of BE_O) lote(be, 1, l, 130, 'be');
+  for (const l of MD_L) lote(md, -1, l, 110, 'md'); for (const l of MD_O) lote(md, 1, l, 110, 'md'); for (const l of SS_L) lote(ss, -1, l, 110, 'ss'); for (const l of SS_O) lote(ss, 1, l, 110, 'ss');
+  for (const l of EX_L) lote(ex, -1, l, 110, 'ex'); for (const l of EX_O) lote(ex, 1, l, 110, 'ex'); for (const l of SF_L) lote(sf, -1, l, 110, 'sf'); for (const l of SF_O) lote(sf, 1, l, 110, 'sf');
   for (const [nome, x0, y0, x1, y1, dep, alc, fn, a] of MARCOS) { if (a.av) { const [t0, t1, d] = a.av, p = av(t0, d), q = av(t1, d); add(nome, p[0], p[1], q[0], q[1], dep, alc, fn, { frente: 2, ...a, av: 0 }); } else add(nome, x0, y0, x1, y1, dep, alc, fn, a); }
   if (CIR.arq) arqLotes(G, add); /* pista 13: arquibancadas do evento */
   // caixas de busca
@@ -69,12 +71,16 @@ export function planeja(G, JN) {
   for (const [k, g] of gr) { if (k[0] !== 'n' && g.l.length > 3 && !g.l[0].k) { // quanto da área do prédio antigo cai dentro dos lotes novos
       let a = 1e9, b = 1e9, c = -1e9, d = -1e9, t = 0, u = 0; for (const f of g.l) { a = Math.min(a, f.x1, f.x2); c = Math.max(c, f.x1, f.x2); b = Math.min(b, f.y1, f.y2); d = Math.max(d, f.y1, f.y2); } if (!obras.some(o => o.bb[0] < c && o.bb[2] > a && o.bb[1] < d && o.bb[3] > b) && !(VI && VI.perto((a + c) / 2, (b + d) / 2, 4))) continue; for (let i = 0; i < 12; i++) for (let j = 0; j < 12; j++) { const x = a + (c - a) * (i + .47) / 12, y = b + (d - b) * (j + .53) / 12; let n = 0; for (const f of g.l) if ((f.y1 > y) !== (f.y2 > y) && x < f.x1 + (f.x2 - f.x1) * (y - f.y1) / (f.y2 - f.y1)) n++; if (n & 1) { t++; if (corpo(x, y)) u++; } } if (t > 3) { if (u / t > .28) for (const f of g.l) sai.add(f); continue; } }
     const c = corpo(g.x / g.n, g.y / g.n); if (g.d / g.n >= (c ? .2 : .42) || g.l.length === 1 && g.d && g.l[0].k) for (const f of g.l) sai.add(f); }
+  // prédios sorteados pelo jogo antigo nas ruas refeitas por foto: nas fotos ali só há árvores e quintais
+  for (const [k, g] of gr) if (k[0] === 'c' && g.l[0].bx) { const x = g.x / g.n, y = g.y / g.n; if ([md, ss, ex, sf].some((E, i) => { for (let t = i === 2 ? 60 : 0; t < [194, 284, 690, 110][i]; t += 8) { const e = E(t); if (Math.hypot(e[0] - x, e[1] - y) < 34) return true; } return false; })) for (const f of g.l) sai.add(f); }
+  // terreno vazio na Liberato Salzano (foto de rua): o prédio que o mapa punha ali sai
+  for (const g of gr.values()) if (!g.l[0].k && Math.hypot(g.x / g.n - 136, g.y / g.n + 344) < 7) for (const f of g.l) sai.add(f);
   for (const f of todas) if (!sai.has(f) && !f.far) { const o = corpo((f.x1 + f.x2) / 2, (f.y1 + f.y2) / 2, .5); if (o && o !== VI) sai.add(f); } // parede solta dentro de um lote
   for (const g of gr.values()) if (Math.hypot(g.x / g.n - LX, g.y / g.n - LY) < 42) for (const f of g.l) sai.add(f); // o Lyall agora vem do horizonte, em todas as pistas
   // endereço de outra pista: o prédio daqui sai inteiro e fica o do dono
-  if (JN) { const ML = G.MALL; for (const [k, g] of gr) { if (k[0] === 'n' && (g.l[0].k || g.l[0].tr || g.l[0].nx === undefined) || g.l[0].k || g.l[0].tr || g.l[0].far || g.l[0].ln) continue; const x = g.x / g.n, y = g.y / g.n; if (ML && Math.hypot(x - ML.cx, y - ML.cy) < 140 || dist(x, y) > 150) continue; if (dono(g.l) !== JN.id) for (const f of g.l) sai.add(f); } }
+  if (JN) { const ML = G.MALL; for (const [k, g] of gr) { if (k[0] === 'n' && (g.l[0].k || g.l[0].tr || g.l[0].nx === undefined) || g.l[0].k || g.l[0].tr || g.l[0].far || g.l[0].ln) continue; const x = g.x / g.n, y = g.y / g.n; if (ML && Math.hypot(x - ML.cx, y - ML.cy) < 140 || dist(x, y) > 150 || (G.CIR.fica || []).some(q => Math.hypot(x - q[0], y - q[1]) < q[2])) continue; /* CIR.fica: o prédio daqui fica (shopping visto da BR-386) */ if (dono(g.l) !== JN.id) for (const f of g.l) sai.add(f); } }
   // prédios do fundo que caíam em cima da avenida ou da Júlio
-  { const E = []; for (let t = 0; t < 2440; t += 8) E.push(av(t)); for (let t = 0; t < 1480; t += 8) E.push(ju(t)); for (let t = 0; t < 540; t += 8) E.push(be(t)); const livre = (x, y) => { for (const e of E) if (Math.abs(e[0] - x) < 9 && Math.abs(e[1] - y) < 9) return false; return true; };
+  { const E = []; for (let t = 0; t < 2440; t += 8) E.push(av(t)); for (let t = 0; t < 1480; t += 8) E.push(ju(t)); for (let t = 0; t < 540; t += 8) E.push(be(t)); for (let t = 0; t < 194; t += 8) E.push(md(t)); for (let t = 0; t < 284; t += 8) E.push(ss(t)); for (let t = 60; t < 690; t += 8) E.push(ex(t)); for (let t = 0; t < 110; t += 8) E.push(sf(t)); const livre = (x, y) => { for (const e of E) if (Math.abs(e[0] - x) < 9 && Math.abs(e[1] - y) < 9) return false; return true; };
     for (const [k, g] of gr) if (k[0] === 'c' && g.l.some(f => f.far && !livre((f.x1 + f.x2) / 2, (f.y1 + f.y2) / 2))) for (const f of g.l) sai.add(f); }
   // a segunda torre da Av. Piraí sai, para não esconder nem repetir o Lyall
   for (const f of todas) if (f.zt > 100 && Math.hypot((f.x1 + f.x2) / 2 + 105, (f.y1 + f.y2) / 2 + 1623) < 62) sai.add(f);
