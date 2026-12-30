@@ -84,7 +84,7 @@ function render2D(){`);
   s = require('./circuito13')(s, troca); // pista 13
   s = require('./circuito14')(s, troca); // pista 14
   s = require('./circuito15')(s, troca); // pista 15 (e a montagem de pistas com bifurcação)
-  if (!bake) for (const m of ['pilotos', 'turbo', 'saude', 'perfil', 'som', 'chuva', 'movimento', 'fisica', 'placar', 'tela', 'online', 'camera', 'ranking', 'corrida', 'relogio', 'lugares', 'transito', 'tempestade', 'ladeira', 'desvio', 'menu']) s = require('./' + m)(s, troca);
+  if (!bake) for (const m of ['pilotos', 'turbo', 'saude', 'perfil', 'som', 'chuva', 'movimento', 'fisica', 'placar', 'tela', 'online', 'camera', 'ranking', 'corrida', 'relogio', 'lugares', 'transito', 'tempestade', 'ladeira', 'desvio', 'camponline', 'menu']) s = require('./' + m)(s, troca);
   const v3 = /VERSAO3D *= *'([^']+)'/.exec(fs.readFileSync(path.join(K, 'mundo.js'), 'utf8'));
   s = troca(s, "const VERSION='", `const V3D='${v3 ? v3[1] : ''}',VERSION='`);
   s = troca(s, "txt('v'+VERSION,", "txt('3D '+V3D+' (regras '+VERSION+')',", 3);
