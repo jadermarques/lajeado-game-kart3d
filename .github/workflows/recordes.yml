@@ -1,0 +1,25 @@
+# Recordes da cidade: cada envio é uma issue "recorde: nome", aberta pelo botão do jogo (recordes.js).
+# Confere os tempos e grava no galho "usuarios" (recordes.json), no mesmo molde da reserva de nomes (usuarios.yml).
+# O dono do repositório tira um jogador da lista com uma issue "apagar-recorde: nome".
+name: Receber recordes da cidade
+on:
+  issues:
+    types: [opened]
+permissions:
+  contents: write
+  issues: write
+jobs:
+  receber:
+    if: startsWith(github.event.issue.title, 'recorde:') || startsWith(github.event.issue.title, 'apagar-recorde:')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Confere e grava
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TITULO: ${{ github.event.issue.title }}
+          CORPO: ${{ github.event.issue.body }}
+          AUTOR: ${{ github.event.issue.user.login }}
+          DONO: ${{ github.repository_owner }}
+          NUMERO: ${{ github.event.issue.number }}
+        run: node scripts/recordes.js

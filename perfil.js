@@ -61,7 +61,7 @@
   function sai() { const v = volta; fecha(); v && v(null); }
   // apagar: primeiro toque pede confirmação, o segundo apaga o perfil, o campeonato e o histórico deste aparelho
   function apaga(b, u) { if (!b.dataset.ok) { b.dataset.ok = 1; b.textContent = 'Apagar ' + u + '? Toque de novo'; b.classList.add('nao'); setTimeout(() => { if (b.isConnected) { delete b.dataset.ok; b.textContent = 'Apagar perfil'; b.classList.remove('nao'); } }, 5000); return; }
-    delete D.lista[u]; if (D.atual === u) D.atual = Object.keys(D.lista)[0] || ''; for (const c of ['lbk3-camp-', 'lbk3-campon-', 'lbk3-hist-']) try { localStorage.removeItem(c + u); } catch (e) {} guarda(); escolhe(atual()); }
+    delete D.lista[u]; if (D.atual === u) D.atual = Object.keys(D.lista)[0] || ''; if (window.LBKREC) LBKREC.muda(u, ''); for (const c of ['lbk3-camp-', 'lbk3-campon-', 'lbk3-hist-']) try { localStorage.removeItem(c + u); } catch (e) {} guarda(); escolhe(atual()); }
   const reservado = p => !!p && dono(p.u) === p.id;
   function grupo(nome, tit, itens, val, ao, cor) { const g = el('div', { className: 'op', role: 'group', 'aria-label': tit }); itens.forEach((x, i) => { const b = el('button', { type: 'button', 'aria-pressed': String(i === val), textContent: cor ? '' : x, title: cor ? tit + ' ' + (i + 1) : x }); b.dataset.f = nome + i; if (cor) { b.className = 'cor'; b.style.background = x; b.setAttribute('aria-label', tit + ' ' + (i + 1)); } b.addEventListener('click', () => { ao(i); g.querySelectorAll('button').forEach((q, j) => q.setAttribute('aria-pressed', String(j === i))); foto(); }); g.append(b); }); return el('div', {}, el('span', { className: 'r', textContent: tit }), g); }
   function desenha() { raiz.textContent = ''; const A = window.R3D && R3D.AVATAR || { t: ['Menino', 'Menina', 'Homem', 'Mulher'], p: [], k: [], c: [] }, p = E.p;
@@ -90,7 +90,7 @@
   async function confirma() { const v = ++seq; if (E.nome.trim().replace(/\s+/g, ' ').split(' ').length < 2) { msg('#pf-m1', 'Escreva o nome e o sobrenome.', 'mau'); raiz.querySelector('#pf-nome').focus(); return; }
     msg('#pf-m1', 'Fica só neste aparelho. Os outros jogadores não veem.'); if (!erroU() && (!E.p || E.u !== E.p.u || !reservado(E.p))) { msg('#pf-m2', 'Conferindo o nome...'); await consulta(); } if (v !== seq || !raiz) return; const er = erroU(); if (er) { confere(); msg('#pf-m2', er, 'mau'); raiz.querySelector('#pf-usu').focus(); return; }
     let p = E.p; if (!p) { const k = await novoId(); if (v !== seq || !raiz) return; p = { id: k.id, s: k.s, criado: new Date().toISOString() }; }
-    if (E.de && E.de !== E.u) { delete D.lista[E.de]; delete p.ped; for (const c of ['lbk3-camp-', 'lbk3-campon-', 'lbk3-hist-']) try { const x = localStorage.getItem(c + E.de); if (x != null) { localStorage.setItem(c + E.u, x); localStorage.removeItem(c + E.de); } } catch (e) {} }
+    if (E.de && E.de !== E.u) { delete D.lista[E.de]; delete p.ped; if (window.LBKREC) LBKREC.muda(E.de, E.u); for (const c of ['lbk3-camp-', 'lbk3-campon-', 'lbk3-hist-']) try { const x = localStorage.getItem(c + E.de); if (x != null) { localStorage.setItem(c + E.u, x); localStorage.removeItem(c + E.de); } } catch (e) {} }
     Object.assign(p, { u: E.u, nome: E.nome.trim().replace(/\s+/g, ' '), av: limpaAv(E.av), kart: cfg.fixo != null ? p.kart ?? E.kart : E.kart }); D.lista[p.u] = p; D.atual = p.u; guarda(); const cb = volta; fecha(); cb && cb(p); }
   // setas e controle: anda para o botão mais perto naquela direção
   function nav(k) { if (!raiz) return; if (k === 'Escape') { sai(); return; } const at = raiz.contains(document.activeElement) ? document.activeElement : null; if (k === 'Enter') { if (at && at.tagName !== 'INPUT') at.click(); else if (at) raiz.querySelector('[data-f=g0]').focus(); return; }
@@ -102,5 +102,5 @@
   function historico(r) { const p = atual(); if (!p) return; try { const c = 'lbk3-hist-' + p.u, h = lista0(c); h.unshift({ d: new Date().toISOString(), ...r }); h.length = Math.min(h.length, 500); localStorage.setItem(c, JSON.stringify(h)); } catch (e) {} }
   // todos os perfis com o histórico conferido, para o ranking (scripts/ranking.js)
   const todos = () => Object.values(D.lista).map(p => ({ u: p.u, av: p.av, me: p.u === D.atual, h: lista0('lbk3-hist-' + p.u).filter(r => r && Number.isInteger(r.c) && Number.isInteger(r.cc) && Number.isInteger(r.p) && (r.t === null || Number.isFinite(r.t))) }));
-  window.LBKP = { atual, abre, fecha, nav, limpaAv, historico, todos, primeiro: () => Object.keys(D.lista).length < 2 };
+  window.LBKP = { atual, abre, fecha, nav, limpaAv, historico, todos, consulta, dono, primeiro: () => Object.keys(D.lista).length < 2 };
 })();

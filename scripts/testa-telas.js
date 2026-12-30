@@ -23,7 +23,8 @@ const CASOS=[
  ['recordes com a cidade',"window.LBKREC={cidade:()=>({n:'MAXIMILIANO1',t:171.3,nl:'OUTRO',l:55.1})};state='recs';RCI=1"],
  ['online vazio',"NET=null;CH=null;netName='MAXIMILIANO1';netRooms=[];netScanT=1e12;netScanEnd=0;netMoved=false;NP='menu';state='net'"],
  ['online salas',"NET=null;CH=null;netScanT=1e12;netRooms=[1,2,3,4,5,6,7,8].map(i=>({code:'000'+i,name:'<i>AMIGO'+i,ci:i,cc:1,n:i%3?1:2,max:2,tipo:i%2,st:i%4?'wait':'race',t:1e12}));netMoved=false;NP='menu';state='net'"],
- ['online criar',"NET=null;netCr={ci:14,cc:1,open:true,row:1,tipo:0,cont:false};NP='create';state='net'"],
+ ['online aviso',"netNote='SALA 3 JÁ ESTÁ NA CORRIDA';netNoteT=1e9"],
+ ['online criar',"netNoteT=0;"+"NET=null;netCr={ci:14,cc:1,open:true,row:1,tipo:0,cont:false};NP='create';state='net'"],
  ['online criar campeonato',"NET=null;localStorage.setItem(ncChave(),JSON.stringify({cc:2,round:3,pts:[9,9,9,9,9,9,9,9],pl:[[],[],[],[],[],[],[],[]],last:{ci:2,r:[0,1,2,3,4,5,6,7].map(i=>[i,i+1,0])},q:null,hum:[{pid:0,ci:2,name:'EU'},{pid:1,ci:4,name:'AMIGO_COMPRI'}]}));netCr={ci:14,cc:1,open:true,row:1,tipo:1,cont:true};NP='create';state='net'"],['sala campeonato',SALA+"NET.camp=1;netCr.cont=true"],['kart campeonato',SALA+"NET.camp=1;state='select'"],
  ['online código',"NET=null;NETIN='code';netBuf='47';NCP=2;NP='code';state='net'"],
  ['sala dono',SALA],['sala convidado',SALA+"NET.host=false;NET.myId=1;NET.code='4821'"],['sala esperando',SALA+"NET.players.length=1;netNote='LINK COPIADO';netNoteT=1e9"],
@@ -36,7 +37,7 @@ const CASOS=[
 const VE=()=>{const T=document.getElementById('tls'),L=[],o=T.getBoundingClientRect(),nm=e=>(e.className||e.tagName)+' "'+e.textContent.trim().slice(0,30)+'"',d=e=>e.getBoundingClientRect();if(getComputedStyle(T).display==='none')return['tela não apareceu'];if(getComputedStyle(document.getElementById('mnu')).display!=='none')return['menu por cima da tela'];
  for(const e of T.querySelectorAll('*')){if(e.closest('.conf')||e.closest('.bar'))continue;const r=d(e);if(!r.width)continue;if(r.left<o.left-1||r.right>o.right+1||r.top<o.top-1||r.bottom>o.bottom+1)L.push('sai da tela: '+nm(e));
   const cs=getComputedStyle(e);if((cs.textOverflow==='ellipsis'||e.matches('.bt,.dica,.li,.cx,.tb,.col,.ln'))&&(e.scrollWidth>e.clientWidth+2||e.scrollHeight>e.clientHeight+3))L.push('não cabe: '+nm(e)+' '+e.scrollWidth+'/'+e.clientWidth+' '+e.scrollHeight+'/'+e.clientHeight)}
- const B=[...T.querySelectorAll('h2,.volta,.meio,.bts,.dica,.pil8,.cols')];for(let i=0;i<B.length;i++)for(let j=i+1;j<B.length;j++){const a=d(B[i]),b=d(B[j]);if(Math.min(a.right,b.right)-Math.max(a.left,b.left)>1&&Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>1)L.push(nm(B[i])+' × '+nm(B[j]))}
+ const B=[...T.querySelectorAll('h2,.volta,.meio,.aviso,.cent>*,.bts,.dica,.pil8,.cols')];for(let i=0;i<B.length;i++)for(let j=i+1;j<B.length;j++){const a=d(B[i]),b=d(B[j]);if(Math.min(a.right,b.right)-Math.max(a.left,b.left)>1&&Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>1)L.push(nm(B[i])+' × '+nm(B[j]))}
  const I=[...T.querySelectorAll('.tb>*,.bts>*')];for(let i=1;i<I.length;i++)if(I[i].parentNode===I[i-1].parentNode){const a=d(I[i-1]),b=d(I[i]);if(Math.min(a.right,b.right)-Math.max(a.left,b.left)>1&&a.bottom-b.top>1&&b.bottom-a.top>1)L.push('linhas juntas: '+nm(I[i-1])+' × '+nm(I[i]))}
  return[...new Set(L)]};
 // teclas de verdade, uma por vez, e o que tem de acontecer

@@ -1,6 +1,6 @@
 # Lajeado Bit Kart 3D
 
-Corrida de kart em 3D (Three.js) pelas ruas reais de Lajeado (RS), com as 15 pistas e regras próprias em cima das do [Lajeado Bit Kart](https://github.com/jadermarques/lajeado-game-kart) 0.30.0: sem objetos, três turbos por corrida e saúde do kart. Versão atual: **0.33.0** (30 dez 2026).
+Corrida de kart em 3D (Three.js) pelas ruas reais de Lajeado (RS), com as 15 pistas e regras próprias em cima das do [Lajeado Bit Kart](https://github.com/jadermarques/lajeado-game-kart) 0.30.0: sem objetos, três turbos por corrida e saúde do kart. Versão atual: **0.36.0** (30 dez 2026).
 
 **Jogar no navegador:** https://jadermarques.github.io/lajeado-game-kart3d/
 
@@ -61,6 +61,8 @@ O jogo precisa de um servidor web. Nesta pasta: `python3 -m http.server 8000` e 
 | `scripts/camponline.js` | Campeonato na sala online: o anfitrião guarda e soma os pontos e envia tudo pronto (mensagem `camp`); o convidado só mostra. Mudou aqui: rodar `monta.js` e `testa-camponline.js` (dois navegadores e um servidor de salas local, instruções no começo do arquivo). |
 | `perfil.js`, `scripts/perfil.js` | Perfil do jogador no campeonato e no online: nome completo (só no aparelho), nome de usuário, avatar e kart. O primeiro é a tela e os dados; o segundo liga o perfil às regras (rodar `monta.js`). |
 | `scripts/usuarios.js`, `.github/workflows/usuarios.yml` | Reserva de nome de usuário: o botão do jogo abre uma issue `usuario: nome`, a automação confere e grava em `usuarios.json`, no galho `usuarios`, que o jogo consulta. |
+| `recordes.js`, `scripts/cidade.js` | Recordes da cidade: a página da Garagem, os melhores tempos de cada usuário neste aparelho (`lbk3-cid`) e a leitura da lista. `LBKREC.cidade(pista, cc)` devolve o recorde da cidade. |
+| `scripts/recordes.js`, `scripts/limites.json`, `.github/workflows/recordes.yml` | O botão do jogo abre uma issue `recorde: nome`; a automação confere e grava em `recordes.json`, no galho `usuarios` (10 melhores por pista e cilindrada). Só a conta do GitHub que reservou o nome envia por ele. O dono tira alguém da lista com uma issue `apagar-recorde: nome`. Pista nova ou velocidade diferente: rodar `node scripts/limites.js`, senão os tempos dela são recusados. Conferir com `node scripts/testa-recordes.js`. |
 | `malha.js`, `pessoas.js`, `natureza.js`, `veiculos.js`, `ceu.js` | Peças do cenário. |
 | `modernos.js` | Carros, caminhões e ônibus atuais do trânsito da pista 9 (`CIR.rush`). Modelo novo: acrescentar em `CARROS` ou `PESADOS` e em `TROCA`. |
 | `pistas/cN/` | Fachadas pintadas por `scripts/gera.js`; o jogo carrega só as que estão perto. |
