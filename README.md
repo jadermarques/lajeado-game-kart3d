@@ -1,6 +1,6 @@
 # Lajeado Bit Kart 3D
 
-Corrida de kart em 3D (Three.js) pelas ruas reais de Lajeado (RS), com as 12 pistas e regras próprias em cima das do [Lajeado Bit Kart](https://github.com/jadermarques/lajeado-game-kart) 0.30.0: sem objetos, três turbos por corrida e saúde do kart. Versão atual: **0.23.0** (30 dez 2026).
+Corrida de kart em 3D (Three.js) pelas ruas reais de Lajeado (RS), com as 12 pistas e regras próprias em cima das do [Lajeado Bit Kart](https://github.com/jadermarques/lajeado-game-kart) 0.30.0: sem objetos, três turbos por corrida e saúde do kart. Versão atual: **0.24.0** (30 dez 2026).
 
 **Jogar no navegador:** https://jadermarques.github.io/lajeado-game-kart3d/
 
@@ -61,14 +61,18 @@ O jogo precisa de um servidor web. Nesta pasta: `python3 -m http.server 8000` e 
 | `lojas.js` | Ficha lote a lote da Av. Senador Alberto Pasqualini e da Rua Júlio de Castilhos: posição ao longo da rua, recuo, altura, cores e letreiros. `inv: 1` marca desenho inventado. A Galo Pneus fica de fora de propósito (segue a do jogo base). |
 | `predios.js` | Prédios de destaque: Prefeitura, Casa de Cultura, Biblioteca, Igreja Matriz, Castelinho, Madre Bárbara, Havan e estátua, Benoit, Desco, Atacadão, Carmelito e Beto, Hospital Bruno Born (Júlio), Big da Júlio, Lili Presentes. |
 | `marcos.js` | Coloca tudo no mapa em qualquer pista (coordenadas do mundo), esconde as paredes antigas no mesmo lugar, faz o viaduto da BR-386 com trânsito, a Praça da Matriz e o tamanho do Edifício Lyall. |
-| `pistas/julio.json` | Fachadas da Júlio feitas por foto no circuito 1, reaproveitadas nas outras pistas. Gerado por `node scripts/julio.js`. |
+| `scripts/fixas.js`, `pistas/fixas/` | **Fachadas fixas: cada endereço tem um desenho só, em todas as pistas.** O dono de um endereço é a primeira pista (1 a 7) que passa na frente dele; as outras escondem o prédio próprio e mostram o do dono, com a pintura de `pistas/cN/` do dono (`carregaFixas` e `planeja` em `marcos.js`). Para mudar um prédio, mude na pista dona. Mudou fachada, traçado ou pista nova: `gera.js N`, depois `node scripts/fixas.js && node scripts/fixas.js manter`. |
+| `scripts/testa-fachadas.js` | Compara cada parede na beira da rua entre todas as pistas e termina com erro se alguma mudar de desenho, fora os casos conhecidos em que o asfalto de uma pista ocupa o lote. |
+| `galo.js` | Galo Pneus modelada pela foto da loja, no mesmo lugar em todas as pistas que passam na frente. |
 | `ruas.js`, `horizonte/ruas.json` | Ruas fora do trajeto no circuito 1. Dados de `scripts/ruas.py`: ruas e prédios do Overture Maps / OpenStreetMap (ODbL); a posição de postes, árvores, muros e placas é inventada. |
 | `horizonte/relevoN.json`, `horizonte/cidadeN.json`, `horizonte/ruasN.json` | Horizonte e ruas fora do trajeto dos circuitos 2 a 7. Dados de `scripts/horizontes.py` (rodar antes) e `scripts/ruas.py <pasta> N`, com as mesmas fontes do circuito 1. Árvores perto da pista, postes, muros e placas em posição inventada. |
 | `scripts/relevos.js`, `scripts/alturas.js` | Relevo das pistas 2 a 7 (Copernicus DEM GLO-30, por `scripts/relevos.py`) e altura dos prédios (Google Open Buildings 2.5D Temporal, CC BY 4.0, por `scripts/alturas.py`). `scripts/coleta.js` lê a pista do jogo para esses scripts. Mudou aqui: rodar `monta.js` e `gera.js 2 3 4 5 6 7`. |
 | `scripts/quadra.js` | Benjamin entre a rua do hospital e a Alberto Torres (circuito 1), refeita pelas fotos 360 do Mapillary (santamariense, 21/02/2024, CC BY-SA 4.0). As fotos não entram no jogo. Mudou aqui: rodar `monta.js` e `gera.js 1`. |
 | `scripts/circuito11.py`, `scripts/circuito11.js`, `scripts/musica11.js` | Pista 11, Minuano: traçado, cenário e trilha. O campo `id` da pista dá o nome das pastas (`pistas/c11`) e `hz` diz de que pista vêm o horizonte e as ruas; a ordem na lista do jogo pode mudar. Mudou aqui: rodar `monta.js` e `gera.js 11`. |
 | `scripts/circuito10.py`, `scripts/circuito10.js`, `scripts/musica10.js`, `festa.js` | Pista 10, Festa no Parque: traçado (ruas e prédios do Overture em `scripts/c10/`), ficha, trilha e a festa (roda gigante, palco, barracas, cordões de luz, portal, fogos com clarão e som). `rz` diz de qual arquivo `horizonte/ruasN.json` vêm as ruas em volta. Prédio que já existe em outra pista herda dela altura, estilo e nome. |
+| `scripts/fogos.js` | Som dos fogos da pista 10: estouros, estalinhos e assobios sintetizados. |
 | `scripts/tempestade.js`, `temporal.js` | Clima da pista 11. O primeiro tem as regras (fases do tempo pelo avanço do líder, vento, poças que crescem, baixadas alagadas, aquaplanagem, trovões e som); o segundo desenha (luz, raios, árvores ao vento, folhas, lâmina d'água). Vale para pistas com `temp:1`. |
+| `abrigo.js` | Onde o público se protege da chuva, os toldos e a corrida até lá. As roupas de frio e o guarda-chuva ficam em `pessoas.js`. |
 | `three.module.min.js` | Three.js 0.188.0 só com as peças usadas (`scripts/three.js` refaz). |
 | `imagens/` | Capturas de cada versão. |
 | `HISTORICO.md` | Histórico de versões. |

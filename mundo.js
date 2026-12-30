@@ -6,6 +6,7 @@ import { criaKart, criaPiloto, reflexo, forcaReflexo, AVATAR, amassa } from './k
 import { AG, GLSL, guarda } from './agua.js';
 import { criaCeu, LUZ, mistura } from './ceu.js';
 import { Gente, aparencia, POSE } from './pessoas.js';
+import { achaAbrigos, criaToldos, passoAbrigo, SAI } from './abrigo.js';
 import { especies, matPlanta, uVento } from './natureza.js';
 import { criaTemporal, luzTempo } from './temporal.js';
 import { frota } from './veiculos.js';
@@ -17,7 +18,7 @@ import { montaFesta } from './festa.js';
 import { escondeGalo, montaGalo, temGalo } from './galo.js';
 import { carregaFixas, planeja, constroi, trafego, chassi, tabelaLyall, tamanhoLyall } from './marcos.js';
 
-const VERSAO3D = '0.23.0';
+const VERSAO3D = '0.24.0';
 const cv = document.getElementById('scr'), gl3 = document.createElement('canvas'); gl3.id = 'gl';
 const lam = o => new T.MeshLambertMaterial(o), M4 = new T.Matrix4(), QT = new T.Quaternion(), QI = new T.Quaternion(), EZ = new T.Vector3(0, 0, 1), V1 = new T.Vector3(), V2 = new T.Vector3(), UP = new T.Vector3(0, 1, 0), COR = new T.Color(), FAROL = new T.Color('#fff0c0'), LANTERNA = new T.Color('#ff2a1a');
 let R = null, cena, camera, ceu, sol, hemi, G = null, P = null, tempo = { value: 0 }, Q = 0, esc = 1, gente, fr = null, esp = null, matPl, karts = [];
@@ -112,7 +113,7 @@ const MATA = [ // por circuito: lugares onde as fotos de rua mostram mata ou pra
 const PESSOA = /^(fan|stu|noi|shp|fren|chair)/, VEG = { tree: ['redonda', 1], treepalm: ['palmeira', .2], palm7: ['palmeira', .2], jeriva: ['jeriva', .2], arau: ['arau', .19], treecip: ['cipreste', .33], treemilho: ['milho', .55], treeeuc: ['alta', .4], treeipe: ['larga', .24], treerosa: ['larga', .3], bambu: ['bambu', .35], agap: ['flor', .45], iris: ['flor', .5], canteiro: ['flor', .5], orquid: ['flor', .5], vaso: ['moita', .5] };
 const PLACA = /^(led|duo|placa|certel|univ|uboard|utotem|umtotem|mcm|parque|jbplaca|jbmapa|jbseta|gate|ubld|sicr|ccult|boibrasa|charrua|flood|nat)/, LADO = /^(stop|xis7|banco|play|fonte|cascata)/;
 let mv = null, TMP11 = null;
-let HZ = null, RU = null, evento = null, galo = null, festa = null, lampadas = []; // horizonte real (circuito do centro)
+let toldos = null, HZ = null, RU = null, evento = null, galo = null, festa = null, lampadas = []; // horizonte real (circuito do centro)
 async function monta(ci, KG) {
   G = KG; if (P) { cena.remove(P.g); P.solta(); } if (mv) { cena.remove(mv.g); mv.solta(); mv = null; } P = null;
   if (HZ) { cena.remove(HZ.g); HZ.dispose(); HZ = null; } if (RU) { cena.remove(RU.g); RU.dispose(); RU = null; } amb.horiz = null; /* o que ainda estava montando da pista anterior para aqui */ amb.horiz = await carregaHorizonte(window.LBK_ASSETS || '', G.CI, G.CIR.hz);
@@ -205,6 +206,7 @@ async function monta(ci, KG) {
   cena.add(g); if (!karts.length) for (let i = 0; i < G.CHARS.length; i++) { const k = kartDe(i); k.g.visible = false; k.g.rotation.order = 'YZX'; cena.add(k.g); karts.push(k); }
   // carros parados: caixa no chão (centro, direção, meio comprimento, meia largura, altura do piso) para o kart bater neles (scripts/fisica.js)
   R3D.parados = PARA.map(([x, y, vg, vt, e]) => { const o = B[vt].o; if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); const b = o.geometry.boundingBox; return [x, y, -vg, Math.max(b.max.x, -b.min.x), Math.min(b.max.z, .95 + (b.max.z > 1.2 ? .4 : 0)), e]; });
+  if (inv || CIR.temp || CIR.rain || CIR.wx) { const gr = R3D.abrigos = achaAbrigos(G, P, PLN, pessoas), t = criaToldos(gr, P); toldos = t; if (t) { g.add(t.o); solta.push({ dispose: t.solta }); } } else toldos = null; // onde o público corre para se proteger da chuva
   mv = { g, B, carros, pessoas, fixos, giros, ult: [1e9, 0, 0], solta() { for (const o of solta) o.dispose(); for (const k in B) B[k].o.dispose(); } };
   const s = ptAt(S0 - 10, 0); P.atualizaChao(s[0], s[1], 99); P.atualizaFolhas(s[0], s[1]); amostra = null;
 }
@@ -236,9 +238,9 @@ function quadro() {
   const u = mv.ult; if (Math.hypot(cam.x - u[0], cam.y - u[1]) > 5 || Math.abs(adiff(cam.a, u[2])) > .2) { mv.ult = [cam.x, cam.y, cam.a]; const e = Q === 2 ? .62 : 1; for (const b in mv.B) mv.B[b].atualiza(cam.x, cam.y, dx, dy, e); if (RU) RU.perto(cam.x, cam.y, e); P.atualizaChao(cam.x, cam.y, Math.hypot(cam.x - u[0], cam.y - u[1]) > 60 ? 99 : 2); P.atualizaFolhas(cam.x, cam.y); }
   // pessoas
   if (G.MALL && Math.hypot(cam.x - G.MALL.cx, cam.y - G.MALL.cy) < 330) G.mallWalk(G.MALL);
-  { const c = CIR.temp ? TPO ? TPO.chuva : 0 : G.rainK, a = G.state !== 'title' && c > .06 ? 1 : 0; gente.chuva = clamp(gente.chuva + (a - gente.chuva > 0 ? 1 : -1) * (a === gente.chuva ? 0 : dt / 7), 0, 1); gente.vento.value = TPO ? clamp(TPO.vt, 0, 1.4) : .25; } // começou a chover: o público abre os guarda-chuvas aos poucos
+  { const c = CIR.temp ? TPO ? TPO.chuva : 0 : G.rainK, a = G.state !== 'title' && c > .06 ? 1 : 0; gente.chuva = clamp(gente.chuva + (a - gente.chuva > 0 ? 1 : -1) * (a === gente.chuva ? 0 : dt / (TPO ? 7 : 4.5)), 0, 1); if (G.state === 'count') { gente.chuva = 0; for (const p of mv.pessoas) if (p.ab) p.ab.u = 0; } if (toldos) toldos.abre(Math.min(1, gente.chuva * 2.2)); gente.vento.value = TPO ? clamp(TPO.vt, 0, 1.4) : .25; } // começou a chover: o público abre os guarda-chuvas aos poucos
   gente.inicio(); const alcG = Q === 2 ? 70 : 125, perto = Q === 2 ? 16 : 34; const poe = (a, x, h, y, g, pose, fase, sg) => { const ex = x - cam.x, ey = y - cam.y, d = ex * ex + ey * ey, zz = ex * dx + ey * dy; if (d > alcG * alcG || zz < -1 || Math.abs(ey * dx - ex * dy) > zz * .95 + 3) return; gente.poe(a, x, h, y, g, pose, d < perto * perto, fase, sg); };
-  const quente = corrida ? 1 : .3; for (const p of mv.pessoas) { if (p.mov) { const X = p.q.x, Y = p.q.y, vx = X - p.x, vy = Y - p.y, v = Math.hypot(vx, vy); if (v > .0004 && v < 1.5) { p.g += adiff(Math.atan2(vx, vy), p.g) * .25; p.pa = 6; } else if (p.pa) p.pa--; p.x = X; p.y = Y; if (p.q.s !== undefined) { if (p.q.z < -10) continue; p.h = G.elv(p.q.s) + (p.tp < 2 ? .14 : 0); } poe(p.a, X, p.h, Y, p.g, p.pa ? POSE.anda : p.pose, p.f, p.sg); } else poe(p.a, p.x, p.h, p.y, p.g, p.pose, undefined, p.sg); }
+  const quente = corrida ? 1 : .3; for (const p of mv.pessoas) { if (p.mov) { const X = p.q.x, Y = p.q.y, vx = X - p.x, vy = Y - p.y, v = Math.hypot(vx, vy); if (v > .0004 && v < 1.5) { p.g += adiff(Math.atan2(vx, vy), p.g) * .25; p.pa = 6; } else if (p.pa) p.pa--; p.x = X; p.y = Y; if (p.q.s !== undefined) { if (p.q.z < -10) continue; p.h = G.elv(p.q.s) + (p.tp < 2 ? .14 : 0); } poe(p.a, X, p.h, Y, p.g, p.pa ? POSE.anda : p.pose, p.f, p.sg); } else if (p.ab && (gente.chuva > 0 || p.ab.u > 0)) { const m = passoAbrigo(p, gente.chuva, G.paused ? 0 : dt); poe(p.a, SAI.x, SAI.h, SAI.y, SAI.g, m === 2 ? POSE.corre : m ? POSE.anda : p.ab.u && p.pose === POSE.senta ? POSE.parado : p.pose); } else poe(p.a, p.x, p.h, p.y, p.g, p.pose, undefined, p.sg); }
   for (const c of mv.carros) { c.m.position.set(c.p.x + Math.sin(c.p.g) * .85, c.p.h, c.p.y + Math.cos(c.p.g) * .85); c.m.rotation.y = c.p.g; c.m.visible = Math.hypot(c.p.x - cam.x, c.p.y - cam.y) < alcG; }
   G.WALK.forEach((w, i) => { const s = G.idxOf(w.s), W = w.sd > 0 ? G.WRA[s] : G.WLA[s]; if (G.WOK && !G.WOK[s * 2 + (w.sd > 0 ? 1 : 0)]) return; const p = G.ptAt(w.s, w.sd * (W - .5 + w.o)), a = Math.atan2(G.TNX[s] * w.v, G.TNY[s] * w.v); poe(aparencia(700 + i % 200, 'stu', CIR.winter), p[0], G.elv(w.s) + (P.TP(s, w.sd) < 2 ? .14 : 0), p[1], a, POSE.anda); });
   const PL = G.PL; if (CIR.party && PL && G.state !== 'title' && PL.fin && PL.place <= 3) for (let i = 0; i < 14; i++) { const p = G.ptAt(PL.s - 1.2 - (i >> 1) * .8 - ((i * 7) % 3) * .3, PL.d + ((i & 1) ? 1 : -1) * (1.5 + ((i * 37) % 11) / 5)); poe(aparencia(i * 3, 'fan', CIR.winter), p[0], G.elv(PL.s), p[1], Math.atan2(PL.x - p[0], PL.y - p[1]), POSE.torce); }
