@@ -33,6 +33,7 @@ O jogo precisa de um servidor web. Nesta pasta: `python3 -m http.server 8000` e 
 | Caminho | O que é |
 |---|---|
 | `index.html` | Página do jogo. |
+| `contador.js`, `acessos.html` | Contador de visitas por dia (serviço gratuito Abacus) e a página que mostra os números. |
 | `jogo.js` | Regras, menus e placar. **Gerado** por `scripts/monta.js` a partir de `base/game.js`; não editar direto. |
 | `mundo.js` | Câmera, luz, clima, karts, trânsito, itens e pódio. A versão fica em `VERSAO3D`. |
 | `pista.js` | Ruas, calçadas, relevo, pontes, fachadas e shopping. |

@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Acessos do Lajeado Bit Kart 3D</title>
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:#16143a;color:#f4f1ff;font:16px/1.5 system-ui,sans-serif;padding:24px 16px}
+main{max-width:560px;margin:0 auto}
+h1{font-size:22px;margin:0 0 4px}
+p{color:#c9c4ff;margin:0 0 16px}
+#total{font-size:40px;font-weight:700;color:#ffd23f;line-height:1.1}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{padding:8px 6px;border-bottom:1px solid #3b3780;text-align:right}
+th:first-child,td:first-child{text-align:left}
+th{color:#c9c4ff;font-weight:600}
+a{color:#ffd23f}
+</style>
+</head>
+<body>
+<main>
+<h1>Acessos do Lajeado Bit Kart 3D</h1>
+<p>Contagem desde 30/12/2026.</p>
+<div id="total">...</div>
+<p>visitas ao todo</p>
+<table><thead><tr><th>Dia</th><th>Visitas</th><th>Aparelhos</th></tr></thead><tbody id="dias"></tbody></table>
+<p id="aviso" role="status" style="margin-top:16px"></p>
+<p>Visita é cada vez que o jogo é aberto. Aparelho conta uma vez por dia em cada navegador. Mostra os últimos 14 dias.</p>
+<p><a href="./">Abrir o jogo</a></p>
+</main>
+<script>window.LBK_SO_LE=true</script>
+<script src="contador.js"></script>
+<script>
+(async function(){
+  var C=window.LBK_CONTA,hoje=C.dia(),falhou=false,n=function(v){return v===null?'?':v.toLocaleString('pt-BR')};
+  // devolve o número, 0 se ninguém entrou no dia, ou null se o serviço não respondeu
+  async function le(chave,fechado){
+    var g='lbk3d-acessos-'+chave;
+    try{var v=localStorage.getItem(g);if(fechado&&v!==null)return+v}catch(e){}
+    try{
+      var r=await C.pede('get',chave),x;
+      if(r.status===404)x=0;else if(r.ok)x=(await r.json()).value;
+      if(typeof x!=='number')throw 0;
+      // dia encerrado não muda mais: guarda, para pedir menos ao serviço
+      if(fechado)try{localStorage.setItem(g,x)}catch(e){}
+      return x;
+    }catch(e){falhou=true;return null}
+  }
+  document.getElementById('total').textContent=n(await le('total'));
+  for(var i=0;i<14;i++){
+    var d=C.dia(Date.now()-i*864e5);if(d<C.inicio)break;
+    var v=await Promise.all([le('visitas-'+d,d<hoje),le('aparelhos-'+d,d<hoje)]),tr=document.createElement('tr');
+    [d.split('-').reverse().join('/'),n(v[0]),n(v[1])].forEach(function(t){var c=document.createElement('td');c.textContent=t;tr.appendChild(c)});
+    document.getElementById('dias').appendChild(tr);
+  }
+  if(falhou)document.getElementById('aviso').textContent='O serviço de contagem não respondeu a tudo. Recarregue a página em um minuto.';
+})();
+</script>
+</body>
+</html>
