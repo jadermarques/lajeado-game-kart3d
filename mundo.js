@@ -10,11 +10,11 @@ import { especies, matPlanta } from './natureza.js';
 import { frota } from './veiculos.js';
 import { montaPista, hx } from './pista.js';
 import { carregaHorizonte, montaHorizonte } from './horizonte.js';
-import { montaEvento } from './evento.js';
+import { montaEvento, limpaBeira } from './evento.js';
 import { escondeGalo } from './galo.js';
 import { carregaJulio, planeja, constroi, trafego, chassi, tabelaLyall, tamanhoLyall } from './marcos.js';
 
-const VERSAO3D = '0.18.1';
+const VERSAO3D = '0.18.2';
 const cv = document.getElementById('scr'), gl3 = document.createElement('canvas'); gl3.id = 'gl';
 const lam = o => new T.MeshLambertMaterial(o), M4 = new T.Matrix4(), QT = new T.Quaternion(), QI = new T.Quaternion(), EZ = new T.Vector3(0, 0, 1), V1 = new T.Vector3(), V2 = new T.Vector3(), UP = new T.Vector3(0, 1, 0), COR = new T.Color(), FAROL = new T.Color('#fff0c0'), LANTERNA = new T.Color('#ff2a1a');
 let R = null, cena, camera, ceu, sol, hemi, G = null, P = null, tempo = { value: 0 }, Q = 0, esc = 1, gente, fr = null, esp = null, matPl, karts = [];
@@ -112,7 +112,7 @@ async function monta(ci, KG) {
   G = KG; if (P) { cena.remove(P.g); P.solta(); } if (mv) { cena.remove(mv.g); mv.solta(); mv = null; } P = null;
   if (HZ) { cena.remove(HZ.g); HZ.dispose(); HZ = null; } if (RU) { cena.remove(RU.g); RU.dispose(); RU = null; } amb.horiz = null; /* o que ainda estava montando da pista anterior para aqui */ amb.horiz = await carregaHorizonte(window.LBK_ASSETS || '', G.CI);
   amb.noite = !!G.CIR.night; const PLN = amb.fora = planeja(G, G.CIR.centro ? null : JN = JN || await carregaJulio(window.LBK_ASSETS || '')); // prédios modelados um a um: marcos.js
-  if (G.CIR.gp) escondeGalo(G, PLN.sai); // GP Lajeado: a Galo Pneus é modelada (galo.js)
+  if (G.CIR.gp) { escondeGalo(G, PLN.sai); window.R3D.beira = [...limpaBeira(G, PLN.sai)]; } // GP Lajeado: a Galo Pneus é modelada (galo.js)
   P = await montaPista(G, amb, window.LBK_ASSETS || ''); cena.add(P.g); ceu.U.uSerra.value = amb.horiz ? 0 : 1; amb.longe = amb.horiz ? 24000 : 6000;
   // o fundo distante chega depois: o jogo já abre enquanto ele é montado
   if (amb.horiz) { const h = amb.horiz; const vale = () => amb.horiz === h; // as ruas transversais começam a chegar depois que o menu aparece
@@ -150,7 +150,7 @@ async function monta(ci, KG) {
     if (base === 'jcar' || /^br\d/.test(im)) { const br = /^br(\d+)\d\d$/.exec(im); const vt = 'v_' + (br ? G.BRV[+br[1]][2] : ['carro', 'suv', 'carro', 'pick'][i & 3]), vg = -dir + (i % 3 ? 0 : Math.PI) + (!br && Math.abs(p.d) > P.W(p.i, p.d) + 2 ? 1.35 : 0); B[vt].soma(s.x, e, s.y, vg, 1, CARC[i % 10]); PARA.push([s.x, s.y, vg, vt, e]); continue; }
     if (/^samu/.test(im)) { B.v_samu.soma(s.x, e, s.y, -dir + .35, 1); PARA.push([s.x, s.y, -dir + .35, 'v_samu', e]); giros.push([s.x, e + 2.62, s.y, i]); continue; }
     if (base === 'cart') { const p1 = { q: s, x: s.x, y: s.y, h: e + .03, a: aparencia(300 + i % 300, 'stu', inv), g: 0, pose: POSE.parado, mov: 1, f: .5 }; pessoas.push(p1); const m = new T.Mesh(carrinho(), matV); m.castShadow = true; g.add(m); carros.push({ p: p1, m }); continue; }
-    if (im === 'cav') { const c = Math.cos(dir + Math.PI / 2), q = Math.sin(dir + Math.PI / 2), a = -dir - Math.PI / 2; if ([-1.3, 0, 1.3].some(k => onTrack(s.x + c * k, s.y + q * k, .1))) continue; for (let k = 0; k < 6; k++) obj.box(s.x + c * (k - 2.5) * .43, e + .95, s.y + q * (k - 2.5) * .43, .215, .15, .04, a, C(k & 1 ? '#ffffff' : '#d8301f')); for (const k of [-1, 1]) obj.box(s.x + c * k, e + .42, s.y + q * k, .04, .48, .2, a, C('#3a3a3a')); continue; }
+    if (im === 'cav') { const dv = s.gp ? Math.atan2(G.TNY[p.i], G.TNX[p.i]) - Math.PI / 2 : dir, c = Math.cos(dv + Math.PI / 2), q = Math.sin(dv + Math.PI / 2), a = -dv - Math.PI / 2; /* s.gp: cavalete de orientação do GP Lajeado, ao longo da pista */ if (!s.gp && [-1.3, 0, 1.3].some(k => onTrack(s.x + c * k, s.y + q * k, .1))) continue; for (let k = 0; k < 6; k++) obj.box(s.x + c * (k - 2.5) * .43, e + .95, s.y + q * (k - 2.5) * .43, .215, .15, .04, a, C(k & 1 ? '#ffffff' : '#d8301f')); for (const k of [-1, 1]) obj.box(s.x + c * k, e + .42, s.y + q * k, .04, .48, .2, a, C('#3a3a3a')); continue; }
     if (im === 'tl') { const a = vemDe(p); obj.box(s.x, e + 2.4, s.y, .07, 2.4, .07, 0, C('#5a5f5a')); obj.box(s.x, e + 4.6, s.y, .2, .55, .18, a, C('#1c1e20')); ['#d8281e', '#f0b82a', '#2aa84a'].forEach((c, k) => fixos.push({ tl: [2, 1, 0][k], cor: C(c), x: s.x + Math.sin(a) * .22, y: s.y + Math.cos(a) * .22, h: e + 4.95 - k * .34 })); continue; }
     if (im === 'pump') { obj.box(s.x, e + .8, s.y, .42, .8, .28, 0, C('#e8e8e4')); obj.box(s.x, e + 1.75, s.y, .44, .18, .3, 0, C('#d42a2a')); obj.box(s.x, e + 1.15, s.y, .3, .2, .3, 0, C('#2a2f36')); continue; }
     if (im === 'pillar') { obj.box(s.x, e + 2.4, s.y, .22, 2.4, .22, 0, C('#f4f4f2')); obj.box(s.x, e + .4, s.y, .26, .45, .26, 0, C('#d42a2a')); continue; }
