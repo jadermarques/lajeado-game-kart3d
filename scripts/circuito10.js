@@ -16,12 +16,8 @@ const CIRCS=[`);
   const n0 = s.length; s = s.replace(/(CIRC\d+)\];/, '$1,CIRC10];'); if (s.length === n0) throw new Error('circuito10: lista CIRCS');
   // a noite chega mais cedo nesta pista: começa no fim da tarde e a última volta inteira é noite fechada
   s = troca(s, 'PL?clamp(PL.prog/(LF*LAPS),0,1)', 'PL?clamp((CIR.d0||0)+PL.prog/(LF*LAPS)*(CIR.d1||1),0,1)', 2);
-  // estouro dos fogos (chamado pelo festa.js): baque grave, chiado que some e, na chuva dourada, estalinhos
-  s = troca(s, 'function sfx(k){', `window.lbkFogo=function(d,chuva){if(!AC||AC.state!=='running'||typeof paused!=='undefined'&&paused)return;const t=AC.currentTime+Math.min(.9,d/340*.25),v=Math.max(.03,Math.min(.22,26/(d+60))),n=AC.sampleRate*(chuva?1.6:.9)|0,b=AC.createBuffer(1,n,AC.sampleRate),a=b.getChannelData(0);
-  for(let i=0;i<n;i++){const u=i/n;a[i]=(Math.random()*2-1)*Math.pow(1-u,chuva?1.4:3)*(chuva&&Math.random()<.985?.12:1)}
-  const o=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();f.type='lowpass';f.frequency.setValueAtTime(Math.max(700,3600-d*5),t);f.frequency.exponentialRampToValueAtTime(260,t+.8);g.gain.value=v;o.buffer=b;o.connect(f);f.connect(g);g.connect(AC.destination);o.start(t);
-  const p=AC.createOscillator(),q=AC.createGain();p.type='sine';p.frequency.setValueAtTime(95,t);p.frequency.exponentialRampToValueAtTime(38,t+.3);q.gain.setValueAtTime(v*1.6,t);q.gain.exponentialRampToValueAtTime(.001,t+.35);p.connect(q);q.connect(AC.destination);p.start(t);p.stop(t+.4)};
-function sfx(k){`);
+  // som dos fogos (scripts/fogos.js), tocado pelo festa.js a cada estouro
+  s = troca(s, 'function sfx(k){', fs.readFileSync(path.join(__dirname, 'fogos.js'), 'utf8') + 'function sfx(k){');
   s = troca(s, 'const RELEVOS={', `const RELEVOS={10:${JSON.stringify(rel)},`);
   if (s.includes('const A=RELEVOS[CI+1];')) s = troca(s, 'const A=RELEVOS[CI+1];', 'const A=RELEVOS[CIR.id||CI+1];'); // a pista 11 já faz esta troca
   s = troca(s, '//M7>', mus + '\n//M7>');
