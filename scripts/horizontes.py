@@ -22,6 +22,7 @@ def alt(x, y): return float(map_coordinates(z1, [[(y - OY + R1) / P1], [(x - OX 
 # prédios que o jogo ainda não tem
 par = [LineString([(p[2], p[3]), (p[4], p[5])]) for p in J['P']]
 D = json.load(open(f'data{CI}.json')); par += [q for q in (Polygon(list(zip(v[::2], v[1::2]))).buffer(0) for v in [b[1] for b in D['blds']] + [b[3] for b in D['b3']] if len(v) >= 6) if not q.is_empty]
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import bento; par += bento.contornos() if CI >= 16 else []
 arv = STRtree(par); rng = np.random.default_rng(5); H = np.load(f'{S}/ob/alturas.npy')
 from rasterio.warp import transform as tf
 def altura(p):
@@ -38,7 +39,7 @@ for q in json.load(open(f'{S}/bldG.json')):
     if d < 30 or d > 2600 or len(arv.query(p.buffer(3), 'intersects')): continue
     if 'yall' in (q['n'] or '') or math.hypot(c.x + 210, c.y + 1700) < 45: continue
     if d > 900 and p.area < 160 and rng.random() > .3 or d > 1500 and p.area < 260: continue
-    real = q['h'] or (q['f'] or 0) * 3; h = 0 if real > 4 else altura(p); a = real if real > 4 else h * .92 - .8 if h > 3.6 else 3.4
+    real = q['h'] or (q['f'] or 0) * 3; h = 0 if real > 4 else altura(p); a = real if real > 4 else h * .92 - .8 if h > 3.6 else 3.4; a = bento.baixa(p, a) if CI >= 16 else a
     if a < 9 and d > 1500: continue
     r = p.minimum_rotated_rectangle; k = math.sqrt(p.area / r.area); e = list(r.exterior.coords); u, v = math.dist(e[0], e[1]), math.dist(e[1], e[2]); t = math.atan2(e[1][1] - e[0][1], e[1][0] - e[0][0])
     out.append([round(c.x), round(c.y), round(t, 2), round(u * k, 1), round(v * k, 1), round(a, 1), round(alt(c.x, c.y), 1), int(rng.integers(0, 6 if a < 9 else 9))])
@@ -51,6 +52,7 @@ for k in range(90000):
     if pista.distance(Point(x, y)) < 45 or len(paredes.query(Point(x, y).buffer(4), 'intersects')): continue
     A.append([round(x), round(y), round(alt(x, y), 1), int(rng.integers(0, 8))])
     if len(A) >= 8500: break
+if CI >= 16: A = [a for a in A if min(bento.E.distance(Point(a[0], a[1])), bento.A.distance(Point(a[0], a[1]))) > 60]  # na Bento Rosa a mata é de bento.js
 perto = [a for a in A if pista.distance(Point(a[0], a[1])) < 170]; A = [a for a in A if a not in perto]; json.dump(perto, open(f'{S}/perto{CI}.json', 'w'))  # as de perto viram árvores de verdade em ruas.py
 print('árvores', len(A), 'perto', len(perto))
 def pinta(r, n, casas):

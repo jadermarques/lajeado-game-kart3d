@@ -9,7 +9,7 @@ import { mistura } from './ceu.js';
 
 const LUA = [-.36, .27, -.89]; // de onde vem o luar: lua baixa a noroeste, de frente para quem sobe a Arnoldo Uhry
 const ABERTO = { topo: C('#040816'), hor: C('#17233c'), nuv: C('#1b2640'), cob: .42, morro: C('#060a14'), sol: C('#a9bcf0'), si: 1.05, ceu: C('#52689e'), ter: C('#0c0f18'), hi: .62, nev: C('#17233c'), n0: 10, n1: 230, dir: LUA.map(v => v * 100) },
-  FECHADO = { topo: C('#02040c'), hor: C('#0d1524'), nuv: C('#101828'), cob: .42, morro: C('#04060c'), sol: C('#8ea4dc'), si: .42, ceu: C('#34446e'), ter: C('#07090f'), hi: .36, nev: C('#0e1626'), n0: 4, n1: 118, dir: LUA.map(v => v * 100) };
+  FECHADO = { topo: C('#02040c'), hor: C('#0d1524'), nuv: C('#101828'), cob: .42, morro: C('#04060c'), sol: C('#8ea4dc'), si: .56, ceu: C('#3d4f80'), ter: C('#090c14'), hi: .48, nev: C('#0e1626'), n0: 4, n1: 118, dir: LUA.map(v => v * 100) };
 const ESPERA = .45, VOO = .85; // os mesmos tempos de scripts/susto.js
 export function luzBreu(G, ev) { const k = ev ? ev.k : 0; return k <= .001 ? ABERTO : k >= .999 ? FECHADO : mistura(ABERTO, FECHADO, k); }
 
@@ -65,7 +65,7 @@ export function montaMata(G, PLN) {
   const mLua = new T.MeshBasicMaterial({ map: tl, transparent: true, depthWrite: false, fog: false }), mHalo = new T.MeshBasicMaterial({ map: th, transparent: true, depthWrite: false, fog: false, blending: T.AdditiveBlending }); lixo.push(mLua, mHalo);
   const lua = new T.Mesh(pl, mLua), halo = new T.Mesh(pl, mHalo), nl = new T.Vector3(...LUA).normalize(); lua.scale.set(2 * RL, 2 * RL, 1); halo.scale.set(11 * RL, 11 * RL, 1); lua.renderOrder = -5; halo.renderOrder = -6; lua.frustumCulled = halo.frustumCulled = false; g.add(halo, lua);
   // ---------- farol do kart do jogador ----------
-  const farol = new T.SpotLight('#fff1cf', 0, 95, .5, .75, 1.15), alvo = new T.Object3D(); farol.target = alvo; g.add(farol, alvo);
+  const farol = new T.SpotLight('#fff1cf', 0, 120, .56, .75, 1.05), alvo = new T.Object3D(); farol.target = alvo; g.add(farol, alvo);
   // ---------- cerração: lençóis de névoa baixa, mais densos nas baixadas e na mata ----------
   const tn = textura(tela(256, 128, c => { for (let i = 0; i < 26; i++) { const x = 30 + r() * 196, y = 40 + r() * 50, R = 26 + r() * 34, q = c.createRadialGradient(x, y, 0, x, y, R); q.addColorStop(0, 'rgba(255,255,255,.2)'); q.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = q; c.fillRect(x - R, y - R, 2 * R, 2 * R); } })); lixo.push(tn);
   const NV = [], zmin = Math.min(...G.ELV), zmax = Math.max(...G.ELV); for (let s = 6; s < L; s += 17) { const i = idxOf(s), d = (r() - .5) * 2 * (HWA[i] + 9), q = ptAt(s, d), e = elo(q[0], q[1]), baixo = 1 - (G.ELV[i] - zmin) / Math.max(1, zmax - zmin); NV.push({ x: q[0], y: q[1], h: e + .7 + r() * 1.1, w: 16 + r() * 16, f: (.35 + .65 * baixo) * (naMata(s) ? 1.25 : .8), a: r() * 6.28 }); }
@@ -86,7 +86,7 @@ export function montaMata(G, PLN) {
       const cx = cam.x, cz = cam.y, cy = G.camE + G.CAMH;
       lua.position.set(cx + nl.x * DL, cy + nl.y * DL, cz + nl.z * DL); lua.lookAt(cx, cy, cz); halo.position.copy(lua.position).addScaledVector(nl, 30); halo.lookAt(cx, cy, cz);
       // farol: um cone de luz na frente do kart
-      if (p && corrida) { const c = Math.cos(p.a), n = Math.sin(p.a), e = G.elvK ? G.elvK(p) : elo(p.x, p.y); farol.position.set(p.x + c * .9, e + .75 + (p.hz || 0), p.y + n * .9); alvo.position.set(p.x + c * 26, e - .6, p.y + n * 26); farol.intensity = leve ? 260 : 330; } else farol.intensity = 0;
+      if (p && corrida) { const c = Math.cos(p.a), n = Math.sin(p.a), e = G.elvK ? G.elvK(p) : elo(p.x, p.y); farol.position.set(p.x + c * .6, e + 3.1 + (p.hz || 0), p.y + n * .6); /* mais alto que o farol de verdade: rente ao chão a luz quase não clareia a pista */ alvo.position.set(p.x + c * 32, Math.min(e + 3, Math.max(e - 4, elo(p.x + c * 32, p.y + n * 32))) - .4, p.y + n * 32); farol.intensity = leve ? 210 : 260; } else farol.intensity = 0;
       // névoa
       let n = 0; for (const q of NV) { if (n >= nev.length) break; const ex = q.x - cx, ez = q.y - cz, z = ex * dx + ez * dy; if (z < 7 || z > 150) continue; const o = nev[n++]; o.visible = true; o.position.set(q.x + Math.sin(t * .11 + q.a) * 2.5, q.h, q.y + Math.cos(t * .09 + q.a) * 2.5); o.rotation.set(0, -cam.a - Math.PI / 2, 0); o.scale.set(q.w, q.w * .34, 1); o.material.opacity = .34 * q.f * suave(7, 26, z) * (1 - suave(95, 150, z)); }
       for (; n < nev.length; n++) nev[n].visible = false;
