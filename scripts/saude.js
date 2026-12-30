@@ -5,12 +5,14 @@
 // Desde a 0.16.1 todo estrago vale METADE desses números (PESO=.5, pedido de Jader em 29 dez: a jogabilidade estava prejudicada); vale também para os rivais.
 // Em 150cc vale o PESO inteiro; em 100cc o estrago é 70% disso e em 50cc, 40% (pedido de Jader, 27 dez). De 25% para baixo a traseira escapa, cada vez mais.
 // O que muda: pouco na velocidade final e mais em arrancada, freio e aderência; abaixo de 50% a suspensão puxa e balança.
+// 0.50.0 (Jader, 30 dez, cobrança justa): cada erro conta uma vez só. Fora do asfalto só cobra depois de 0,5 s e uma vez a cada 4 s;
+// batida no muro conta uma vez a cada 2,5 s, pela pancada mais forte, sem multa por repetição. A recarga está em reparo.js.
 const CODIGO = `
 // ---- saúde do kart (só no Kart 3D)
 function dano(k,q,f,z){// z = parte atingida: 0 frente, 1 direita, 2 traseira, 3 esquerda
  if(k.net||k.sim||k.fin||k.dq||state!=='race'||!(k.sd>0))return;let t=0;
-  if(q==='muro'){if(f<2.5||time<(k.dtM||0))return;k.dtM=time+.7;k.rep=time<(k.dtR||0)?Math.min(3,(k.rep||0)+1):0;k.dtR=time+8;t=Math.min(.12,.01+(f-2.5)*.0055)*(1+.2*k.rep)}
-  else if(q==='fora'){if(time<(k.dtF||0))return;k.dtF=time+1.5;t=.03+Math.min(.02,Math.max(0,f-10)*.0007)}
+  if(q==='muro'){if(f<2.5)return;if(time>=(k.dtM||0)){k.dtM=time+2.5;k.dtV=0}const b=Math.min(.12,.01+(f-2.5)*.0055);t=b-k.dtV;if(t<=0)return;k.dtV=b}
+  else if(q==='fora'){if(time<(k.dtF||0))return;k.dtF=time+4;t=.03+Math.min(.02,Math.max(0,f-10)*.0007)}
   else if(q==='tras'){if(time<(k.dtK||0))return;k.dtK=time+1;t=Math.min(.04,.003+Math.max(0,f-1.5)*.0025)}
   else{if(time<(k.dtK||0))return;k.dtK=time+1;t=.005+Math.min(.015,Math.max(0,Math.abs(f)-3)*.002)*(f<0?.3:1)}
   t*=DCC[cc]*PESO;const a=k.sd;k.sd=Math.max(0,a-t);if(z>=0)k.pz[z]=Math.min(1,k.pz[z]+t*3.2);if(k===PL){SDZ=z??-1;SDF=1;SDQ+=a-k.sd;const av=a>0&&k.sd<=0?'TRASEIRA SOLTA!':a>=.25&&k.sd<.25?'KART MUITO AVARIADO':a>=.5&&k.sd<.5?'CONTROLE RUIM':a>=.75&&k.sd<.75?'KART AVARIADO':'';if(av){msg=av;msgT=2;sfx('beep')}}}
@@ -59,7 +61,7 @@ module.exports = (s, troca) => {
   s = troca(s, 'function physics(k,inp,dt){\n', CODIGO + 'function physics(k,inp,dt){\n');
   s = troca(s, 'tb:QL?0:TBN,', 'sd:1,pz:[0,0,0,0],pux:rnd()<.5?-1:1,tb:QL?0:TBN,');
   // o que piora: DN = quanto já perdeu (0 a 1); SP = suspensão ruim, de 50% para baixo (0 a 1)
-  s = troca(s, 'const TP=k.tp||0;', "const TP=k.tp||0,DN=1-(k.sd??1),SP=Math.max(0,DN*2-1);vmax*=1-.09*DN;if(off&&!k.eraFora&&k.v>10)dano(k,'fora',k.v);k.eraFora=off;");
+  s = troca(s, 'const TP=k.tp||0;', "const TP=k.tp||0,DN=1-(k.sd??1),SP=Math.max(0,DN*2-1);vmax*=1-.09*DN;k.foraT=off?(k.foraT||0)+dt:0;if(!off)k.foraC=0;else if(!k.foraC&&k.foraT>=.5&&k.v>10){k.foraC=1;dano(k,'fora',k.v)}k.eraFora=off;");
   s = troca(s, '(13-6*k.v/vmax)*vm*kc+', '(13-6*k.v/vmax)*vm*kc*(1-.25*DN)+');
   s = troca(s, '(k.v>0?26*vm*kc*', '(k.v>0?26*vm*kc*(1-.35*DN)*');
   s = troca(s, 'k.steer+=(inp.st-k.steer)*Math.min(1,10*dt);', 'k.steer+=(inp.st-k.steer)*Math.min(1,10*(1-.4*DN)*dt);');
