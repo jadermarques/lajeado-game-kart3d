@@ -1,4 +1,4 @@
-// Frota moderna do trânsito (pista 9, Hora do Rush): carros elétricos, importados, esportivos e de corrida, SUVs, picapes,
+// Frota moderna de todas as pistas, andando e estacionada: carros elétricos, importados, esportivos e de corrida, SUVs, picapes,
 // caminhões e ônibus atuais. São desenhos próprios, inspirados nos estilos de hoje, sem marca nem logotipo.
 // Cada carro sai de uma "casca": fatias ao longo do comprimento, com a linha do teto (T), a linha da cintura (S) e a largura (W).
 // Só a pintura recebe a cor do veículo (atributo pin); vidro, pneu, roda e farol têm material próprio (mal = metal, aspereza, luz).
@@ -208,7 +208,8 @@ const PESADOS = {
 // tipo do trânsito (transito.js e marcos.js) -> modelos possíveis
 export const TROCA = { carro: ['eletrico', 'super', 'importado', 'corrida', 'hatch', 'esportivo', 'muscle'], suv: ['suve', 'suvc', 'jipe'], pick: ['picape', 'picapee'], bau: ['bauv', 'baue'], tanque: ['tanquev'], lona: ['lonav'], toco: ['tocov', 'tocoe'], onibus: ['onibusv'] };
 export const MODELOS = [...Object.keys(CARROS), ...Object.keys(PESADOS)];
-export const modelo = (k, q = 1) => CARROS[k] ? carro(CARROS[k], q) : pesado(...PESADOS[k].slice(0, 4), { leve: 0, nome: PESADOS[k][4], cores: FROTA, yf: .8, yt: .86, zl: .97 }, q);
+const feitos = {};
+export const modelo = (k, q = 1) => feitos[k + q] = feitos[k + q] || (CARROS[k] ? carro(CARROS[k], q) : pesado(...PESADOS[k].slice(0, 4), { leve: 0, nome: PESADOS[k][4], cores: FROTA, yf: .8, yt: .86, zl: .97 }, q));
 
 // perto mostra o modelo completo; de longe, o simples. Mesma interface do Banco de mundo.js
 export class BancoDuplo {
