@@ -6,6 +6,7 @@ import { Malha, C, clamp, dados } from './malha.js';
 import { Atlas, Quadro, predio, BRANCO } from './obra.js';
 import { EIXO, AV_O, AV_L, JU_O, JU_L, BE_O, BE_L, MD_O, MD_L, SS_O, SS_L, EX_O, EX_L, SF_O, SF_L, JA_O, JA_L, LO_N, LO_S, SM_N, SM_S, BR_R, BR_T } from './lojas.js';
 import * as PR from './predios.js';
+import { MARCOS386, montaTravessias } from './br386.js';
 const LX = -210, LY = -1700; // Edifício Lyall no mapa (tamanho e direção em lyall.js)
 
 const eixo = p => { const q = []; let t = 0; for (let i = 0; i < p.length; i += 2) { if (i) t += Math.hypot(p[i] - p[i - 2], p[i + 1] - p[i - 1]); q.push([t, p[i], p[i + 1]]); } return (t, d = 0) => { let i = 1; while (i < q.length - 1 && q[i][0] < t) i++; const a = q[i - 1], b = q[i], l = b[0] - a[0], f = (t - a[0]) / l, ux = (b[1] - a[1]) / l, uy = (b[2] - a[2]) / l; return [a[1] + (b[1] - a[1]) * f - uy * d, a[2] + (b[2] - a[2]) * f + ux * d, ux, uy]; }; };
@@ -24,7 +25,8 @@ const MARCOS = [
   ['Desco (loja antiga)', -145, -801, -139, -760, 90, 420, PR.descoVelho, { frente: 17, muro: 52 }],
   ['Atacadão', -16, -1511, 13, -1569, 66, 600, PR.atacadao, { frente: 44, muro: 100, fixo: 1 }],
   ['Carmelito e Beto', 214.6, 554.4, 222.6, 551.4, 2.6, 420, PR.carmelito, { frente: 3 }],
-  ['Benoit', 0, 0, 0, 0, 27.2, 600, PR.benoit, { av: [108.1, 125.7, -21.3], zona: [[-6, 18, -29, 3]] }]
+  ['Benoit', 0, 0, 0, 0, 27.2, 600, PR.benoit, { av: [108.1, 125.7, -21.3], zona: [[-6, 18, -29, 3]] }],
+  ...MARCOS386
 ];
 const ESP = { bib: PR.biblioteca, lili: PR.liliP, hbb: PR.hbb, mc: PR.mcd, igrejaSC: PR.saoCristovao };
 
@@ -96,7 +98,7 @@ export function planeja(G, JN) {
   // árvore antiga na frente de um marco esconde a fachada
   const tapa = (x, y) => obras.some(o => { if (o.o || x < o.bb[0] - 14 || y < o.bb[1] - 14 || x > o.bb[2] + 14 || y > o.bb[3] + 14) return false; const dx = x - o.x, dy = y - o.y, p = dx * o.ux + dy * o.uy, q = -dx * o.uy + dy * o.ux; return p > -8 && p < o.L + 8 && q > -o.dep && q < 12; });
   for (let i = obras.length; i--;) if (obras[i].ext) obras.splice(i, 1);
-  return { obras, imp, faces, fora, dono, alt: JN && JN.alt, dentro, corpo, sai, VI, folga, praca, naPraca, tapa };
+  return { obras, imp, faces, fora, dono, alt: JN && JN.alt, dentro, corpo, sai, VI, folga, dist, praca, naPraca, tapa };
 }
 
 // ---------- viaduto da BR-386: duas pistas em paralelo por cima da avenida
@@ -156,6 +158,7 @@ export function constroi(PLN, G, P, amb) {
     if (o.o && o.o.vt === undefined && !o.fn) predio(Q, o.L, o.dep, o.o); else if (o.fn === PR.posto) PR.posto(Q, o.L, o.dep, o.o.posto); else if (o.fn) o.fn(Q, o.L, o.dep, pl); if (o.o) PR.enfeites(Q, o.L, o.dep, o.o, pl); o.e = e;
     for (const [t, a, d, s] of pl) { const q = Q.P(a, 0, d); if (PLN.folga(q[0], q[2]) < (t === 'carro' ? 2 : .2)) continue; if (t === 'carro') carros.push([q[0], P.terra(q[0], q[2]) + .06, q[2], -Math.atan2(o.ux, -o.uy), s]); else plantas.push([t, q[0], q[2], s]); } }
   if (PLN.praca) praca(at, cel, P, G, PLN, plantas); if (PLN.VI) { PLN.VI.folga = PLN.folga; PLN.VI.dentro = PLN.corpo; fazViaduto(PLN.VI, null, G, P, amb, at, cel); }
+  montaTravessias(at, cel, P, PLN, PLN.dist);
   const mat = at.material(amb), solta = []; mat.side = T.DoubleSide; let tri = 0; for (const m of CE.values()) { if (!m.k) continue; const q = m.geo(); q.computeBoundingSphere(); const o = new T.Mesh(q, mat); o.castShadow = o.receiveShadow = true; g.add(o); solta.push(q); tri += m.i.length / 3; }
   return { g, plantas, carros, tri, eixo: Array.from({ length: 245 }, (_, i) => [...av(i * 10).slice(0, 2), i * 10]), dispose() { solta.forEach(q => q.dispose()); at.dispose(); } };
 }

@@ -1,6 +1,6 @@
 # Lajeado Bit Kart 3D
 
-Corrida de kart em 3D (Three.js) pelas ruas reais de Lajeado (RS), com as 20 pistas e regras próprias em cima das do [Lajeado Bit Kart](https://github.com/jadermarques/lajeado-game-kart) 0.30.0: sem objetos, três turbos por corrida e saúde do kart. Versão atual: **0.49.0** (30 dez 2026).
+Corrida de kart em 3D (Three.js) pelas ruas reais de Lajeado (RS), com as 20 pistas e regras próprias em cima das do [Lajeado Bit Kart](https://github.com/jadermarques/lajeado-game-kart) 0.30.0: sem objetos, três turbos por corrida e saúde do kart. Versão atual: **0.51.0** (30 dez 2026).
 
 **Jogar no navegador:** https://jadermarques.github.io/lajeado-game-kart3d/
 
@@ -91,6 +91,7 @@ O jogo precisa de um servidor web. Nesta pasta: `python3 -m http.server 8000` e 
 | `obra.js` | Peças de prédio em 3D montadas na hora (paredes com aberturas, placas, toldos, telhados, arcos) e a folha de texturas desenhada em tela. |
 | `lojas.js` | Ficha lote a lote da Av. Senador Alberto Pasqualini, da Rua Júlio de Castilhos, da Av. Benjamin Constant (da Santos Filho até depois da Borges) e das outras ruas refeitas por foto (eixos em `EIXO`, entre elas João Abott e Lothar Felipe Christ): posição ao longo da rua, recuo, altura, cores e letreiros. `inv: 1` marca desenho inventado. A Galo Pneus fica de fora de propósito (segue a do jogo base). |
 | `predios.js` | Prédios de destaque: Prefeitura, Casa de Cultura, Biblioteca, Igreja Matriz, Castelinho, Madre Bárbara, Havan e estátua, Benoit, Desco, Atacadão, Carmelito e Beto, Hospital Bruno Born (Júlio), Big da Júlio, Lili Presentes. |
+| `br386.js` | BR-386, lado direito no sentido norte: passarela "Bem-vindos a Lajeado", viaduto da 17 de Dezembro, passarela da Fruki e os prédios da Apomedil até a saída 347-A. `MARCOS386` são os lotes; `montaTravessias` faz as três travessias. |
 | `marcos.js` | Coloca tudo no mapa em qualquer pista (coordenadas do mundo), esconde as paredes antigas no mesmo lugar, faz o viaduto da BR-386 com trânsito, e a Praça da Matriz. |
 | `lyall.js` | Edifício Lyall: em cada ponto da pista acha o vão entre os prédios por onde a torre aparece e quanto ela precisa crescer. |
 | `hospital.js` | Pessoas de roupa branca abanando panos brancos nas janelas do Hospital Bruno Born, em toda pista que passa na frente dele. |
