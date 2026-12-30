@@ -1,7 +1,7 @@
 {
   "name": "lajeado-bit-kart-3d",
   "productName": "Lajeado Bit Kart 3D",
-  "version": "0.45.1",
+  "version": "0.51.0",
   "description": "Corrida de kart em 3D pelas ruas de Lajeado, RS.",
   "author": "Jader Marques",
   "private": true,
@@ -21,12 +21,45 @@
     "appId": "br.lajeadobit.kart3d",
     "productName": "Lajeado Bit Kart 3D",
     "artifactName": "LajeadoBitKart3D-${version}-${os}-${arch}.${ext}",
-    "files": ["main.js", "package.json", "icone.png"],
-    "extraResources": [{ "from": "jogo", "to": "jogo" }],
-    "directories": { "output": "saida" },
-    "win": { "target": ["nsis", "zip"], "icon": "icone.ico" },
-    "nsis": { "oneClick": true, "perMachine": false, "shortcutName": "Lajeado Bit Kart 3D" },
-    "mac": { "target": ["dmg"], "icon": "icone.png", "category": "public.app-category.racing-games" },
-    "linux": { "target": ["AppImage"], "icon": "icone.png", "category": "Game" }
+    "files": [
+      "main.js",
+      "package.json",
+      "icone.png"
+    ],
+    "extraResources": [
+      {
+        "from": "jogo",
+        "to": "jogo"
+      }
+    ],
+    "directories": {
+      "output": "saida"
+    },
+    "win": {
+      "target": [
+        "nsis",
+        "zip"
+      ],
+      "icon": "icone.ico"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "shortcutName": "Lajeado Bit Kart 3D"
+    },
+    "mac": {
+      "target": [
+        "dmg"
+      ],
+      "icon": "icone.png",
+      "category": "public.app-category.racing-games"
+    },
+    "linux": {
+      "target": [
+        "AppImage"
+      ],
+      "icon": "icone.png",
+      "category": "Game"
+    }
   }
 }
