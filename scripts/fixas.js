@@ -1,6 +1,7 @@
 // Fachadas fixas: cada endereço da cidade tem um desenho só, em todas as pistas (regra de Jader, 29 dez 2026).
 // O dono de um endereço é a primeira pista (1 a 7) que passa na frente dele (ou a mais próxima); as outras mostram o prédio do dono, com a pintura do dono.
-// Rode depois de gera.js: node scripts/fixas.js        (refaz todas, na ordem 1 a 7)
+// Rode depois de gera.js: node scripts/fixas.js && node scripts/fixas.js manter
+// (a segunda passada tira os prédios que o próprio dono já não mostra, porque o do vizinho ficou no lugar); confira com scripts/testa-fachadas.js
 // Sai em pistas/fixas/: donos.json (eixo das pistas donas) e N.json (prédios de outras pistas que a pista N mostra).
 const fs = require('fs'), path = require('path'), zlib = require('zlib'), R = path.join(__dirname, '..'), OUT = path.join(R, 'pistas/fixas');
 const DONAS = [1, 2, 3, 4, 5, 6, 7], VE = 150; // VE: até onde, a partir do eixo, a outra pista mostra o prédio do dono
@@ -9,8 +10,8 @@ const le = n => JSON.parse(fs.readFileSync(path.join(R, `data${n === 1 ? '' : n}
   const todas = fs.readdirSync(R).map(f => /^data(\d*)\.json$/.exec(f)).filter(Boolean).map(m => +(m[1] || 1)).sort((a, b) => a - b), T = {}, usa = {}; for (const n of todas) T[n] = le(n);
   const perto = (A, x, y, r) => A.some(p => Math.abs(p[0] - x) < r && Math.hypot(p[0] - x, p[1] - y) < r);
   for (const n of todas) usa[n] = DONAS.filter(d => d !== n && T[n].some((p, i) => i % 4 === 0 && perto(T[d], p[0], p[1], VE)));
-  fs.mkdirSync(OUT, { recursive: true }); for (const f of fs.readdirSync(OUT)) fs.unlinkSync(path.join(OUT, f));
-  const donos = { eixo: {} }; for (const d of DONAS) donos.eixo[d] = T[d].filter((_, i) => i % 3 === 0).flatMap(p => [Math.round(p[0] * 10) / 10, Math.round(p[1] * 10) / 10]); fs.writeFileSync(path.join(OUT, 'donos.json'), JSON.stringify(donos)); for (const n of todas) fs.writeFileSync(path.join(OUT, n + '.json'), '{"alt":[],"g":[]}');
+  const manter = process.argv[2] === 'manter'; fs.mkdirSync(OUT, { recursive: true }); if (!manter) for (const f of fs.readdirSync(OUT)) fs.unlinkSync(path.join(OUT, f));
+  const donos = { eixo: {} }; for (const d of DONAS) donos.eixo[d] = T[d].filter((_, i) => i % 3 === 0).flatMap(p => [Math.round(p[0] * 10) / 10, Math.round(p[1] * 10) / 10]); fs.writeFileSync(path.join(OUT, 'donos.json'), JSON.stringify(donos)); if (!manter) for (const n of todas) fs.writeFileSync(path.join(OUT, n + '.json'), '{"alt":[],"g":[]}');
   const { b } = await require('./abre')(8399, false), saida = {}, fila = [...DONAS]; const um = async d => { const p = await b.newPage(); p.on('console', m => { if (/fixas|fachadas|error/i.test(m.type() + m.text()) && !/404/.test(m.text())) console.log(' >', m.text().slice(0, 300)); }); await p.addInitScript('window.LBK_JA=1');
     await p.goto('http://localhost:8399/?perf=auto'); await p.waitForFunction(() => window.lbkEval && window.KG && window.R3D && R3D.on && KG.state !== 'load' && !document.getElementById('load') && R3D.marcos, null, { timeout: 40000 });
     if (d !== 1) { await p.evaluate(`R3D.marcos=null;window.__ok=0;lbkEval("(async()=>{await loadCircuit(${d - 1});newRace();window.__ok=1})()")`); await p.waitForFunction(() => window.__ok && R3D.marcos, null, { timeout: 60000 }); }

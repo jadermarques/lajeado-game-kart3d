@@ -92,7 +92,7 @@ function ttTela(){chBg();const n=CIRCS.length+1,D=diaDe();
   txt('CONTRA O RELÓGIO',256,18,18,'#5fe0c0','center');txt('Sozinho na pista, contra o seu fantasma. Vale a melhor volta.',256,44,7,'#cfe0ff','center');
   for(let i=0;i<n;i++){const y=66+i*TTH(),on=i===TTI,dia=i===0,ci=dia?D.ci:i-1,c=dia?D.cc:cc,k=ci+'-'+c,r=TTD.r[k];
     ctx.fillStyle=on?'#3a35a0':dia?'rgba(95,224,192,.12)':'rgba(10,8,40,.55)';ctx.fillRect(40,y-4,432,TTH()-2);if(on){ctx.strokeStyle='#ffd23f';ctx.lineWidth=2;ctx.strokeRect(40,y-4,432,TTH()-2)}
-    if(dia){const o=TTD.dia[diaN()],s=diaSeq();txt((on?'▶ ':'')+'DESAFIO DO DIA · '+diaTxt(),52,y,10,on?'#ffd23f':'#5fe0c0');txt(ttPista(ci)+' · '+CC[c].n+(s>1?' · '+s+' dias seguidos':''),52,y+14,7,'#cfe0ff');
+    if(dia){const o=TTD.dia[diaN()],s=diaSeq();txt((on?'▶ ':'')+'DESAFIO DO DIA · '+diaTxt(),52,y,10,on?'#ffd23f':'#5fe0c0');txt(ttPista(ci)+' · '+CC[c].n+(s>1?' · '+s+' dias seguidos':''),52,y+(TTH()<30?11:14),TTH()<30?6:7,'#cfe0ff');
       txt(o?fmt(o.t):'AINDA NÃO CORREU',460,y+6,o?11:7,o?'#fff':'#ff9a8a','right')}
     else{txt((on?'▶ ':'')+ttPista(ci),52,y+2,10,on?'#ffd23f':'#fff');txt(r?(r.n||1)+(r.n>1?' tentativas':' tentativa'):'sem tempo',52,y+15,6,'#8f8cc8');
       for(let j=0;j<3;j++){const q=TTD.r[ci+'-'+j];medalha(300+j*26,y+16,7,q?ttMed(q.t,ttRef(ci+'-'+j)):0);if(j===cc){ctx.strokeStyle='#fff';ctx.lineWidth=1;ctx.strokeRect(289+j*26,y-1,22,28)}}
