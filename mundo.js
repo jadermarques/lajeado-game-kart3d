@@ -16,6 +16,7 @@ import { carregaHorizonte, montaHorizonte } from './horizonte.js';
 import { montaEvento, limpaBeira } from './evento.js';
 import { montaVerao } from './verao.js';
 import { montaRio } from './rio.js';
+import { carregaBento, pertoDaBento, montaBento } from './bento.js';
 import { montaNeblina, luzNebl } from './neblina.js';
 import { montaBifurca } from './bifurca.js';
 import { montaFesta } from './festa.js';
@@ -120,12 +121,14 @@ const MATA = [ // por circuito: lugares onde as fotos de rua mostram mata ou pra
 const PESSOA = /^(fan|stu|noi|shp|fren|chair)/, VEG = { tree: ['redonda', 1], treepalm: ['palmeira', .2], palm7: ['palmeira', .2], jeriva: ['jeriva', .2], arau: ['arau', .19], treecip: ['cipreste', .33], treemilho: ['milho', .55], treeeuc: ['alta', .4], treeipe: ['larga', .24], treerosa: ['larga', .3], bambu: ['bambu', .35], agap: ['flor', .45], iris: ['flor', .5], canteiro: ['flor', .5], orquid: ['flor', .5], vaso: ['moita', .5] };
 const PLACA = /^(led|duo|placa|certel|univ|uboard|utotem|umtotem|mcm|parque|jbplaca|jbmapa|jbseta|gate|ubld|sicr|ccult|boibrasa|charrua|flood|nat)/, LADO = /^(stop|xis7|banco|play|fonte|cascata)/;
 let mv = null, TMP11 = null;
+let BR16; // Bento Rosa (bento.json), carregada uma vez
 let toldos = null, HZ = null, RU = null, evento = null, rio = null, galo = null, hosp = null, festa = null, lampadas = []; // horizonte real (circuito do centro)
 async function monta(ci, KG) {
   G = KG; if (P) { cena.remove(P.g); P.solta(); } if (mv) { cena.remove(mv.g); mv.solta(); mv = null; } P = null;
   if (HZ) { cena.remove(HZ.g); HZ.dispose(); HZ = null; } if (RU) { cena.remove(RU.g); RU.dispose(); RU = null; } amb.horiz = null; /* o que ainda estava montando da pista anterior para aqui */ amb.horiz = await carregaHorizonte(window.LBK_ASSETS || '', G.CI, G.CIR.hz);
   amb.noite = !!G.CIR.night; amb.festa = !!G.CIR.festa; const PLN = amb.fora = planeja(G, await carregaFixas(window.LBK_ASSETS || '', G.CIR.id || G.CI + 1)); // prédios modelados um a um: marcos.js
   { const g = { ...G, FAC: [...G.FAC, ...PLN.faces], CIR: G.CIR, ptAt: G.ptAt, idxOf: G.idxOf }; escondeGalo(g, PLN.sai); if (G.CIR.gp) window.R3D.beira = [...limpaBeira(g, PLN.sai)]; } // a Galo Pneus é modelada (galo.js), a mesma em todas as pistas
+  if (BR16 === undefined) BR16 = await carregaBento(window.LBK_ASSETS || '');
   P = await montaPista(G, amb, window.LBK_ASSETS || ''); cena.add(P.g); ceu.U.uSerra.value = amb.horiz ? 0 : 1; amb.longe = amb.horiz ? 24000 : 6000;
   // o fundo distante chega depois: o jogo já abre enquanto ele é montado
   if (amb.horiz) { const h = amb.horiz; const vale = () => amb.horiz === h; // as ruas transversais começam a chegar depois que o menu aparece
@@ -143,6 +146,7 @@ async function monta(ci, KG) {
   const planta = (tipo, x, y, s, i, sy) => { if (tapaVista(CIR, proj, tipo, x, y, i)) return; const R = raio[tipo] * s; if (onTrack(x, y, R)) { const p = proj(x, y, -1); if (/moita|capim|flor/.test(tipo) || elv(p.s) - P.pe(x, y) > 1.5) { const q = ptAt(p.s, (p.d < 0 ? -1 : 1) * (HWA[p.i] + R + .1)); if (onTrack(q[0], q[1], R * .9)) return; x = q[0]; y = q[1]; } } B[tipo].soma(x, P.pe(x, y) - .05, y, i * 2.39, s, folhagem(i), sy); };
   const pessoas = [], fixos = [], obj = new Malha(), carros = [], giros = [], PARA = [], CARC = ['#c9ccd2', '#b8322a', '#2c5fa8', '#e8e8e6', '#2a2d33', '#8a8f96', '#4a5a3a', '#7a1f24', '#e4e0d4', '#5a6b80'].map(c => C(c));
   const MC = constroi(PLN, G, P, amb); g.add(MC.g); solta.push(MC); const TL = tabelaLyall(G, PLN); MC.plantas.forEach(([t, x, y, s], i) => B[t].soma(x, P.pe(x, y) - .05, y, i * 2.39, s, folhagem(i))); MC.carros.forEach(([x, e, y, a, i]) => { const vt = ['v_carro', 'v_suv', 'v_carro', 'v_pick'][i & 3]; B[vt].soma(x, e, y, a, 1, CARC[i % 10]); PARA.push([x, y, a, vt, e]); }); R3D.marcos = { PLN, tri: MC.tri, TL }; R3D.eixo = MC.eixo;
+  if (BR16 && pertoDaBento(BR16, G)) { const b = montaBento(BR16, G, P), tons = ['#ffffff', '#cfe0b8', '#b4c79a', '#dfe9c8', '#a9bf92'].map(c => C(c)); g.add(b.g); solta.push(b); b.plantas.forEach(([t, x, y, s], i) => { if (Q === 2 && i % 2) return; B[t].soma(x, P.pe(x, y) - .08, y, i * 2.39, s, inv ? folhagem(i) : tons[i % 5]); }); } // Bento Rosa depois da BR-386: mata nativa e casas simples (bento.js)
   const olha = (x, y, p) => { const q = ptAt(p.s, 0); return Math.atan2(q[0] - x, q[1] - y); }, vemDe = p => Math.atan2(-G.TNX[p.i], -G.TNY[p.i]);
   // quem passeia na calçada: vai e volta só no trecho em que ela existe e é contínua (antes parte deles andava de lado, atravessava muro e prédio e sumia)
   for (let k = G.WALK.length - 1; k >= 0; k--) { const w = G.WALK[k], W = i => P.W(i, w.sd), ok = i => { if (G.WOK && !G.WOK[i * 2 + (w.sd > 0 ? 1 : 0)]) return false; const p = ptAt(i * G.DS, w.sd * (W(i) - .5)); return !PLN.corpo(p[0], p[1], .3); }; w.out = false; w.o = 0; let i = idxOf(w.s), a = i, b = i; const i0 = idxOf(w.a), i1 = idxOf(w.b - .1); if (ok(i)) { while (a > i0 && ok(a - 1) && Math.abs(W(a - 1) - W(a)) < .7) a--; while (b < i1 && ok(b + 1) && Math.abs(W(b + 1) - W(b)) < .7) b++; } if (b - a < 6) G.WALK.splice(k, 1); else { w.a = a * G.DS + 1; w.b = b * G.DS - 1; w.s = clamp(w.s, w.a, w.b); } }

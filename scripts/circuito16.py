@@ -148,8 +148,10 @@ for sd in (-1, 1):
     W[sd] = minimum_filter1d(w, 3, mode='wrap'); TP[sd] = t
 print('laterais', {sd: np.bincount(TP[sd], minlength=5).tolist() for sd in TP}, 'largura', hw.min().round(1), hw.max().round(1))
 # fora do asfalto não há prédio encostado nem boca de rua: largura fixa e lateral aberta
+from bento import E as BENTO
 fora = PISO != 'asf'; hw = np.where(fora, alvo, hw); hw = uniform_filter1d(hw, 9, mode='nearest')
 for sd in (-1, 1):
+    rural = np.array([Point(q).distance(BENTO) < 9 for q in Q]); W[sd] = np.where(rural & (TP[sd] != 2), hw + 2.8, W[sd]); TP[sd] = np.where(rural & (TP[sd] != 2), 4, TP[sd])  # Bento Rosa: beira de capim, sem calçada larga
     W[sd] = np.where(PISO == 'mad', hw + .45, np.where(PISO == 'areia', hw + 1.6, W[sd])); TP[sd] = np.where(fora, 4, TP[sd])
 # ---------- relevo ----------
 # asfalto: relevo real (Copernicus). Rio: nível único (ZR). Areia da margem: 1,3 m acima da água, ondulada (INVENTADO).
@@ -172,6 +174,8 @@ for a, b in MAD:
         dd = s - s0; e = e + .16 * np.exp(-(dd / 1.6) ** 2)
 g = np.diff(e) / DS; print('cota', e.min().round(1), e.max().round(1), 'rampa máx %', (np.abs(g).max() * 100).round(1))
 x0, x1, y0, y1 = Q[:, 0].min() - 170, Q[:, 0].max() + 170, Q[:, 1].min() - 170, Q[:, 1].max() + 170
+from bento import tira_casas, baixa  # as construções da Bento Rosa são de bento.js, iguais em todas as pistas
+B = [(round(baixa(b[3], b[0]), 1),) + tuple(b[1:]) for b in tira_casas(B)]; flat = [f for f in flat if len(f[1]) >= 6 and tira_casas([(0, 0, 0, Polygon(list(zip(f[1][::2], f[1][1::2]))).buffer(0))])]
 roads = []; inb = lambda q: x0 <= q[0] <= x1 and y0 <= q[1] <= y1
 for c, n, q, _ in R:
     if c in ('footway', 'path', 'steps', 'cycleway', 'track', 'service', 'pedestrian') or c is None or len(q) < 2: continue
