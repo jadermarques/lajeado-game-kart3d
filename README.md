@@ -15,7 +15,7 @@ Corrida de kart em 3D (Three.js) pelas ruas reais de Lajeado (RS), com as 12 pis
 7. **Lajeado by Night** (`data7.json`), noturno
 8. **GP Lajeado** (`data8.json`, 3 voltas), a tarde vira noite
 9. **Hora do Rush** (`data9.json`), fim de tarde, com trânsito na ponte, na BR-386 e na Alberto Pasqualini
-10. **Minuano** (`data11.json`, 2 voltas), frio com vento que vira temporal
+10. **Minuano** (`data11.json`, 2 voltas), larga com sol e termina em temporal
 11. **Verão na Beira Rio** (`data12.json`, 2 voltas), dia de sol e calor; no código é a pista de `id: 12`
 12. **Festa no Parque** (`data10.json`, 3 voltas), a noite cai, chegada dentro do Parque do Imigrante com roda gigante e fogos; no código é a pista de `id: 10`
 

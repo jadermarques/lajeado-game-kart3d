@@ -4,9 +4,9 @@ import * as T from './three.module.min.js';
 import { LUZ, mistura } from './ceu.js';
 import { sorteio, clamp } from './malha.js';
 const passo = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
-// luz do tempo: frio claro, céu fechado e temporal escuro; o clarão do raio ilumina tudo por um instante
+// luz do tempo: sol na largada, frio claro, céu fechado e temporal escuro; o clarão do raio ilumina tudo por um instante
 export function luzTempo(tp, pausa) {
-  const l = Object.assign({}, mistura(mistura(LUZ.frio, LUZ.fechado, passo(0, .62, tp.esc)), LUZ.temporal, passo(.6, 1, tp.esc))), c = pausa ? 0 : tp.clarao || 0;
+  const l = Object.assign({}, mistura(mistura(mistura(LUZ.frio, LUZ.limpo, tp.sol), LUZ.fechado, passo(0, .62, tp.esc)), LUZ.temporal, passo(.6, 1, tp.esc))), c = pausa ? 0 : tp.clarao || 0;
   l.n0 *= 1 - .45 * tp.chuva; l.n1 *= 1 - .35 * tp.chuva;
   if (c > .01) { const b = LUZ.raio, m = mistura(l, b, c * .5); m.hi = l.hi + 2.6 * c; m.si = l.si + .8 * c; m.n0 = l.n0; m.n1 = l.n1; return m; }
   return l;
