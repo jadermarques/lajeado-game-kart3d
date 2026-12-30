@@ -43,6 +43,7 @@ Valores medidos em `testes/valores/` > `dados/` > `spec/` > `circuitos/` e `refe
 | dados prontos | `dados/LEIA-ME.md` | |
 | modelos 3D | `modelos/LEIA-ME.md` | |
 | como testar | `testes/LEIA-ME.md` | TST |
+| o que o dono quer ao criar ou mudar pistas | `../regras/` (fora desta pasta; se não existir, siga sem ela) | |
 | pedir uma alteração | `MUDANCAS.md` | |
 
 ## Etapas
