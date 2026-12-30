@@ -101,6 +101,9 @@ def soma(q):
     if not p.is_valid: p = p.buffer(0)
     if not p.is_empty: pol.append(p)
 for q in D['blds']: soma(list(zip(q[1][::2], q[1][1::2])))
+if CI >= 16:  # casas da Bento Rosa (bento.js)
+    import bento
+    for q in bento.contornos(): soma(list(q.exterior.coords)[:-1])
 for q in D['b3']: soma(list(zip(q[3][::2], q[3][1::2])))
 for q in J['B']: v = list(map(float, q[2].split(','))) if isinstance(q[2], str) else q[2]; soma(list(zip(v[::2], v[1::2])))
 if CI == 1:
