@@ -739,7 +739,15 @@ const CIRC8={n:'GP LAJEADO',sub:'Faleiro · viaduto · shopping · Lyall · Sicr
  cut:['BRADESCO','CASAS BAHIA','DROGA RAIA','CHIQUINHO SORVETES','LOJAS COLOMBO','CONNECT','PONTE DO RIO TAQUARI','HAVAN','PRAÇA DA LYALL','UNIVATES'],logo:{'BANCO DO BRASIL':['#ffe600','#1f3f9a']},
  SV:c8F(SV4,c8a).concat(c8F(SV7,c8b)),SPEC:SPEC6,SIGNS:c8P(SIGNS4,c8a).concat(c8P(SIGNS7,c8b)),LM2:c8P(LM24,c8a).concat(c8P(LM27,c8b)),PROPS:c8P(PROPS4,c8a).concat(c8P(PROPS7,c8b).filter(p=>!PROPS4.some(q=>q[0]===p[0]&&q[1]===p[1]&&q[2]===p[2])))};
 // de dia a pista 8 só precisa do shopping da pista 7 (paredes, lojas e piso); as luzes da noite ficam de fora
-function gp8(){mall7();/* ipês amarelos no canteiro da avenida (inventado: decoração do evento) */const [a,b]=C8.dupla[1];for(let s=a+13;s<b;s+=26){const i=idxOf(s);if(TLA[i]!==4||WLA[i]-HWA[i]<1.2||Math.hypot(TX[i]+53,TY[i]+1110)<55||(s>S0-70&&s<S0+24)/* a Galo Pneus fica à vista da largada */||CIR.paineis.some(p=>Math.abs(p-s)<9))continue;const q=ptAt(s,-WLA[i]);SPR.push({x:q[0],y:q[1],z:0,img:'treeipe',w:5.2})}}
+function gp8(){mall7();/* ipês amarelos no canteiro da avenida (inventado: decoração do evento) */const [a,b]=C8.dupla[1];for(let s=a+13;s<b;s+=26){const i=idxOf(s);if(TLA[i]!==4||WLA[i]-HWA[i]<3.2/* canteiro estreito: a copa cairia sobre a pista */||Math.hypot(TX[i]+53,TY[i]+1110)<55||(s>S0-70&&s<S0+24)/* a Galo Pneus fica à vista da largada */||CIR.paineis.some(p=>Math.abs(p-s)<9))continue;const q=ptAt(s,-WLA[i]);SPR.push({x:q[0],y:q[1],z:0,img:'treeipe',w:5.2})}
+/* cavaletes de orientação. fora(x,y,j): o ponto não cai no asfalto de nenhum outro trecho (j = índice do próprio trecho) */
+const fora=(x,y,j,m)=>{for(let i=0;i<N;i++){const dj=Math.abs(i-j);if(Math.min(dj,N-dj)<25)continue;const dx=x-TX[i],dy=y-TY[i];if(dx*dx+dy*dy<(HWA[i]+m)*(HWA[i]+m))return false}return true};
+const cav=(s,d,m)=>{const q=ptAt(s,d);if(fora(q[0],q[1],idxOf(s),m))SPR.push({x:q[0],y:q[1],z:0,img:'cav',w:2.6,gp:1})};
+/* 1) no cruzamento ao norte do viaduto: cada braço ganha cavaletes dos dois lados, com passagem só onde o outro braço cruza */
+for(let n=SPR.length-1;n>=0;n--)if(SPR[n].img==='cav'&&!SPR[n].gp&&C8.cruz.some(c=>{const p=ptAt(c,0);return Math.hypot(SPR[n].x-p[0],SPR[n].y-p[1])<70}))SPR.splice(n,1);
+for(const c of C8.cruz)for(let s=c-58;s<=c+58;s+=4){const i=idxOf(s);for(const sd of [-1,1])if((sd<0?TLA:TRA)[i]===2)cav(s,sd*(HWA[i]+.55),1.5)}
+/* 2) onde os dois sentidos dividem o mesmo asfalto (sob o viaduto e perto dele): fileira de cavaletes no meio */
+{const [a,b]=C8.dupla[0];for(let s=a;s<b;s+=6){const i=idxOf(s);if(TLA[i]===4&&WLA[i]-HWA[i]<1.3)cav(s,-WLA[i],.12)}}}
 const CIRCS=[
  {n:'CIRCUITO DO CENTRO',sub:'Benjamin · Alberto Torres · Bento · Saldanha · Júlio',centro:1,file:'data.json',km:'1,5 km por volta · 3 voltas',laps:3,sz:150,boxs:[300,760,1150],res:3,tex:200,hill:1,fans:.42,vac:1,party:1,crowd:[[-95,125]],SV:SV1,SPEC:SPEC1,SIGNS:SIGNS1,LM2:LM21,PROPS:PROPS1,cut:['BRADESCO','CASAS BAHIA','DROGA RAIA','CHIQUINHO SORVETES','LOJAS COLOMBO','CONNECT'],logo:{'BANCO DO BRASIL':['#ffe600','#1f3f9a']},drop:[216,271,273],patio:[836,868],openX:[[664,684]],tl:[[665,-5.8],[665,5.8],[683,-5.8],[683,5.8]],xcars:[[673,11.5,0],[673,17.5,1],[673,23.5,2]],zebra:[666.5,681.5],bump:[[664,684,.6]],cobble:[[530,772]],church2:[687,14.5],xsigns:[['CEAT',138.4,130,'#8f949a','#ffffff',17.4,2.7,8],['CEAT',101.1,119.1,'#8f949a','#ffffff',17.3,2.4,8],['COLÉGIO EVANGÉLICO ALBERTO TORRES',135,127.6,'#8f949a','#ffffff',15.6,.9,8],['ALBERT SABIN',146,149,'#25292e','#ffffff',3.4,.9,10]],banner:[105.2,131.6],ceatsign:[113.6,137.2,20.6,11]},
  {n:'CIRCUITO BR-386',sub:'Fruki · Pasqualini · Faleiro · Havan · Ponte do Taquari',file:'data2.json',km:'8,2 km · volta única · até 300 km/h na BR',laps:1,vmul:[1.83,1.782,1.782],draft:1,svd:45,dusk:1,vary:VARY2,sz:8050,boxs:[400,1150,1900,2600,3300,4000,4800,5600,6400,7200],res:2,tex:140,hill:0,fans:.05,hw2:1,hump:[[4850,4985,5185,5310,8],[6180,6305,6505,6640,8]],SV:SV2,SPEC:SPEC2,SIGNS:SIGNS2,LM2:LM22,PROPS:PROPS2,cut:['POSTO FALEIRO','HAVAN']},
@@ -3577,7 +3585,7 @@ function hud(){if(SOBN--<=0){SOBN=30;sobrepoe()}pausaHud();
 // versão: MAIOR.MENOR.CORREÇÃO (circuito/grande novidade . recurso novo . ajuste)
 // torcida: número de tipos de pessoas
 const NF=32;
-const V3D='0.18.1',VERSION='0.30.0';
+const V3D='0.18.2',VERSION='0.30.0';
 function campMenu(){const o=chLoad();CH=null;if(o){state='cmenu';menuI=0;return}ccNext='camp';state='ccsel'}
 let CHSEL=false;
 function cmenuStep(){chBg();const o=chLoad();txt('CAMPEONATO',256,40,20,'#ffd23f','center');cup(232,80,4,true);
