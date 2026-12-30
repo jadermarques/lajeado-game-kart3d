@@ -2,7 +2,7 @@
 // Uma malha só para todo mundo; cada pessoa muda cor de pele, cabelo, roupa, altura, corpo e o que está fazendo.
 import * as T from './three.module.min.js';
 
-export const POSE = { parado: 0, anda: 1, torce: 2, palma: 3, filma: 4, senta: 5, aceno: 6 };
+export const POSE = { parado: 0, anda: 1, torce: 2, palma: 3, filma: 4, senta: 5, aceno: 6, corre: 7 };
 // osso: 0 tronco, 1/2 perna e/d, 3/4 braço e/d, 5 cabeça; parte: 0 camisa, 1 perna, 2 braço, 3 pele, 4 cabelo curto, 5 cabelo longo, 6 saia, 7 sapato, 8 cabeça, 9 pescoço
 function corpo(n, det) {
   const p = [], b = [], ix = [];
@@ -41,7 +41,7 @@ varying vec3 vL; varying vec2 vPt; varying vec4 vC; varying vec4 vO; varying flo
 mat3 rx(float a){float c=cos(a),s=sin(a);return mat3(1.,0.,0.,0.,c,s,0.,-s,c);}
 mat3 rz(float a){float c=cos(a),s=sin(a);return mat3(c,s,0.,-s,c,0.,0.,0.,1.);}
 void gente(inout vec3 p,inout vec3 n){
-  float b=osso.x,pt=osso.y,k=osso.z,pose=iA.x,f=fract(iA.y),gc=floor(iA.y)/20.,mul=iO.z,K=iO.w>5.5?floor(iO.w):0.,gor=K>8.5?.05:K>7.5?.026:K>6.5?.052:K>5.5?.04:0.,comp=(K==7.||K==8.)&&pose!=5.?1.:0.,t=uT*(pose==1.?1.:.9+fract(f*3.7)*.5)+f*6.283; vL=p; vPt=vec2(pt,osso.w); vC=iC; vO=iO; vSap=fract(f*7.31);
+  float b=osso.x,pt=osso.y,k=osso.z,pose=iA.x,f=fract(iA.y),gc=floor(iA.y)/20.,mul=iO.z,K=iO.w>5.5?floor(iO.w):0.,gor=K>8.5?.05:K>7.5?.026:K>6.5?.052:K>5.5?.04:0.,comp=(K==7.||K==8.)&&pose!=5.?1.:0.,corr=step(6.5,pose),t=uT*(pose==1.?1.:pose>6.5?1.75:.9+fract(f*3.7)*.5)+f*6.283; if(corr>.5)pose=1.; vL=p; vPt=vec2(pt,osso.w); vC=iC; vO=iO; vSap=fract(f*7.31);
   if((pt==4.&&mul>.5)||(pt==5.&&mul<.5)||(pt==6.&&iO.y>-.5&&comp<.5)){p=vec3(0.,1.6,-.02);n=vec3(0.,1.,0.);}
   if(mul>.5){ if(b<.5&&pt<1.){float c=smoothstep(1.28,1.05,p.y)*smoothstep(.93,1.05,p.y);p.x*=1.-.13*c;p.x*=mix(1.,.92,smoothstep(1.2,1.4,p.y));p.x*=1.+.07*smoothstep(1.02,.92,p.y);p.z+=.045*smoothstep(.06,0.,abs(p.y-1.26))*step(0.,p.z);} if(b>2.5&&b<4.5){p.x*=.93;p.z*=.94;} }
   if(K>0.){ // casaco por cima do corpo, gola alta e touca
@@ -51,18 +51,19 @@ void gente(inout vec3 p,inout vec3 n){
   }
   float esq=(b==1.||b==3.)?-1.:1.,an=t*6.2,sw=sin(an)*esq;
   if(b==1.||b==2.){
-    float q=0.,j=0.; if(pose==1.){q=-sw*.52;j=max(0.,cos(an)*esq)*.95+.08;} else if(pose==5.){q=-1.45;j=1.45;} else if(pose==2.){float h=max(0.,sin(t*7.));q=-.1*h;j=.25*h;}else q=.02*esq;
+    float q=0.,j=0.; if(pose==1.){q=-sw*(.52+.34*corr);j=max(0.,cos(an)*esq)*(.95+.55*corr)+.08;} else if(pose==5.){q=-1.45;j=1.45;} else if(pose==2.){float h=max(0.,sin(t*7.));q=-.1*h;j=.25*h;}else q=.02*esq;
     vec3 J=vec3(0.,.49,0.);p=mix(p,rx(j)*(p-J)+J,k);n=normalize(mix(n,rx(j)*n,k)); J=vec3(0.,.9,0.);p=rx(q)*(p-J)+J;n=rx(q)*n;
     if(pose!=5.){float a=.035*esq*(1.-mul*.6);p=rz(a)*(p-J)+J;}
   }
   if(pt==6.&&pose==1.){p.z+=sin(an)*.05*(.97-p.y);p.x+=cos(an)*.03*(.97-p.y);}
   if(b==3.||b==4.){
-    float q=0.,j=-.18,l=.07; if(pose==1.){q=sw*.5;j=-.35-.2*max(0.,-sw);} else if(pose==2.){q=-2.75+sin(t*8.+esq)*.22;j=-.35-.3*sin(t*8.+esq*2.);l=.22;} else if(pose==3.){q=-.75;j=-1.25;l=-.32+.2*abs(sin(t*7.));} else if(pose==4.){q=esq>0.?-1.25:-.1;j=esq>0.?-.95:-.3;l=esq>0.?-.18:.06;} else if(pose==5.){q=-.55;j=-.75;l=.02;} else if(pose==6.){q=esq>0.?-2.7:.05;j=esq>0.?-.3:-.2;l=esq>0.?.25+sin(t*8.)*.32:.06;} else {q=sin(t*1.3)*.04;j=-.25-.9*step(.72,fract(f*5.3));l=.07-.12*step(.72,fract(f*5.3));}
+    float q=0.,j=-.18,l=.07; if(pose==1.){q=sw*(.5+.3*corr);j=-.35-.2*max(0.,-sw)-1.1*corr;} else if(pose==2.){q=-2.75+sin(t*8.+esq)*.22;j=-.35-.3*sin(t*8.+esq*2.);l=.22;} else if(pose==3.){q=-.75;j=-1.25;l=-.32+.2*abs(sin(t*7.));} else if(pose==4.){q=esq>0.?-1.25:-.1;j=esq>0.?-.95:-.3;l=esq>0.?-.18:.06;} else if(pose==5.){q=-.55;j=-.75;l=.02;} else if(pose==6.){q=esq>0.?-2.7:.05;j=esq>0.?-.3:-.2;l=esq>0.?.25+sin(t*8.)*.32:.06;} else {q=sin(t*1.3)*.04;j=-.25-.9*step(.72,fract(f*5.3));l=.07-.12*step(.72,fract(f*5.3));}
     if(gc>0.){if(esq>0.){q=mix(q,-.3+sin(t*1.1)*.03,gc);j=mix(j,-2.2,gc);l=mix(l,.02,gc);}else if(pose>1.5&&pose!=4.&&pose!=5.){q=mix(q,-2.05+sin(t*7.)*.22,gc);j=mix(j,-.35,gc);l=mix(l,.3,gc);}}
     vec3 J=vec3(esq*.225,1.12,0.);p=mix(p,rx(j)*(p-J)+J,k);n=normalize(mix(n,rx(j)*n,k)); J=vec3(esq*.19,1.395,0.);mat3 R=rz(l*esq)*rx(q);p=R*(p-J)+J;n=R*n;
   }
   if(b==5.){float a=sin(t*.9+f*9.)*.28;if(pose==1.)a*=.4;float c=cos(a),s=sin(a);mat3 R=mat3(c,0.,-s,0.,1.,0.,s,0.,c);float q=smoothstep(1.44,1.54,p.y);p=mix(p,R*p,q);n=R*n;if(iA.z<.8){vec3 J=vec3(0.,1.5,0.);p=(p-J)*1.22+J;}}
   if(pose==1.)p.y+=abs(cos(an))*.03-.02; if(pose==2.)p.y+=max(0.,sin(t*7.))*.11; if(pose==5.)p.y-=.44; if(pose==0.||pose==4.)p.x+=sin(t*.7)*.012*p.y;
+  p.z+=.13*corr*max(0.,p.y-.9);
   p*=vec3(iA.w,1.,iA.w)*iA.z; float c=cos(iPos.w),s=sin(iPos.w);mat3 R=mat3(c,0.,-s,0.,1.,0.,s,0.,c);p=R*p+iPos.xyz;n=R*n;
 }`;
 const FPARS = `varying vec3 vL; varying vec2 vPt; varying vec4 vC; varying vec4 vO; varying float vSap;

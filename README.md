@@ -1,6 +1,6 @@
 # Lajeado Bit Kart 3D
 
-Corrida de kart em 3D (Three.js) pelas ruas reais de Lajeado (RS), com as 12 pistas e regras próprias em cima das do [Lajeado Bit Kart](https://github.com/jadermarques/lajeado-game-kart) 0.30.0: sem objetos, três turbos por corrida e saúde do kart. Versão atual: **0.23.0** (30 dez 2026).
+Corrida de kart em 3D (Three.js) pelas ruas reais de Lajeado (RS), com as 12 pistas e regras próprias em cima das do [Lajeado Bit Kart](https://github.com/jadermarques/lajeado-game-kart) 0.30.0: sem objetos, três turbos por corrida e saúde do kart. Versão atual: **0.23.1** (30 dez 2026).
 
 **Jogar no navegador:** https://jadermarques.github.io/lajeado-game-kart3d/
 
@@ -69,6 +69,7 @@ O jogo precisa de um servidor web. Nesta pasta: `python3 -m http.server 8000` e 
 | `scripts/circuito11.py`, `scripts/circuito11.js`, `scripts/musica11.js` | Pista 11, Minuano: traçado, cenário e trilha. O campo `id` da pista dá o nome das pastas (`pistas/c11`) e `hz` diz de que pista vêm o horizonte e as ruas; a ordem na lista do jogo pode mudar. Mudou aqui: rodar `monta.js` e `gera.js 11`. |
 | `scripts/circuito10.py`, `scripts/circuito10.js`, `scripts/musica10.js`, `festa.js` | Pista 10, Festa no Parque: traçado (ruas e prédios do Overture em `scripts/c10/`), ficha, trilha e a festa (roda gigante, palco, barracas, cordões de luz, portal, fogos com clarão e som). `rz` diz de qual arquivo `horizonte/ruasN.json` vêm as ruas em volta. Prédio que já existe em outra pista herda dela altura, estilo e nome. |
 | `scripts/tempestade.js`, `temporal.js` | Clima da pista 11. O primeiro tem as regras (fases do tempo pelo avanço do líder, vento, poças que crescem, baixadas alagadas, aquaplanagem, trovões e som); o segundo desenha (luz, raios, árvores ao vento, folhas, lâmina d'água). Vale para pistas com `temp:1`. |
+| `abrigo.js` | Onde o público se protege da chuva, os toldos e a corrida até lá. As roupas de frio e o guarda-chuva ficam em `pessoas.js`. |
 | `three.module.min.js` | Three.js 0.188.0 só com as peças usadas (`scripts/three.js` refaz). |
 | `imagens/` | Capturas de cada versão. |
 | `HISTORICO.md` | Histórico de versões. |
