@@ -1,15 +1,16 @@
-// Galo Pneus (Av. Sen. Alberto Pasqualini, 830), no GP Lajeado: loja modelada, com o letreiro igual ao da foto de Jader
+// Galo Pneus (Av. Sen. Alberto Pasqualini, 830), igual em todas as pistas que passam na frente: loja modelada, com o letreiro igual ao da foto de Jader
 // (painel preto, faixa vermelha inclinada, GALO PNEUS, Yokohama e Prinx, linha de serviços e telefones).
 // A frente segue a foto da fachada publicada no site da loja; a largura (17 m) vem da planta do prédio no mapa e a altura do prédio (10 m) da base do jogo.
 import * as T from './three.module.min.js';
 import { Malha, C, tela, textura } from './malha.js';
 
-// lugar e frente tirados da planta do prédio no mapa (OSM): 16 a 17 m de frente, 14 m adiante do ponto CIR.galo
-const LARG = 17, FUNDO = 14, ALT = 10, RECUO = 3.2, FAIXA = 2.6, DU = 14, NV = 4; // metros; NV = clarões de luz no pátio
+// lugar e frente tirados da planta do prédio no mapa (OSM): 16 a 17 m de frente
+const LARG = 17, FUNDO = 14, ALT = 10, RECUO = 3.2, FAIXA = 2.6, NV = 4, LUGAR = [-189.5205, -948.3074, -.50232, .86468], V0 = 11.82; // LUGAR = meio da frente (coordenadas da cidade) e direção da avenida; V0 = distância do eixo da pista; metros; NV = clarões de luz no pátio
 
 // paredes pintadas do jogo que ficam no lugar da loja nova saem de cena
+export const temGalo = G => { let m = 1e9, k = -1; for (let i = 0; i < G.N; i++) { const d = Math.hypot(G.TX[i] - LUGAR[0], G.TY[i] - LUGAR[1]); if (d < m) { m = d; k = i; } } return m < 60 ? k : -1; };
 export function escondeGalo(G, sai) {
-  if (G.CIR.galo === undefined) return; const sG = G.CIR.galo + DU, o = G.ptAt(sG, 0), i = G.idxOf(sG), tx = G.TNX[i], ty = G.TNY[i], w = G.WRA[i], uv = f => { const x = (f.x1 + f.x2) / 2 - o[0], y = (f.y1 + f.y2) / 2 - o[1]; return [x * tx + y * ty, -x * ty + y * tx]; }, pr = new Set();
+  if (temGalo(G) < 0) return; const [x0, y0, tx, ty] = LUGAR, o = [x0 + ty * V0, y0 - tx * V0], w = V0 - RECUO, uv = f => { const x = (f.x1 + f.x2) / 2 - o[0], y = (f.y1 + f.y2) / 2 - o[1]; return [x * tx + y * ty, -x * ty + y * tx]; }, pr = new Set();
   for (const f of G.FAC) { const [u, v] = uv(f); if (Math.abs(u) < LARG / 2 + 1 && v > 0 && v < w + RECUO + FUNDO + 1) { sai.add(f); if (f.sty === 20 && f.bi !== undefined) pr.add(f.bi); } }
   for (const f of G.FAC) if (pr.has(f.bi)) sai.add(f); // o prédio inteiro da loja no mapa
 }
@@ -48,7 +49,7 @@ function box(g, w, h, n) {
 }
 
 export function montaGalo(G) {
-  const sG = G.CIR.galo + DU, i = G.idxOf(sG), o = G.ptAt(sG, 0), tx = G.TNX[i], ty = G.TNY[i], e = G.elv(sG), rot = -Math.atan2(ty, tx), v0 = G.WRA[i] + RECUO, g = new T.Group(), lixo = [], m = new Malha();
+  const [x0, y0, tx, ty] = LUGAR, v0 = V0, o = [x0 + ty * v0, y0 - tx * v0], e = G.elv(temGalo(G) * G.DS), rot = -Math.atan2(ty, tx), g = new T.Group(), lixo = [], m = new Malha();
   const W = (u, v) => [o[0] + tx * u - ty * v, o[1] + ty * u + tx * v], B = (u, y, v, hu, hy, hv, c) => { const p = W(u, v); m.box(p[0], e + y, p[1], hu, hy, hv, rot, C(c)); };
   const chapa = (u, y, v, w, h, tx_, mat, frente = 1) => { const q = new T.Mesh(new T.PlaneGeometry(w, h), mat), p = W(u, v); q.position.set(p[0], e + y, p[1]); q.rotation.y = Math.atan2(frente * ty, -frente * tx); g.add(q); lixo.push(q.geometry); return q; };
   const luz = c => { const t = textura(c), mt = new T.MeshBasicMaterial({ map: t }); lixo.push(t, mt); return mt; };
