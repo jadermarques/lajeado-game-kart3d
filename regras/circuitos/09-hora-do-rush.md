@@ -19,6 +19,7 @@ Complementa as [regras gerais](../REGRAS-GERAIS.md). Aqui fica só o que é dest
 - Competitiva, com retas; uma ou duas voltas, não muito grande.
 - Música nova, agitada e um pouco tensa, sem exagero.
 - (30 dez) Caminhões modernos e carros atuais (elétricos, de corrida, importados), com modelo parecido com os reais.
+- (30 dez) Passarela real "Bem-vindos a Lajeado" perto do nº 739 da BR-386, com o letreiro da foto um pouco maior, e as fachadas do lado direito da rodovia, do ABC Lajeado até o fim do trecho. Feito em `br386.js`.
 
 ## Trajeto
 - É o circuito 3 sem o quarteirão da Praça da Matriz: larga no Faleiro, Benjamin, beira do rio, Havan, ponte, retorno, BR-386, alça do viaduto e Pasqualini como reta final.
@@ -34,3 +35,4 @@ Complementa as [regras gerais](../REGRAS-GERAIS.md). Aqui fica só o que é dest
 ## Inventado ou não conferido
 - Os modelos dos veículos são desenhos próprios, sem marcas, de propósito.
 - Falta Jader dizer se quer os veículos modernos também nas outras pistas.
+- BR-386, lado direito: inventados o letreiro na face norte da passarela, os carros nos pátios, o pavilhão atrás da Boi e Brasa e a rampa única da passarela da Fruki; a sede da Scapini tem posição estimada pela foto. Sem foto: os galpões do nº 739 e o prédio ao norte do ABC.
