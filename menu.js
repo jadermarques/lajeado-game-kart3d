@@ -73,15 +73,16 @@
   const MODOS = [['CORRIDA', 'Contra 7 rivais do computador'], ['CONTRA O RELÓGIO', 'Sozinho na pista. Vale a melhor volta, com fantasma e medalhas'], ['DESAFIO DO DIA', 'A pista de hoje, igual para todo mundo']];
   const NIV = ['Mais calmo, bom para aprender', 'O ponto certo para a maioria', 'Rápido e difícil'];
   const tempo = t => { if (!(t > 0)) return ''; const m = Math.floor(t / 60), s = t - m * 60; return (m ? m + ':' + (s < 10 ? '0' : '') : '') + s.toFixed(2).replace('.', ','); };
-  const pg = {}; for (const n of ['inicio', 'prep', 'garagem', 'opcoes']) { pg[n] = E('div', 'pg'); raiz.appendChild(pg[n]); }
+  const pg = {}; for (const n of ['inicio', 'prep', 'garagem', 'opcoes', 'cidade']) { pg[n] = E('div', 'pg'); raiz.appendChild(pg[n]); }
   const dica = E('div', 'dica'); raiz.appendChild(dica);
-  const DICA = { inicio: '<span><k>◀ ▶</k>escolher</span><span><k>✕</k>ou <k>ENTER</k>entrar</span><span><k>△</k>ou <k>C</k>opções</span>', prep: '<span><k>◀ ▶</k>coluna</span><span><k>▲ ▼</k>trocar</span><span><k>✕</k>ou <k>ENTER</k>largar</span><span><k>○</k>ou <k>ESC</k>voltar</span>', garagem: '<span><k>▲ ▼</k>escolher</span><span><k>✕</k>ou <k>ENTER</k>entrar</span><span><k>○</k>ou <k>ESC</k>voltar</span>', opcoes: '<span><k>▲ ▼</k>escolher</span><span><k>◀ ▶</k>ou <k>✕</k>mudar</span><span><k>○</k>ou <k>ESC</k>voltar</span>' };
+  const DICA = { inicio: '<span><k>◀ ▶</k>escolher</span><span><k>✕</k>ou <k>ENTER</k>entrar</span><span><k>△</k>ou <k>C</k>opções</span>', prep: '<span><k>◀ ▶</k>coluna</span><span><k>▲ ▼</k>trocar</span><span><k>✕</k>ou <k>ENTER</k>largar</span><span><k>○</k>ou <k>ESC</k>voltar</span>', garagem: '<span><k>▲ ▼</k>escolher</span><span><k>✕</k>ou <k>ENTER</k>entrar</span><span><k>○</k>ou <k>ESC</k>voltar</span>', cidade: '<span><k>◀ ▶</k>pista</span><span><k>▲ ▼</k>velocidade</span><span><k>✕</k>ou <k>ENTER</k>enviar</span><span><k>○</k>ou <k>ESC</k>voltar</span>', opcoes: '<span><k>▲ ▼</k>escolher</span><span><k>◀ ▶</k>ou <k>✕</k>mudar</span><span><k>○</k>ou <k>ESC</k>voltar</span>' };
   const som = () => { try { A && A.sfx('item'); } catch (e) { } };
-  function vai(p) { pag = p; sujo = true; som(); }
+  function vai(p) { pag = p; if (p === 'garagem' && window.LBKREC) LBKREC.busca().then(() => { sujo = true; }); sujo = true; som(); }
   function abrePrep() { const u = A.ult(); P.ci = u.ci; P.cc = u.cc; P.sel = u.sel; P.modo = 0; foco.prep = 1; vai('prep'); }
   function largar() { let ci = P.ci, cc = P.cc; if (P.modo === 2) { const d = A.dia(); ci = d.ci; cc = d.cc; } A.cc = cc; A.sel = P.sel; A.sfx('item'); A.corre(ci, P.modo); }
+  const cidade = () => { LBKREC.entra(A, () => { sujo = true; }); vai('cidade'); };
   const LISTA = {
-    garagem: () => [['MEU PERFIL', 'Nome, usuário, avatar e kart', '', () => A.perfil()], ['RANKING', 'Vitórias, pódios e melhores tempos de cada jogador', '', () => A.rank()], ['RECORDES', 'As melhores voltas em cada pista', '', () => A.recs()], ['VER A ABERTURA', 'O vídeo do começo, de novo', '', () => filme(true)], ['VOLTAR', '', '', () => vai('inicio')]],
+    garagem: () => [['MEU PERFIL', 'Nome, usuário, avatar e kart', '', () => A.perfil()], ['RANKING', 'Vitórias, pódios e melhores tempos de cada jogador', '', () => A.rank()], ['RECORDES', 'As melhores voltas em cada pista', '', () => A.recs()], ...(window.LBKREC ? [['RECORDES DA CIDADE', LBKREC.resumo(), '', cidade]] : []), ['VER A ABERTURA', 'O vídeo do começo, de novo', '', () => filme(true)], ['VOLTAR', '', '', () => vai('inicio')]],
     opcoes: () => [['TELA', 'Onde você está jogando', A.modo, d => A.tela(d || 1)], ['TELA CHEIA', 'Também pela tecla F', '', () => A.cheia()], ['QUALIDADE', 'Mais leve se o jogo travar', A.qual, () => A.qualMuda()], ['MÚSICA', 'Também pela tecla M', A.som ? 'LIGADA' : 'DESLIGADA', () => A.somMuda()], ['LENTE DE VELOCIDADE', 'A visão abre quando o kart acelera', A.lente ? 'LIGADA' : 'DESLIGADA', () => A.lenteMuda()], ...(window.LBKCAM ? [['CÂMERA', 'Na corrida, a tecla V também troca', ['NORMAL', 'BAIXA', 'DO CAPACETE'][LBKCAM.v], () => LBKCAM.muda()]] : []), ['BOTÕES DO CONTROLE', 'Escolha o que cada botão faz', '', () => A.pad(), 1], ['VOLTAR', '', '', () => vai('inicio'), 1]],
   };
   function desenha() {
@@ -100,7 +101,7 @@
       col(2, 'PILOTO', `<div class="im pil" style="background-image:url(${B}r${P.sel % 8}.webp)"></div><div class="no t">${K.n}</div><div class="de">${K.d || ''}</div>`);
       col(3, 'VELOCIDADE', `<div class="no t gde">${A.CC[cc].n}</div><div class="de">${NIV[cc]}</div>`, !!dia);
       const b = E('div', 'vai t', 'LARGAR'); b.onclick = largar; el.appendChild(b); const vt = E('div', 'chip', '‹ VOLTAR'); vt.style.cssText = 'right:3%;top:calc(var(--u)*3);bottom:auto'; vt.onclick = () => vai('inicio'); el.appendChild(vt);
-    } else {
+    } else if (pag === 'cidade') LBKREC.desenha(el, A, () => vai('garagem')); else {
       el.appendChild(E('h2', 't', pag === 'garagem' ? 'GARAGEM<small>SEU PERFIL, RANKING E RECORDES</small>' : 'OPÇÕES<small>TELA, QUALIDADE, SOM E BOTÕES</small>')); const g = E('div', 'lista'); el.appendChild(g);
       LISTA[pag]().forEach((r, i) => { const d = E('div', 'li' + (foco[pag] === i ? ' f' : ''), `<div>${r[0]}${r[1] ? `<small>${r[1]}</small>` : ''}</div><span>${r[2] ? '◀ ' + r[2] + ' ▶' : ''}</span>`); d.onclick = () => { foco[pag] = i; som(); r[3](1); sujo = true; }; g.appendChild(d); });
     }
@@ -116,7 +117,7 @@
     } else if (pag === 'prep') {
       if (esq) { foco.prep = (foco.prep + 3) % 4; som(); sujo = true; } if (dir) { foco.prep = (foco.prep + 1) % 4; som(); sujo = true; }
       if (cima) troca(foco.prep, -1); if (baixo) troca(foco.prep, 1); if (nao) { vai('inicio'); return; } if (sim) largar();
-    } else {
+    } else if (pag === 'cidade') { if (nao) vai('garagem'); else LBKREC.teclas(A, { cima, baixo, esq, dir, sim }); } else {
       const L = LISTA[pag](), n = L.length; let f = foco[pag]; if (cima) f = (f + n - 1) % n; if (baixo) f = (f + 1) % n; if (f !== foco[pag]) { foco[pag] = f; som(); sujo = true; }
       if (nao || (opc && pag === 'opcoes')) { vai('inicio'); return; } const r = L[f]; if (sim || ((esq || dir) && !r[4] && r[2])) { som(); r[3](esq ? -1 : 1); sujo = true; }
     }
