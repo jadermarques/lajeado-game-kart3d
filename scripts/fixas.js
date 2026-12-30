@@ -4,7 +4,7 @@
 // (a segunda passada tira os prédios que o próprio dono já não mostra, porque o do vizinho ficou no lugar); confira com scripts/testa-fachadas.js
 // Sai em pistas/fixas/: donos.json (eixo das pistas donas) e N.json (prédios de outras pistas que a pista N mostra).
 const fs = require('fs'), path = require('path'), zlib = require('zlib'), R = path.join(__dirname, '..'), OUT = path.join(R, 'pistas/fixas');
-const DONAS = [1, 2, 3, 4, 5, 6, 7], VE = 150, EXTRA = { 18: { 8: 12 } }; // EXTRA: pista nova que divide um trecho com outra que não é dona (a 18 e a 12 na Arnoldo Uhry). {código livre de 8 a 9: pista que empresta os prédios da beira da rua dela}
+const DONAS = [1, 2, 3, 4, 5, 6, 7], VE = 150, EXTRA = { 18: { 8: 12 }, 19: { 8: 14 } }; // EXTRA: pista nova que divide um trecho com outra que não é dona (a 18 e a 12 na Arnoldo Uhry, a 19 e a 14 na Av. dos Ipês). {código livre de 8 a 9: pista que empresta os prédios da beira da rua dela}
 const EMP = [...new Set(Object.values(EXTRA).flatMap(o => Object.values(o)))]; // VE: até onde, a partir do eixo, a outra pista mostra o prédio do dono
 const le = n => JSON.parse(fs.readFileSync(path.join(R, `data${n === 1 ? '' : n}.json`), 'utf8')).tk.map(r => [r[0], r[1]]);
 (async () => {
