@@ -5,6 +5,7 @@ import { dados, Malha, C, clamp, suave, sorteio } from './malha.js';
 export const carregaRuas = (base, ci, hz) => dados(base + `horizonte/ruas${hz || (ci ? (ci === 7 ? 7 : ci === 8 ? 3 : ci + 1) : '')}.json`).catch(() => null);
 
 export async function montaRuas(d, G, P, amb, vale) {
+  if (G.CIR.arq && amb.fora) { const fr = (x, y) => !amb.fora.dentro(x, y, 4); d = { ...d, p: d.p.filter(q => fr(q[0], q[1])), a: d.a.filter(q => fr(q[0], q[1])) }; } /* nada dentro nem na frente das arquibancadas */
   // trabalha em fatias de poucos milissegundos, para o menu e a corrida não travarem
   let t0 = performance.now(), fatia = 9; const pausa = async () => { const a = performance.now(); if (a - t0 < fatia || window.LBK_JA) return true; await new Promise(q => setTimeout(q, 4)); t0 = performance.now(); fatia = Math.min(120, Math.max(9, (t0 - a) * .4)); amb.fat = (amb.fat || 0) + 1; return vale(); };
 
