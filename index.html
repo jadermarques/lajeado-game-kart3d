@@ -46,7 +46,7 @@ body[data-mode=CELULAR] .pad{display:flex}body[data-mode=TV] h1,body[data-mode=T
 </style>
 </head>
 <body>
-<h1>LAJEADO BIT KART 3D<small>Corrida pelas ruas de Lajeado · 12 circuitos</small></h1>
+<h1>LAJEADO BIT KART 3D<small>Corrida pelas ruas de Lajeado · 13 circuitos</small></h1>
 <div id="stage"><div class="tv"><div class="tela"><canvas id="scr" width="512" height="448" tabindex="0"></canvas></div></div>
 <div class="pad" id="pad">
  <div><button data-k="ArrowLeft">◀</button><button data-k="ArrowRight">▶</button></div>
@@ -64,7 +64,7 @@ window.LBK_PRE={};(function(){var P=window.LBK_PRE,pega=function(u){(P[u]=fetch(
 ['pistas/c1/fachadas.json','horizonte/relevo.json'].forEach(pega);
 var V=fetch(window.LBK_BASE+'v.txt',{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){return(t||'').trim().replace(/[^0-9a-z]/gi,'')},function(){return''}).then(function(v){window.LBK_V=v;var q=v?'?v='+v:'',l=document.createElement('link');l.rel='preload';l.as='script';l.href='jogo.js'+q;document.head.appendChild(l);pega(window.LBK_BASE+'data.json'+q);return q});
 window.LBK_VAI=function(){V.then(function(q){[window.LBK_BASE+'peerjs.min.js',window.LBK_BASE+'perfil.js'+q,'jogo.js'+q].forEach(function(u){var s=document.createElement('script');s.async=false;s.src=u;document.body.appendChild(s)})})}})();</script>
-<link rel="modulepreload" href="three.module.min.js"><link rel="modulepreload" href="malha.js"><link rel="modulepreload" href="karts.js"><link rel="modulepreload" href="ceu.js"><link rel="modulepreload" href="pessoas.js"><link rel="modulepreload" href="natureza.js"><link rel="modulepreload" href="obra.js"><link rel="modulepreload" href="lojas.js"><link rel="modulepreload" href="predios.js"><link rel="modulepreload" href="marcos.js"><link rel="modulepreload" href="veiculos.js"><link rel="modulepreload" href="pista.js"><link rel="modulepreload" href="horizonte.js">
+<link rel="modulepreload" href="three.module.min.js"><link rel="modulepreload" href="malha.js"><link rel="modulepreload" href="karts.js"><link rel="modulepreload" href="ceu.js"><link rel="modulepreload" href="pessoas.js"><link rel="modulepreload" href="abrigo.js"><link rel="modulepreload" href="natureza.js"><link rel="modulepreload" href="obra.js"><link rel="modulepreload" href="lojas.js"><link rel="modulepreload" href="predios.js"><link rel="modulepreload" href="marcos.js"><link rel="modulepreload" href="veiculos.js"><link rel="modulepreload" href="pista.js"><link rel="modulepreload" href="horizonte.js">
 <script type="module" src="mundo.js"></script>
 </body>
 </html>

@@ -1,6 +1,6 @@
 # Lajeado Bit Kart 3D
 
-Corrida de kart em 3D (Three.js) pelas ruas reais de Lajeado (RS), com as 12 pistas e regras próprias em cima das do [Lajeado Bit Kart](https://github.com/jadermarques/lajeado-game-kart) 0.30.0: sem objetos, três turbos por corrida e saúde do kart. Versão atual: **0.22.1** (30 dez 2026).
+Corrida de kart em 3D (Three.js) pelas ruas reais de Lajeado (RS), com as 13 pistas e regras próprias em cima das do [Lajeado Bit Kart](https://github.com/jadermarques/lajeado-game-kart) 0.30.0: sem objetos, três turbos por corrida e saúde do kart. Versão atual: **0.23.1** (30 dez 2026).
 
 **Jogar no navegador:** https://jadermarques.github.io/lajeado-game-kart3d/
 
@@ -15,9 +15,10 @@ Corrida de kart em 3D (Three.js) pelas ruas reais de Lajeado (RS), com as 12 pis
 7. **Lajeado by Night** (`data7.json`), noturno
 8. **GP Lajeado** (`data8.json`, 3 voltas), a tarde vira noite
 9. **Hora do Rush** (`data9.json`), fim de tarde, com trânsito na ponte, na BR-386 e na Alberto Pasqualini
-10. **Minuano** (`data11.json`, 2 voltas), frio com vento que vira temporal
+10. **Minuano** (`data11.json`, 2 voltas), larga com sol e termina em temporal
 11. **Verão na Beira Rio** (`data12.json`, 2 voltas), dia de sol e calor; no código é a pista de `id: 12`
-12. **GP da BR-386** (`data13.json`, 2 voltas), só a rodovia, com arquibancadas e equipes no grid; no código é a pista de `id: 13`
+12. **Festa no Parque** (`data10.json`, 3 voltas), a noite cai, chegada dentro do Parque do Imigrante com roda gigante e fogos; no código é a pista de `id: 10`
+13. **GP da BR-386** (`data13.json`, 2 voltas), só a rodovia, com arquibancadas e equipes no grid; no código é a pista de `id: 13`
 
 Tem corrida avulsa, campeonato e online. As teclas e os modos de tela são os do Kart: F tela cheia, C controles, Q qualidade, T recordes, O online. L liga e desliga a lente de velocidade.
 
@@ -67,7 +68,9 @@ O jogo precisa de um servidor web. Nesta pasta: `python3 -m http.server 8000` e 
 | `scripts/relevos.js`, `scripts/alturas.js` | Relevo das pistas 2 a 7 (Copernicus DEM GLO-30, por `scripts/relevos.py`) e altura dos prédios (Google Open Buildings 2.5D Temporal, CC BY 4.0, por `scripts/alturas.py`). `scripts/coleta.js` lê a pista do jogo para esses scripts. Mudou aqui: rodar `monta.js` e `gera.js 2 3 4 5 6 7`. |
 | `scripts/quadra.js` | Benjamin entre a rua do hospital e a Alberto Torres (circuito 1), refeita pelas fotos 360 do Mapillary (santamariense, 21/02/2024, CC BY-SA 4.0). As fotos não entram no jogo. Mudou aqui: rodar `monta.js` e `gera.js 1`. |
 | `scripts/circuito11.py`, `scripts/circuito11.js`, `scripts/musica11.js` | Pista 11, Minuano: traçado, cenário e trilha. O campo `id` da pista dá o nome das pastas (`pistas/c11`) e `hz` diz de que pista vêm o horizonte e as ruas; a ordem na lista do jogo pode mudar. Mudou aqui: rodar `monta.js` e `gera.js 11`. |
+| `scripts/circuito10.py`, `scripts/circuito10.js`, `scripts/musica10.js`, `festa.js` | Pista 10, Festa no Parque: traçado (ruas e prédios do Overture em `scripts/c10/`), ficha, trilha e a festa (roda gigante, palco, barracas, cordões de luz, portal, fogos com clarão e som). `rz` diz de qual arquivo `horizonte/ruasN.json` vêm as ruas em volta. Prédio que já existe em outra pista herda dela altura, estilo e nome. |
 | `scripts/tempestade.js`, `temporal.js` | Clima da pista 11. O primeiro tem as regras (fases do tempo pelo avanço do líder, vento, poças que crescem, baixadas alagadas, aquaplanagem, trovões e som); o segundo desenha (luz, raios, árvores ao vento, folhas, lâmina d'água). Vale para pistas com `temp:1`. |
+| `abrigo.js` | Onde o público se protege da chuva, os toldos e a corrida até lá. As roupas de frio e o guarda-chuva ficam em `pessoas.js`. |
 | `three.module.min.js` | Three.js 0.188.0 só com as peças usadas (`scripts/three.js` refaz). |
 | `imagens/` | Capturas de cada versão. |
 | `HISTORICO.md` | Histórico de versões. |

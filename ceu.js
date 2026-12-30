@@ -33,7 +33,8 @@ export const LUZ = {
   ocaso: { topo: K('#2b3a7c'), hor: K('#f0786e'), nuv: K('#e08a8c'), cob: .5, morro: K('#4a4460'), sol: K('#ff7a5a'), si: 1.1, ceu: K('#b7a3c4'), ter: K('#6a5560'), hi: 1.45, nev: K('#b87f88'), n0: 160, n1: 1300, dir: [-120, 24, 10] },
   noite: { topo: K('#0b1236'), hor: K('#3a3a72'), nuv: K('#39406e'), cob: .34, morro: K('#1b2042'), sol: K('#9fb4ff'), si: .5, ceu: K('#8f9cd8'), ter: K('#4a4462'), hi: 1.15, nev: K('#2c2e58'), n0: 150, n1: 1300, dir: [90, 60, 8] },
   inverno: { topo: K('#8f9da9'), hor: K('#ccd3d8'), nuv: K('#d5dade'), cob: .86, morro: K('#7b8a8c'), sol: K('#e6ebf0'), si: .85, ceu: K('#dfe6ec'), ter: K('#8b8a82'), hi: 1.95, nev: K('#c6ced4'), n0: 70, n1: 620, dir: [-60, 95, -80] },
-  // tempo virando (circuito 11): frio claro, céu fechado, temporal e o clarão do raio
+  // tempo virando (circuito 11): manhã limpa da largada, frio claro, céu fechado, temporal e o clarão do raio
+  limpo: { topo: K('#1f66c4'), hor: K('#cfe5f5'), nuv: K('#ffffff'), cob: .2, morro: K('#5f8f78'), sol: K('#fff0d0'), si: 2.75, ceu: K('#d9e8fb'), ter: K('#9a917c'), hi: 1.5, nev: K('#cfe3f1'), n0: 260, n1: 2000, dir: [-60, 95, -80] },
   frio: { topo: K('#6f8fb0'), hor: K('#d3dde4'), nuv: K('#e9edf0'), cob: .66, morro: K('#73888c'), sol: K('#eef2f6'), si: 1.35, ceu: K('#d8e4f0'), ter: K('#8a8a84'), hi: 1.7, nev: K('#cbd6de'), n0: 110, n1: 900, dir: [-60, 95, -80] },
   fechado: { topo: K('#4a5663'), hor: K('#87939d'), nuv: K('#6d7883'), cob: .97, morro: K('#556168'), sol: K('#c5d0da'), si: .4, ceu: K('#aebac6'), ter: K('#66676a'), hi: 1.3, nev: K('#838f99'), n0: 80, n1: 720, dir: [-60, 95, -80] },
   temporal: { topo: K('#1a2028'), hor: K('#3f4a54'), nuv: K('#2c343d'), cob: 1, morro: K('#2a333a'), sol: K('#8a9aac'), si: .12, ceu: K('#8796a8'), ter: K('#3f4247'), hi: .86, nev: K('#3b454f'), n0: 60, n1: 560, dir: [-60, 95, -80] },
