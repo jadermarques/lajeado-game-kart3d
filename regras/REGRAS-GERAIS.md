@@ -93,7 +93,7 @@ Considerar estas instruções sempre que Jader solicitar uma alteração no jogo
 *Acrescentado em 30 dez 2026:*
 - Link do jogo: https://jadermarques.github.io/lajeado-game-kart3d/
 - Numeração MAIOR.MENOR.CORREÇÃO: pista ou grande novidade sobe o número do meio; ajuste ou correção sobe o último. Registrar a versão no `HISTORICO.md`.
-- Publicar é juntar a mudança no `main`, conferir que o site mostra a versão nova e só então mostrar o link. Essa junção pede o sim de Jader a cada versão; todo o resto segue sem perguntar.
+- Publicar é juntar a mudança no `main`, conferir que o site mostra a versão nova e só então mostrar o link. (A trava automática das conversas costuma segurar essa junção até Jader dar o sim; é uma trava do sistema, não uma regra dele.)
 - Na entrega, dizer sempre o que é real e o que foi inventado, e o que não foi testado (aparelho real, TV, celular, controle, online com dois aparelhos, música ouvida).
 - Entregar imagens do jogo, o mapa do trajeto e a música da pista.
 - Depois de mexer numa pista, as outras têm de dar o mesmo tempo de corrida de antes.
