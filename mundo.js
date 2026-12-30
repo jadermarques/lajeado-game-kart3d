@@ -5,7 +5,7 @@ import { Malha, C, clamp, adiff, sorteio, tela, textura } from './malha.js';
 import { criaKart, criaPiloto, reflexo, forcaReflexo, ambiente, AVATAR, amassa } from './karts.js';
 import { AG, GLSL, guarda } from './agua.js';
 import { criaCeu, LUZ, mistura } from './ceu.js';
-import { Gente, aparencia, POSE } from './pessoas.js';
+import { Gente, aparencia, POSE, climaGente, reageGente } from './pessoas.js';
 import { achaAbrigos, criaToldos, passoAbrigo, SAI } from './abrigo.js';
 import { especies, matPlanta, uVento } from './natureza.js';
 import { criaTemporal, luzTempo } from './temporal.js';
@@ -27,7 +27,7 @@ import { carregaFixas, planeja, constroi, trafego, chassi } from './marcos.js';
 import { tabelaLyall, tamanhoLyall } from './lyall.js';
 import { montaHospital } from './hospital.js';
 
-const VERSAO3D = '0.43.0';
+const VERSAO3D = '0.44.0';
 const cv = document.getElementById('scr'), gl3 = document.createElement('canvas'); gl3.id = 'gl';
 const lam = o => new T.MeshLambertMaterial(o), M4 = new T.Matrix4(), QT = new T.Quaternion(), QI = new T.Quaternion(), EZ = new T.Vector3(0, 0, 1), V1 = new T.Vector3(), V2 = new T.Vector3(), UP = new T.Vector3(0, 1, 0), COR = new T.Color(), FAROL = new T.Color('#fff0c0'), LANTERNA = new T.Color('#ff2a1a');
 let R = null, cena, camera, ceu, sol, hemi, G = null, P = null, tempo = { value: 0 }, Q = 0, esc = 1, gente, fr = null, esp = null, matPl, karts = [];
@@ -266,6 +266,7 @@ function quadro() {
   const u = mv.ult; if (Math.hypot(cam.x - u[0], cam.y - u[1]) > 5 || Math.abs(adiff(cam.a, u[2])) > .2) { mv.ult = [cam.x, cam.y, cam.a]; const e = Q === 2 ? .62 : 1; for (const b in mv.B) mv.B[b].atualiza(cam.x, cam.y, dx, dy, e); if (RU) RU.perto(cam.x, cam.y, e); P.atualizaChao(cam.x, cam.y, Math.hypot(cam.x - u[0], cam.y - u[1]) > 60 ? 99 : 2); P.atualizaFolhas(cam.x, cam.y); }
   // pessoas
   if (G.MALL && Math.hypot(cam.x - G.MALL.cx, cam.y - G.MALL.cy) < 330) G.mallWalk(G.MALL);
+  { const seco = !CIR.night && !CIR.winter && !CIR.temp && !G.RAIN && !(G.rainK > .05), calor = seco && !!(CIR.verao || CIR.wx); climaGente(calor, calor || seco && (CIR.id || G.CI + 1) === 15); } // roupa e chapéu conforme o tempo da pista
   { const c = CIR.temp ? TPO ? TPO.chuva : 0 : G.rainK, a = G.state !== 'title' && c > .06 ? 1 : 0; gente.chuva = clamp(gente.chuva + (a - gente.chuva > 0 ? 1 : -1) * (a === gente.chuva ? 0 : dt / (TPO ? 7 : 4.5)), 0, 1); if (G.state === 'count') { gente.chuva = 0; for (const p of mv.pessoas) if (p.ab) p.ab.u = 0; } if (toldos) toldos.abre(Math.min(1, gente.chuva * 2.2)); gente.vento.value = TPO ? clamp(TPO.vt, 0, 1.4) : .25; } // começou a chover: o público abre os guarda-chuvas aos poucos
   gente.inicio(); const alcG = Q === 2 ? 70 : 125, perto = Q === 2 ? 16 : 34; const poe = (a, x, h, y, g, pose, fase, sg) => { const ex = x - cam.x, ey = y - cam.y, d = ex * ex + ey * ey, zz = ex * dx + ey * dy; if (d > alcG * alcG || zz < -1 || Math.abs(ey * dx - ex * dy) > zz * .95 + 3) return; gente.poe(a, x, h, y, g, pose, d < perto * perto, fase, sg); };
   const quente = corrida ? 1 : .3; for (const p of mv.pessoas) { if (p.mov) { const X = p.q.x, Y = p.q.y, vx = X - p.x, vy = Y - p.y, v = Math.hypot(vx, vy); if (v > .0004 && v < 1.5) { p.g += adiff(Math.atan2(vx, vy), p.g) * .25; p.pa = 6; } else if (p.pa) p.pa--; p.x = X; p.y = Y; if (p.q.s !== undefined) { if (p.q.z < -10) continue; p.h = G.elv(p.q.s) + (p.tp < 2 ? .14 : 0); } poe(p.a, X, p.h, Y, p.g, p.pa ? POSE.anda : p.pose, p.f, p.sg); } else if (p.ab && (gente.chuva > 0 || p.ab.u > 0)) { const m = passoAbrigo(p, gente.chuva, G.paused ? 0 : dt); poe(p.a, SAI.x, SAI.h, SAI.y, SAI.g, m === 2 ? POSE.corre : m ? POSE.anda : p.ab.u && p.pose === POSE.senta ? POSE.parado : p.pose); } else poe(p.a, p.x, p.h, p.y, p.g, p.pose, undefined, p.sg); }
@@ -365,6 +366,6 @@ function itens(t, dx, dy, giro, noi) {
 }
 function qualidade(q) { if (!R) return; const antes = amb.leve; Q = q; esc = 1; tam = ''; amb.leve = q === 2; amb.alcTex = q === 2 ? 240 : q === 1 ? 480 : 380; const s = q === 1 ? 2048 : 1536; if (sol.shadow.mapSize.x !== s) { sol.shadow.mapSize.set(s, s); sol.shadow.map?.dispose(); sol.shadow.map = null; } }
 
-const R3D = window.R3D = { on: false, versao: VERSAO3D, retrato, retratoAv, rostoAv, avatar, AVATAR, tela: gl3, treme: 0, monta, quadro, qualidade, get info() { return R.info; }, get dbg() { return { R, cena, camera, P, mv, amb, gente, sol }; } };
+const R3D = window.R3D = { on: false, versao: VERSAO3D, retrato, retratoAv, rostoAv, avatar, AVATAR, tela: gl3, treme: 0, monta, quadro, qualidade, publico: reageGente, get info() { return R.info; }, get dbg() { return { R, cena, camera, P, mv, amb, gente, sol }; } };
 try { inicia(); R3D.on = true; document.documentElement.classList.add('tem3d'); } catch (e) { console.log('sem WebGL, jogo em 2D', e); gl3.remove(); }
 window.LBK_VAI && window.LBK_VAI();
