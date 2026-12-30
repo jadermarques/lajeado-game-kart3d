@@ -25,6 +25,10 @@ Corrida de kart em 3D (Three.js) pelas ruas reais de Lajeado (RS), com as 16 pis
 
 Tem corrida avulsa, campeonato e online. As teclas e os modos de tela são os do Kart: F tela cheia, C controles, Q qualidade, T recordes, O online. L liga e desliga a lente de velocidade. V troca a câmera durante a corrida.
 
+## Especificação
+
+A pasta `especificacao/` descreve o jogo inteiro (versão 0.33.0) em texto, sem o código, para outra IA refazer ou alterar o mesmo jogo. Comece por `especificacao/LEIA-ME.md`. Ela não vai para o site.
+
 ## Como rodar
 
 O jogo precisa de um servidor web. Nesta pasta: `python3 -m http.server 8000` e abra http://localhost:8000.
@@ -66,7 +70,7 @@ O jogo precisa de um servidor web. Nesta pasta: `python3 -m http.server 8000` e 
 | `recordes.js`, `scripts/cidade.js` | Recordes da cidade: a página da Garagem, os melhores tempos de cada usuário neste aparelho (`lbk3-cid`) e a leitura da lista. `LBKREC.cidade(pista, cc)` devolve o recorde da cidade. |
 | `scripts/recordes.js`, `scripts/limites.json`, `.github/workflows/recordes.yml` | O botão do jogo abre uma issue `recorde: nome`; a automação confere e grava em `recordes.json`, no galho `usuarios` (10 melhores por pista e cilindrada). Só a conta do GitHub que reservou o nome envia por ele. O dono tira alguém da lista com uma issue `apagar-recorde: nome`. Pista nova ou velocidade diferente: rodar `node scripts/limites.js`, senão os tempos dela são recusados. Conferir com `node scripts/testa-recordes.js`. |
 | `malha.js`, `pessoas.js`, `natureza.js`, `veiculos.js`, `ceu.js` | Peças do cenário. |
-| `modernos.js` | Carros, caminhões e ônibus atuais do trânsito da pista 9 (`CIR.rush`). Modelo novo: acrescentar em `CARROS` ou `PESADOS` e em `TROCA`. |
+| `modernos.js` | Carros, caminhões e ônibus atuais de todas as pistas, andando e estacionados. Modelo novo: acrescentar em `CARROS` ou `PESADOS` e em `TROCA`. |
 | `pistas/cN/` | Fachadas pintadas por `scripts/gera.js`; o jogo carrega só as que estão perto. |
 | `data*.json` | Traçado, prédios, relevo e locais de cada circuito. |
 | `base/` | Cópia do Kart 0.30.0 (`game.js`, `index.html`), de onde saem as regras. |
