@@ -12,6 +12,7 @@ function decola(k){k.hv=Math.min(9.5,3+k.v*.15);k.hz=.01;k.voo=1;k.steer=0;k.dri
 function pousa(k){k.voo=0;const i=k.idx,e=Math.abs(adiff(k.m,Math.atan2(TNY[i],TNX[i]))),fora=Math.abs(k.d)>HWA[i]+.4;
   if(e<.1&&!fora){k.boost=Math.max(k.boost,.6);if(k===PL&&state==='race'){sfx('boost');msg='POUSO PERFEITO!';msgT=.9}}
   else if(e>.26||fora){k.v*=.84;if(typeof dano==='function')dano(k,'muro',5+e*18,0);if(k===PL&&state==='race'){sfx('bump');msg='POUSO TORTO';msgT=.9}}}
+window.LBKCAM={get v(){return CAMV},muda(){CAMV=(CAMV+1)%3;try{localStorage.setItem('lbk3-cam',CAMV)}catch(e){}}};
 function camVStep(dt){if(PL&&(state==='race'||state==='count')&&!paused&&hit('KeyV')){CAMV=(CAMV+1)%3;try{localStorage.setItem('lbk3-cam',CAMV)}catch(e){}sfx('item');msg=['CÂMERA NORMAL','CÂMERA BAIXA','CÂMERA DO CAPACETE'][CAMV];msgT=1.2}
   VOOK+=((PL&&PL.voo&&PL.hz>0?1:0)-VOOK)*Math.min(1,dt*5);if(window.R3D){R3D.camv=CAMV;R3D.vooK=VOOK}}
 `;
