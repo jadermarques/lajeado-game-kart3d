@@ -1,7 +1,7 @@
 {
   "name": "lajeado-bit-kart-3d",
   "productName": "Lajeado Bit Kart 3D",
-  "version": "0.51.0",
+  "version": "0.52.0",
   "description": "Corrida de kart em 3D pelas ruas de Lajeado, RS.",
   "author": "Jader Marques",
   "private": true,

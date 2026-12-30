@@ -22,6 +22,7 @@ import { montaNeblina, luzNebl } from './neblina.js';
 import { montaMata, luzBreu } from './mata.js';
 import { montaBifurca } from './bifurca.js';
 import { montaCanteiro } from './canteiro.js';
+import { montaReparo } from './reparo.js';
 import { montaLuar, luzLuar, ceuLuar, kLuar } from './luar.js';
 import { montaFesta } from './festa.js';
 import { montaGP386 } from './gp386.js';
@@ -30,7 +31,7 @@ import { carregaFixas, planeja, constroi, trafego, chassi } from './marcos.js';
 import { tabelaLyall, tamanhoLyall } from './lyall.js';
 import { montaHospital } from './hospital.js';
 
-const VERSAO3D = '0.51.0';
+const VERSAO3D = '0.52.0';
 const cv = document.getElementById('scr'), gl3 = document.createElement('canvas'); gl3.id = 'gl';
 const lam = o => new T.MeshLambertMaterial(o), M4 = new T.Matrix4(), QT = new T.Quaternion(), QI = new T.Quaternion(), EZ = new T.Vector3(0, 0, 1), V1 = new T.Vector3(), V2 = new T.Vector3(), UP = new T.Vector3(0, 1, 0), COR = new T.Color(), FAROL = new T.Color('#fff0c0'), LANTERNA = new T.Color('#ff2a1a');
 let R = null, cena, camera, ceu, sol, hemi, G = null, P = null, tempo = { value: 0 }, Q = 0, esc = 1, gente, fr = null, esp = null, matPl, karts = [];
@@ -124,7 +125,8 @@ const MATA = [ // por circuito: lugares onde as fotos de rua mostram mata ou pra
   [[600, 1], [800, -1], [800, 1], [2000, -1], [2200, -1], [2200, 1], [2400, -1], [2400, 1], [2800, -1], [3000, -1], [3000, 1], [3200, -1], [3200, 1], [5400, 1], [5600, -1], [5600, 1]]];
 const PESSOA = /^(fan|stu|noi|shp|fren|chair)/, VEG = { tree: ['redonda', 1], treepalm: ['palmeira', .2], palm7: ['palmeira', .2], jeriva: ['jeriva', .2], arau: ['arau', .19], treecip: ['cipreste', .33], treemilho: ['milho', .55], treeeuc: ['alta', .4], treeipe: ['larga', .24], treerosa: ['larga', .3], bambu: ['bambu', .35], agap: ['flor', .45], iris: ['flor', .5], canteiro: ['flor', .5], orquid: ['flor', .5], vaso: ['moita', .5] };
 const PLACA = /^(led|duo|placa|certel|univ|uboard|utotem|umtotem|mcm|parque|jbplaca|jbmapa|jbseta|gate|ubld|sicr|ccult|boibrasa|charrua|flood|nat)/, LADO = /^(stop|xis7|banco|play|fonte|cascata)/;
-let mv = null, TMP11 = null;
+let mv = null, TMP11 = null, reparo = null;
+function poeReparo(lista) { if (reparo) { reparo.g.removeFromParent(); reparo.dispose(); reparo = null; } if (lista.length && mv) { reparo = montaReparo(G, lista); mv.g.add(reparo.g); } } // faixas de reparo: o jogo escolhe o lugar depois da pista pronta
 let BR16; // Bento Rosa (horizonte/bento.json), carregada uma vez
 let toldos = null, HZ = null, RU = null, evento = null, canteiro = null, luar = null, rio = null, galo = null, hosp = null, festa = null, lampadas = []; // horizonte real (circuito do centro)
 async function monta(ci, KG) {
@@ -323,7 +325,7 @@ function quadro() {
   // peças únicas
   for (const o of mv.fixos) if (o.o) { const d = Math.hypot(o.x - cam.x, o.y - cam.y), v = o.o.visible = d < 900; if (!v) continue; if (o.gira === null) o.o.rotation.y = giro; if (o.s.led || o.s.scr || o.s.anim !== undefined) { const m = rec.mat(sprite(o, t)); if (o.o.material !== m) o.o.material = m; } }
   // pódio e brilhos do jogo
-  podioUsados.clear(); const nome = rec.nome; for (const x of G.XTRA) { if (podio3D(x, P.pe(x[0], x[1]))) continue; const s = nome.get(x[3]), m = s && /^fan(\d+)([01])$/.exec(s), e = P.pe(x[0], x[1]); if (m) { const c = G.ptAt(S0c(), 0); poe(aparencia(+m[1] * 3 + 1, 'fan', CIR.winter), x[0], e + (+m[1] === 5 && m[1].length === 1 ? x[2] : 0), x[1], Math.atan2(cam.x - x[0], cam.y - x[1]), POSE.torce, (Math.abs(x[0] * 7 + x[1] * 3) % 1)); } else rec.poe(x[3], x[0], e + x[2], x[1], x[4], giro); } rec.fim(); gente.fim(); if (evento && (CIR.pro || CIR.breu)) evento.quadro(G, dt, cam, dx, dy, Q === 2); if (canteiro && CIR.obras) canteiro.quadro(G, dt, cam, dx, dy, Q === 2); if (rio && CIR.rio16) rio.quadro(G, dt, cam, dx, dy, Q === 2); for (const [k, m] of podioMalhas) m.visible = podioUsados.has(k);
+  podioUsados.clear(); const nome = rec.nome; for (const x of G.XTRA) { if (podio3D(x, P.pe(x[0], x[1]))) continue; const s = nome.get(x[3]), m = s && /^fan(\d+)([01])$/.exec(s), e = P.pe(x[0], x[1]); if (m) { const c = G.ptAt(S0c(), 0); poe(aparencia(+m[1] * 3 + 1, 'fan', CIR.winter), x[0], e + (+m[1] === 5 && m[1].length === 1 ? x[2] : 0), x[1], Math.atan2(cam.x - x[0], cam.y - x[1]), POSE.torce, (Math.abs(x[0] * 7 + x[1] * 3) % 1)); } else rec.poe(x[3], x[0], e + x[2], x[1], x[4], giro); } rec.fim(); gente.fim(); if (evento && (CIR.pro || CIR.breu)) evento.quadro(G, dt, cam, dx, dy, Q === 2); if (reparo) reparo.quadro(); if (canteiro && CIR.obras) canteiro.quadro(G, dt, cam, dx, dy, Q === 2); if (rio && CIR.rio16) rio.quadro(G, dt, cam, dx, dy, Q === 2); for (const [k, m] of podioMalhas) m.visible = podioUsados.has(k);
   // trânsito da rodovia
   if (hosp) hosp.quadro(cam, t);
   if (HZ && HZ.ly && R3D.marcos) tamanhoLyall(R3D.marcos.TL, HZ.ly, cam.x, cam.y, camera.position.y);
@@ -413,6 +415,6 @@ function itens(t, dx, dy, giro, noi) {
 }
 function qualidade(q) { if (!R) return; Q = q; if (!AUTO.desceu) { esc = 1; AUTO.recuo = 8; AUTO.espera = 0; AUTO.prova = 99; } tam = ''; amb.leve = q === 2; amb.alcTex = q === 2 ? 240 : q === 1 ? 480 : 380; const s = q === 1 ? 2048 : 1536; if (sol.shadow.mapSize.x !== s) { sol.shadow.mapSize.set(s, s); sol.shadow.map?.dispose(); sol.shadow.map = null; } }
 
-const R3D = window.R3D = { on: false, versao: VERSAO3D, retrato, retratoAv, rostoAv, avatar, AVATAR, tela: gl3, treme: 0, monta, quadro, qualidade, baixa: null, get nitidez() { return esc; }, get auto() { return AUTO.liga; }, set auto(v) { AUTO.liga = !!v; }, publico: reageGente, get info() { return R.info; }, get dbg() { return { R, cena, camera, P, mv, amb, gente, sol }; } };
+const R3D = window.R3D = { on: false, versao: VERSAO3D, retrato, retratoAv, rostoAv, avatar, AVATAR, tela: gl3, treme: 0, reparo: poeReparo, monta, quadro, qualidade, baixa: null, get nitidez() { return esc; }, get auto() { return AUTO.liga; }, set auto(v) { AUTO.liga = !!v; }, publico: reageGente, get info() { return R.info; }, get dbg() { return { R, cena, camera, P, mv, amb, gente, sol }; } };
 try { inicia(); R3D.on = true; document.documentElement.classList.add('tem3d'); } catch (e) { console.log('sem WebGL, jogo em 2D', e); gl3.remove(); }
 window.LBK_VAI && window.LBK_VAI();
