@@ -139,7 +139,7 @@ function buildTexture(){
     for(const r of runs)strip(r,.25,'#ece7da');for(const r of runs)strip(r,0,'#56585e');
     if(CIR.cobble)for(const i of ids){const s0=i*DS;if(!CIR.cobble.some(([a,b])=>s0>=a&&s0<b))continue;quad(i,i=>-HWA[i],i=>HWA[i],'#6e6a63');
       for(let k=0;k<26;k++){const q=ptAt(s0+rnd()*DS,(rnd()*2-1)*HWA[i]);g.fillStyle=['#5f5b55','#7d786f','#57534d','#857f75'][k&3];g.fillRect(q[0]-.2,q[1]-.2,.38,.38)}}
-    if(CIR.gravel){const GR=[['#93857a','#9d8f83','#887b70','#a5988b','#7c7066'],['#a5775a','#ae7f61','#99704f','#b78a6c','#8d644a']],gk=i=>{const s0=i*DS;for(const q of CIR.gravel)if(s0>=q[0]&&s0<q[1])return q;return null};
+    if(CIR.gravel){const GR=[['#93857a','#9d8f83','#887b70','#a5988b','#7c7066'],['#a5775a','#ae7f61','#99704f','#b78a6c','#8d644a'],['#d9c391','#e3cf9f','#cdb680','#ead9ad','#c4ac76']],gk=i=>{const s0=i*DS;for(const q of CIR.gravel)if(s0>=q[0]&&s0<q[1])return q;return null};
       for(const i of ids){const q=gk(i);if(!q||!q[3])continue;quad(i,i=>-HWA[i]-q[3],i=>HWA[i]+q[3],'#4c5a2e');for(let k=0;k<44;k++){const d=HWA[i]+.2+rnd()*q[3],p=ptAt(i*DS+rnd()*DS,k&1?d:-d);g.fillStyle=['#5d5a30','#3e4d26','#6e5a38','#48622e','#7a6a40'][k%5];g.fillRect(p[0]-.3,p[1]-.2,.7,.5)}}
       for(const i of ids){const q=gk(i);if(!q)continue;const c=GR[q[2]|0];quad(i,i=>-HWA[i]-.3,i=>HWA[i]+.3,c[0]);for(const o of[-1.45,1.45])quad(i,()=>o-.42,()=>o+.42,c[2]);
         for(let k=0;k<30;k++){const p=ptAt(i*DS+rnd()*DS,(rnd()*2-1)*HWA[i]);g.fillStyle=c[1+(k&3)];g.fillRect(p[0]-.2,p[1]-.2,.45,.35)}
@@ -814,12 +814,19 @@ const C15={"L":3786,"benj":[1098,1430],"sete":[1430,3000],"spohr":[3000,3364],"b
 const CIRC15={n:'DOIS CAMINHOS',sub:'Castelo Branco · Benjamin · 7 de Setembro · Carlos Spohr',file:'data15.json',id:15,hz:15,casas:1,cruz:1,dvp:[.4,.4],dvv:[[.7,.72,.74],[.47,.49,.49]],nomes:[[0,C15.benj[0],'AV. PRESIDENTE CASTELO BRANCO'],[C15.benj[0],C15.benj[1],'AV. BENJAMIN CONSTANT'],[C15.sete[0],C15.sete[1],'AV. 7 DE SETEMBRO'],[C15.spohr[0],C15.spohr[1],'RUA CARLOS SPOHR FILHO'],[C15.spohr[1],C15.L+2,'AV. PRESIDENTE CASTELO BRANCO'],[C15.br[0][0],C15.br[0][1]+2,'ATALHO DA WALDEMAR ELY'],[C15.br[1][0],C15.br[1][1]+2,'ATALHO DA RIACHUELO']],km:'3,8 km por volta · 2 voltas · avenida ou atalho: você escolhe',laps:2,vmul:[1.7,1.65,1.65],sk:2,dmax:1.25,draft:1,svd:45,party:1,
  cobble:[[C15.br[0][0]+72,C15.br[0][1]-66]],gravel:[[C15.br[1][0]+72,C15.br[1][1]-66]],openX:C15.openX,vary:[[0,1e9,VPQ,VPQT,0]],xb:[],flatX:[],zebra:[],veg:[],crowd:[[C15.L-420,C15.L-300],[C15.br[0][2]+20,C15.br[0][2]+90],[C15.br[1][2]+10,C15.br[1][2]+80],[C15.br[0][3]-90,C15.br[0][3]-20]],stu:[],sz:200,boxs:[700,1300,1900,2500,3000],res:2,tex:140,hill:0,fans:.22,hw2:1,
  SV:[],SPEC:{},SIGNS:[],LM2:[['AV. CASTELO BRANCO',420,1],['AV. 7 DE SETEMBRO',C15.sete[0]+420,1]],PROPS:[]};
+// ---------------------------------------------------------------- circuito 16: Rio Taquari
+const C16={"L":4816,"sz":78,"fin":4656,"areia":[[426,668],[2764,3494]],"mad":[[668,2764]],"ponte":800,"emenda":24,"zr":-31.4,"havan":602,"pier":972,"br1952":2782,"varzea":3208,"bento":3494,"tecno":3654,"amizade":4584,"zmin":-30.5,"zmax":21.1};
+const CIRC16={n:'RIO TAQUARI',sub:'Parque Ney Santos Arruda · ponte da BR-386 · Bento Rosa · Rua da Amizade',file:'data16.json',id:16,hz:16,verao:1,rio16:Object.assign({rioRef:[1500,300],parque:[504,828]},C16),casas:1,km:'4,8 km · só largada e chegada · areia e pista flutuante no rio',laps:1,p2p:1,vmul:[1.24,1.2,1.2],sk:2.2,dmax:1.22,draft:1,svd:45,party:1,
+ areia:C16.areia,flut:C16.mad,emenda:C16.emenda,gravel:C16.areia.map(q=>[q[0],q[1],2]),cobble:[],beira:[C16.areia[1][0],C16.varzea],alto:[C16.tecno+200,C16.tecno+700],vista:[[0,C16.bento]],
+ nomes:[[0,C16.areia[0][0],'RUA OSVALDO ARANHA'],[C16.areia[0][0],C16.mad[0][0],'AREIA DA MARGEM'],[C16.mad[0][0],C16.mad[0][1],'PISTA FLUTUANTE · RIO TAQUARI'],[C16.mad[0][1],C16.varzea,'AREIA DA MARGEM'],[C16.varzea,C16.bento,'TRILHA DA VÁRZEA'],[C16.bento,C16.amizade,'RUA BENTO ROSA'],[C16.amizade,C16.L,'RUA DA AMIZADE']],
+ vary:[[0,C16.L,VPQ,VPQT,0]],xb:[],flatX:[],zebra:[],veg:[],crowd:[[C16.sz-70,C16.sz+150],[C16.fin-120,C16.fin+40]],stu:[],sz:C16.sz,boxs:[600,1200,1800,2400,3000,3700,4300],res:2,tex:140,hill:0,fans:.22,hw2:1,
+ SV:[],SPEC:{},SIGNS:[],LM2:[['PARQUE NEY SANTOS ARRUDA',C16.sz+60,-1],['HAVAN',C16.havan,-1],['PONTE DA BR-386',C16.ponte-60,1],['PÍER 386',C16.pier,-1],['RIO TAQUARI',1700,1],['BENTO ROSA, 1952',C16.br1952,-1],['FUNDOS DA UNIVATES',C16.tecno,-1],['RUA DA AMIZADE',C16.amizade-40,1]],PROPS:[]};
 const CIRCS=[
  {n:'CIRCUITO DO CENTRO',sub:'Benjamin · Alberto Torres · Bento · Saldanha · Júlio',centro:1,file:'data.json',km:'1,5 km por volta · 3 voltas',laps:3,sz:150,boxs:[300,760,1150],res:3,tex:200,hill:1,fans:.42,vac:1,party:1,crowd:[[-95,125]],SV:SV1,SPEC:SPEC1,SIGNS:SIGNS1,LM2:LM21,PROPS:PROPS1,cut:['BRADESCO','CASAS BAHIA','DROGA RAIA','CHIQUINHO SORVETES','LOJAS COLOMBO','CONNECT'],logo:{'BANCO DO BRASIL':['#ffe600','#1f3f9a']},drop:[216,271,273],patio:[836,868],openX:[[664,684]],tl:[[665,-5.8],[665,5.8],[683,-5.8],[683,5.8]],xcars:[[673,11.5,0],[673,17.5,1],[673,23.5,2]],zebra:[666.5,681.5],bump:[[664,684,.6]],cobble:[[530,772]],church2:[687,14.5],xsigns:[['CEAT',138.4,130,'#8f949a','#ffffff',17.4,2.7,8],['CEAT',101.1,119.1,'#8f949a','#ffffff',17.3,2.4,8],['COLÉGIO EVANGÉLICO ALBERTO TORRES',135,127.6,'#8f949a','#ffffff',15.6,.9,8],['ALBERT SABIN',146,149,'#25292e','#ffffff',3.4,.9,10]],banner:[105.2,131.6],ceatsign:[113.6,137.2,20.6,11]},
  {n:'CIRCUITO BR-386',sub:'Fruki · Pasqualini · Faleiro · Havan · Ponte do Taquari',file:'data2.json',km:'8,2 km · volta única · até 300 km/h na BR',laps:1,vmul:[1.83,1.782,1.782],draft:1,svd:45,dusk:1,vary:VARY2,sz:8050,boxs:[400,1150,1900,2600,3300,4000,4800,5600,6400,7200],res:2,tex:140,hill:0,fans:.05,hw2:1,hump:[[4850,4985,5185,5310,8],[6180,6305,6505,6640,8]],SV:SV2,SPEC:SPEC2,SIGNS:SIGNS2,LM2:LM22,PROPS:PROPS2,cut:['POSTO FALEIRO','HAVAN']},
  {n:'CIRCUITO DO TAQUARI',sub:'Faleiro · Praça da Matriz · Beira do Taquari · Havan · Ponte',file:'data3.json',km:'7,8 km · volta única · inverno, pode chover',laps:1,vmul:[1.83,1.782,1.782],draft:1,svd:45,winter:1,rain:.85,pud:26,vary:VARY3,sz:640,boxs:[1100,1700,2300,2900,3450,4200,5000,5800,6600,7300,300],res:2,tex:140,hill:0,fans:.12,hw2:1,hump:[[3392,3527,3727,3852,8],[4720,4845,5045,5180,8]],wide:[[2380,3050]],flatX:[[1950,2450]],SV:SV3,SPEC:SPEC3,SIGNS:SIGNS3,LM2:LM23,PROPS:PROPS3,cut:['POSTO FALEIRO','HAVAN','PARQUE BEIRA RIO','PRAÇA DA MATRIZ','IGREJA MATRIZ']},
  {n:'CIRCUITO DA UNIVATES',sub:'Faleiro · Pasqualini · Univates · Piraí · Lyall',file:'data4.json',km:'7,2 km · volta única · sobe e desce, até 280 km/h',laps:1,vmul:[1.7,1.65,1.65],sk:2.4,dmax:1.2,draft:1,svd:45,wx:1,rain:.7,pud:26,vary:[[0,8000,VPQ,VPQT,.34]],sz:3654,boxs:[4200,5000,5900,6600,300,1100,1900,2600,3200],res:2,tex:140,hill:0,fans:.3,hw2:1,stu:[[5960,6700],[6960,7200],[0,470]],chairs:[[4620,5840],[640,1360],[2110,2580],[2620,3500]],crowd:[[3560,3760]],SV:SV4,SPEC:SPEC4,SIGNS:SIGNS4,LM2:LM24,PROPS:PROPS4,cut:['PONTE DO RIO TAQUARI','HAVAN','POSTO FALEIRO','PRAÇA DA LYALL','UNIVATES']},
-  CIRC5,CIRC6,CIRC7,CIRC8,CIRC9,CIRC11,CIRC12,CIRC10,CIRC13,CIRC14,CIRC15];
+  CIRC5,CIRC6,CIRC7,CIRC8,CIRC9,CIRC11,CIRC12,CIRC10,CIRC13,CIRC14,CIRC15,CIRC16];
 const AWN=['#d83b2d','#2b7bd8','#2f9a4a','#e0a21f','#7a3fb0','#1f8a8a'].map(hex);
 const MUROC=hex('#d9d2c0'),RAILC=hex('#c9ced4');
 let SPRITES={};
@@ -3171,9 +3178,9 @@ function physics(k,inp,dt){
   // aderência: força lateral (v x giro) acima do limite = o kart escorrega para fora (gira menos) e perde velocidade.
   // quem abre a curva, tangencia e freia antes passa mais rápido; derrapando dá para fechar mais, mas também arrasta
   const RT=clamp(1-(k.sd??1)/.25,0,1);if(RT>0&&av>9&&k.hz===0){k.tz=(k.tz??1)-dt;if(k.tz<=0){k.tz=2+Math.random()*2.2;k.tf=.6;k.ty=Math.abs(k.steer)>.2?Math.sign(k.steer):Math.random()<.5?-1:1;dust(k,.6)}if(k.tf>0){k.tf-=dt;k.a+=k.ty*RT*.95*Math.min(1,av/22)*Math.sin(Math.PI*clamp(k.tf/.6,0,1))*dt}k.a+=k.steer*RT*.3*dt}
-  const wt=RAIN?wetAt(k.s):0,gv=k.hz===0&&onGrv(k.s);if(gv&&k.v>9){k.po=(k.po||0)-dt;if(k.po<=0){k.po=.11;dust(k,Math.abs(adiff(k.a,k.m)))}}{const G=GRIP*(1-.45*wt)*(gv?.9:1)*(k.aq>0?.5:1)*(off?.8:1)*(1-.14*TP)*(1-.28*DN),al=Math.abs(turn*k.v);k.slide=0;
+  const wt=RAIN?wetAt(k.s):0,gv=k.hz===0&&onGrv(k.s);if(gv&&k.v>9){k.po=(k.po||0)-dt;if(k.po<=0){k.po=.11;dust(k,Math.abs(adiff(k.a,k.m)))}}{const G=GRIP*(1-.45*wt)*(gv?.9:1)*(k.aq>0?.5:1)*(CIR.flut?(flutEm(k.s)?.93:areiaEm(k.s)?.92:1):1)*(off?.8:1)*(1-.14*TP)*(1-.28*DN),al=Math.abs(turn*k.v);k.slide=0;
     if(al>G&&k.v>6){const ex=al/G;if(!k.drift){turn*=(1+.3*(ex-1))/ex;k.v-=(al-G)*.32*dt;k.slide=ex-1}else if(ex>1.35)k.v-=(al-1.35*G)*.12*dt}}
-  k.a+=turn*dt;if(!k.drift)k.v-=Math.abs(turn)*k.v*.05*dt;
+  k.a+=turn*dt;if(CIR.flut)rioPuxa(k,dt);if(!k.drift)k.v-=Math.abs(turn)*k.v*.05*dt;
   if(k===PL&&RAIN&&!TMPO){const z=wt>.5?1:wt<.05?0:k.wz;if(z!==k.wz&&k.wz!==undefined){msg=z?'CHUVA! PISTA MOLHADA':'PISTA SECA';msgT=1.8;if(z)sfx('item')}k.wz=z}
   if(PUD.length&&k.hz===0){let hit=null;for(const p of PUD){if(p.k<.3)continue;const ds=Math.abs(((p.s-k.s+L*1.5)%L)-L/2);if(ds<p.r*1.4+.6&&Math.abs(p.d-k.d)<p.r+.5){hit=p;break}}
     if(TMPO&&hit&&!k.inP&&k.v>6){// quanto mais rápido e mais funda a poça, mais o kart boia; abaixo de uns 45% da velocidade máxima só espirra. A roda que pega água puxa para o lado da poça
@@ -3360,7 +3367,7 @@ function update(dt){
   if(state==='done'&&finT>(QL?3:5)&&!FF){if(QL)qualiDone();else{
     // campeonato: se o jogador saiu (abandono ou desclassificação), a corrida dos outros é terminada na hora para valer a ordem final
     if(CH&&PL.dq&&!NET){FF=1;let n=0;try{while(KARTS.some(k=>!k.fin&&!k.dq)&&n<60*900){update(DT);n++}}finally{FF=0}}showResults()}}
-  {const on=CIR.cobble&&PL.hz===0&&state!=='title'&&CIR.cobble.some(([a,b])=>{const s0=dvS(((PL.s%L)+L)%L);return s0>=a&&s0<b})&&Math.abs(PL.d)<HWA[PL.idx]+.4,gv=!on&&PL.hz===0&&state!=='title'&&onGrv(PL.s);cobK+=((on?1:gv?.42:0)-cobK)*Math.min(1,dt*6);if(!on&&!gv&&cobK<.01)cobK=0}
+  {const on=CIR.cobble&&PL.hz===0&&state!=='title'&&CIR.cobble.some(([a,b])=>{const s0=dvS(((PL.s%L)+L)%L);return s0>=a&&s0<b})&&Math.abs(PL.d)<HWA[PL.idx]+.4,gv=!on&&PL.hz===0&&state!=='title'&&onGrv(PL.s);cobK+=((on?1:gv?.42:CIR.flut&&PL.hz===0&&state!=='title'&&flutEm(PL.s)?.22:0)-cobK)*Math.min(1,dt*6);if(!on&&!gv&&cobK<.01)cobK=0}
   dvLiga(0);updCam(dt);engine()}
 
 // ---- etapa 1: lente, rival, jogar agora e dicas (scripts/corrida.js)
@@ -3604,6 +3611,20 @@ function dvDe(k){if(!DV||!DV.ok)return;const f=dvFork(k.idx);
 function elvK(k){if(!DV||!DV.ok)return elv(k.s);const d=DVON;dvLiga(k.alt|0);const e=elv(k.s);dvLiga(d);return e}
 // inclinação da rua na direção em que o kart aponta
 function slpK(k,i){const d=DVON;dvLiga(k.alt|0);const e=SLP[i]*Math.cos(adiff(k.a,Math.atan2(TNY[i],TNX[i])));dvLiga(d);return e}
+
+// ---- areia da margem e pista flutuante (scripts/rio.js)
+const RIOB={};let RIOI=-1,RIOT=0,RIOBUF=null;window.LBKRIO={get b(){return RIOB}};
+function flutEm(s){return !!(CIR&&CIR.flut)&&CIR.flut.some(q=>s>=q[0]&&s<q[1])}
+function areiaEm(s){return !!(CIR&&CIR.areia)&&CIR.areia.some(q=>s>=q[0]&&s<q[1])}
+function rioPuxa(k,dt){if(!CIR.flut||k.hz>0||k.fin)return;const s=k.s,u=clamp(k.v/26,0,1);
+  if(areiaEm(s)){const f=(k.rf||(k.rf=1+KARTS.indexOf(k)*1.7));k.a+=(Math.sin(s*.29+f)*.05+Math.sin(s*.83+f*2.1)*.035)*u*dt;return}
+  if(!flutEm(s))return;const a=CIR.flut[0][0]+30,n=Math.floor((s-a)/CIR.emenda);
+  if(k.rn!==undefined&&n>k.rn&&n>=0&&s<CIR.flut[0][1]-20){RIOB[n]=time;if(k.v>8){k.hv=Math.min(2.7,1+k.v*.038);k.hz=.01;k.a+=(((n*7+KARTS.indexOf(k)*3)%5)-2)*.011*u;if(k===PL&&state==='race')rioBate(n,1)}}
+  k.rn=n}
+function rioBate(i,forte){if(!AC)return;const t=AC.currentTime;if(!forte&&t<RIOT)return;RIOT=t+.04;
+  if(!RIOBUF){RIOBUF=AC.createBuffer(1,AC.sampleRate*.14|0,AC.sampleRate);const d=RIOBUF.getChannelData(0);for(let j=0;j<d.length;j++)d[j]=(Math.random()*2-1)*Math.pow(1-j/d.length,4)}
+  const h=(((i*2654435761)>>>0)%1000)/1000,o=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();o.buffer=RIOBUF;o.playbackRate.value=forte?.42:.62+h*.85;f.type='bandpass';f.frequency.value=forte?150:230+h*560;f.Q.value=forte?1.2:2.4;g.gain.value=forte?.5:.13+.13*h;o.connect(f);f.connect(g);g.connect(AC.destination);o.start(t)}
+function rioSom(){if(!CIR||!CIR.flut||!PL||paused||(state!=='race'&&state!=='done'))return;if(PL.hz>0||!flutEm(PL.s)||Math.abs(PL.v)<1.5)return;const i=Math.floor(PL.s/1.15);if(i!==RIOI){RIOI=i;rioBate(i,0)}}
 // ---------------------------------------------------------------- recordes (guardados neste navegador, por circuito e cilindrada)
 let REC={},recK='',recNew=0,recLapNew=0,recFlash=0;
 try{REC=JSON.parse(localStorage.getItem('lbk3-rec')||localStorage.getItem('lbk-rec')||'{}')||{}}catch(e){REC={}}
@@ -3852,7 +3873,7 @@ function hudC(){if(state==='result'){confete();return}if(SOBN--<=0){SOBN=30;sobr
 // versão: MAIOR.MENOR.CORREÇÃO (circuito/grande novidade . recurso novo . ajuste)
 // torcida: número de tipos de pessoas
 const NF=32;
-const V3D='0.34.0',VERSION='0.30.0';
+const V3D='0.35.0',VERSION='0.30.0';
 function campMenu(){const o=chLoad();CH=null;if(o){state='cmenu';menuI=0;return}ccNext='camp';state='ccsel'}
 let CHSEL=false;
 function cmenuStep(){chBg();const o=chLoad();txt('CAMPEONATO',256,40,20,'#ffd23f','center');cup(232,80,4,true);
@@ -3865,7 +3886,7 @@ function cmenuStep(){chBg();const o=chLoad();txt('CAMPEONATO',256,40,20,'#ffd23f
 // tela inicial: primeiro o jeito de jogar (CORRIDA AVULSA, CAMPEONATO, ONLINE); o circuito só é perguntado na corrida avulsa (tela 'circ')
 let TMOPEN=true,tmI=0;
 const CCD=['FÁCIL','MÉDIO','DIFÍCIL'];let ccNext='circ';
-const TMENU=[{n:'CORRIDA AVULSA',d:'Você escolhe o circuito e corre contra o computador',go:()=>{CH=null;ccNext='circ';state='ccsel'}},{n:'CAMPEONATO',d:'Os 15 circuitos em ordem, com qualificação e pontos',go:()=>campMenu()},{n:'ONLINE',d:'Corra com um amigo pela internet',go:()=>netOpen()},{n:'RANKING',d:'Vitórias, pódios e melhores tempos de cada jogador',go:()=>rankOpen()},{n:'TELA',d:'',scr:1,go:()=>setMode(1)}];
+const TMENU=[{n:'CORRIDA AVULSA',d:'Você escolhe o circuito e corre contra o computador',go:()=>{CH=null;ccNext='circ';state='ccsel'}},{n:'CAMPEONATO',d:'Os 16 circuitos em ordem, com qualificação e pontos',go:()=>campMenu()},{n:'ONLINE',d:'Corra com um amigo pela internet',go:()=>netOpen()},{n:'RANKING',d:'Vitórias, pódios e melhores tempos de cada jogador',go:()=>rankOpen()},{n:'TELA',d:'',scr:1,go:()=>setMode(1)}];
 const TMY=112;
 function setMode(d){MODE=CFG.mode=(CFG.mode+d+3)%3;CFG.mset=true;AUTOQ=-1;delete CFG.aq;saveCfg();LITE=false;setQ(qual());fitW();sfx('item')}
 function titleBg(){ctx.fillStyle='#1d1b4a';ctx.fillRect(-OX,0,WL,448);
@@ -4018,7 +4039,7 @@ function mallSnd(on){const q=MALL&&on&&!paused&&PL&&D.mall?clamp(Math.min((PL.s-
   if(!mlG||mlA!==AC){mlA=AC;const b=AC.createBuffer(1,AC.sampleRate*3,AC.sampleRate),a=b.getChannelData(0);let m=0;for(let i=0;i<a.length;i++){const e=.55+.45*Math.sin(i/AC.sampleRate*2*Math.PI*(2+Math.sin(i/AC.sampleRate*2.1)*.7));m+=(Math.random()*2-1-m)*.12;a[i]=m*e*2}const s=AC.createBufferSource(),f=AC.createBiquadFilter();s.buffer=b;s.loop=true;f.type='bandpass';f.frequency.value=620;f.Q.value=.8;mlG=AC.createGain();mlG.gain.value=0;s.connect(f);f.connect(mlG);mlG.connect(AC.destination);s.start()}
   mlG.gain.setTargetAtTime(q*.16,AC.currentTime,.12)}
 let sqO=null,rtG=null;
-function engine(){if(!AC||!engG)return;mallSnd(state==='race'||state==='done'||state==='count');const on=state==='race'||state==='done'||state==='count';const cb=on&&!paused&&PL?cobK*clamp(Math.abs(PL.v)/18,0,1):0;if(cbG)cbG.gain.setTargetAtTime(cb*.32,AC.currentTime,.06);if(sirG){let sv=0;if(on&&!paused&&PL&&CIR&&CIR.siren)for(const q of CIR.siren){const d=q-PL.s,w=d>0?130:90;sv=Math.max(sv,1-Math.abs(d)/w)}sirG.gain.setTargetAtTime(sv>0?sv*sv*.085:0,AC.currentTime,.12);if(sirO)sirO.detune.setTargetAtTime(PL&&CIR&&CIR.siren&&PL.s>CIR.siren[0]?-90:0,AC.currentTime,.3)}if(sqG)sqG.gain.setTargetAtTime(on&&!paused&&state==='race'&&PL?(PL.sq||0)*.22:0,AC.currentTime,.05);if(sqO&&PL)sqO.forEach((o,i)=>o.frequency.setTargetAtTime((i?1.27:1)*(450+Math.min(200,Math.abs(PL.v)*5))*(1.06-.12*(PL.sq||0)),AC.currentTime,.08));if(rtG)rtG.gain.setTargetAtTime(on&&!paused&&state!=='count'&&PL&&!PL.dq?clamp((.4-(PL.sd??1))/.4,0,1)*(.35+.65*(PL.sq||0))*clamp(Math.abs(PL.v)/22,0,1)*.3:0,AC.currentTime,.08);engG.gain.setTargetAtTime(on&&!paused?.035:0,AC.currentTime,.05);eng.frequency.setTargetAtTime(50+Math.abs(PL?PL.v:0)*5.5+(PL&&PL.boost>0?40:0)+(cb?(Math.random()-.5)*9*cb:0),AC.currentTime,.03)}
+function engine(){if(!AC||!engG)return;rioSom();mallSnd(state==='race'||state==='done'||state==='count');const on=state==='race'||state==='done'||state==='count';const cb=on&&!paused&&PL?cobK*clamp(Math.abs(PL.v)/18,0,1):0;if(cbG)cbG.gain.setTargetAtTime(cb*.32,AC.currentTime,.06);if(sirG){let sv=0;if(on&&!paused&&PL&&CIR&&CIR.siren)for(const q of CIR.siren){const d=q-PL.s,w=d>0?130:90;sv=Math.max(sv,1-Math.abs(d)/w)}sirG.gain.setTargetAtTime(sv>0?sv*sv*.085:0,AC.currentTime,.12);if(sirO)sirO.detune.setTargetAtTime(PL&&CIR&&CIR.siren&&PL.s>CIR.siren[0]?-90:0,AC.currentTime,.3)}if(sqG)sqG.gain.setTargetAtTime(on&&!paused&&state==='race'&&PL?(PL.sq||0)*.22:0,AC.currentTime,.05);if(sqO&&PL)sqO.forEach((o,i)=>o.frequency.setTargetAtTime((i?1.27:1)*(450+Math.min(200,Math.abs(PL.v)*5))*(1.06-.12*(PL.sq||0)),AC.currentTime,.08));if(rtG)rtG.gain.setTargetAtTime(on&&!paused&&state!=='count'&&PL&&!PL.dq?clamp((.4-(PL.sd??1))/.4,0,1)*(.35+.65*(PL.sq||0))*clamp(Math.abs(PL.v)/22,0,1)*.3:0,AC.currentTime,.08);engG.gain.setTargetAtTime(on&&!paused?.035:0,AC.currentTime,.05);eng.frequency.setTargetAtTime(50+Math.abs(PL?PL.v:0)*5.5+(PL&&PL.boost>0?40:0)+(cb?(Math.random()-.5)*9*cb:0),AC.currentTime,.03)}
 // trilhas: uma por circuito, composições originais no espírito das corridas de 16 bits do Super Nintendo
 // (baixo saltando em oitavas, melodia de pulso com vibrato e eco, pratos de virada a cada 8 compassos).
 // Cada trilha: bpm; k = nota MIDI da tônica da melodia; b = tônica do baixo; p = um acorde por compasso ("deslocamento+tipo");
@@ -4416,6 +4437,44 @@ function stDois(T,s,t,sp){const j=s%512,bar=j>>4,i=j&15,sec=bar>>3,b=bar%8,B=sec
     if(!B&&(b%2===1))mNote(m+tp,t,sp*h*.9,'acc',.075,{sus:.6,dec:.08,send:1,vib:1});
     if(hot)mNote(m-12+tp,t,sp*h*.9,'saw',.02,{lp:1800,sus:.5})}}
 MTRS.push({n:'DOIS CAMINHOS',bpm:152,k:62,b:38,step:stDois,p:'0M 7M 9m 5M',L:'12 - - 16 - - 19 - 16 - - - 12 - 14 .|14 - - 11 - - 7 - 14 - - - - - . .|16 - - 12 - - 9 - 16 - - - 17 - 16 .|14 - 12 - 11 - 14 - 12 - - - - - . .'});
+
+// Trilha do circuito 16 (Rio Taquari): reggae-pop de verão em sol maior, 134 bpm, composição original.
+// O contratempo da guitarra é o balanço da pista flutuante; a melodia da parte A é de "marimba" (onda triangular curta,
+// lembra madeira batendo) e a da parte B, o refrão, é da gaita, aberta, para o trecho em que se vê a cidade por cima do rio.
+const RT16={
+  cA:[[55,59,62],[55,59,62],[52,55,59],[52,55,59],[48,52,55],[48,52,55],[50,54,57],[50,54,57]],bA:[31,31,28,28,24,24,26,26],
+  cB:[[48,52,55],[50,54,57],[55,59,62],[52,55,59],[48,52,55],[50,54,57],[55,59,62],[55,59,62]],bB:[24,26,31,28,24,26,31,31],
+  A:[[[0,74,2],[2,71,2],[4,74,2],[6,79,4],[10,78,2],[12,74,4]],
+     [[0,76,2],[2,74,2],[4,71,2],[6,74,6],[14,71,2]],
+     [[0,71,2],[2,67,2],[4,71,2],[6,76,4],[10,74,2],[12,71,4]],
+     [[0,74,2],[2,71,2],[4,67,2],[6,71,6]],
+     [[0,72,2],[2,67,2],[4,72,2],[6,76,4],[10,74,2],[12,72,4]],
+     [[0,79,2],[2,76,2],[4,72,2],[6,76,6],[14,74,2]],
+     [[0,74,2],[2,78,2],[4,81,2],[6,78,4],[10,74,2],[12,78,4]],
+     [[0,81,2],[2,78,2],[4,74,2],[6,78,2],[8,81,6]]],
+  B:[[[0,79,4],[4,76,2],[6,79,4],[10,84,2],[12,83,4]],
+     [[0,81,4],[4,78,2],[6,74,8]],
+     [[0,83,4],[4,79,2],[6,83,4],[10,86,2],[12,83,4]],
+     [[0,83,3],[3,79,3],[6,76,8]],
+     [[0,84,4],[4,79,2],[6,84,4],[10,88,2],[12,86,4]],
+     [[0,86,4],[4,81,2],[6,78,8]],
+     [[0,86,3],[3,83,3],[6,79,2],[8,83,3],[11,86,3],[14,91,2]],
+     [[0,91,2],[2,86,2],[4,83,2],[6,79,2],[8,79,6]]]};
+function stRio(T,s,t,sp){const j=s%512,bar=j>>4,i=j&15,sec=bar>>3,b=bar%8,B=sec&1,hot=sec===3||MU.press,tp=MU.tp,ch=(B?RT16.cB:RT16.cA)[b],bs=(B?RT16.bB:RT16.bA)[b]+tp,vira=b===7&&i>=12;
+  // bateria "one drop": bumbo e aro no 3; no refrão o bumbo vai nos quatro tempos
+  if(vira){mSnare(t,.08+.025*(i-12));if(i===12)mTom(t,170,.2,.14)}
+  else{if(i===8||B&&i%4===0||hot&&i===0)mKick(t,hot?.3:.26);if(i===8){mSnare(t,hot?.16:.12);if(B)mClap(t,.06)}}
+  if(i%2===0)mNoise(t,i%4===2?.055:.024,8600,.03);if(i===15||i===7)mNoise(t,.03,6000,.02);
+  if(b===0&&i===0&&bar)mNoise(t,.1,3200,.5,2);
+  // baixo que caminha: fundamental, quinta, oitava, sexta
+  if(i===0||i===6||i===8||i===14){const k=i===0?0:i===6?ch[2]-ch[0]:i===8?12:9;mNote(bs+k+12,t,sp*(i===0?5.4:2.6),'saw',.085,{lp:680,sus:.6})}
+  // guitarra no contratempo
+  if(i%4===2&&!vira)for(const m of ch)mNote(m+tp+12,t,sp*.75,'p25',.024,{sus:.2,dec:.05,send:1});
+  if(B&&i===0)for(const m of ch)mNote(m+tp+12,t,sp*15,'tri',.022,{sus:.8,dec:.2,send:1});
+  for(const [st,m,h] of (B?RT16.B:RT16.A)[b])if(st===i){
+    if(B){mNote(m+tp,t,sp*h*.92,'acc',.078,{sus:.6,dec:.08,send:1,vib:1});if(hot)mNote(m-12+tp,t,sp*h*.9,'saw',.02,{lp:1800,sus:.5})}
+    else{mNote(m+tp,t,sp*Math.min(h,2.2),'tri',.11,{sus:.12,dec:.12,send:1});mNote(m+12+tp,t,sp*.6,'p25',.022,{sus:.1,dec:.05});if(sec===2||hot)mNote(m+tp,t,sp*h*.9,'acc',.045,{sus:.6,dec:.08,send:1,vib:1})}}}
+MTRS.push({n:'RIO TAQUARI',bpm:134,k:67,b:43,step:stRio,p:'0M 9m 5M 7M',L:'7 - 4 - 7 - 12 - - - 11 - 7 - - .|9 - 7 - 4 - 7 - - - - - . . 4 .|4 - 0 - 4 - 9 - - - 7 - 4 - - .|7 - 4 - 0 - 4 - - - - - . . . .'});
 
 //M7>
 const MTRK=MTRS.map(S=>cTrk(S,S.k,S.b)),MTEND={};
