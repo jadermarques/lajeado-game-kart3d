@@ -67,6 +67,8 @@ Considerar estas instruções sempre que Jader solicitar uma alteração no jogo
 *Acrescentado em 30 dez 2026:*
 - Trazer uma novidade em cada pista, sem perder a essência do jogo. (Estava na primeira lista e saiu do texto de Jader; voltou porque ele pediu isso em quase todas as pistas. Ele pode mandar retirar.)
 - Nenhuma pista muda as regras do jogo: 8 karts, 3 turbos por corrida para todos, saúde do kart de 0 a 100% (sempre 100% na largada), vácuo como está, sem caixinhas, objetos ou arremesso, sem torcida empurrando o kart.
+- Saúde (escolha de Jader, 30 dez 2026): cada erro conta uma vez só. Fora do asfalto só tira saúde depois de meio segundo e uma vez a cada 4 s; muro conta uma vez a cada 2,5 s, sem multa por repetição.
+- Faixa de reparo em toda pista, uma a cada 2,4 km mais ou menos: trecho verde pintado num lado do asfalto que devolve até 25% da saúde e custa cerca de 1 s. O jogo acha o lugar sozinho (`scripts/reparo.js`); em pista nova, conferir se ela caiu em reta e se não ficou em cima de nada. Vale também para os rivais.
 - As três cilindradas valem em toda pista: 50cc é a base, 100cc anda 20% a mais e 150cc 20% a mais que a 100cc. O dano é menor nas cilindradas menores.
 - Na tela: placa da próxima curva no alto, nome da rua no topo, posição sempre no mesmo lugar. Sem avisos amarelos com nome de loja e sem mensagens no meio da tela.
 - Conferir que não há árvore, poste, cavalete, pedaço de fachada, carro ou pessoa sobre o asfalto, medindo a cena inteira e não só por fotos.
