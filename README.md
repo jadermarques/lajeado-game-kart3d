@@ -1,6 +1,6 @@
 # Lajeado Bit Kart 3D
 
-Corrida de kart em 3D (Three.js) pelas ruas reais de Lajeado (RS), com as 14 pistas e regras próprias em cima das do [Lajeado Bit Kart](https://github.com/jadermarques/lajeado-game-kart) 0.30.0: sem objetos, três turbos por corrida e saúde do kart. Versão atual: **0.27.0** (30 dez 2026).
+Corrida de kart em 3D (Three.js) pelas ruas reais de Lajeado (RS), com as 14 pistas e regras próprias em cima das do [Lajeado Bit Kart](https://github.com/jadermarques/lajeado-game-kart) 0.30.0: sem objetos, três turbos por corrida e saúde do kart. Versão atual: **0.28.0** (30 dez 2026).
 
 **Jogar no navegador:** https://jadermarques.github.io/lajeado-game-kart3d/
 
@@ -64,7 +64,7 @@ O jogo precisa de um servidor web. Nesta pasta: `python3 -m http.server 8000` e 
 | `scripts/benjamin.js` | Largura da Benjamin (três pistas), recuo dos prédios e lugar das paradas. Mudou aqui: rodar `monta.js` e `gera.js 1`. |
 | `horizonte.js`, `horizonte/relevo.json`, `horizonte/centro.json` | Horizonte do circuito 1. Dados de `scripts/horizonte.py`: Copernicus DEM GLO-30, ESA WorldCover 2021 (CC BY 4.0), Google Open Buildings 2.5D Temporal (CC BY 4.0) e Overture Maps / OpenStreetMap (ODbL). |
 | `obra.js` | Peças de prédio em 3D montadas na hora (paredes com aberturas, placas, toldos, telhados, arcos) e a folha de texturas desenhada em tela. |
-| `lojas.js` | Ficha lote a lote da Av. Senador Alberto Pasqualini e da Rua Júlio de Castilhos: posição ao longo da rua, recuo, altura, cores e letreiros. `inv: 1` marca desenho inventado. A Galo Pneus fica de fora de propósito (segue a do jogo base). |
+| `lojas.js` | Ficha lote a lote da Av. Senador Alberto Pasqualini, da Rua Júlio de Castilhos e da Av. Benjamin Constant (da Santos Filho até depois da Borges): posição ao longo da rua, recuo, altura, cores e letreiros. `inv: 1` marca desenho inventado. A Galo Pneus fica de fora de propósito (segue a do jogo base). |
 | `predios.js` | Prédios de destaque: Prefeitura, Casa de Cultura, Biblioteca, Igreja Matriz, Castelinho, Madre Bárbara, Havan e estátua, Benoit, Desco, Atacadão, Carmelito e Beto, Hospital Bruno Born (Júlio), Big da Júlio, Lili Presentes. |
 | `marcos.js` | Coloca tudo no mapa em qualquer pista (coordenadas do mundo), esconde as paredes antigas no mesmo lugar, faz o viaduto da BR-386 com trânsito, a Praça da Matriz e o tamanho do Edifício Lyall. |
 | `scripts/fixas.js`, `pistas/fixas/` | **Fachadas fixas: cada endereço tem um desenho só, em todas as pistas.** O dono de um endereço é a primeira pista (1 a 7) que passa na frente dele; as outras escondem o prédio próprio e mostram o do dono, com a pintura de `pistas/cN/` do dono (`carregaFixas` e `planeja` em `marcos.js`). Para mudar um prédio, mude na pista dona. Mudou fachada, traçado ou pista nova: `gera.js N`, depois `node scripts/fixas.js && node scripts/fixas.js manter`. |
