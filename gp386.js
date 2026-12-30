@@ -22,11 +22,12 @@ export function montaGP386(G, PLN, tempo, P) {
   }
   // ---------- totens de beira de estrada: nomes reais (Overture Maps Places), desenho do totem inventado ----------
   { const m = new Malha(), aço = C('#5b6068'), PAL = [['#14306b', '#ffffff'], ['#ffffff', '#b3202a'], ['#1c1c1e', '#ffd23f'], ['#0f6b3c', '#ffffff'], ['#b3202a', '#ffffff'], ['#f2f2ee', '#1c2f5a']];
-    (G.CIR.totens || []).forEach(([nome, s, sd, gr], n) => {
+    // outdoors (painel grande em poste alto): os que deu para ler nas fotos de rua de 2019 e 2023
+    [...(G.CIR.totens || []), ...(G.CIR.outdoors || [])].forEach(([nome, s, sd, gr], n) => {
       const i = idxOf(s), W = sd > 0 ? WRA[i] : WLA[i]; let q = null;
-      for (let d = W + 2.6; d < W + 16 && !q; d += 1.5) { const c = ptAt(s, sd * d); if (!G.onTrack(c[0], c[1], 1.5) && !PLN.dentro(c[0], c[1], 1.2) && (!P || P.verde(c[0], c[1]))) q = c; }
+      for (let d = W + (gr && gr.length ? 6 : 2.6); d < W + 16 && !q; d += 1.5) { const c = ptAt(s, sd * d); if (!G.onTrack(c[0], c[1], 1.5) && !PLN.dentro(c[0], c[1], 1.2) && (!P || P.verde(c[0], c[1]))) q = c; }
       for (let d = W + 2.2; d < W + 14 && !q; d += .8) { const c = ptAt(s, sd * d); if (!G.onTrack(c[0], c[1], 1.5) && !PLN.dentro(c[0], c[1], 1.2)) q = c; }
-      if (!q) return; const e = P ? P.pe(q[0], q[1]) : elv(s), lw = gr ? 7.4 : 4.4, lh = gr ? 2.5 : 1.35, hc = gr ? 10.2 : 6.3, rot = Math.atan2(TNY[i], TNX[i]), [bg, fg] = gr ? ['#ffffff', '#c2202c'] : PAL[n % PAL.length];
+      if (!q) return; const od = gr && gr.length ? gr : null, e = P ? P.pe(q[0], q[1]) : elv(s), lw = od ? 9 : gr ? 7.4 : 4.4, lh = od ? 3 : gr ? 2.5 : 1.35, hc = od ? 8.6 : gr ? 10.2 : 6.3, rot = Math.atan2(TNY[i], TNX[i]), [bg, fg] = od || (gr ? ['#ffffff', '#c2202c'] : PAL[n % PAL.length]);
       m.box(q[0], e + (hc - lh / 2) / 2, q[1], gr ? .28 : .16, (hc - lh / 2) / 2, gr ? .28 : .16, -rot, aço); m.box(q[0], e + hc, q[1], .09, lh / 2 + .12, lw / 2 + .12, -rot, aço);
       const linhas = nome.split('|'), tx = textura(tela(512, 160, (c, w, h) => { c.fillStyle = bg; c.fillRect(0, 0, w, h); c.fillStyle = fg; c.fillRect(0, h - 14, w, 14); c.textAlign = 'center'; c.textBaseline = 'middle'; let px = linhas.length > 1 ? 56 : 74; c.font = `900 ${px}px "Arial Black", Arial, sans-serif`; const lg = Math.max(...linhas.map(t => c.measureText(t).width)); if (lg > w - 36) { px *= (w - 36) / lg; c.font = `900 ${px}px "Arial Black", Arial, sans-serif`; } linhas.forEach((t, k) => c.fillText(t, w / 2, (h - 14) / 2 + (k - (linhas.length - 1) / 2) * px * 1.08 + 2)); })), mt = new T.MeshLambertMaterial({ map: tx });
       for (const k of [-1, 1]) { const o = new T.Mesh(new T.PlaneGeometry(lw, lh), mt); o.position.set(q[0] + k * .1 * TNX[i], e + hc, q[1] + k * .1 * TNY[i]); o.rotation.y = Math.atan2(k * TNX[i], k * TNY[i]); g.add(o); lixo.push(o.geometry); } lixo.push(tx, mt);
@@ -47,13 +48,15 @@ export function montaGP386(G, PLN, tempo, P) {
       const tv = textura(tela(160, 1024, (c, w, h) => { c.fillStyle = '#f1efe9'; c.fillRect(0, 0, w, h); c.save(); c.translate(w / 2, h / 2); c.rotate(-Math.PI / 2); c.fillStyle = '#8a1c24'; c.font = '900 96px "Arial Black", Arial, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; const t = 'LAJEADO SHOPPING', lg = c.measureText(t).width; if (lg > h - 40) c.font = `900 ${96 * (h - 40) / lg}px "Arial Black", Arial, sans-serif`; c.fillText(t, 0, 4); c.restore(); })), mv2 = new T.MeshLambertMaterial({ map: tv });
       for (const [fx, fy] of [[nx, ny], [ux, uy]]) { const o = new T.Mesh(new T.PlaneGeometry(2.4, 15), mv2); o.position.set(tx0 + fx * 3.66, et + HT - 8.6, ty0 + fy * 3.66); o.rotation.y = Math.atan2(fx, fy); g.add(o); lixo.push(o.geometry); } lixo.push(tv, mv2); }
     // ---------- passarela de pedestres sobre a BR (mesma foto): tabuleiro de concreto a 5,5 m, tela metálica, rampas do lado do shopping ----------
-    const PS = G.CIR.passarela; if (PS) { const [s, d0, d1, pil] = PS, i = idxOf(s), e = elv(s), th = Math.atan2(TNY[i], TNX[i]), conc = C('#b7b2a6'), aço = C('#6f757c'), H = 5.7, at = (ds, d) => ptAt(s + ds, d);
+    for (const PS of [G.CIR.passarela, ...(G.CIR.passarelas || [])].filter(Boolean)) { const [s, d0, d1, pil] = PS, i = idxOf(s), e = elv(s), th = Math.atan2(TNY[i], TNX[i]), conc = C('#b7b2a6'), aço = C('#6f757c'), H = 5.7, at = (ds, d) => ptAt(s + ds, d);
       const c = at(0, (d0 + d1) / 2), hz = (d1 - d0) / 2; m.box(c[0], e + H + .35, c[1], 1.5, .35, hz, -th, conc); for (const k of [-1.45, 1.45]) { const q = at(k, (d0 + d1) / 2); m.box(q[0], e + H + 1.75, q[1], .04, .04, hz, -th, aço); m.box(q[0], e + H + 1.2, q[1], .02, .5, hz, -th, C('#9aa0a6')); for (let d = d0; d <= d1; d += 2.2) { const v = at(k, d); m.box(v[0], e + H + 1.2, v[1], .04, .55, .04, -th, aço); } }
       for (const d of pil) { const q = at(0, d); m.box(q[0], e + H / 2, q[1], .32, H / 2, .32, -th, conc); m.box(q[0], e + H - .25, q[1], 1.3, .25, .45, -th, conc); }
       // rampas em dois lances, paralelas à rodovia, do lado do shopping; escada do outro lado
       const lance = (da, db, d, h0, h1) => { const n = 9; for (let k = 0; k < n; k++) { const f = (k + .5) / n, q = at(da + (db - da) * f, d), h = h0 + (h1 - h0) * f; m.box(q[0], e + h, q[1], Math.abs(db - da) / n / 2 + .05, .14, 1, -th, conc); if (k % 3 === 1) m.box(q[0], e + h / 2, q[1], .16, h / 2, .16, -th, conc); m.box(q[0], e + h + .95, q[1], Math.abs(db - da) / n / 2 + .05, .03, 1, -th, aço); } };
       const sg = Math.sign(d1); lance(1.5, 34, d1 + sg * 1.1, H + .35, H * .5); lance(34, 1.5, d1 + sg * 3.4, H * .5, .2); { const q = at(35.2, d1 + sg * 2.25); m.box(q[0], e + H * .5, q[1], 1.2, .14, 2.2, -th, conc); }
       lance(-1.5, -13, d0 - sg * 1.1, H + .35, .2); }
+    // ---------- mureta de concreto no canteiro central (foto de 2023) ----------
+    for (const [s0, s1, d] of G.CIR.mureta || []) for (let s = s0; s < s1; s += 4) { const i = idxOf(s), q = ptAt(s, d), th = Math.atan2(TNY[i], TNX[i]), e = elv(s); m.box(q[0], e + .2, q[1], 2.05, .2, .3, -th, C('#b9b5aa')); m.box(q[0], e + .6, q[1], 2.05, .22, .13, -th, C('#c6c2b8')); }
     const geo = m.geo(), mat = new T.MeshLambertMaterial({ vertexColors: true }), o = new T.Mesh(geo, mat); o.castShadow = true; g.add(o); lixo.push(geo, mat); }
   // ---------- equipes no grid ----------
   // guarda-sol: oito gomos em duas cores, cabo e ponteira
