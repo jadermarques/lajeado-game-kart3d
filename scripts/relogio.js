@@ -14,6 +14,7 @@ function ttSalva(){try{localStorage.setItem('lbk3-tt',JSON.stringify(TTD))}catch
 const ttK=()=>CI+'-'+cc,ttPista=ci=>CIRCS[ci].n.replace(/^CIRCUITO (D[AO] )?/,'');
 function ttRef(k){const r=TTD.ref[k];return r&&r.v===VERSION+'/'+V3D?r.t:0}
 // medalha: 0 nenhuma, 1 bronze, 2 prata, 3 ouro (ouro = a volta do computador sozinho na pista)
+const TTH=()=>Math.min(CIRCS.length>7?38:42,Math.floor(350/(CIRCS.length+1))); // altura da linha do menu: cabe com 12 linhas
 function ttMed(t,ref){if(!(t>0)||!(ref>0))return 0;return t<=ref*MEDF[2]?3:t<=ref*MEDF[1]?2:t<=ref*MEDF[0]?1:0}
 function medalha(x,y,r,m){ctx.fillStyle=m?'#c43c3c':'#3a3760';ctx.fillRect(x-r*.45,y-r*1.7,r*.9,r*1.1);ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fillStyle=MEDC[m];ctx.fill();ctx.lineWidth=Math.max(1,r*.18);ctx.strokeStyle=m?'rgba(0,0,0,.35)':'#6a6696';ctx.stroke();
   if(m){ctx.beginPath();ctx.arc(x-r*.3,y-r*.3,r*.28,0,7);ctx.fillStyle='rgba(255,255,255,.55)';ctx.fill()}}
@@ -89,18 +90,18 @@ function ttTela(){chBg();const n=CIRCS.length+1,D=diaDe();
     txt(TTL.gp?'Você corre contra o fantasma de '+TTL.n:'Vale a sua melhor volta',256,256,7,'#cfe0ff','center');txt('ENTER ACEITA · ESC DEPOIS',256,288,8,'#fff','center');
     if(hit('Escape')){TTL=null;sfx('item')}else if(ok()){const a=TTL;TTL=null;sel=sel??0;ttVai('link',a.ci,a.cc,a)}return}
   txt('CONTRA O RELÓGIO',256,18,18,'#5fe0c0','center');txt('Sozinho na pista, contra o seu fantasma. Vale a melhor volta.',256,44,7,'#cfe0ff','center');
-  for(let i=0;i<n;i++){const y=66+i*(CIRCS.length>7?38:42),on=i===TTI,dia=i===0,ci=dia?D.ci:i-1,c=dia?D.cc:cc,k=ci+'-'+c,r=TTD.r[k];
-    ctx.fillStyle=on?'#3a35a0':dia?'rgba(95,224,192,.12)':'rgba(10,8,40,.55)';ctx.fillRect(40,y-4,432,36);if(on){ctx.strokeStyle='#ffd23f';ctx.lineWidth=2;ctx.strokeRect(40,y-4,432,36)}
-    if(dia){const o=TTD.dia[diaN()],s=diaSeq();txt((on?'▶ ':'')+'DESAFIO DO DIA · '+diaTxt(),52,y,10,on?'#ffd23f':'#5fe0c0');txt(ttPista(ci)+' · '+CC[c].n+(s>1?' · '+s+' dias seguidos':''),52,y+16,7,'#cfe0ff');
+  for(let i=0;i<n;i++){const y=66+i*TTH(),on=i===TTI,dia=i===0,ci=dia?D.ci:i-1,c=dia?D.cc:cc,k=ci+'-'+c,r=TTD.r[k];
+    ctx.fillStyle=on?'#3a35a0':dia?'rgba(95,224,192,.12)':'rgba(10,8,40,.55)';ctx.fillRect(40,y-4,432,TTH()-2);if(on){ctx.strokeStyle='#ffd23f';ctx.lineWidth=2;ctx.strokeRect(40,y-4,432,TTH()-2)}
+    if(dia){const o=TTD.dia[diaN()],s=diaSeq();txt((on?'▶ ':'')+'DESAFIO DO DIA · '+diaTxt(),52,y,10,on?'#ffd23f':'#5fe0c0');txt(ttPista(ci)+' · '+CC[c].n+(s>1?' · '+s+' dias seguidos':''),52,y+(TTH()<30?11:14),TTH()<30?6:7,'#cfe0ff');
       txt(o?fmt(o.t):'AINDA NÃO CORREU',460,y+6,o?11:7,o?'#fff':'#ff9a8a','right')}
-    else{txt((on?'▶ ':'')+ttPista(ci),52,y+2,10,on?'#ffd23f':'#fff');txt(r?(r.n||1)+(r.n>1?' tentativas':' tentativa'):'sem tempo',52,y+17,6,'#8f8cc8');
+    else{txt((on?'▶ ':'')+ttPista(ci),52,y+2,10,on?'#ffd23f':'#fff');txt(r?(r.n||1)+(r.n>1?' tentativas':' tentativa'):'sem tempo',52,y+15,6,'#8f8cc8');
       for(let j=0;j<3;j++){const q=TTD.r[ci+'-'+j];medalha(300+j*26,y+16,7,q?ttMed(q.t,ttRef(ci+'-'+j)):0);if(j===cc){ctx.strokeStyle='#fff';ctx.lineWidth=1;ctx.strokeRect(289+j*26,y-1,22,28)}}
       txt(r?fmt(r.t):"--'--\"--",460,y+6,11,r?'#fff':'#6a6696','right')}}
-  txt('← → CILINDRADA: '+CC[cc].n+' (as três medalhas são de 50, 100 e 150cc)',256,66+n*(CIRCS.length>7?38:42),7,'#ffd23f','center');txt('↑ ↓ ESCOLHE · ENTER CORRE · ESC VOLTA',256,82+n*(CIRCS.length>7?38:42),7,'#cfe0ff','center');
+  txt('← → CILINDRADA: '+CC[cc].n+' (as três medalhas são de 50, 100 e 150cc)',256,66+n*TTH(),7,'#ffd23f','center');txt('↑ ↓ ESCOLHE · ENTER CORRE · ESC VOLTA',256,82+n*TTH(),7,'#cfe0ff','center');
   if(hit('ArrowUp')){TTI=(TTI+n-1)%n;sfx('item')}if(hit('ArrowDown')){TTI=(TTI+1)%n;sfx('item')}if(hit('ArrowLeft')){cc=(cc+2)%3;sfx('item')}if(hit('ArrowRight')){cc=(cc+1)%3;sfx('item')}
   if(hit('Escape')){state='title';sfx('item')}else if(ok())ttEscolhe(TTI)}
 function ttEscolhe(i){if(i===0){const D=diaDe();ttVai('dia',D.ci,D.cc)}else ttVai('livre',i-1,cc)}
-function ttTelaClick(x,y){if(TTL){pressed[y>270?'Enter':'Escape']=1;return}const n=CIRCS.length+1,i=Math.floor((y-62)/(CIRCS.length>7?38:42));if(i>=0&&i<n){if(TTI===i||MODE===2){TTI=i;ttEscolhe(i)}else{TTI=i;sfx('item')}}else if(y>=62+n*42&&y<78+n*42){cc=(cc+1)%3;sfx('item')}else if(y>=78+n*42)pressed.Escape=1}
+function ttTelaClick(x,y){if(TTL){pressed[y>270?'Enter':'Escape']=1;return}const n=CIRCS.length+1,i=Math.floor((y-62)/TTH());if(i>=0&&i<n){if(TTI===i||MODE===2){TTI=i;ttEscolhe(i)}else{TTI=i;sfx('item')}}else if(y>=62+n*TTH()&&y<78+n*TTH()){cc=(cc+1)%3;sfx('item')}else if(y>=78+n*TTH())pressed.Escape=1}
 // ---- desafio por link: ?d=1.pista.cc.piloto.tempo(ms).duração(ms).nome.fantasma
 function b64u(u){let s='';for(const b of u)s+=String.fromCharCode(b);return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
 function u64b(t){const s=atob(t.replace(/-/g,'+').replace(/_/g,'/'));const u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u}

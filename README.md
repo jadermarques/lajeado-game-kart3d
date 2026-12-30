@@ -1,6 +1,6 @@
 # Lajeado Bit Kart 3D
 
-Corrida de kart em 3D (Three.js) pelas ruas reais de Lajeado (RS), com as 8 pistas e regras próprias em cima das do [Lajeado Bit Kart](https://github.com/jadermarques/lajeado-game-kart) 0.30.0: sem objetos, três turbos por corrida e saúde do kart. Versão atual: **0.18.0** (29 dez 2026).
+Corrida de kart em 3D (Three.js) pelas ruas reais de Lajeado (RS), com as 12 pistas e regras próprias em cima das do [Lajeado Bit Kart](https://github.com/jadermarques/lajeado-game-kart) 0.30.0: sem objetos, três turbos por corrida e saúde do kart. Versão atual: **0.23.0** (30 dez 2026).
 
 **Jogar no navegador:** https://jadermarques.github.io/lajeado-game-kart3d/
 
@@ -13,6 +13,11 @@ Corrida de kart em 3D (Three.js) pelas ruas reais de Lajeado (RS), com as 8 pist
 5. **Ponte de Ferro** (`data5.json`)
 6. **Jardim Botânico** (`data6.json`)
 7. **Lajeado by Night** (`data7.json`), noturno
+8. **GP Lajeado** (`data8.json`, 3 voltas), a tarde vira noite
+9. **Hora do Rush** (`data9.json`), fim de tarde, com trânsito na ponte, na BR-386 e na Alberto Pasqualini
+10. **Minuano** (`data11.json`, 2 voltas), larga com sol e termina em temporal
+11. **Verão na Beira Rio** (`data12.json`, 2 voltas), dia de sol e calor; no código é a pista de `id: 12`
+12. **Festa no Parque** (`data10.json`, 3 voltas), a noite cai, chegada dentro do Parque do Imigrante com roda gigante e fogos; no código é a pista de `id: 10`
 
 Tem corrida avulsa, campeonato e online. As teclas e os modos de tela são os do Kart: F tela cheia, C controles, Q qualidade, T recordes, O online. L liga e desliga a lente de velocidade.
 
@@ -34,8 +39,11 @@ O jogo precisa de um servidor web. Nesta pasta: `python3 -m http.server 8000` e 
 | `scripts/nivela.js` | Cruzamentos da pista com ela mesma na mesma altura e piso plano no shopping. Mudou aqui: rodar `monta.js`. |
 | `scripts/movimento.js` | Trânsito da BR-386 e da RS-130 e pedestres da noite: espaço entre veículos, rampas e altura do chão. |
 | `scripts/pilotos.js`, `scripts/turbo.js`, `scripts/saude.js`, `scripts/som.js`, `scripts/placar.js` | O que muda nas regras do Kart: pilotos e retirada dos objetos; turbos, placa de curva e posição; saúde do kart, erros dos rivais e visor; som da derrapagem e da avaria. `placar.js` acerta tempos, resultado, recordes e campeonato salvo. Mudou aqui: rodar `monta.js`. |
+| `scripts/circuito9.py`, `scripts/circuito9.js`, `scripts/musica9.js` | Pista 9, Hora do Rush: traçado (a pista 3 sem o quarteirão da Praça da Matriz), ficha da pista e trilha. Mudou: rodar `circuito9.py`, `monta.js` e `gera.js 9`. |
+| `scripts/transito.js` | Trânsito dentro da corrida (pista 9): veículos que andam, trocam de faixa e batem no kart; desvio dos rivais; carro que corre junto. O desenho fica em `mundo.js` (`window.LBTRF`). Mudou aqui: rodar `monta.js`. |
 | `scripts/fisica.js` | Correções de física e de teclas: batida entre karts, muros, pontas das pistas abertas, pausa na contagem, teclas em telas de mais de 60 Hz. Mudou aqui: rodar `monta.js`. |
 | `scripts/tela.js` | Telas e toque: pausa e saída pelo toque, botões de voltar, placar que desvia dos botões, recordes. Mudou aqui: rodar `monta.js`. |
+| `scripts/lugares.js` | Lugar de cada elemento na tela de corrida, para nada ficar em cima de nada. Entra por último em `monta.js`. Elemento novo na tela: escolher um lugar livre pelo mapa no começo do arquivo, incluir a função em `G` de `scripts/testa-tela.js` e rodar `node scripts/testa-tela.js`. |
 | `scripts/online.js`, `scripts/camera.js` | Consertos da sala online (terceiro recusado, entrada atrasada, resultado e revanche) e a câmera que não entra nos prédios. Mudou aqui: rodar `monta.js`. |
 | `scripts/relogio.js` | CONTRA O RELÓGIO (corrida sozinho, fantasma da melhor volta, medalhas), desafio do dia, desafio por link (`?d=`), cartão do resultado e foto da corrida (tecla G). O fantasma é desenhado em `mundo.js` a partir de `KG.FANT`. Guarda em `lbk3-tt`. Mudou aqui: rodar `monta.js`. |
 | `scripts/corrida.js` | Lente que abre com a velocidade e tremor (lidos em `mundo.js` por `R3D.lente`), rival da corrida e distâncias ao vivo, JOGAR AGORA e PRÓXIMA PISTA, dicas da primeira corrida. Guarda as escolhas em `lbk3-e1`. Mudou aqui: rodar `monta.js`. |
@@ -59,6 +67,9 @@ O jogo precisa de um servidor web. Nesta pasta: `python3 -m http.server 8000` e 
 | `horizonte/relevoN.json`, `horizonte/cidadeN.json`, `horizonte/ruasN.json` | Horizonte e ruas fora do trajeto dos circuitos 2 a 7. Dados de `scripts/horizontes.py` (rodar antes) e `scripts/ruas.py <pasta> N`, com as mesmas fontes do circuito 1. Árvores perto da pista, postes, muros e placas em posição inventada. |
 | `scripts/relevos.js`, `scripts/alturas.js` | Relevo das pistas 2 a 7 (Copernicus DEM GLO-30, por `scripts/relevos.py`) e altura dos prédios (Google Open Buildings 2.5D Temporal, CC BY 4.0, por `scripts/alturas.py`). `scripts/coleta.js` lê a pista do jogo para esses scripts. Mudou aqui: rodar `monta.js` e `gera.js 2 3 4 5 6 7`. |
 | `scripts/quadra.js` | Benjamin entre a rua do hospital e a Alberto Torres (circuito 1), refeita pelas fotos 360 do Mapillary (santamariense, 21/02/2024, CC BY-SA 4.0). As fotos não entram no jogo. Mudou aqui: rodar `monta.js` e `gera.js 1`. |
+| `scripts/circuito11.py`, `scripts/circuito11.js`, `scripts/musica11.js` | Pista 11, Minuano: traçado, cenário e trilha. O campo `id` da pista dá o nome das pastas (`pistas/c11`) e `hz` diz de que pista vêm o horizonte e as ruas; a ordem na lista do jogo pode mudar. Mudou aqui: rodar `monta.js` e `gera.js 11`. |
+| `scripts/circuito10.py`, `scripts/circuito10.js`, `scripts/musica10.js`, `festa.js` | Pista 10, Festa no Parque: traçado (ruas e prédios do Overture em `scripts/c10/`), ficha, trilha e a festa (roda gigante, palco, barracas, cordões de luz, portal, fogos com clarão e som). `rz` diz de qual arquivo `horizonte/ruasN.json` vêm as ruas em volta. Prédio que já existe em outra pista herda dela altura, estilo e nome. |
+| `scripts/tempestade.js`, `temporal.js` | Clima da pista 11. O primeiro tem as regras (fases do tempo pelo avanço do líder, vento, poças que crescem, baixadas alagadas, aquaplanagem, trovões e som); o segundo desenha (luz, raios, árvores ao vento, folhas, lâmina d'água). Vale para pistas com `temp:1`. |
 | `three.module.min.js` | Three.js 0.188.0 só com as peças usadas (`scripts/three.js` refaz). |
 | `imagens/` | Capturas de cada versão. |
 | `HISTORICO.md` | Histórico de versões. |

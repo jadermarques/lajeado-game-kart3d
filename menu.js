@@ -69,7 +69,7 @@
 
   // ---------- páginas
   let engole = 0, A = null, pag = 'inicio', foco = { inicio: 0, prep: 1, garagem: 0, opcoes: 0 }, fase = DIRETO ? 'menu' : 'porta', visto = false, sujo = true, P = { modo: 0, ci: 0, sel: 0, cc: 1 }, pronto = false;
-  const CZ = [['CORRER', 'Escolha pista, piloto e velocidade numa tela só', 'correr.jpg', () => { abrePrep(); }], ['CAMPEONATO', 'Os 8 circuitos em ordem, com qualificação e pontos', 'camp.jpg', () => A.camp()], ['ONLINE', 'Corra com um amigo pela internet', 'online.jpg', () => A.online()], ['GARAGEM', 'Seu perfil, ranking e recordes', 'garagem.jpg', () => vai('garagem')]];
+  const CZ = [['CORRER', 'Escolha pista, piloto e velocidade numa tela só', 'correr.jpg', () => { abrePrep(); }], ['CAMPEONATO', 'Várias pistas em sequência, com qualificação e pontos', 'camp.jpg', () => A.camp()], ['ONLINE', 'Corra com um amigo pela internet', 'online.jpg', () => A.online()], ['GARAGEM', 'Seu perfil, ranking e recordes', 'garagem.jpg', () => vai('garagem')]];
   const MODOS = [['CORRIDA', 'Contra 7 rivais do computador'], ['CONTRA O RELÓGIO', 'Sozinho na pista. Vale a melhor volta, com fantasma e medalhas'], ['DESAFIO DO DIA', 'A pista de hoje, igual para todo mundo']];
   const NIV = ['Mais calmo, bom para aprender', 'O ponto certo para a maioria', 'Rápido e difícil'];
   const tempo = t => { if (!(t > 0)) return ''; const m = Math.floor(t / 60), s = t - m * 60; return (m ? m + ':' + (s < 10 ? '0' : '') : '') + s.toFixed(2).replace('.', ','); };
@@ -96,7 +96,7 @@
       el.appendChild(E('h2', 't', `PREPARAR CORRIDA<small>${MODOS[P.modo][0]}${rec ? ' · SEU RECORDE ' + tempo(rec) : ''}</small>`)); const g = E('div', 'cols'); el.appendChild(g);
       const col = (i, rot, meio, trava) => { const d = E('div', 'col' + (foco.prep === i ? ' f' : '') + (trava ? ' tr' : ''), `<div class="ro">${rot}</div><div class="st">▲</div><div class="mi">${meio}</div><div class="st">▼</div>`); d.onclick = ev => { foco.prep = i; const s = ev.target.classList.contains('st') ? (ev.target === d.querySelector('.st') ? -1 : 1) : 0; if (s) troca(i, s); else { som(); sujo = true; } }; g.appendChild(d); return d; };
       col(0, 'MODO', `<div class="no t">${MODOS[P.modo][0]}</div><div class="de">${MODOS[P.modo][1]}</div>`);
-      col(1, 'PISTA', `<div class="im" style="background-image:url(${B}p${ci % 8}.jpg)"></div><div class="no t">${C.n.replace(/^CIRCUITO D[AEO]S? /, '')}</div><div class="de">${C.km || C.sub || ''}</div><div class="nu">${dia ? 'PISTA DO DIA' : (ci + 1) + ' DE ' + A.CIRCS.length}</div>`, !!dia);
+      col(1, 'PISTA', `<div class="im" style="background-image:url(${B}p${ci % 12}.jpg)"></div><div class="no t">${C.n.replace(/^CIRCUITO D[AEO]S? /, '')}</div><div class="de">${C.km || C.sub || ''}</div><div class="nu">${dia ? 'PISTA DO DIA' : (ci + 1) + ' DE ' + A.CIRCS.length}</div>`, !!dia);
       col(2, 'PILOTO', `<div class="im pil" style="background-image:url(${B}r${P.sel % 8}.webp)"></div><div class="no t">${K.n}</div><div class="de">${K.d || ''}</div>`);
       col(3, 'VELOCIDADE', `<div class="no t gde">${A.CC[cc].n}</div><div class="de">${NIV[cc]}</div>`, !!dia);
       const b = E('div', 'vai t', 'LARGAR'); b.onclick = largar; el.appendChild(b);
