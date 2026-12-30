@@ -25,7 +25,7 @@ Corrida de kart em 3D (Three.js) pelas ruas reais de Lajeado (RS), com as 18 pis
 17. **Da Lua ao Sol** (`data17.json`, só largada e chegada, 7,1 km), da madrugada de lua cheia ao amanhecer; larga na BR-386, passa pelo Parque Ney Santos Arruda, pela areia e pela pista flutuante do Taquari, volta pela Bento Rosa e chega em frente ao shopping
 18. **Noite na Mata** (`data18.json`, 2 voltas de 4,3 km), noite escura com lua cheia, cerração e faróis; sai da Carlos Spohr Filho, pega o acesso à RS-130, entra na mata pela Rua Frederico Henrique Dellbrugge, passa pela Av. Henrique Stein Filho e sobe a Rua Arnoldo Uhry entre as árvores; trechos de chão batido e um animal que salta na frente do kart
 
-Tem corrida avulsa, campeonato e online. As teclas e os modos de tela são os do Kart: F tela cheia, C controles, Q qualidade, T recordes, O online. L liga e desliga a lente de velocidade. V troca a câmera durante a corrida.
+Tem corrida avulsa, campeonato e online. As teclas e os modos de tela são os do Kart: F tela cheia, C controles, Q qualidade, T recordes, O online. L liga e desliga a lente de velocidade. V troca a câmera durante a corrida. Na qualidade automática, o jogo baixa sozinho a nitidez e depois a qualidade (ALTA, NORMAL, LEVE) quando o computador não acompanha, e sobe a nitidez de volta quando sobra folga; para voltar à ALTA, troque a qualidade com Q ou nas Opções.
 
 ## Especificação
 
