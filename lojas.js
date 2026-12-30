@@ -6,7 +6,9 @@
 export const EIXO = {
   av: [-282.4, -150, -250, -230, -250, -250, -246.8, -290, -190.4, -870, -184.2, -910, -177.7, -930, -166.4, -950, -152.7, -970, -64.7, -1090, -43.4, -1130, -17.7, -1210, 48, -1430, 57.9, -1470, 125.9, -1650, 144.2, -1690, 157.3, -1710, 218.3, -1790, 246.7, -1830, 279.4, -1870, 300.4, -1890, 378.7, -1950, 406.5, -1970, 473.7, -2010, 500.6, -2030, 515.8, -2050, 524.6, -2070, 538.6, -2130, 533.6, -2150, 544.9, -2190, 545.6, -2210, 549.9, -2230, 599.1, -2330],
   ju: [196, 648, 174, 592, 152, 536, 130, 481, 108, 425, 86, 369, 64, 313, 42, 257, 20, 202, -2, 146, -29, 92, -59, 40, -89, -12],
-  be: [-132.6, 223.1, -116.7, 261.9, -100.8, 300.8, -84.8, 339.6, -68.9, 378.5, -52.9, 417.4, -37, 456.2, -21, 495.1, -5, 533.9, 10.9, 572.7, 26.9, 611.6, 42.8, 650.5, 58.8, 689.3, 80.9, 721.6]
+  be: [-132.6, 223.1, -116.7, 261.9, -100.8, 300.8, -84.8, 339.6, -68.9, 378.5, -52.9, 417.4, -37, 456.2, -21, 495.1, -5, 533.9, 10.9, 572.7, 26.9, 611.6, 42.8, 650.5, 58.8, 689.3, 80.9, 721.6],
+  md: [97.2, 716.4, 111.2, 711.2, 125.3, 706, 139.4, 700.9, 153.5, 695.7, 167.4, 690.1, 181.2, 684.4, 195.1, 678.6, 209.1, 673.2, 223.3, 668.3, 237.3, 662.9, 251.2, 657.3, 265.1, 651.7, 279, 646.1],
+  ss: [-235.7, 742.9, -229.2, 759.7, -222.8, 776.6, -216.4, 793.4, -210, 810.2, -203.6, 827, -196.9, 843.7, -189.8, 860.3, -182.6, 876.8, -175.5, 893.3, -168.4, 909.8, -161.3, 926.4, -154.2, 942.9, -146.9, 959.4, -139.5, 975.8, -132, 992.2]
 };
 const B = '#ffffff', K = '#17181b', OU = '#e8b93a', VM = '#d0202a', AZ = '#1f4fa8', VD = '#1f8a4a';
 // [t0, t1, d, fundo, desenho]
@@ -249,4 +251,57 @@ export const BE_O = [
   [459.2, 476, 10.8, 14, { h: 5.8, cor: '#e4e4e0', base: '#e4e4e0', tr: '#33353a', S: [['SOFÁS · TAPETES', '#33353a', B, 'a', { vt: 'movel' }], ['TECIDOS', '#33353a', B, 'a', { vt: 'movel' }]], tol: ['#26272b', null] }],
   [486, 498, 15, 18, { h: 4.8, ...pinta('#8a9296', '#1c1d20'), S: [['CONZATTI', '#17181b', B, 's']] }],
   [506, 523, 11.7, 30, { h: 10.4, ...pinta('#3a3f46', '#2a2e34'), tex: 'zin', S: [['IGREJA LAGOINHA', '#1f2226', B, 'a']], topo: ['LAGOINHA', '#1f2226', B, 'b', {}, 9, 1.6] }]
+];
+// Rua Marechal Deodoro, metros a partir da Benjamin, no sentido da Igreja Matriz. MD_L: lado da Praça; MD_O: lado da Brigada Militar.
+// Fotos de rua: Mapillary, 21/02/2024. Placas ilegíveis ficam sem nome.
+const vaos = (Q, L) => { const n = Math.max(2, Math.round(L / 3.4)), w = L / n; for (let i = 0; i < n; i++) { const c = w * (i + .5); if (i === (n > 3 ? 1 : 0)) Q.cx(c - .5, c + .5, 0, 2.2, 0, .06, '#6a4a34', 'por', 'fed'); else { Q.cx(c - .85, c + .85, .95, 2.35, 0, .05, '#e9e2d2', 'br', 'fedcb'); Q.cx(c - .7, c + .7, 1.08, 2.22, .05, .08, '#8a98a0', 'j1', 'f'); } } };
+const casa = (h, cor, telha, mais = {}) => ({ h, ...pinta(cor, '#e9e2d2'), telha, S: [null], fechado: 1, faz: vaos, ...mais });
+// telhado de duas águas com a empena virada para a rua
+const aguas = (Q, L, dep, h, alt, col) => { const m = L / 2, k = alt / m * .4; for (const [a, b] of [[-.4, m], [m, L + .4]]) { const y = a => h + .1 + (a < 0 || a > L ? -k : 0) + (a === m ? alt : 0); for (const z of [0, .12]) { const q = [Q.P(a, y(a) + z, .4), Q.P(b, y(b) + z, .4), Q.P(b, y(b) + z, -dep - .3), Q.P(a, y(a) + z, -dep - .3)]; Q.q4(z ? q : q.reverse(), z ? col : '#8a8478', z ? 'tel' : undefined); } Q.q4([Q.P(a, y(a), .4), Q.P(b, y(b), .4), Q.P(b, y(b) + .12, .4), Q.P(a, y(a) + .12, .4)], '#8a8478'); } };
+const oitao = (h, cor, telha, alt, mais = {}) => ({ h, ...pinta(cor, '#e9e2d2'), S: [null], fechado: 1, laje: telha, faz: (Q, L, dep) => { vaos(Q, L); Q.frontao(0, L, h, alt, -dep, 0, cor); aguas(Q, L, dep, h, alt, telha); }, ...mais });
+export const MD_L = [
+  [55, 75, 9, 15, { h: 4.6, ...pinta('#2c2a2c', '#9e241d'), pla: '#a8281f', S: [null], fechado: 1, faz: (Q, L) => { Q.cx(-.05, L + .05, 3.6, 4.7, 0, .3, '#a8281f'); for (let i = 0; i < 6; i++) Q.cx(4 + i * 2.4, 4.3 + i * 2.4, 0, 3.6, 0, .08, i % 3 === 2 ? '#1f5a44' : '#b8402a', 'br', 'fed'); Q.cx(.6, 3.4, 0, 2.9, 0, .06, '#17181b', 'gar', 'fed'); } }],
+  [90, 110, 9, 16, { h: 9.6, n: 1, ht: 4.6, cor: '#e0b93a', base: '#e0b93a', tr: '#5c6068', S: [null], fechado: 1, jan: 'j', bay: 2.8, pil: '#5c6068', fr: 1, faz: (Q, L) => { for (let i = 0; i < 6; i++) Q.cx(1.4 + i * 3, 2.6 + i * 3, i === 2 ? 0 : 1, 3.4, 0, .06, i > 3 ? '#e8e6ee' : '#5b6a74', 'j1', 'fed'); Q.cx(0, L, 0, .9, 0, .1, '#6a6e74', 'br', 'fedt'); } }]
+];
+export const MD_O = [
+  [61, 72, 9, 10, { h: 4.4, ...pinta('#232427', '#3a3b3f'), telha: '#7a4a38', S: [['BAR DO LULA', '#1d1d20', B, 'b'], ['JUNTO COM O POVÃO', '#1d1d20', B, 'b']], fas: 1.2 }],
+  [73.5, 88, 9, 16, { h: 5, cor: '#a89a88', base: '#26282a', tr: '#3a3c3e', S: [null], fechado: 1, faz: (Q, L) => { Q.cx(0, L, 3.4, 3.7, 0, 1.2, '#2a2c2e'); Q.cx(L - 4.2, L - .8, 0, 2.9, 0, .06, '#6a5648', 'gar', 'fed'); } }],
+  [89, 99.5, 9, 16, { h: 14, n: 3, cor: '#d9dbdd', base: '#c4c6c8', tr: '#8f969b', S: [null, null], fechado: 1, jan: 's', al: '#8f969b', marq: ['#a9adb0', 1.3] }],
+  [100, 111, 9, 14, { h: 7.4, n: 1, cor: '#eeeeea', base: '#e2e2de', tr: '#8a8d90', S: [['RESTAURANTE', '#2a2b2e', B, 's', { vt: 'mesa' }]], jan: 'f', marq: ['#8e8f8d', 1.7] }],
+  [140, 148.8, 9, 13, { h: 9.4, n: 1, ht: 4.4, cor: '#b9b4a6', base: '#8f8b80', tr: '#a39e90', tex: 'con', S: [null], fechado: 1, jan: 'g', faz: (Q, L) => { Q.cx(-.2, L + .2, 4.4, 9.4, 0, 1.5, '#bdb8aa', 'con'); for (const a of [1, L - 1.2]) Q.cil(a, 1.2, 0, 4.4, .22, .22, '#9a968a', 8); for (const a of [.8, L / 2 + .3]) Q.cx(a, a + L / 2 - 1.1, 5.8, 8.2, 1.5, 1.56, '#4f5a60', 'j1', 'fed'); } }],
+  [149.5, 161, 9, 12, { h: 4, ...pinta('#8a6448', '#5a3c28'), tex: 'mad', S: [['CHURRASQUINHOS DO TIO HÉLIO', '#7a3a1c', B, 's', { vt: 'mesa' }]], fas: 1.3 }],
+  [164, 186, 12, 12, { h: 7.8, n: 1, ht: 3.7, cor: '#9c9558', base: '#8a8450', tr: '#6f6a40', S: [null], fechado: 1, jan: 'c', faz: (Q, L) => { for (const [a, b] of [[0, L * .44], [L * .5, L]]) { Q.cx(a, b, 3.6, 7.8, 0, 1.6, '#a39c5e'); Q.cx(a + .7, b - .7, 5.3, 7, 1.6, 1.64, '#2f363a', 'j1', 'fed'); for (let p = a + .7; p <= b - .7; p += 1.35) Q.cx(p, p + .12, 5.2, 7.1, 1.6, 1.9, '#5e5a38', 'br', 'fed'); for (const p of [a + .3, b - .55]) Q.cx(p, p + .25, 0, 3.6, 1.2, 1.5, '#5f5b3a', 'br', 'fed'); } Q.placa(['COMANDO REGIONAL DA BRIGADA MILITAR', '#a39c5e', '#3a3a2c', 'b'], .6, L * .43, 4, 4.8, 1.62, .06); for (let p = 0; p <= L; p += .5) Q.cx(p, p + .06, 0, 1.9, 2.9, 2.95, '#e4e6e4', 'br', 'fe'); for (const y of [.35, 1.65]) Q.cx(0, L, y, y + .07, 2.88, 2.97, '#e4e6e4', 'br', 'ft'); } }],
+  [191, 203.5, 9, 20, { h: 13.6, n: 3, cor: '#8fd0cd', base: '#7dbfbd', tr: '#dff0ee', S: [['TAFAREL LANCHES', '#e8c81f', '#a8201c', 's', { vt: 'mesa' }], ['LIVRARIA PLANETÁRIA', '#efe6cf', '#5a4a3a', 's', { vt: 'prat' }]], jan: 's', tol: ['#d8cfae', null] }],
+  [204, 213, 9, 18, { h: 13.6, n: 3, cor: '#1d2024', base: '#141619', tr: '#2c3036', vid: '#3a4650', S: [['', '#141619', B, 's']], jan: 'f' }]
+];
+// Rua São Sebastião, metros a partir da Borges de Medeiros, no sentido do rio: casas, muros e muita árvore. SS_L: lado do centro.
+export const SS_L = [
+  [15, 32, 9, 13, casa(4, '#d9c39c', '#8a5a42')],
+  [34, 46, 11, 13, casa(4, '#dccfa8', '#8d8578')],
+  [56, 66, 11, 11, casa(3.9, '#4f8f86', '#9a5334', { tex: 'mad' })],
+  [66.5, 74, 11, 11, casa(3.8, '#9b7a5c', '#9a5334')],
+  [75, 83.5, 9, 12, oitao(3.6, '#e6e1d8', '#8c8a86', 1.6)],
+  [112, 122.5, 10, 12, casa(4.2, '#d2cbc0', '#7c7a76')],
+  [124, 135, 9, 14, { h: 6.4, n: 1, ht: 3.2, cor: '#f0efeb', base: '#74803f', tr: '#8a8f6a', telha: '#7a5a44', S: [null], fechado: 1, jan: 'j', faz: vaos }],
+  [140, 150, 12.7, 14, casa(4.2, '#c9b98c', '#77716a')],
+  [159, 172, 12.3, 12, { h: 6.6, n: 1, cor: '#8fd3b4', base: '#7cc0a2', tr: '#e8f4ee', telha: '#5a4a42', S: [null], fechado: 1, jan: 'j', faz: vaos }],
+  [180, 194, 12.1, 14, casa(4.3, '#d8b45a', '#a06a3c', { tex: 'mad' })],
+  [200, 211, 13, 14, casa(4.4, '#d6cdb6', '#8a6650')],
+  [212.5, 222, 12.8, 13, { h: 6.6, n: 1, ...pinta('#dedcd4', '#a8a49a'), telha: '#8a6a56', S: [null], fechado: 1, jan: 'j', faz: vaos }],
+  [223.4, 230, 8.6, 5, casa(3.4, '#c9c2b0', '#7c7a76')],
+  [231, 246, 8, 18, { h: 5.6, ...pinta('#3f8fb0', '#b9c2c6'), pla: '#aab4b8', S: [null, null], vt: 'gar' }],
+  [249, 273, 7, 20, { h: 7.8, n: 1, ht: 4, cor: '#e5907a', base: '#3f96ae', tr: '#a9b6c0', S: [null], fechado: 1, jan: 'g', fr: 1, faz: (Q, L) => { for (const a of [3, 10, 17]) Q.cx(a, a + 2.4, 0, 2.7, 0, .05, '#3a4a52', 'gar', 'fed'); } }]
+];
+export const SS_O = [
+  [11, 21.5, 9.2, 15, { h: 6.8, n: 1, cor: '#8f8576', base: '#7a7164', tr: '#c8bfae', telha: '#6a5648', S: [null], fechado: 1, jan: 's', faz: vaos }],
+  [22.5, 44, 9.3, 18, { h: 7, n: 1, cor: '#c2703f', base: '#b8683a', tr: '#e8d8c0', tex: 'tij', telha: '#8a4a34', S: [null], fechado: 1, jan: 'j', faz: vaos }],
+  [47, 57, 13, 12, casa(4, '#b0a48f', '#8a5a40', { tex: 'ped' })],
+  [62, 87, 11.8, 16, { h: 13.6, n: 3, ht: 3.6, cor: '#d9b49c', base: '#c9a58c', tr: '#8a5240', telha: '#7a4030', S: [null], fechado: 1, jan: 's', bay: 4, faz: vaos }],
+  [107, 113, 11.6, 9, casa(3.3, '#7a6a56', '#6c665e', { tex: 'mad' })],
+  [116, 124, 11.3, 14, casa(3.6, '#8a5a40', '#6c665e', { tex: 'mad' })],
+  [130, 139, 14, 12, casa(5.4, '#6f9a7c', '#8a5a44')],
+  [152, 167, 8.4, 20, oitao(4.4, '#eceae4', '#b5b0a4', 1.8, { faz: (Q, L, dep) => { Q.frontao(0, L, 4.4, 1.8, -dep, 0, '#eceae4'); aguas(Q, L, dep, 4.4, 1.8, '#b5b0a4'); Q.cx(0, L, 0, .9, 0, .05, '#8b8c8a', 'ped', 'fed'); for (const a of [4, 8.2]) Q.cx(a, a + 1.4, 1.5, 3.2, 0, .06, '#5e6a68', 'j1', 'fed'); Q.cx(L - 2.4, L - 1.4, 0, 2.5, 0, .06, '#b9bdb8', 'por', 'fed'); Q.placa(['CENTRO ESPÍRITA LÉON DENIS', '#eceae4', '#3a3a3a', 'b'], L * .22, L * .78, 3.7, 4.7, .05, .02); } })],
+  [168, 176, 12.5, 12, casa(3.8, '#a9a498', '#5f5a54')],
+  [190, 213, 10.1, 23, { h: 6, ...pinta('#f1f0ec', '#d8d4ca'), telha: '#c0704a', S: [null], fechado: 1, faz: (Q, L) => { Q.cx(0, L * .55, 0, 2.4, .3, .6, '#a5825c', 'tij'); Q.cx(L * .55, L * .9, 0, 2.5, .3, .5, '#5c5e60', 'gar'); Q.cx(L * .9, L, 0, 2.4, .3, .6, '#a5825c', 'tij'); for (const a of [4, 7, 15]) Q.cx(a, a + 1, 3.5, 4.5, 0, .05, '#3a4248', 'j1', 'fed'); } }],
+  [236, 254, 9.9, 12, { h: 6.4, n: 1, cor: '#d99a4a', base: '#cf9040', tr: '#8a5a34', telha: '#6a5446', S: [null], fechado: 1, jan: 'j', faz: vaos }]
 ];
