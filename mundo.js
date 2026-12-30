@@ -20,9 +20,11 @@ import { montaBifurca } from './bifurca.js';
 import { montaFesta } from './festa.js';
 import { montaGP386 } from './gp386.js';
 import { escondeGalo, montaGalo, temGalo } from './galo.js';
-import { carregaFixas, planeja, constroi, trafego, chassi, tabelaLyall, tamanhoLyall } from './marcos.js';
+import { carregaFixas, planeja, constroi, trafego, chassi } from './marcos.js';
+import { tabelaLyall, tamanhoLyall } from './lyall.js';
+import { montaHospital } from './hospital.js';
 
-const VERSAO3D = '0.36.0';
+const VERSAO3D = '0.37.0';
 const cv = document.getElementById('scr'), gl3 = document.createElement('canvas'); gl3.id = 'gl';
 const lam = o => new T.MeshLambertMaterial(o), M4 = new T.Matrix4(), QT = new T.Quaternion(), QI = new T.Quaternion(), EZ = new T.Vector3(0, 0, 1), V1 = new T.Vector3(), V2 = new T.Vector3(), UP = new T.Vector3(0, 1, 0), COR = new T.Color(), FAROL = new T.Color('#fff0c0'), LANTERNA = new T.Color('#ff2a1a');
 let R = null, cena, camera, ceu, sol, hemi, G = null, P = null, tempo = { value: 0 }, Q = 0, esc = 1, gente, fr = null, esp = null, matPl, karts = [];
@@ -117,7 +119,7 @@ const MATA = [ // por circuito: lugares onde as fotos de rua mostram mata ou pra
 const PESSOA = /^(fan|stu|noi|shp|fren|chair)/, VEG = { tree: ['redonda', 1], treepalm: ['palmeira', .2], palm7: ['palmeira', .2], jeriva: ['jeriva', .2], arau: ['arau', .19], treecip: ['cipreste', .33], treemilho: ['milho', .55], treeeuc: ['alta', .4], treeipe: ['larga', .24], treerosa: ['larga', .3], bambu: ['bambu', .35], agap: ['flor', .45], iris: ['flor', .5], canteiro: ['flor', .5], orquid: ['flor', .5], vaso: ['moita', .5] };
 const PLACA = /^(led|duo|placa|certel|univ|uboard|utotem|umtotem|mcm|parque|jbplaca|jbmapa|jbseta|gate|ubld|sicr|ccult|boibrasa|charrua|flood|nat)/, LADO = /^(stop|xis7|banco|play|fonte|cascata)/;
 let mv = null, TMP11 = null;
-let toldos = null, HZ = null, RU = null, evento = null, galo = null, festa = null, lampadas = []; // horizonte real (circuito do centro)
+let toldos = null, HZ = null, RU = null, evento = null, galo = null, hosp = null, festa = null, lampadas = []; // horizonte real (circuito do centro)
 async function monta(ci, KG) {
   G = KG; if (P) { cena.remove(P.g); P.solta(); } if (mv) { cena.remove(mv.g); mv.solta(); mv = null; } P = null;
   if (HZ) { cena.remove(HZ.g); HZ.dispose(); HZ = null; } if (RU) { cena.remove(RU.g); RU.dispose(); RU = null; } amb.horiz = null; /* o que ainda estava montando da pista anterior para aqui */ amb.horiz = await carregaHorizonte(window.LBK_ASSETS || '', G.CI, G.CIR.hz);
@@ -206,6 +208,7 @@ async function monta(ci, KG) {
   if (P.vaos.length) for (const f of P.vaos) { const l = Math.hypot(f.x2 - f.x1, f.y2 - f.y1), a = -Math.atan2(f.y2 - f.y1, f.x2 - f.x1), x = (f.x1 + f.x2) / 2, y = (f.y1 + f.y2) / 2, e = elv(proj(x, y, -1).s); if (f.longo) { if (!onTrack(x, y, .1)) obj.box(x, e + .2, y, l / 2 + .02, .22, .09, a, C('#b9b4a6')); continue; } const n = Math.max(1, Math.round(l / .5)); for (let k = 0; k < n; k++) { const t = (k + .5) / n; if (onTrack(f.x1 + (f.x2 - f.x1) * t, f.y1 + (f.y2 - f.y1) * t, .1)) continue; obj.box(f.x1 + (f.x2 - f.x1) * t, e + .72, f.y1 + (f.y2 - f.y1) * t, l / n / 2, .13, .04, a, C(k & 1 ? '#ffffff' : '#d8301f')); } if (!onTrack(x, y, .1)) obj.box(x, e + .32, y, .05, .32, .18, a, C('#3a3a3a')); }
   festa = null; if (CIR.festa) { festa = montaFesta(G); g.add(festa.g); solta.push(festa); } // Festa no Parque: roda gigante, palco, cordões de luz, portal e fogos
   galo = null; if (temGalo(G) >= 0) { galo = montaGalo(G); g.add(galo.g); solta.push(galo); }
+  hosp = montaHospital(G); if (hosp) { g.add(hosp.g); solta.push(hosp); } // gente abanando nas janelas do Hospital Bruno Born
   evento = null; if (CIR.gp) { evento = montaEvento(G, window.LBK_ASSETS || ''); g.add(evento.g); solta.push(evento); } // GP Lajeado: pórtico, painéis, fita de luz e fogos
   if (CIR.pro) { evento = montaGP386(G, PLN, tempo, P); g.add(evento.g); solta.push(evento); } // GP da BR-386: torcida nas arquibancadas e equipes no grid
   if (CIR.nebl) { evento = montaNeblina(G); g.add(evento.g); solta.push(evento); } // pista 14: mar de neblina no vale
@@ -265,6 +268,7 @@ function quadro() {
   // pódio e brilhos do jogo
   podioUsados.clear(); const nome = rec.nome; for (const x of G.XTRA) { if (podio3D(x, P.pe(x[0], x[1]))) continue; const s = nome.get(x[3]), m = s && /^fan(\d+)([01])$/.exec(s), e = P.pe(x[0], x[1]); if (m) { const c = G.ptAt(S0c(), 0); poe(aparencia(+m[1] * 3 + 1, 'fan', CIR.winter), x[0], e + (+m[1] === 5 && m[1].length === 1 ? x[2] : 0), x[1], Math.atan2(cam.x - x[0], cam.y - x[1]), POSE.torce, (Math.abs(x[0] * 7 + x[1] * 3) % 1)); } else rec.poe(x[3], x[0], e + x[2], x[1], x[4], giro); } rec.fim(); gente.fim(); if (evento && CIR.pro) evento.quadro(G, dt, cam, dx, dy, Q === 2); for (const [k, m] of podioMalhas) m.visible = podioUsados.has(k);
   // trânsito da rodovia
+  if (hosp) hosp.quadro(cam, t);
   if (HZ && HZ.ly && R3D.marcos) tamanhoLyall(R3D.marcos.TL, HZ.ly, cam.x, cam.y, camera.position.y);
   transito(cam, dx, dy, t);
   desenhaKarts(t, dt); itens(t, dx, dy, giro, noi);
@@ -336,7 +340,7 @@ function itens(t, dx, dy, giro, noi) {
     if (k.boost > 0 || k.tp > .05) { const q = at(-1.7, k.tp > .05 ? .4 : 0); por('halo', q[0], e + .4, q[1], 1.5 + Math.random() * .5, face, C('#ff8a2a')); }
     if (noi > .3) { const q = at(6.5, 0); p.poca && por('poca', q[0], e + .06, q[1], 9 * noi, deita, C('#8a8060'), 9 * noi); const deFrente = c * dx + n * dy < -.15; for (const v of [-.45, .45]) { const f = at(1.05, v), a = at(-1.1, v); if (deFrente) por('halo', f[0], e + .42, f[1], .5, face, C('#fff0c0')); else por('halo', a[0], e + .45, a[1], .34, face, C('#ff2a1a')); } } }
   if (G.CIR.night) for (const l of G.NLT) { if (l.z > 25 && Math.hypot(l.x + 105, l.y + 1623) < 75) continue; const ex = l.x - cam.x, ey = l.y - cam.y, z = ex * dx + ey * dy; if (z < -12 || z > 260) continue; if (l.e3 === undefined) { l.e3 = G.elo(l.x, l.y); l.c3 = C(hx(l.c)); l.c4 = l.c3.clone().multiplyScalar(.34 * l.k); } if (l.R && z > 0) por('halo', l.x, l.e3 + l.z, l.y, l.R * 1.5, face, l.c3); if (l.P && z < 150) por('poca', l.x, l.e3 + .07, l.y, l.P * 1.9, deita, l.c4, l.P * 1.9); }
-  if (festa && noi > .04) { const LP = C('#ffe2a8'), LC = C('#4f4226'); for (const [x, h, y] of lampadas) { const ex = x - cam.x, ey = y - cam.y, z = ex * dx + ey * dy; if (z < -10 || z > 240) continue; por('halo', x, h, y, 2.6 * noi, face, LP); if (z < 150) por('poca', x, G.elo(x, y) + .07, y, 15 * noi, deita, LC, 15 * noi); } if (HZ && HZ.ly) { const ly = HZ.ly, s = ly.scale.y, b = ly.position.y; por('halo', -210, b + 468 * s, -1700, 110 * s * noi, face, C('#8fd0ff')); por('halo', -210, b + 240 * s, -1700, 150 * s * noi, face, C('#20384c')); [['#19e06a', 0], ['#ff2a36', 1], ['#ffe030', 2]].forEach(([k, i]) => por('halo', -210, b + (493 + i * 27) * s, -1700, 40 * s * noi, face, C(k))); } /* torre Lyall acesa: coroa azulada e antena verde, vermelha e amarela */ festa.luzes(noi, t, cam, dx, dy, (x, h, y, s, c) => por('halo', x, h, y, s, face, c), (x, h, y, s, c) => por('poca', x, h, y, s, deita, c, s)); }
+  if (festa && noi > .04) { const LP = C('#ffe2a8'), LC = C('#4f4226'); for (const [x, h, y] of lampadas) { const ex = x - cam.x, ey = y - cam.y, z = ex * dx + ey * dy; if (z < -10 || z > 240) continue; por('halo', x, h, y, 2.6 * noi, face, LP); if (z < 150) por('poca', x, G.elo(x, y) + .07, y, 15 * noi, deita, LC, 15 * noi); } if (HZ && HZ.ly) { const ly = HZ.ly, s = ly.scale.y, b = ly.position.y; por('halo', ly.position.x, b + 468 * s, ly.position.z, 110 * s * noi, face, C('#8fd0ff')); por('halo', ly.position.x, b + 240 * s, ly.position.z, 150 * s * noi, face, C('#20384c')); [['#19e06a', 0], ['#ff2a36', 1], ['#ffe030', 2]].forEach(([k, i]) => por('halo', ly.position.x, b + (493 + i * 27) * s, ly.position.z, 40 * s * noi, face, C(k))); } /* torre Lyall acesa: coroa azulada e antena verde, vermelha e amarela */ festa.luzes(noi, t, cam, dx, dy, (x, h, y, s, c) => por('halo', x, h, y, s, face, c), (x, h, y, s, c) => por('poca', x, h, y, s, deita, c, s)); }
   for (const o of mv.fixos) if (o.tl !== undefined && perto(o.x, o.y, 200)) { const c = t % 14, on = c < 8 ? 2 : c < 10 ? 1 : 0; por('halo', o.x, o.h, o.y, (2 - o.tl) === on ? .5 : .0001, face, o.cor); }
   for (const [x, h, y, i] of mv.giros) if (perto(x, y, 260)) { const f = (t * 3 + i * .37) % 1; const q = f < .5 ? 1 : -1; por('halo', x + q * .4, h, y, 1.6, face, C(f < .5 ? '#ff2020' : '#3060ff')); por('halo', x + q * .4, h, y, 4.5, face, C(f < .5 ? '#5a0808' : '#08185a')); }
   // faróis e lanternas do trânsito à noite
