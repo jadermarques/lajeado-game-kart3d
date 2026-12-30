@@ -3766,7 +3766,7 @@ function hud(){if(state==='result'){confete();return}if(SOBN--<=0){SOBN=30;sobre
 // versão: MAIOR.MENOR.CORREÇÃO (circuito/grande novidade . recurso novo . ajuste)
 // torcida: número de tipos de pessoas
 const NF=32;
-const V3D='0.24.0',VERSION='0.30.0';
+const V3D='0.25.0',VERSION='0.30.0';
 function campMenu(){const o=chLoad();CH=null;if(o){state='cmenu';menuI=0;return}ccNext='camp';state='ccsel'}
 let CHSEL=false;
 function cmenuStep(){chBg();const o=chLoad();txt('CAMPEONATO',256,40,20,'#ffd23f','center');cup(232,80,4,true);
