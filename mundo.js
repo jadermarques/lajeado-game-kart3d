@@ -11,9 +11,10 @@ import { frota } from './veiculos.js';
 import { montaPista, hx } from './pista.js';
 import { carregaHorizonte, montaHorizonte } from './horizonte.js';
 import { montaEvento } from './evento.js';
+import { escondeGalo } from './galo.js';
 import { carregaJulio, planeja, constroi, trafego, chassi, tabelaLyall, tamanhoLyall } from './marcos.js';
 
-const VERSAO3D = '0.18.0';
+const VERSAO3D = '0.18.1';
 const cv = document.getElementById('scr'), gl3 = document.createElement('canvas'); gl3.id = 'gl';
 const lam = o => new T.MeshLambertMaterial(o), M4 = new T.Matrix4(), QT = new T.Quaternion(), QI = new T.Quaternion(), EZ = new T.Vector3(0, 0, 1), V1 = new T.Vector3(), V2 = new T.Vector3(), UP = new T.Vector3(0, 1, 0), COR = new T.Color(), FAROL = new T.Color('#fff0c0'), LANTERNA = new T.Color('#ff2a1a');
 let R = null, cena, camera, ceu, sol, hemi, G = null, P = null, tempo = { value: 0 }, Q = 0, esc = 1, gente, fr = null, esp = null, matPl, karts = [];
@@ -111,6 +112,7 @@ async function monta(ci, KG) {
   G = KG; if (P) { cena.remove(P.g); P.solta(); } if (mv) { cena.remove(mv.g); mv.solta(); mv = null; } P = null;
   if (HZ) { cena.remove(HZ.g); HZ.dispose(); HZ = null; } if (RU) { cena.remove(RU.g); RU.dispose(); RU = null; } amb.horiz = null; /* o que ainda estava montando da pista anterior para aqui */ amb.horiz = await carregaHorizonte(window.LBK_ASSETS || '', G.CI);
   amb.noite = !!G.CIR.night; const PLN = amb.fora = planeja(G, G.CIR.centro ? null : JN = JN || await carregaJulio(window.LBK_ASSETS || '')); // prédios modelados um a um: marcos.js
+  if (G.CIR.gp) escondeGalo(G, PLN.sai); // GP Lajeado: a Galo Pneus é modelada (galo.js)
   P = await montaPista(G, amb, window.LBK_ASSETS || ''); cena.add(P.g); ceu.U.uSerra.value = amb.horiz ? 0 : 1; amb.longe = amb.horiz ? 24000 : 6000;
   // o fundo distante chega depois: o jogo já abre enquanto ele é montado
   if (amb.horiz) { const h = amb.horiz; const vale = () => amb.horiz === h; // as ruas transversais começam a chegar depois que o menu aparece

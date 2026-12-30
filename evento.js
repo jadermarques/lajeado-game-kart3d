@@ -2,6 +2,7 @@
 // fita de luz no canteiro quando anoitece e fogos sobre a torre da Lyall. Tudo aqui é cenário de evento, inventado: não existe na rua.
 import * as T from './three.module.min.js';
 import { Malha, C, clamp, tela, textura } from './malha.js';
+import { montaGalo } from './galo.js';
 
 const CARTOES = ['IGREJA MATRIZ', 'JARDIM BOTÂNICO', 'PONTE DE FERRO', 'PARQUE HISTÓRICO'], LX = -210, LY = -1700, NF = 18, NP = 90;
 
@@ -10,7 +11,7 @@ export function montaEvento(G, base) {
   const creme = C('#f1e9d6'), mad = C('#4a2f1c'), telha = C('#8a3324'), ferro = C('#2a2d33');
   // ---------- pórtico enxaimel, só na pista de quem larga ----------
   {
-    const s = S0 + 14, i = idxOf(s), e = elv(s), rot = -Math.atan2(TNY[i], TNX[i]), lado = HWA[i] + 1;
+    const s = S0 + 34, i = idxOf(s), e = elv(s), rot = -Math.atan2(TNY[i], TNX[i]), lado = HWA[i] + 1;
     for (const d of [-lado, lado]) {
       const q = ptAt(s, d); m.box(q[0], e + 3.2, q[1], .8, 3.2, .8, rot, creme);
       for (const h of [.12, 2.2, 4.3, 6.32]) m.box(q[0], e + h, q[1], .86, .1, .86, rot, mad);
@@ -47,10 +48,11 @@ export function montaEvento(G, base) {
   const vida = new Float32Array(NF), tom = [], PAL = ['#ffd84a', '#ff5a5a', '#5ad0ff', '#ff7ae0', '#8aff7a', '#ffffff', '#ffa040']; let prox = 0, ate = -1, feito = false, sem = 7;
   const rnd = () => (sem = (sem * 16807) % 2147483647) / 2147483647, chao = elv(S0);
   const estoura = n => { const x = LX + (rnd() - .5) * 260, y = chao + 170 + rnd() * 190, z = LY + (rnd() - .5) * 260, v = 52 + rnd() * 30; tom[n] = new T.Color(PAL[Math.floor(rnd() * PAL.length)]); vida[n] = 1; for (let k = 0; k < NP; k++) { const o = (n * NP + k) * 3, a = rnd() * 6.2832, u = rnd() * 2 - 1, r = Math.sqrt(1 - u * u), w = v * (.75 + rnd() * .3); pos[o] = x; pos[o + 1] = y; pos[o + 2] = z; vel[o] = Math.cos(a) * r * w; vel[o + 1] = u * w; vel[o + 2] = Math.sin(a) * r * w; } };
+  const galo = CIR.galo !== undefined ? montaGalo(G) : null; if (galo) g.add(galo.g);
   return {
-    g, dispose() { for (const o of lixo) o.dispose(); },
+    g, dispose() { for (const o of lixo) o.dispose(); if (galo) galo.dispose(); },
     quadro(G, dt, noi) {
-      fita.opacity = noi * (.82 + .18 * Math.sin(G.time * 5)); fita.visible = noi > .02;
+      if (galo) galo.quadro(noi); fita.opacity = noi * (.82 + .18 * Math.sin(G.time * 5)); fita.visible = noi > .02;
       // fogos: quando o líder abre a última volta e na chegada do jogador
       const corre = G.state === 'race' || G.state === 'done', lider = corre ? Math.max(...G.KARTS.map(k => k.prog || 0)) : 0, ult = (G.LAPS - 1) * G.LF;
       if (!corre || lider < ult - 50) { feito = false; if (!corre) ate = -1; } else if (!feito && lider >= ult) { feito = true; ate = G.time + 16; }
