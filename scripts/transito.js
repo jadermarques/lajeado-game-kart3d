@@ -86,6 +86,6 @@ function moveK(k,dt){`);
   s = troca(s, '  // rubber band\n', '  trafStep(dt);\n  // rubber band\n');
   s = troca(s, "if(state==='count'){if(paused)return;count-=dt;", "if(state==='count'){if(paused)return;trafStep(dt);count-=dt;");
   s = troca(s, 'if(!MUS||MUS.t!==TX)muroSuave();hlStart()}', 'if(!MUS||MUS.t!==TX)muroSuave();trafInit();hlStart()}');
-  s = troca(s, 'DIAP=[0,3,1,5,2,6,4,7]', 'DIAP=[0,3,1,5,2,6,4,7,8,9]'); // as pistas 9 e 10 do menu entram no desafio do dia
+  s = troca(s, 'DIAP=[0,3,1,5,2,6,4,7]', 'DIAP=[0,3,1,5,2,6,4,7,8]'); // a pista 9 entra no desafio do dia
   return s;
 };

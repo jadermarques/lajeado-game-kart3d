@@ -7,7 +7,7 @@ module.exports = (s, troca) => {
   const mus = fs.readFileSync(path.join(__dirname, 'musica12.js'), 'utf8');
   s = troca(s, 'const CIRCS=[', `// ---------------------------------------------------------------- circuito 12: Verão na Beira Rio
 const C12=${JSON.stringify(M)},C12Q=C12.loc;
-const CIRC12={n:'VERÃO NA BEIRA RIO',sub:'Beira Rio · São Leopoldo · Arnoldo Uhry · Dois Irmãos',file:'data12.json',id:12,verao:1,casas:1,km:'${(M.L / 1000).toFixed(1).replace('.', ',')} km por volta · 2 voltas · sol e muito calor',laps:2,vmul:[1.7,1.65,1.65],sk:2.4,dmax:1.2,draft:1,svd:45,party:1,
+const CIRC12={n:'VERÃO NA BEIRA RIO',sub:'Beira Rio · São Leopoldo · Arnoldo Uhry · Dois Irmãos',file:'data12.json',id:12,hz:12,verao:1,casas:1,km:'${(M.L / 1000).toFixed(1).replace('.', ',')} km por volta · 2 voltas · sol e muito calor',laps:2,vmul:[1.7,1.65,1.65],sk:2.4,dmax:1.2,draft:1,svd:45,party:1,
  beira:C12.beira,vista:[[330,790],[1540,2110]],alto:C12.alto,vary:[[0,C12.L,VPQ,VPQT,0]],xb:[],flatX:[],zebra:[],veg:[],crowd:[[C12.sz-95,C12.sz+110]],stu:[[C12Q.eeem[0]-90,C12Q.eeem[0]+70]],chairs:[[C12.sz-60,C12.beira[1]-40],[C12.alto[0]+40,C12.alto[1]-200]],sz:C12.sz,boxs:[700,1500,2300,3200,4100,5000],res:2,tex:140,hill:0,fans:.22,hw2:1,
  SV:[],SPEC:{},SIGNS:[['ESCOLA SANTO ANTÔNIO',C12Q.eeem[0],C12Q.eeem[1],'#1f5fb8','#ffffff',2.7,.8,24],['UBS NOVO TEMPO',C12Q.ubs[0],C12Q.ubs[1],'#ffffff','#1f7a4a',2.7,.8,24],['RÁDIO TOTAL FM',C12Q.radio[0],C12Q.radio[1],'#d42a2a','#ffffff',2.6,.8,24],['FARMÁCIA DO CEDRO',C12Q.farm[0],C12Q.farm[1],'#1f7a3a','#ffffff',2.6,.8,24]],
  LM2:[['AV. BEIRA RIO',C12.sz+160,-1],['RIO TAQUARI',1750,-1],['ESCOLA SANTO ANTÔNIO',C12Q.eeem[0],C12Q.eeem[1]],['POSTO DE SAÚDE NOVO TEMPO',C12Q.ubs[0],C12Q.ubs[1]],['ALTO DA ARNOLDO UHRY',C12Q.ubs[0]+130,1],['RÁDIO TOTAL FM',C12Q.radio[0],C12Q.radio[1]],['FARMÁCIA DO CEDRO',C12Q.farm[0],C12Q.farm[1]]],PROPS:[]};
@@ -19,11 +19,7 @@ const CIRCS=[`);
   // na pista 12 as casas têm a altura medida por satélite; as cores continuam variadas, e casa não vira loja
   s = troca(s, 'if(vb&&!ZM){H=hs||vb[0];', 'if(vb&&!ZM){H=CIR.casas?h:hs||vb[0];');
   s = troca(s, 'shop:H>3.5&&!NS&&ST!==13&&ST!==7,', 'shop:H>3.5&&!NS&&ST!==13&&ST!==7&&!(CIR.casas&&bi%4),');
-  s = troca(s, 'const RELEVOS={', `const RELEVOS={V12:${JSON.stringify(rel)},`);
-  s = troca(s, 'const A=RELEVOS[CI+1];', "const A=RELEVOS[CIR.id?'V'+CIR.id:CI+1];");
-  s = troca(s, 'const a=ALTURAS[CI];', 'const a=CIR.id?null:ALTURAS[CI];');
-  s = troca(s, 'of PONTES3D[CI+1]||[]', 'of CIR.id?[]:PONTES3D[CI+1]||[]');
-  s = troca(s, 'of REV3D[CI + 1] || []', 'of (CIR.id ? 0 : REV3D[CI + 1]) || []');
+  s = troca(s, 'const RELEVOS={', `const RELEVOS={12:${JSON.stringify(rel)},`);
   s = troca(s, '//M7>', mus + '\n//M7>');
   s = s.replace(/Os (\d+) circuitos em ordem/, (m, n) => `Os ${+n + 1} circuitos em ordem`);
   return s;
