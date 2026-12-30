@@ -3930,7 +3930,7 @@ function hudC(){if(state==='result'){confete();return}if(SOBN--<=0){SOBN=30;sobr
 // versão: MAIOR.MENOR.CORREÇÃO (circuito/grande novidade . recurso novo . ajuste)
 // torcida: número de tipos de pessoas
 const NF=32;
-const V3D='0.45.1',VERSION='0.30.0';
+const V3D='0.46.0',VERSION='0.30.0';
 function campMenu(){const o=chLoad();CH=null;if(o){state='cmenu';menuI=0;return}ccNext='camp';state='ccsel'}
 let CHSEL=false;
 // campeonato salvo: etapa, lugar e pontos de quem estava jogando
@@ -4898,7 +4898,7 @@ function netOpen(){CH=null;CHSEL=false;audioInit&&audioInit();state='net';netMen
 function netLeave(){netScanT=0;if(!NET)return;ncLimpa();const N=NET;NET=null;try{for(const c of N.conns)c.close()}catch(e){}try{N.conn&&N.conn.close()}catch(e){}try{N.peer.destroy()}catch(e){}
   for(const k of KARTS)if(k.net){k.net=false;k.ai=true;k.rub=1}}
 function netErr(t){netLeave();state='net';NP='menu';NETIN=null;netNoteSet(t)}
-function netLink(){return location.origin+location.pathname+'?sala='+(NET?NET.code:'')}
+function netLink(){return(/^https?:$/.test(location.protocol)?location.origin+location.pathname:SITE)+'?sala='+(NET?NET.code:'')}
 function netSendAll(m,except){if(!NET)return;if(NET.host){for(const c of NET.conns)if(c!==except&&c.open)try{c.send(m)}catch(e){}}else if(NET.conn&&NET.conn.open)try{NET.conn.send(m)}catch(e){}}
 function netPlayers(){return NET?NET.players:[]}
 function netBroadcastPlayers(){netSendAll({t:'players',p:NET.players.map(p=>({id:p.id,name:p.name,av:p.av,sel:p.sel,ld:p.ld}))})}

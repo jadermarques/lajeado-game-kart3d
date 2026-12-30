@@ -1,0 +1,32 @@
+{
+  "name": "lajeado-bit-kart-3d",
+  "productName": "Lajeado Bit Kart 3D",
+  "version": "0.45.1",
+  "description": "Corrida de kart em 3D pelas ruas de Lajeado, RS.",
+  "author": "Jader Marques",
+  "private": true,
+  "main": "main.js",
+  "scripts": {
+    "prepara": "node prepara.js",
+    "start": "node prepara.js && electron .",
+    "win": "node prepara.js && electron-builder --win --x64 --publish never",
+    "mac": "node prepara.js && electron-builder --mac --publish never",
+    "linux": "node prepara.js && electron-builder --linux --x64 --publish never"
+  },
+  "devDependencies": {
+    "electron": "^39.0.0",
+    "electron-builder": "^26.0.0"
+  },
+  "build": {
+    "appId": "br.lajeadobit.kart3d",
+    "productName": "Lajeado Bit Kart 3D",
+    "artifactName": "LajeadoBitKart3D-${version}-${os}-${arch}.${ext}",
+    "files": ["main.js", "package.json", "icone.png"],
+    "extraResources": [{ "from": "jogo", "to": "jogo" }],
+    "directories": { "output": "saida" },
+    "win": { "target": ["nsis", "zip"], "icon": "icone.ico" },
+    "nsis": { "oneClick": true, "perMachine": false, "shortcutName": "Lajeado Bit Kart 3D" },
+    "mac": { "target": ["dmg"], "icon": "icone.png", "category": "public.app-category.racing-games" },
+    "linux": { "target": ["AppImage"], "icon": "icone.png", "category": "Game" }
+  }
+}
