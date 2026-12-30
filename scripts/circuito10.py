@@ -118,6 +118,17 @@ D = {'lm': [], 'box': [round(x0), round(x1), round(y0), round(y1)], 'roads': roa
      'tk': [[round(float(P[i, 0]), 2), round(float(P[i, 1]), 2), round(float(hw[i]), 2), round(float(wl[i]), 2), round(float(wr[i]), 2), int(tl[i]), int(trr[i])] for i in range(N)],
      'b3': [[h, f, n_, [round(v, 1) for c in list(g.exterior.coords)[:-1] for v in c]] for h, f, n_, g in blds],
      'far': [], 's0': 0, 'water': [], 'br': [], 'bx': [], 'elv': [round(float(v), 2) for v in es]}
+# REGRA (Jader, 30 dez 2026): o mesmo endereço tem a mesma fachada em todas as pistas, com as pistas 1 a 4 de referência.
+# Prédio que já existe em outra pista (centro a menos de 6 m) herda dela altura, estilo e nome; a BR-386 vem das pistas 2 e 3, o parque da 5 e da 7.
+from scipy.spatial import cKDTree as _KD
+_ig = 0; _feito = set()
+for _n in ('2', '3', '4', '5', '7'):
+    _B = json.load(open(f'{K}/data{_n}.json'))['b3']; _T = _KD([np.array(b[3]).reshape(-1, 2).mean(0) for b in _B])
+    for _k, b in enumerate(D['b3']):
+        if _k in _feito: continue
+        d_, j_ = _T.query(np.array(b[3]).reshape(-1, 2).mean(0))
+        if d_ < 6: b[0], b[1], b[2] = _B[j_][0], _B[j_][1], _B[j_][2]; _feito.add(_k); _ig += 1
+print('prédios iguais aos de outras pistas:', _ig, 'de', len(D['b3']))
 json.dump(D, open(f'{K}/data10.json', 'w'), separators=(',', ':'), ensure_ascii=False)
 Kc = np.abs(np.gradient(np.unwrap(np.arctan2(tg[:, 1], tg[:, 0])))) / DS
 print('curvas (s, raio):', [(int(i * 2), round(1 / Kc[i])) for i in range(N) if Kc[i] > 1 / 30 and Kc[i] == Kc[np.arange(i - 6, i + 7) % N].max()])

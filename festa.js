@@ -106,6 +106,7 @@ export function montaFesta(G) {
     const anel = tipo > .82, ax = rnd() * 6.2832, in2 = rnd() * 1.2 - .6;
     for (let k = 0; k < NP; k++) { const o = (n * NP + k) * 3; let a = rnd() * 6.2832, u = rnd() * 2 - 1, r = Math.sqrt(1 - u * u), w = v * (.72 + rnd() * .32); if (anel) { a = k / NP * 6.2832; u = Math.sin(a) * in2; r = 1; w = v; } const vx = Math.cos(a + ax) * r * w, vz = Math.sin(a + ax) * r * w; pos[o] = x; pos[o + 1] = y; pos[o + 2] = z; vel[o] = vx; vel[o + 1] = u * w + (anel ? 4 : 0); vel[o + 2] = vz; }
     clarao.v = Math.min(1, clarao.v + .55); clarao.c.lerp(tom[n], .6);
+    if (window.lbkFogo) window.lbkFogo(Math.hypot(x - cam.x, z - cam.y), tipo < .2); // estouro: mais baixo e abafado quanto mais longe
   };
   return {
     g, clarao, dispose() { for (const o of lixo) o.dispose(); },
