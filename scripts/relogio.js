@@ -94,7 +94,7 @@ function ttTela(){chBg();const n=CIRCS.length+1,D=diaDe();
   if(TTI<TTR)TTR=TTI;if(TTI>=TTR+TTV())TTR=TTI-TTV()+1;if(TTR>0)txt('▲',484,68,8,'#ffd23f','center');if(TTR+TTV()<n)txt('▼',484,54+TTV()*TTH(),8,'#ffd23f','center');
   for(let i=TTR;i<TTR+TTV();i++){const y=66+(i-TTR)*TTH(),on=i===TTI,dia=i===0,ci=dia?D.ci:i-1,c=dia?D.cc:cc,k=ci+'-'+c,r=TTD.r[k];
     ctx.fillStyle=on?'#3a35a0':dia?'rgba(95,224,192,.12)':'rgba(10,8,40,.55)';ctx.fillRect(40,y-4,432,TTH()-2);if(on){ctx.strokeStyle='#ffd23f';ctx.lineWidth=2;ctx.strokeRect(40,y-4,432,TTH()-2)}
-    if(dia){const o=TTD.dia[diaN()],s=diaSeq();txt((on?'▶ ':'')+'DESAFIO DO DIA · '+diaTxt(),52,y,10,on?'#ffd23f':'#5fe0c0');txt(ttPista(ci)+' · '+CC[c].n+(s>1?' · '+s+' dias seguidos':''),52,y+14,7,'#cfe0ff');
+    if(dia){const o=TTD.dia[diaN()],s=diaSeq();txt((on?'▶ ':'')+'DESAFIO DO DIA · '+diaTxt(),52,y,10,on?'#ffd23f':'#5fe0c0');txt(ttPista(ci)+' · '+CC[c].n+(s>1?' · '+s+' dias seguidos':''),52,y+(TTH()<30?11:14),TTH()<30?6:7,'#cfe0ff');
       txt(o?fmt(o.t):'AINDA NÃO CORREU',460,y+6,o?11:7,o?'#fff':'#ff9a8a','right')}
     else{txt((on?'▶ ':'')+ttPista(ci),52,y+2,10,on?'#ffd23f':'#fff');txt(r?(r.n||1)+(r.n>1?' tentativas':' tentativa'):'sem tempo',52,y+15,6,'#8f8cc8');
       for(let j=0;j<3;j++){const q=TTD.r[ci+'-'+j];medalha(300+j*26,y+16,7,q?ttMed(q.t,ttRef(ci+'-'+j)):0);if(j===cc){ctx.strokeStyle='#fff';ctx.lineWidth=1;ctx.strokeRect(289+j*26,y-1,22,28)}}
@@ -103,7 +103,7 @@ function ttTela(){chBg();const n=CIRCS.length+1,D=diaDe();
   if(hit('ArrowUp')){TTI=(TTI+n-1)%n;sfx('item')}if(hit('ArrowDown')){TTI=(TTI+1)%n;sfx('item')}if(hit('ArrowLeft')){cc=(cc+2)%3;sfx('item')}if(hit('ArrowRight')){cc=(cc+1)%3;sfx('item')}
   if(hit('Escape')){state='title';sfx('item')}else if(ok())ttEscolhe(TTI)}
 function ttEscolhe(i){if(i===0){const D=diaDe();ttVai('dia',D.ci,D.cc)}else ttVai('livre',i-1,cc)}
-function ttTelaClick(x,y){if(TTL){pressed[y>270?'Enter':'Escape']=1;return}const n=CIRCS.length+1,i=Math.floor((y-62)/TTH())+TTR;if(i>=TTR&&i<TTR+TTV()){if(TTI===i||MODE===2){TTI=i;ttEscolhe(i)}else{TTI=i;sfx('item')}}else if(y>=62+n*TTH()&&y<78+n*TTH()){cc=(cc+1)%3;sfx('item')}else if(y>=78+n*TTH())pressed.Escape=1}
+function ttTelaClick(x,y){if(TTL){pressed[y>270?'Enter':'Escape']=1;return}const n=CIRCS.length+1,i=Math.floor((y-62)/TTH())+TTR;if(i>=TTR&&i<TTR+TTV()){if(TTI===i||MODE===2){TTI=i;ttEscolhe(i)}else{TTI=i;sfx('item')}}else if(y>=62+TTV()*TTH()&&y<78+TTV()*TTH()){cc=(cc+1)%3;sfx('item')}else if(y>=78+TTV()*TTH())pressed.Escape=1}
 // ---- desafio por link: ?d=1.pista.cc.piloto.tempo(ms).duração(ms).nome.fantasma
 function b64u(u){let s='';for(const b of u)s+=String.fromCharCode(b);return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
 function u64b(t){const s=atob(t.replace(/-/g,'+').replace(/_/g,'/'));const u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u}
