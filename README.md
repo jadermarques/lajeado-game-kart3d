@@ -1,6 +1,6 @@
 # Lajeado Bit Kart 3D
 
-Corrida de kart em 3D (Three.js) pelas ruas reais de Lajeado (RS), com as 14 pistas e regras próprias em cima das do [Lajeado Bit Kart](https://github.com/jadermarques/lajeado-game-kart) 0.30.0: sem objetos, três turbos por corrida e saúde do kart. Versão atual: **0.28.0** (30 dez 2026).
+Corrida de kart em 3D (Three.js) pelas ruas reais de Lajeado (RS), com as 14 pistas e regras próprias em cima das do [Lajeado Bit Kart](https://github.com/jadermarques/lajeado-game-kart) 0.30.0: sem objetos, três turbos por corrida e saúde do kart. Versão atual: **0.29.0** (30 dez 2026).
 
 **Jogar no navegador:** https://jadermarques.github.io/lajeado-game-kart3d/
 
@@ -55,6 +55,7 @@ O jogo precisa de um servidor web. Nesta pasta: `python3 -m http.server 8000` e 
 | `perfil.js`, `scripts/perfil.js` | Perfil do jogador no campeonato e no online: nome completo (só no aparelho), nome de usuário, avatar e kart. O primeiro é a tela e os dados; o segundo liga o perfil às regras (rodar `monta.js`). |
 | `scripts/usuarios.js`, `.github/workflows/usuarios.yml` | Reserva de nome de usuário: o botão do jogo abre uma issue `usuario: nome`, a automação confere e grava em `usuarios.json`, no galho `usuarios`, que o jogo consulta. |
 | `malha.js`, `pessoas.js`, `natureza.js`, `veiculos.js`, `ceu.js` | Peças do cenário. |
+| `modernos.js` | Carros, caminhões e ônibus atuais do trânsito da pista 9 (`CIR.rush`). Modelo novo: acrescentar em `CARROS` ou `PESADOS` e em `TROCA`. |
 | `pistas/cN/` | Fachadas pintadas por `scripts/gera.js`; o jogo carrega só as que estão perto. |
 | `data*.json` | Traçado, prédios, relevo e locais de cada circuito. |
 | `base/` | Cópia do Kart 0.30.0 (`game.js`, `index.html`), de onde saem as regras. |
