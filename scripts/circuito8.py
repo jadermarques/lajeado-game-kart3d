@@ -27,9 +27,11 @@ def emenda(P, Q):
 E1 = emenda(A, B); E2 = emenda(B, A)
 P = np.r_[A, E1, B, E2]; print('emendas', len(E1) * DS, len(E2) * DS, 'm; salto de cota', round(B[0, 7] - A[-1, 7], 2), round(A[0, 7] - B[-1, 7], 2))
 # o relevo das duas pistas difere um pouco nas emendas: reparte a diferença ao longo de cada emenda (já feito pela interpolação) 
-# Mão dupla na Alberto Pasqualini: as pistas 4 e 7 passam quase pelo mesmo eixo em alguns pontos (embaixo do viaduto, 3 m).
-# Aqui cada sentido é afastado para a sua direita até sobrar SEP entre os eixos, com o canteiro (grama) no meio.
-SEP = 17.0; n = len(P)
+# Mão dupla na Alberto Pasqualini. Em quase toda a avenida as pistas 4 e 7 já andam cada uma na sua pista (14 a 18 m entre
+# os eixos): ali nada sai do lugar, para a rua continuar onde o cenário foi feito. Só onde as duas passam pelo mesmo
+# asfalto (embaixo do viaduto e no cruzamento perto da Desco) cada sentido vai para a sua direita o mínimo para caberem
+# duas faixas estreitas lado a lado, sem subir em calçada, muro ou jardim.
+SEP = 7.4; n = len(P)
 def tang(Q): d = np.roll(Q, -3, 0) - np.roll(Q, 3, 0); return d / np.hypot(d[:, 0], d[:, 1])[:, None]
 def curv(Q): t = tang(Q); a = np.arctan2(t[:, 1], t[:, 0]); d = np.roll(a, -8) - np.roll(a, 8); return np.abs((d + np.pi) % (2 * np.pi) - np.pi)
 ap = int(np.argmax(np.where(np.arange(n) < len(A), curv(P[:, :2]), 0)))                    # ápice do retorno do Faleiro
@@ -45,35 +47,46 @@ def pares(Q):
         if d[j] < 40: o[i] = (j, d[j])
     return o
 XY = P[:, :2].copy()
-for it in range(40):
+# Cruzamento: logo ao norte do viaduto quem sobe a avenida dobra à esquerda para o shopping e corta a pista de quem desce.
+# É um cruzamento de verdade (a pista é um oito). Ali os dois ramos ficam no lugar, sem canteiro, calçada nem torcida.
+i0 = len(A) + len(E1)
+def cruza():
+    a = XY[:len(A)]; b = XY[i0:i0 + len(B)]
+    for i in range(len(a) - 1):
+        for j in range(len(b) - 1):
+            p, r_, q, s_ = a[i], a[i + 1] - a[i], b[j], b[j + 1] - b[j]; den = r_[0] * s_[1] - r_[1] * s_[0]
+            if abs(den) < 1e-9: continue
+            u = ((q - p)[0] * s_[1] - (q - p)[1] * s_[0]) / den; v = ((q - p)[0] * r_[1] - (q - p)[1] * r_[0]) / den
+            if 0 <= u < 1 and 0 <= v < 1 and abs(den) / (np.hypot(*r_) * np.hypot(*s_)) > .3: return p + u * r_, i, i0 + j
+X0, iXa, iXb = cruza(); print('cruzamento em', X0.round(1), 's', iXa * DS, 'e', iXb * DS)
+dX = lambda i: float(np.hypot(*(XY[i] - X0)))
+sua = lambda v: (lambda k: k * k * (3 - 2 * k))(min(1., max(0., v)))
+for it in range(60):
     t = tang(XY); r = np.c_[-t[:, 1], t[:, 0]]; pr = pares(XY); m = np.zeros(n)
     for i, (j, d) in pr.items():
-        if d < SEP: m[i] = (SEP - d) / 2 + .05
+        q = float((XY[j] - XY[i]) @ r[i])                                                    # o outro sentido tem de ficar SEP à esquerda (q = -SEP)
+        if d < 12 and abs(float((XY[j] - XY[i]) @ t[i])) < 3 and q > -SEP: m[i] = ((SEP + q) / 2 + .05) * sua((dX(i) - 14) / 22)
     if m.max() < .06: break
-    k = np.ones(41) / 41; m = np.maximum(m, np.convolve(np.r_[m[-20:], m, m[:20]], k, 'valid')); m = np.convolve(np.r_[m[-20:], m, m[:20]], k, 'valid')
+    k = np.ones(13) / 13; m = np.maximum(m, np.convolve(np.r_[m[-6:], m, m[:6]], k, 'valid')); m = np.convolve(np.r_[m[-6:], m, m[:6]], k, 'valid')
     XY += r * m[:, None] * .6
-# Viaduto da BR-386: o vão é enviesado e deixa perto de 23 m livres. Ali os dois sentidos se centram no eixo da pista 7
-# (que já passa no meio do vão) e o canteiro estreita.
-TABV = [np.array([[-112, -1134], [-77, -1116], [-35, -1094], [5, -1074]]), np.array([[-118, -1150], [-66, -1127], [-28, -1106], [24, -1077]])]
-i0 = len(A) + len(E1); B0 = P[i0:i0 + len(B), :2].copy(); tB = np.gradient(B0, axis=0); tB /= np.hypot(tB[:, 0], tB[:, 1])[:, None]; rB = np.c_[-tB[:, 1], tB[:, 0]]
-def dseg(p, a, b): u = b - a; k = np.clip(((p - a) @ u) / (u @ u), 0, 1); return np.hypot(*(p - a - k[:, None] * u).T)
-dv = sum(np.min([dseg(B0, T[k], T[k + 1]) for k in range(len(T) - 1)], 0) for T in TABV); cv = int(dv.argmin()); CV = B0[cv]; print('viaduto no eixo da pista 7:', CV.round(1))
-SV_ = 10.6
-for i in range(n):
-    dc = np.hypot(*(XY[i] - CV)); w = float(np.clip((125 - dc) / 60, 0, 1)); w = w * w * (3 - 2 * w)
-    if w <= 0: continue
-    j = int(np.hypot(*(B0 - XY[i]).T).argmin()); sep = SEP + (SV_ - SEP) * w
-    lado = 1 if i0 <= i < i0 + len(B) else -1
-    alvo = B0[j] + rB[j] * lado * sep / 2 if lado > 0 else B0[j] + ((XY[i] - B0[j]) @ tB[j]) * tB[j] - rB[j] * sep / 2
-    XY[i] = XY[i] * (1 - w) + alvo * w
-    if w > .5: P[i, 4] = min(P[i, 4], 6.2); P[i, 3] = min(P[i, 3], 6.2)
+dl = np.hypot(*(XY - P[:, :2]).T); print('deslocados:', [(int(i) * 2, round(float(dl[i]), 1)) for i in range(0, n, 10) if dl[i] > .3])
+print('maior deslocamento lateral', round(float(np.hypot(*(XY - P[:, :2]).T).max()), 1), 'm; pontos deslocados mais de 0,5 m:', int((np.hypot(*(XY - P[:, :2]).T) > .5).sum()) * DS, 'm')
 P[:, :2] = XY; pr = pares(XY); t = tang(XY); r = np.c_[-t[:, 1], t[:, 0]]
 for i, (j, d) in pr.items():
-    if d > 30: continue
-    assert (XY[j] - XY[i]) @ r[i] < 0, 'o outro sentido tem de ficar à esquerda'
-    P[i, 3] = d / 2 - .15; P[i, 5] = 4; P[i, 2] = min(max(P[i, 2], 5.0), P[i, 3] - 1.3); P[i, 4] = max(P[i, 4], P[i, 2] + 1.4)
-    if np.hypot(*(XY[i] - CV)) < 80: P[i, 4] = min(P[i, 4], 6.2)
-ii = sorted(i for i, (j, d) in pr.items() if d <= 30); fx = [[ii[0], ii[0]]]
+    if d > 30 or dX(i) < 45: continue
+    if (XY[j] - XY[i]) @ r[i] >= 0: continue   # ao norte do cruzamento os ramos já se afastam
+    mh = .4 + .9 * min(1, max(0, (d - SEP) / 5))                                             # meio canteiro: 0,4 m onde aperta, 1,3 m no resto
+    P[i, 3] = d / 2 - .1; P[i, 5] = 4; P[i, 2] = min(max(P[i, 2], 5.0) if d > 11 else P[i, 2], P[i, 3] - mh); P[i, 4] = max(P[i, 4], P[i, 2] + 1.4)
+zc = [i for i in range(n) if dX(i) < 45]
+for i in zc:                                                                                 # boca do cruzamento: só asfalto
+    w = 1 - sua((dX(i) - 30) / 15); h = min(P[i, 2], 4.6); P[i, 2] = P[i, 2] * (1 - w) + h * w
+    for c, tc in ((3, 5), (4, 6)):
+        P[i, c] = P[i, c] * (1 - w) + (P[i, 2] + .25) * w
+        if w > .5: P[i, tc] = 2                                                              # 2 = boca de rua: asfalto corrido, sem meio-fio
+zm = float(np.mean([P[iXa, 7], P[iXb, 7]]))                                                  # mesma cota nos dois ramos
+for i in zc: w = 1 - sua((dX(i) - 12) / 33); P[i, 7] = P[i, 7] * (1 - w) + zm * w
+print('cota do cruzamento', round(zm, 2), 'ramos', round(float(P[iXa, 7]), 2), round(float(P[iXb, 7]), 2))
+ii = sorted(i for i, (j, d) in pr.items() if d <= 30 and dX(i) >= 45 and (XY[j] - XY[i]) @ r[i] < 0); fx = [[ii[0], ii[0]]]
 for i in ii[1:]:
     if i - fx[-1][1] > 3: fx.append([i, i])
     else: fx[-1][1] = i
@@ -96,6 +109,8 @@ D['elv'] = [round(v, 2) for v in T[:, 7]]; D['mall'] = [round(sB(D7['mall'][0]))
 json.dump(D, open(f'{K}/data8.json', 'w'), ensure_ascii=False, separators=(',', ':'))
 # relevo em decímetros a cada 10 m, como em scripts/relevos.js
 z = T[:, 7]; n10 = N * DS // 10; rv = [int(round(v * 10)) for v in np.interp(np.arange(n10) * (N * DS / n10), np.arange(N + 1) * DS, np.r_[z, z[0]])]
-kk = N * DS / L0; dupla = [[int(a * DS * kk) + 8, int(b * DS * kk) - 8] for a, b in fx]
-M = dict(dupla=dupla, A4=A4, B4=B4, A7=A7, B7=B7, oB=round(float(oB), 1), k=round(float(DS / ds), 5), L=N * DS, relevo=rv)
+ss0 = np.arange(N) * DS; kk = N * DS / L0; dupla = [[int(a * DS * kk) + 8, int(b * DS * kk) - 8] for a, b in fx]
+GALO = np.array([-176.0, -958.0])                                                         # frente da Galo Pneus (Av. Sen. Alberto Pasqualini, 830), lado oeste
+dg = np.hypot(*(T[:, :2] - GALO).T); sG = int(np.where(ss0 < 1600, dg, 1e9).argmin()) * DS; sz = int(np.where(ss0 > 1700, dg, 1e9).argmin()) * DS; print('Galo Pneus: s', sG, '(sentido sul); largada em s', sz)
+M = dict(dupla=dupla, galo=sG, sz=sz, cruz=[int(iXa * DS * kk), int(iXb * DS * kk)], A4=A4, B4=B4, A7=A7, B7=B7, oB=round(float(oB), 1), k=round(float(DS / ds), 5), L=N * DS, relevo=rv)
 json.dump(M, open(f'{K}/scripts/circuito8.json', 'w'), separators=(',', ':')); print({k: v for k, v in M.items() if k != 'relevo'}, 'mall', D['mall'], 'cota', z.min().round(1), z.max().round(1))
