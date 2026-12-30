@@ -10,7 +10,8 @@ function recsAbre(){RCI=LOADED>=0?LOADED:pick;state='recs'}
 function recsMuda(d){RCI=(RCI+d+CIRCS.length)%CIRCS.length;sfx('item')}
 function recsScreen(){if(hit('ArrowUp')||hit('ArrowLeft'))recsMuda(-1);if(hit('ArrowDown')||hit('ArrowRight'))recsMuda(1)}`,
   campScreen: '',
-  campStep: `function campStep(){if([hit('ArrowUp'),hit('ArrowDown'),hit('ArrowLeft'),hit('ArrowRight')].includes(true)){menuI^=1;sfx('item')}
+  campStep: `function campStep(){if(CH.on){ncStep();return}
+  if([hit('ArrowUp'),hit('ArrowDown'),hit('ArrowLeft'),hit('ArrowRight')].includes(true)){menuI^=1;sfx('item')}
   if(hit('Escape')){state='title';return}
   if(ok()){sfx('item');if(CHP==='end'){if(menuI===1){chFinale();return}CH=null;HLF.clear();chSave();state='title';return}if(menuI===1){state='title';return}
     if(CHP==='intro'){if(CH.grid)chStartRace();else chStartQuali()}else if(CHP==='qres')chStartRace();else if(CHP==='table')chGo()}}`,
@@ -18,13 +19,21 @@ function recsScreen(){if(hit('ArrowUp')||hit('ArrowLeft'))recsMuda(-1);if(hit('A
 function campSalvo(){const o=chLoad();if(!o)return null;const C0=CH;let t;try{CH=o;t=chTable()}finally{CH=C0}return{o,lugar:t.findIndex(r=>r.ci===o.sel)+1,pts:o.pts[o.sel],nome:pf()?pf().u.toUpperCase():nomeDe(o.sel)}}
 function cmenuStep(){if(hit('ArrowUp')||hit('ArrowLeft')){menuI=(menuI+2)%3;sfx('item')}if(hit('ArrowDown')||hit('ArrowRight')){menuI=(menuI+1)%3;sfx('item')}if(hit('Escape')){state='title';return}
   if(ok()){sfx('item');const o=chLoad();if(menuI===0&&o)chResume(o);else if(menuI===1){ccNext='camp';state='ccsel'}else state='title'}}`,
+  // campeonato online: as regras ficam em camponline.js
+  ncStep: `function ncStep(){if(CHP!=='qwait'&&[hit('ArrowUp'),hit('ArrowDown'),hit('ArrowLeft'),hit('ArrowRight')].includes(true)){menuI^=1;sfx('item')}
+  if(hit('Escape')){if(CHP==='end'){netLeave();CH=null;state='title'}else if(ncSai())ncDeixa();return}
+  if(!ok()||CHP==='qwait')return;if(CHP==='end'){sfx('item');if(menuI){chFinale();return}netLeave();CH=null;state='title';return}
+  if(menuI){sfx('item');ncDeixa();return}if(!NET||!NET.host||CHP!=='table'&&netFalta()){sfx('bump');return}
+  sfx('item');if(CHP==='table'){if(CH.round<CIRCS.length)ncVai();else ncFim()}else if(CH.grid)netStart();else ncQuali()}`,
   // online: a lista de opções de "criar sala" é uma só, para o desenho e para as teclas. Opção nova = um item a mais aqui.
-  netScreen: `function netLinhas(){const c=netCr;if(c.cc==null)c.cc=cc;return[
-  {rot:'PISTA',val:netShort(c.ci),muda:d=>{c.ci=(c.ci+d+CIRCS.length)%CIRCS.length}},
-  {rot:'VELOCIDADE',val:CC[c.cc].n,nota:CCD[c.cc]+' · vale para todos da sala',muda:d=>{c.cc=(c.cc+d+3)%3}},
-  {rot:'SALA',val:c.open?'ABERTA':'PRIVADA',nota:c.open?'Aparece na lista para quem abrir o jogo':'Só entra quem tiver o código ou o link',muda:()=>{c.open=!c.open}},
+  netScreen: `function netLinhas(){const c=netCr,sv=c.tipo?ncSalvo():null,ct=!!(sv&&c.cont);if(c.cc==null)c.cc=cc;return[
+  {rot:'TIPO',val:c.tipo?'CAMPEONATO':'CORRIDA',nota:c.tipo?'As '+CIRCS.length+' pistas em ordem, com pontos':'Uma pista só',muda:d=>netTroca(0,d)},
+  c.tipo?{rot:'ETAPAS',val:ct?'CONTINUAR NA '+(sv.round+1)+'ª':'DA 1ª ETAPA',nota:ct?'Salvo com '+sv.hum[1].name+': quem entrar segue com os pontos dele':sv?'Ou continue o campeonato salvo':'Os pontos ficam salvos no seu aparelho',muda:d=>netTroca(1,d)}
+    :{rot:'PISTA',val:netShort(c.ci),muda:d=>netTroca(1,d)},
+  {rot:'VELOCIDADE',val:CC[ct?sv.cc:c.cc].n,nota:CCD[ct?sv.cc:c.cc]+' · vale para todos da sala',muda:d=>netTroca(2,d)},
+  {rot:'SALA',val:c.open?'ABERTA':'PRIVADA',nota:c.open?'Aparece na lista para quem abrir o jogo':'Só entra quem tiver o código ou o link',muda:d=>netTroca(3,d)},
   {botao:'CRIAR SALA',go:()=>netCreate()},{botao:'VOLTAR',go:()=>{NP='menu'}}]}
-function netLinha(i,d){const l=netLinhas()[i];if(!l)return;netCr.row=i;if(l.muda){l.muda(d||1);sfx('item')}else l.go()}
+function netLinha(i,d){const l=netLinhas()[i];if(!l)return;netCr.row=i;if(l.muda)l.muda(d||1);else l.go()}
 function netFoco(k){netK=k;netMoved=true;sfx('item')}
 // código da sala: também com o controle, ▲ ▼ troca o número e ◀ ▶ muda de casa
 let NCP=0;
@@ -44,6 +53,7 @@ const API = `const TAPI={get estado(){return state},get final(){return TFIN},get
  get REC(){return REC},get RCI(){return RCI},set RCI(v){RCI=v},recsMuda,
  get NET(){return NET},get NP(){return NP},get netRooms(){return netRooms},get netK(){return netK},get netName(){return netName},get netNote(){return netNoteT>0?netNote:''},get netBuf(){return netBuf},get NCP(){return Math.min(NCP,netBuf.length,3)},
  get procura(){return performance.now()<netScanEnd},NETOPEN,NETMAX,get netCr(){return netCr},netItems,netAct,netFoco,netLinhas,netLinha,netCasa,netPronta,netFalta,
+ ncOpts,ncAviso,get ncCont(){return !!(NET&&NET.camp&&netCr.cont&&ncSalvo())},get criaCi(){const sv=netCr.tipo&&netCr.cont?ncSalvo():null;return netCr.tipo?sv?sv.round:0:netCr.ci},
  selMuda,selCC,get TTM(){return TTM},get CHSEL(){return CHSEL},ttPista,get recSel(){return (REC[CI+'-'+cc]||{}).lap}};
 `;
 // troca uma função inteira (da linha "function nome(" até a próxima linha que começa na margem)
@@ -70,7 +80,7 @@ module.exports = (s, troca) => {
   s = troca(s, "(state==='select'&&!NET)||state==='tt'", "state==='select'||state==='tt'");
   // online
   s = troca(s, 'netTick();netScreen();musicTick()}', 'netTick();musicTick()}');
-  s = troca(s, 'open:true,row:3}', 'open:true,row:0};netCr.row=netLinhas().findIndex(x=>x.botao)');
+  s = troca(s, 'open:true,row:4,tipo:0,cont:!!ncSalvo()}', 'open:true,row:0,tipo:0,cont:!!ncSalvo()};netCr.row=netLinhas().findIndex(x=>x.botao)');
   s = rx(s, /  else if\(NP==='create'\)\{const c=netCr;if\(c\.cc==null\)[^\n]*\n[^\n]*\n[^\n]*\n/, `  else if(NP==='create'){const c=netCr,l=netLinhas(),n=l.length;if(!(c.row>=0&&c.row<n))c.row=l.findIndex(x=>x.botao);if(up||dn){c.row=(c.row+(up?n-1:1))%n;sfx('item')}
     if(l[c.row].muda){if(lf||rt)netLinha(c.row,lf?-1:1);else if(en){c.row++;sfx('item')}}else if(en)l[c.row].go();if(esc)NP='menu'}
 `);
