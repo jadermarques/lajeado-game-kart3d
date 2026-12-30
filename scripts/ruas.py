@@ -10,9 +10,9 @@ S = sys.argv[1]; CI = int(sys.argv[2]) if len(sys.argv) > 2 else 1; LON, LAT = -
 LARG = {'motorway': 11, 'trunk': 11, 'primary': 11, 'secondary': 11, 'tertiary': 10, 'residential': 9, 'unclassified': 8, 'living_street': 7, 'service': 5}
 if CI == 1: T = json.load(open(f'{S}/trk.json')); T = T['a'] if isinstance(T, dict) else T; laco = True; J = json.load(open(f'{S}/jogo_par.json'))
 else: J = json.load(open(f'{S}/pista{CI}.json')); T = J['T']; laco = J['laco']; J['P'] = [p for p in J['P']]; J['B'] = []
-eixo = LineString([(p[1], p[2]) for p in T] + ([(T[0][1], T[0][2])] if laco else []))
+from pedacos import linha, salta; eixo = linha(T, laco)
 ponte = unary_union([Point(p[1], p[2]).buffer(p[7] + 14) for p in T[::3] if CI > 1 and p[4] > 1.5])  # embaixo de ponte e viaduto a rua passa direto
-pista = unary_union([LineString([(T[i][1], T[i][2]), (T[(i + 1) % len(T)][1], T[(i + 1) % len(T)][2])]).buffer(T[i][7] + .25, cap_style=1, quad_segs=3) for i in range(len(T) - (not laco))])
+pista = unary_union([LineString([(T[i][1], T[i][2]), (T[(i + 1) % len(T)][1], T[(i + 1) % len(T)][2])]).buffer(T[i][7] + .25, cap_style=1, quad_segs=3) for i in range(len(T) - (not laco)) if not salta(T[i], T[(i + 1) % len(T)])])
 calca = unary_union([Point(p[1], p[2]).buffer(max(p[8], p[9]) + .4, quad_segs=3) for p in T])  # pista com a calçada do jogo
 if not ponte.is_empty: pista = pista.difference(ponte); calca = calca.difference(ponte)
 # ruas do mapa até 750 m

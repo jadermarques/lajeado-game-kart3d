@@ -6,12 +6,13 @@ const troca = (s, a, b, n = 1) => { const k = s.split(a).length - 1; if (k !== n
 
 // variáveis do jogo que o mundo 3D lê (sempre o valor do momento)
 const VER = `K sel PODS PODX PODH PODC cam CAMH camE camP camL H0 F CX VH VW WL Y0 CIR CI D L N DS S0 P2P LF LAPS TX TY TNX TNY TK HWA WLA WRA TLA TRA ELV SLP HMP HV DKL DKR FAC FARF SPR TREES PLACES LM2 BOXES PEELS SHOTS SPL XTRA WALK WOK NWK KARTS PL state lightState time raceT paused count DUSK NW WIN rainK RAIN PUD NLT MALL TL TCW TCH RES BX0 BY0 GROUND ledOrd LEDP SPRITES KSPR KF CHARS CTB EDG MODE cobK NF MOONA BRL BRV RS6 POD PODS TGRID`.split(/\s+/);
-const FUN = `standModel elv belv hmp elo ptAt idxOf proj onTrack wetAt tilt7 facCol kartModel mallWalk mallPlane stepNWK drawBR drawRS rsPath moonSpr cobY inMall rnd adiff clamp altN`.split(/\s+/);
+const NOVAS = ['altN', 'dixN', 'CORTE', 'elvK', 'slpK', 'dvCena']; // criadas pelos módulos, não estão no game.js
+const FUN = `standModel elv belv hmp elo ptAt idxOf proj onTrack wetAt tilt7 facCol kartModel mallWalk mallPlane stepNWK drawBR drawRS rsPath moonSpr cobY inMall rnd adiff clamp altN dixN CORTE elvK slpK dvCena`.split(/\s+/);
 
 function jogo(bake) {
   let s = fs.readFileSync(path.join(R, 'game.js'), 'utf8');
   const tem = n => new RegExp(`(function|const|let|,|var)\\s*${n}\\b\\s*(=|\\(|,|;)`).test(s);
-  const v = VER.filter(tem), f = FUN.filter(n => tem(n) || n === 'altN'), falta = [...VER, ...FUN].filter(n => !tem(n) && n !== 'altN'); if (falta.length) console.log('não existem no game.js:', falta.join(' '));
+  const v = VER.filter(tem), f = FUN.filter(n => tem(n) || NOVAS.includes(n)), falta = [...VER, ...FUN].filter(n => !tem(n) && !NOVAS.includes(n)); if (falta.length) console.log('não existem no game.js:', falta.join(' '));
   // identificação das paredes por prédio e semente fixa: as fachadas pintadas em gera.js casam com as do jogo
   s = troca(s, 'E.pc.push(f);FAC.push(f);BP.push([f,ZM,PD,E]);', 'f.bi=bi;E.pc.push(f);FAC.push(f);BP.push([f,ZM,PD,E]);');
   s = troca(s, '(b.far?FARF:FAC).push(f)}}', 'f.cb=CTB.B.indexOf(b);(b.far?FARF:FAC).push(f)}}');
@@ -82,11 +83,12 @@ function render2D(){`);
   s = require('./circuito10')(s, troca); // pista 10: entra no fim da lista, depois das que foram publicadas antes
   s = require('./circuito13')(s, troca); // pista 13
   s = require('./circuito14')(s, troca); // pista 14
-  if (!bake) for (const m of ['pilotos', 'turbo', 'saude', 'perfil', 'som', 'chuva', 'movimento', 'fisica', 'placar', 'tela', 'online', 'camera', 'ranking', 'corrida', 'relogio', 'lugares', 'transito', 'tempestade', 'ladeira', 'menu']) s = require('./' + m)(s, troca);
+  s = require('./circuito15')(s, troca); // pista 15 (e a montagem de pistas com bifurcação)
+  if (!bake) for (const m of ['pilotos', 'turbo', 'saude', 'perfil', 'som', 'chuva', 'movimento', 'fisica', 'placar', 'tela', 'online', 'camera', 'ranking', 'corrida', 'relogio', 'lugares', 'transito', 'tempestade', 'ladeira', 'desvio', 'menu']) s = require('./' + m)(s, troca);
   const v3 = /VERSAO3D *= *'([^']+)'/.exec(fs.readFileSync(path.join(K, 'mundo.js'), 'utf8'));
   s = troca(s, "const VERSION='", `const V3D='${v3 ? v3[1] : ''}',VERSION='`);
   s = troca(s, "txt('v'+VERSION,", "txt('3D '+V3D+' (regras '+VERSION+')',", 3);
-  s = troca(s, 'const h=window.claude?.hot;if(h?.ready)', `window.KG={get FANT(){return typeof FANT==='undefined'?null:FANT},${v.map(n => `get ${n}(){return ${n}}`).join(',')},${f.join(',')}};${bake ? 'window.__ev=x=>eval(x);' : ''}\nconst h=window.claude?.hot;if(h?.ready)`);
+  s = troca(s, 'const h=window.claude?.hot;if(h?.ready)', `window.KG={get FANT(){return typeof FANT==='undefined'?null:FANT},${v.map(n => `get ${n}(){return ${n}}`).join(',')},${f.filter(n => !bake || !/^(elvK|slpK|dvCena)$/.test(n)).join(',')}};${bake ? 'window.__ev=x=>eval(x);' : ''}\nconst h=window.claude?.hot;if(h?.ready)`);
   return '// GERADO por scripts/monta.js a partir de base/game.js. Não editar aqui.\n' + s;
 }
 module.exports = { jogo, troca };

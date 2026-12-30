@@ -11,7 +11,7 @@ S = sys.argv[1]; CI = int(sys.argv[2]); zs = np.load(f'{S}/solo.npy'); wc = np.l
 import rasterio, rasterio.warp as W
 from rasterio.transform import Affine
 def classe(x, y): c = ((np.asarray(x) / MX + LON + 52.13) / .33 * ww).astype(int).clip(0, ww - 1); l = ((-29.32 - (LAT - np.asarray(y) / MY)) / .28 * wh).astype(int).clip(0, wh - 1); return wc[l, c]
-J = json.load(open(f'{S}/pista{CI}.json')); T = J['T']; pista = LineString([(p[1], p[2]) for p in T]); bx0, bx1, by0, by1 = J['box']
+J = json.load(open(f'{S}/pista{CI}.json')); T = J['T']; from pedacos import linha; pista = linha(T); bx0, bx1, by0, by1 = J['box']
 OX, OY = round((bx0 + bx1) / 2), round((by0 + by1) / 2); P1 = 40; R1 = math.ceil((max(bx1 - bx0, by1 - by0) / 2 + 700) / P1) * P1; P2 = 320; R2 = 14720
 g = np.arange(2 * R1 // P1 + 1) * P1 - R1; X, Y = np.meshgrid(g + OX, g + OY); z1 = map_coordinates(zs, [(Y + 8300) / 20, (X + 8300) / 20], order=1, mode='nearest')
 n = 2 * R2 // P2 + 1; tr = Affine(P2 / MX, 0, LON + (OX - R2 - P2 / 2) / MX, 0, -P2 / MY, LAT - (OY - R2 - P2 / 2) / MY); z2 = np.full((n, n), np.nan, 'f4')
