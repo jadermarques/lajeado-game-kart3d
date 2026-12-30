@@ -99,7 +99,7 @@
       col(1, 'PISTA', `<div class="im" style="background-image:url(${B}p${ci % 12}.jpg)"></div><div class="no t">${C.n.replace(/^CIRCUITO D[AEO]S? /, '')}</div><div class="de">${C.km || C.sub || ''}</div><div class="nu">${dia ? 'PISTA DO DIA' : (ci + 1) + ' DE ' + A.CIRCS.length}</div>`, !!dia);
       col(2, 'PILOTO', `<div class="im pil" style="background-image:url(${B}r${P.sel % 8}.webp)"></div><div class="no t">${K.n}</div><div class="de">${K.d || ''}</div>`);
       col(3, 'VELOCIDADE', `<div class="no t gde">${A.CC[cc].n}</div><div class="de">${NIV[cc]}</div>`, !!dia);
-      const b = E('div', 'vai t', 'LARGAR'); b.onclick = largar; el.appendChild(b);
+      const b = E('div', 'vai t', 'LARGAR'); b.onclick = largar; el.appendChild(b); const vt = E('div', 'chip', '‹ VOLTAR'); vt.style.cssText = 'right:3%;top:calc(var(--u)*3);bottom:auto'; vt.onclick = () => vai('inicio'); el.appendChild(vt);
     } else {
       el.appendChild(E('h2', 't', pag === 'garagem' ? 'GARAGEM<small>SEU PERFIL, RANKING E RECORDES</small>' : 'OPÇÕES<small>TELA, QUALIDADE, SOM E BOTÕES</small>')); const g = E('div', 'lista'); el.appendChild(g);
       LISTA[pag]().forEach((r, i) => { const d = E('div', 'li' + (foco[pag] === i ? ' f' : ''), `<div>${r[0]}${r[1] ? `<small>${r[1]}</small>` : ''}</div><span>${r[2] ? '◀ ' + r[2] + ' ▶' : ''}</span>`); d.onclick = () => { foco[pag] = i; som(); r[3](1); sujo = true; }; g.appendChild(d); });
