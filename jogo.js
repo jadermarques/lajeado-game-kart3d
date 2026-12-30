@@ -824,7 +824,7 @@ const CIRC16={n:'RIO TAQUARI',sub:'Parque Ney Santos Arruda · ponte da BR-386 �
 // ---------------------------------------------------------------- circuito 18: Noite na Mata
 const C18={"acesso":724,"lenz":1136,"dell":1684,"stein":2664,"uhry":3030,"mata":[[[838,1138],[1302,1372],[1538,1638],[3624,3966]],[[104,208],[300,446],[514,612],[904,1138],[1272,1522],[1590,1716],[2246,2398],[2506,2634],[3636,4016]]],"spohr":4104,"L":4262,"zmin":-25.7,"zmax":1.4};
 // breu: noite escura; susto: trechos de mata onde um bicho pode atravessar (scripts/susto.js); mata3: mata fechada (mundo.js)
-const CIRC18={n:'NOITE NA MATA',sub:'Carlos Spohr Filho · Frederico Dellbrugge · Henrique Stein Filho · Arnoldo Uhry',file:'data18.json',id:18,hz:18,casas:1,breu:1,mata3:[[913,-1],[1063,-1],[1337,-1],[1588,-1],[3710,-1],[3881,-1],[156,1],[373,1],[563,1],[1021,1],[1397,1],[1653,1],[2322,1],[2570,1],[3731,1],[3921,1]],susto:[[1236,1634],[3546,4016]],nomes:[[C18.acesso,C18.lenz,'ACESSO À RS-130']],km:'4,3 km por volta · 2 voltas · noite, cerração e mata fechada',laps:2,vmul:[1.7,1.65,1.65],sk:2.4,dmax:1.2,draft:1,svd:45,party:1,
+const CIRC18={n:'NOITE NA MATA',sub:'Carlos Spohr Filho · Frederico Dellbrugge · Henrique Stein Filho · Arnoldo Uhry',file:'data18.json',id:18,hz:18,casas:1,breu:1,mata3:[[913,-1],[1063,-1],[1337,-1],[1588,-1],[3710,-1],[3881,-1],[156,1],[373,1],[563,1],[1021,1],[1397,1],[1653,1],[2322,1],[2570,1],[3731,1],[3921,1],[1236,-1],[1236,1],[1536,1],[3546,-1],[3996,-1],[3546,1]],susto:[[1236,1634],[3546,4016]],nomes:[[C18.acesso,C18.lenz,'ACESSO À RS-130']],km:'4,3 km por volta · 2 voltas · noite, cerração e mata fechada',laps:2,vmul:[1.7,1.65,1.65],sk:2.4,dmax:1.2,draft:1,svd:45,party:1,
  cobble:[],gravel:[[1176,1674],[3486,4056]],vary:[[0,C18.L,VPQ,VPQT,0]],xb:[],flatX:[],zebra:[],veg:[],crowd:[[0,120]],stu:[],sz:40,boxs:[500,1000,1500,2000,2500,3000,3500,4000],res:2,tex:140,hill:0,fans:.12,hw2:1,
  SV:[],SPEC:{},SIGNS:[],LM2:[['RUA CARLOS SPOHR FILHO',140,-1],['ACESSO À RS-130',C18.acesso+60,1],['RUA FREDERICO H. DELLBRUGGE',C18.lenz+90,1],['AV. HENRIQUE STEIN FILHO',C18.stein+60,-1],['RUA ARNOLDO UHRY',C18.uhry+80,1],['MATA DO ARNOLDO UHRY',C18.mata-120,-1]],PROPS:[]};
 const CIRCS=[
@@ -3186,7 +3186,7 @@ function physics(k,inp,dt){
   const RT=clamp(1-(k.sd??1)/.25,0,1);if(RT>0&&av>9&&k.hz===0){k.tz=(k.tz??1)-dt;if(k.tz<=0){k.tz=2+Math.random()*2.2;k.tf=.6;k.ty=Math.abs(k.steer)>.2?Math.sign(k.steer):Math.random()<.5?-1:1;dust(k,.6)}if(k.tf>0){k.tf-=dt;k.a+=k.ty*RT*.95*Math.min(1,av/22)*Math.sin(Math.PI*clamp(k.tf/.6,0,1))*dt}k.a+=k.steer*RT*.3*dt}
   const wt=RAIN?wetAt(k.s):0,gv=k.hz===0&&onGrv(k.s);if(gv&&k.v>9){k.po=(k.po||0)-dt;if(k.po<=0){k.po=.11;dust(k,Math.abs(adiff(k.a,k.m)))}}{const G=GRIP*(1-.45*wt)*(gv?.9:1)*(k.aq>0?.5:1)*(CIR.flut?(flutEm(k.s)?.93:areiaEm(k.s)?.92:1):1)*(off?.8:1)*(1-.14*TP)*(1-.28*DN),al=Math.abs(turn*k.v);k.slide=0;
     if(al>G&&k.v>6){const ex=al/G;if(!k.drift){turn*=(1+.3*(ex-1))/ex;k.v-=(al-G)*.32*dt;k.slide=ex-1}else if(ex>1.35)k.v-=(al-1.35*G)*.12*dt}}
-  k.a+=turn*dt;if(CIR.flut)rioPuxa(k,dt);if(!k.drift)k.v-=Math.abs(turn)*k.v*.05*dt;
+  k.a+=turn*dt;if(CIR.flut)rioPuxa(k,dt);if(CIR.susto&&k===PL)sustoPasso(dt);if(!k.drift)k.v-=Math.abs(turn)*k.v*.05*dt;
   if(k===PL&&RAIN&&!TMPO){const z=wt>.5?1:wt<.05?0:k.wz;if(z!==k.wz&&k.wz!==undefined){msg=z?'CHUVA! PISTA MOLHADA':'PISTA SECA';msgT=1.8;if(z)sfx('item')}k.wz=z}
   if(PUD.length&&k.hz===0){let hit=null;for(const p of PUD){if(p.k<.3)continue;const ds=Math.abs(((p.s-k.s+L*1.5)%L)-L/2);if(ds<p.r*1.4+.6&&Math.abs(p.d-k.d)<p.r+.5){hit=p;break}}
     if(TMPO&&hit&&!k.inP&&k.v>6){// quanto mais rápido e mais funda a poça, mais o kart boia; abaixo de uns 45% da velocidade máxima só espirra. A roda que pega água puxa para o lado da poça
@@ -3631,6 +3631,39 @@ function rioBate(i,forte){if(!AC)return;const t=AC.currentTime;if(!forte&&t<RIOT
   if(!RIOBUF){RIOBUF=AC.createBuffer(1,AC.sampleRate*.14|0,AC.sampleRate);const d=RIOBUF.getChannelData(0);for(let j=0;j<d.length;j++)d[j]=(Math.random()*2-1)*Math.pow(1-j/d.length,4)}
   const h=(((i*2654435761)>>>0)%1000)/1000,o=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();o.buffer=RIOBUF;o.playbackRate.value=forte?.42:.62+h*.85;f.type='bandpass';f.frequency.value=forte?150:230+h*560;f.Q.value=forte?1.2:2.4;g.gain.value=forte?.5:.13+.13*h;o.connect(f);f.connect(g);g.connect(AC.destination);o.start(t)}
 function rioSom(){if(!CIR||!CIR.flut||!PL||paused||(state!=='race'&&state!=='done'))return;if(PL.hz>0||!flutEm(PL.s)||Math.abs(PL.v)<1.5)return;const i=Math.floor(PL.s/1.15);if(i!==RIOI){RIOI=i;rioBate(i,0)}}
+
+// ---- noite na mata: bicho que atravessa a pista (scripts/susto.js)
+const SUSTO={ev:[],at:null,pl:null,pp:0,n:0,grilo:0,coruja:6,galho:11};window.LBKSUSTO=SUSTO;
+const SUSTO_ESPERA=.45,SUSTO_VOO=.85; // olhos na moita, depois o pulo
+function sustoEm(s){return !!(CIR&&CIR.susto)&&CIR.susto.some(q=>s>=q[0]&&s<q[1])}
+function sustoSorteia(){SUSTO.ev=[];SUSTO.at=null;const T=CIR.susto,r=Math.random;let ant=-1;
+  for(let l=0;l<LAPS;l++){const dois=l>0&&r()<.45,a=l===0?(r()*T.length|0):(ant+1)%T.length,q=dois?T.map((_,i)=>i):[a];ant=a;
+    for(const i of q){const [x,y]=T[i];SUSTO.ev.push({p:l*LF+x+r()*(y-x),sd:r()<.5?-1:1,ok:0})}}
+  SUSTO.ev.sort((a,b)=>a.p-b.p)}
+function sustoPasso(dt){if(!PL||state!=='race')return;
+  if(SUSTO.pl!==PL||PL.prog<SUSTO.pp-200){SUSTO.pl=PL;sustoSorteia()}SUSTO.pp=PL.prog;
+  const A=SUSTO.at;if(A){A.t+=dt;if(!A.som&&A.t>=SUSTO_ESPERA){A.som=1;sustoRuge()}if(A.t>SUSTO_ESPERA+SUSTO_VOO+1.1)SUSTO.at=null}
+  if(!SUSTO.at&&!PL.fin)for(const e of SUSTO.ev){if(e.ok)continue;const v=Math.max(PL.v,6),falta=v*(SUSTO_ESPERA+SUSTO_VOO*.5)+2.5;
+    if(PL.prog>=e.p-falta){e.ok=1;if(PL.prog<e.p+30&&PL.v>4){SUSTO.n++;SUSTO.at={s:(PL.s+falta)%L,sd:e.sd,t:0,v:PL.v,n:SUSTO.n}}}break}
+  sustoNoite(dt)}
+// rugido: serra grave que sobe e desce, voz rouca (tremor de 30 Hz), dois formantes de garganta e um sopro de ar
+function sustoRuge(){if(!AC)return;const t=AC.currentTime,D=1.25,o=AC.createOscillator(),o2=AC.createOscillator(),tr=AC.createOscillator(),tg=AC.createGain(),am=AC.createGain(),g=AC.createGain(),f1=AC.createBiquadFilter(),f2=AC.createBiquadFilter();
+  o.type='sawtooth';o2.type='square';for(const [q,m] of [[o,1],[o2,1.5]]){q.frequency.setValueAtTime(70*m,t);q.frequency.exponentialRampToValueAtTime(168*m,t+.16);q.frequency.exponentialRampToValueAtTime(118*m,t+.55);q.frequency.exponentialRampToValueAtTime(52*m,t+D)}
+  tr.frequency.setValueAtTime(34,t);tr.frequency.linearRampToValueAtTime(21,t+D);tg.gain.value=.55;am.gain.value=.6;tr.connect(tg);tg.connect(am.gain);
+  f1.type='bandpass';f1.frequency.setValueAtTime(420,t);f1.frequency.linearRampToValueAtTime(760,t+.2);f1.frequency.linearRampToValueAtTime(380,t+D);f1.Q.value=2.2;
+  f2.type='bandpass';f2.frequency.setValueAtTime(1150,t);f2.frequency.linearRampToValueAtTime(1700,t+.2);f2.frequency.linearRampToValueAtTime(900,t+D);f2.Q.value=3;
+  g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(.95,t+.07);g.gain.setValueAtTime(.95,t+.45);g.gain.exponentialRampToValueAtTime(.001,t+D);
+  o.connect(am);o2.connect(am);am.connect(f1);am.connect(f2);f1.connect(g);f2.connect(g);g.connect(AC.destination);for(const q of [o,o2,tr]){q.start(t);q.stop(t+D+.05)}
+  // sopro de ar do rosnado
+  const b=AC.createBuffer(1,AC.sampleRate*D|0,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++){const u=i/d.length;d[i]=(Math.random()*2-1)*Math.sin(Math.PI*Math.min(1,u*1.4))*(.6+.4*Math.sin(u*D*190))}
+  const n=AC.createBufferSource(),nf=AC.createBiquadFilter(),ng=AC.createGain();n.buffer=b;nf.type='bandpass';nf.frequency.value=900;nf.Q.value=.8;ng.gain.value=.3;n.connect(nf);nf.connect(ng);ng.connect(AC.destination);n.start(t);
+  // acorde seco de susto (cordas agudas em semitons) e o baque grave do bicho saindo da moita
+  for(const f of [1245,1319,1397,1865])tone(f,.5,'sawtooth',.05,t);tone(48,.5,'sine',.5,t)}
+// sons da noite: grilos o tempo todo, coruja e galho quebrando só dentro da mata
+function sustoNoite(dt){if(!AC||paused)return;const t=AC.currentTime,m=sustoEm(PL.s)||(CIR.gravel||[]).some(q=>PL.s>=q[0]&&PL.s<q[1]);
+  if((SUSTO.grilo-=dt)<=0){SUSTO.grilo=.55+Math.random()*.5;const f=4100+Math.random()*500;for(let i=0;i<3;i++)tone(f,.035,'sine',m?.012:.007,t+i*.065)}
+  if(m&&(SUSTO.coruja-=dt)<=0){SUSTO.coruja=9+Math.random()*9;for(const [a,d] of [[0,.22],[.34,.2],[.62,.55]])tone(352-(a>.5?22:0),d,'sine',.05,t+a)}
+  if(m&&(SUSTO.galho-=dt)<=0){SUSTO.galho=7+Math.random()*10;noise(.05,.1);tone(180+Math.random()*90,.05,'triangle',.05,t+.02)}}
 // ---------------------------------------------------------------- recordes (guardados neste navegador, por circuito e cilindrada)
 let REC={},recK='',recNew=0,recLapNew=0,recFlash=0;
 try{REC=JSON.parse(localStorage.getItem('lbk3-rec')||localStorage.getItem('lbk-rec')||'{}')||{}}catch(e){REC={}}
@@ -3834,7 +3867,7 @@ function hudC(){if(state==='result'){confete();return}if(SOBN--<=0){SOBN=30;sobr
 // versão: MAIOR.MENOR.CORREÇÃO (circuito/grande novidade . recurso novo . ajuste)
 // torcida: número de tipos de pessoas
 const NF=32;
-const V3D='0.39.0',VERSION='0.30.0';
+const V3D='0.45.0',VERSION='0.30.0';
 function campMenu(){const o=chLoad();CH=null;if(o){state='cmenu';menuI=0;return}ccNext='camp';state='ccsel'}
 let CHSEL=false;
 // campeonato salvo: etapa, lugar e pontos de quem estava jogando

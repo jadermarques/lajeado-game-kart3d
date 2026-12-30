@@ -9,6 +9,8 @@ module.exports = (s, troca) => {
   const m3 = []; M.mata.forEach((l, k) => l.forEach(([a, b]) => { const n = Math.max(1, Math.round((b - a) / 190)); for (let i = 0; i < n; i++) m3.push([Math.round(a + (b - a) * (i + .5) / n), k ? 1 : -1]); }));
   // chão batido (INVENTADO: o mapa não diz o piso) nos dois trechos de mata fechada
   const chao = [[M.lenz + 40, M.dell - 10], [M.mata[1][8][0] - 150, M.mata[1][8][1] + 40]];
+  // nos dois trechos de chão batido a mata fecha dos dois lados (ADENSADO: onde o mapa mostra roça ou campo de um dos lados, a mata foi completada)
+  for (const [a, b] of chao) for (const sd of [-1, 1]) for (let x = a + 60; x < b; x += 150) if (!m3.some(q => q[1] === sd && Math.abs(q[0] - x) < 95)) m3.push([Math.round(x), sd]);
   s = troca(s, 'const CIRCS=[', `// ---------------------------------------------------------------- circuito 18: Noite na Mata
 const C18=${JSON.stringify(M)};
 // breu: noite escura; susto: trechos de mata onde um bicho pode atravessar (scripts/susto.js); mata3: mata fechada (mundo.js)
