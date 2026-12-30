@@ -65,7 +65,7 @@ function tpHud(){const n=TPF[TMPO.fase][1]+' · '+Math.round(TMPO.temp)+'°C',mo
   const a=Math.atan2(TMPO.vy,TMPO.vx)-cam.a-Math.PI/2,l=4+8*TMPO.vt*(PL?tpAberto(PL.s):1);ctx.save();ctx.translate(376,39.5);ctx.rotate(a);ctx.strokeStyle=TMPO.raj>.5?'#ffd23f':'#fff';ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(-l/2,0);ctx.lineTo(l/2,0);ctx.lineTo(l/2-3,-2.6);ctx.moveTo(l/2,0);ctx.lineTo(l/2-3,2.6);ctx.stroke();ctx.restore()}
 `;
 module.exports = (s, troca) => {
-  s = troca(s, 'DIAP=[0,3,1,5,2,6,4,7,8]', 'DIAP=[0,3,1,5,2,6,4,7,8,9]'); // a pista 11 entra no desafio do dia (com o tempo parado no frio com vento)
+  s = troca(s, 'DIAP=[0,3,1,5,2,6,4,7,8]', 'DIAP=[0,3,1,5,2,6,4,7,8,9,10]'); // as pistas 11 e 12 entram no desafio do dia (com o tempo parado no frio com vento)
   s = troca(s, 'let rocket=0,', CODIGO + 'let rocket=0,');
   s = troca(s, 'const wetAt=s=>{if(!RAIN)return 0;', 'const wetAt=s=>{if(!RAIN)return 0;if(TMPO&&CIR.temp)return TMPO.molha*(.62+.38*TMPO.chuva);');
   s = troca(s, '  if(CH)CH.rain=RAIN;', '  if(CH)CH.rain=RAIN;TMPO=null;');
