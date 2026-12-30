@@ -3293,15 +3293,15 @@ function moveK(k,dt){
 
 // estilo por piloto (ordem dos pilotos do jogo). fre: 1 = freada normal, mais = freia mais tarde; agr: 0 a 1, quanto cola e disputa;
 // dri: usa a derrapagem nas curvas longas; lar: quanto a linha dele varia de uma curva para outra
-const RVE=[{fre:.94,agr:.35,dri:0,lar:.45},{fre:1.1,agr:.9,dri:0,lar:.7},{fre:1,agr:.5,dri:1,lar:.5},{fre:1.05,agr:.7,dri:1,lar:.9},
-  {fre:.97,agr:.4,dri:0,lar:.6},{fre:1.02,agr:.6,dri:0,lar:.8},{fre:1.08,agr:.8,dri:1,lar:.6},{fre:.92,agr:.25,dri:0,lar:.4}];
+const RVE=[{fre:.97,agr:.4,dri:0,lar:.45},{fre:1.1,agr:.9,dri:0,lar:.7},{fre:1,agr:.5,dri:1,lar:.5},{fre:1.05,agr:.7,dri:1,lar:.9},
+  {fre:.98,agr:.45,dri:0,lar:.6},{fre:1.02,agr:.6,dri:0,lar:.8},{fre:1.08,agr:.8,dri:1,lar:.6},{fre:.96,agr:.35,dri:0,lar:.4}];
 const RVL=[1.7,1.5,1.25]; // metros de desvio do mais aberto, em 50, 100 e 150cc
 function rvOn(k){return k.ai&&!k.sim&&!k.net&&!QL}
 function rvE(k){return RVE[(k.ci||0)%RVE.length]}
 function rvFaixa(k,sw){if(k.fx===undefined){const j=Math.max(0,KARTS.indexOf(k));k.fx=(((j*5+3)%8)/7)*2-1}return k.fx*RVL[cc]+(rnd()-.5)*sw*rvE(k).lar}
 function rvFre(k){return rvOn(k)?rvE(k).fre:1}
 function rvD(k,r,dodge,hw){if(!rvOn(k))return clamp(r+k.lane+dodge,-hw,hw);const l=k.lane,a=l>0?hw-r:hw+r,m=RVL[cc]*1.2;return clamp(r+(a<m?l*Math.max(.3,a/m):l)+dodge,-hw,hw)}
-function rvCola(k){return rvOn(k)?1.25-.5*rvE(k).agr:1}
+function rvCola(k){return rvOn(k)?1.16-.4*rvE(k).agr:1}
 function rvSai(k,dt,o){
   if(!rvOn(k)||k.fin||k.dq||state!=='race')return o;
   // destravar: ré curta com a direção invertida
@@ -3311,7 +3311,6 @@ function rvSai(k,dt,o){
     k.reV-=dt;if(k.reC>0)k.reC-=dt;return{acc:true,brk:false,st:g,hop:false,hopP:false}}
   if(k.reC>0)k.reC-=dt;
   if((k.stuck||0)>1.5&&!(k.reC>0)&&k.spin<=0&&raceT>3){k.reN=(k.reN||0)+1;if(k.reN>2){k.stuck=9;k.reN=0;return o}
-    if(window.__rv)window.__rv.push([k.ci,Math.round(k.s),+k.d.toFixed(1),raceT|0]);
     k.reT=.9;k.stuck=0;return{acc:false,brk:true,st:0,hop:false,hopP:false}}
   // derrapagem: pula na entrada da curva longa, segura a direção e solta na saída para ganhar o impulso
   if(rvE(k).dri){
@@ -3871,7 +3870,7 @@ function hudC(){if(state==='result'){confete();return}if(SOBN--<=0){SOBN=30;sobr
 // versão: MAIOR.MENOR.CORREÇÃO (circuito/grande novidade . recurso novo . ajuste)
 // torcida: número de tipos de pessoas
 const NF=32;
-const V3D='0.39.0',VERSION='0.30.0';
+const V3D='0.42.0',VERSION='0.30.0';
 function campMenu(){const o=chLoad();CH=null;if(o){state='cmenu';menuI=0;return}ccNext='camp';state='ccsel'}
 let CHSEL=false;
 // campeonato salvo: etapa, lugar e pontos de quem estava jogando
