@@ -10,14 +10,14 @@ import { aparencia, POSE } from './pessoas.js';
 import { pintaNuvem } from './verao.js';
 
 export const kLuar = () => (window.LBKLUAR ? window.LBKLUAR.k : 0);
-const rumo = (az, el) => [Math.cos(az) * Math.cos(el) * 100, Math.sin(el) * 100, Math.sin(az) * Math.cos(el) * 100], AZS = .12;
+const rumo = (az, el) => [Math.cos(az) * Math.cos(el) * 100, Math.sin(el) * 100, Math.sin(az) * Math.cos(el) * 100], AZS = .47; // nascer do sol no fim de dezembro em Lajeado: 117 graus (leste-sudeste), quase no alinhamento da BR-386
 const N0 = { ...LUZ.noite, topo: C('#0a1440'), hor: C('#33428a'), nuv: C('#4a5796'), cob: .2, morro: C('#141b40'), sol: C('#bccaff'), si: 1.15, ceu: C('#8f9fdc'), ter: C('#4a4866'), hi: 1.2, nev: C('#2a3468'), n0: 170, n1: 1700 },
   AZUL = { ...N0, topo: C('#1a2f7c'), hor: C('#6a72b4'), nuv: C('#7f7fb8'), cob: .26, morro: C('#242b55'), sol: C('#c8c4ee'), si: .5, ceu: C('#a3a8da'), ter: C('#565270'), hi: 1.35, nev: C('#5a62a0'), n0: 180, n1: 1800 },
   ROSA = { ...N0, topo: C('#36579f'), hor: C('#e59a92'), nuv: C('#f2a0a4'), cob: .3, morro: C('#4b4a70'), sol: C('#ffb596'), si: .62, ceu: C('#cdb9d2'), ter: C('#77687a'), hi: 1.35, nev: C('#c79aa6'), n0: 190, n1: 2000 },
   OURO = { ...N0, topo: C('#4b80c8'), hor: C('#ffc794'), nuv: C('#ffd2ae'), cob: .3, morro: C('#6d6f88'), sol: C('#ffb873'), si: 1.9, ceu: C('#dccfdc'), ter: C('#8d7c70'), hi: 1.2, nev: C('#ecc2a2'), n0: 210, n1: 2200 },
   SOL = { ...N0, topo: C('#3d86d8'), hor: C('#ffe0b4'), nuv: C('#fff0da'), cob: .28, morro: C('#6e8a86'), sol: C('#ffd192'), si: 2.75, ceu: C('#dbe4f4'), ter: C('#9a8b74'), hi: 1.3, nev: C('#f0d9ba'), n0: 260, n1: 2500 };
 // lua: na largada está no nordeste, por cima do rio; no fim, baixa no oeste. Sol: aparece no horizonte com k perto de 0,7
-export const azLua = k => -.66 - 2.0 * suave(.36, .9, k), elLua = k => .36 - .2 * suave(.4, 1, k), elSol = k => -.09 + .2 * clamp((k - .45) / .55, 0, 1);
+export const azLua = k => -.66 - 2.0 * suave(.36, .9, k), elLua = k => .36 - .2 * suave(.4, 1, k), elSol = k => -.09 + .2 * clamp((k - .45) / .55, 0, 1) + .09 * suave(.88, 1, k); // na chegada ele já passou da passarela
 export function luzLuar(k) {
   const s = (a, b) => suave(a, b, k), l = { ...(k < .44 ? mistura(N0, AZUL, s(.24, .44)) : k < .6 ? mistura(AZUL, ROSA, s(.44, .6)) : k < .78 ? mistura(ROSA, OURO, s(.6, .78)) : mistura(OURO, SOL, s(.78, 1))) };
   l.dir = k < .46 ? rumo(azLua(k), Math.max(.42, elLua(k))) : rumo(AZS, Math.max(.2, elSol(k) + .1)); // a luz troca de dono quando as duas são fracas

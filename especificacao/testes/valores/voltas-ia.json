@@ -1,0 +1,17 @@
+{
+"circuito-1":[{"cilindrada":"50cc","melhorVolta":74.5,"picoKmh":80},{"cilindrada":"100cc","melhorVolta":52,"picoKmh":119},{"cilindrada":"150cc","melhorVolta":44.3,"picoKmh":145}],
+"circuito-2":[{"cilindrada":"50cc","melhorVolta":222.2,"picoKmh":157},{"cilindrada":"100cc","melhorVolta":161.7,"picoKmh":230},{"cilindrada":"150cc","melhorVolta":139.4,"picoKmh":283}],
+"circuito-3":[{"cilindrada":"50cc","melhorVolta":216.7,"picoKmh":155},{"cilindrada":"100cc","melhorVolta":163.7,"picoKmh":223},{"cilindrada":"150cc","melhorVolta":145.1,"picoKmh":271}],
+"circuito-4":[{"cilindrada":"50cc","melhorVolta":217.7,"picoKmh":150},{"cilindrada":"100cc","melhorVolta":158.6,"picoKmh":218},{"cilindrada":"150cc","melhorVolta":137.6,"picoKmh":268}],
+"circuito-5":[{"cilindrada":"50cc","melhorVolta":227.6,"picoKmh":150},{"cilindrada":"100cc","melhorVolta":165.1,"picoKmh":218},{"cilindrada":"150cc","melhorVolta":141.7,"picoKmh":269}],
+"circuito-6":[{"cilindrada":"50cc","melhorVolta":264,"picoKmh":147},{"cilindrada":"100cc","melhorVolta":197.3,"picoKmh":214},{"cilindrada":"150cc","melhorVolta":173.2,"picoKmh":262}],
+"circuito-7":[{"cilindrada":"50cc","melhorVolta":260.9,"picoKmh":149},{"cilindrada":"100cc","melhorVolta":203.6,"picoKmh":209},{"cilindrada":"150cc","melhorVolta":183.6,"picoKmh":256}],
+"circuito-8":[{"cilindrada":"50cc","melhorVolta":120.3,"picoKmh":149},{"cilindrada":"100cc","melhorVolta":91.4,"picoKmh":218},{"cilindrada":"150cc","melhorVolta":81.6,"picoKmh":268}],
+"circuito-9":[{"cilindrada":"50cc","melhorVolta":204.7,"picoKmh":155},{"cilindrada":"100cc","melhorVolta":153,"picoKmh":226},{"cilindrada":"150cc","melhorVolta":135,"picoKmh":274}],
+"circuito-10":[{"cilindrada":"50cc","melhorVolta":147.7,"picoKmh":149},{"cilindrada":"100cc","melhorVolta":115.5,"picoKmh":212},{"cilindrada":"150cc","melhorVolta":104.4,"picoKmh":261}],
+"circuito-11":[{"cilindrada":"50cc","melhorVolta":164.3,"picoKmh":150},{"cilindrada":"100cc","melhorVolta":121.6,"picoKmh":218},{"cilindrada":"150cc","melhorVolta":106.4,"picoKmh":269}],
+"circuito-12":[{"cilindrada":"50cc","melhorVolta":86.6,"picoKmh":149},{"cilindrada":"100cc","melhorVolta":72.2,"picoKmh":217},{"cilindrada":"150cc","melhorVolta":67.7,"picoKmh":260}],
+"circuito-13":[{"cilindrada":"50cc","melhorVolta":136.2,"picoKmh":152},{"cilindrada":"100cc","melhorVolta":99.3,"picoKmh":223},{"cilindrada":"150cc","melhorVolta":85,"picoKmh":274}],
+"circuito-14":[{"cilindrada":"50cc","melhorVolta":95.5,"picoKmh":166},{"cilindrada":"100cc","melhorVolta":72.1,"picoKmh":232},{"cilindrada":"150cc","melhorVolta":63.1,"picoKmh":280}],
+"circuito-15":[{"cilindrada":"50cc","melhorVolta":110.4,"picoKmh":146},{"cilindrada":"100cc","melhorVolta":79.3,"picoKmh":213},{"cilindrada":"150cc","melhorVolta":67.8,"picoKmh":261}]
+}

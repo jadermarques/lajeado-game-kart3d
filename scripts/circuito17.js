@@ -15,7 +15,7 @@ const CIRC17={n:'DA LUA AO SOL',sub:'BR-386 · Parque Ney Santos Arruda · rio T
  rio16:Object.assign({},C17,{rioRef:[1500,300],parque:[504,800],sz:C17.parque-190,passeios:[[C17.italo+40,C17.parque-20],[C17.osv-40,C17.areia[0][0]-10],[C17.bento+60,C17.alca[0]-50]]}),
  casas:1,km:'${((M.fin - M.sz) / 1000).toFixed(1).replace('.', ',')} km · só largada e chegada · da madrugada ao amanhecer',laps:1,p2p:1,vmul:[1.42,1.38,1.38],sk:2.2,dmax:1.22,draft:1,svd:45,party:1,
  luar:[[C17.sz,0],[C17.mad[0][0],.1],[C17.mad[0][0]+800,.24],[C17.retorno,.4],[C17.bento+550,.54],[C17.alca[0],.66],[C17.rs130,.82],[C17.pasq,.92],[C17.fin,1]],
- areia:C17.areia,flut:C17.mad,emenda:C17.emenda,gravel:C17.areia.map(q=>[q[0],q[1],2]),cobble:[],vista:[[C17.areia[0][0]-60,C17.alca[0]-150]],hump:C17.hump,openX:[[6690,6812]],humpNs:['VIADUTO DA PASQUALINI'],
+ areia:C17.areia,flut:C17.mad,emenda:C17.emenda,gravel:C17.areia.map(q=>[q[0],q[1],2]),cobble:[],vista:[[C17.areia[0][0]-60,C17.alca[0]-150]],hump:C17.hump,openX:[[6690,6812]],rural:[C17.rural],humpNs:['VIADUTO DA PASQUALINI'],
  fica:[[-375,-1400,150]],shop:{frente:[-467,-1428,-304,-1319,-282,-1350],lado:1,alt:11,torre:42},passarela:[1498+${D13},-19.8,12.2,[11.3,-4.2-3.9,-18.8]],passarelas:[[1652+${D13},-18.9,13.1,[12.2,-8.1,-17.9]]],
  mureta:[[7070,7440,-7.9]],frentes:[['kia',1376+${D13},7,[-309.2,-1297.4,-286.9,-1281.9]],['zag',7120,4.6,null,-33,24],['arco',7256,8,[-498,-1337.8,-527,-1343.5]]],totens:TOT17,outdoors:OUT17,
  palmas:[1396,1418,1440,1462,1530,1552,1574].map(s=>[s+${D13},13+${d13}]),limpo:[[1380,1620,1],[1340,1410,1]].map(q=>[q[0]+${D13},q[1]+${D13},q[2]]).concat([[7080,7160,-1],[7220,7300,-1]],TOT17.concat(OUT17).map(t=>[t[1]-34,t[1]+34,t[2]])),

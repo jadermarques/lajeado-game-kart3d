@@ -12,6 +12,6 @@ function luarPasso(){const k=luarHora();LUK=state==='race'&&Math.abs(k-LUK)<.02?
 module.exports = (s, troca) => {
   s = troca(s, '// ---------------------------------------------------------------- recordes (guardados', CODIGO + '// ---------------------------------------------------------------- recordes (guardados');
   s = troca(s, 'if(CIR&&CIR.night){DUSK=1;NW=.62}else{', 'if(CIR&&CIR.luar)luarPasso();else if(CIR&&CIR.night){DUSK=1;NW=.62}else{', 2);
-  s = troca(s, 'cam.a+=adiff(t,cam.a)*Math.min(1,(PL.spin>0?3:7)*dt);', 'if(CIR.luar&&PL.fin&&raceT-PL.fin>1.2)cam.a+=adiff(.12,cam.a)*Math.min(1,1.1*dt);else cam.a+=adiff(t,cam.a)*Math.min(1,(PL.spin>0?3:7)*dt);');
+  s = troca(s, 'cam.a+=adiff(t,cam.a)*Math.min(1,(PL.spin>0?3:7)*dt);', 'if(CIR.luar&&PL.fin&&raceT-PL.fin>1.2)cam.a+=adiff(.47,cam.a)*Math.min(1,1.1*dt);else cam.a+=adiff(t,cam.a)*Math.min(1,(PL.spin>0?3:7)*dt);');
   return s;
 };

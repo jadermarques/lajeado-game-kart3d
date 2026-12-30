@@ -785,7 +785,7 @@ const CIRC12={n:'VERÃO NA BEIRA RIO',sub:'Beira Rio · São Leopoldo · Arnoldo
  SV:[],SPEC:{},SIGNS:[['ESCOLA SANTO ANTÔNIO',C12Q.eeem[0],C12Q.eeem[1],'#1f5fb8','#ffffff',2.7,.8,24],['UBS NOVO TEMPO',C12Q.ubs[0],C12Q.ubs[1],'#ffffff','#1f7a4a',2.7,.8,24],['RÁDIO TOTAL FM',C12Q.radio[0],C12Q.radio[1],'#d42a2a','#ffffff',2.6,.8,24],['FARMÁCIA DO CEDRO',C12Q.farm[0],C12Q.farm[1],'#1f7a3a','#ffffff',2.6,.8,24]],
  LM2:[['AV. BEIRA RIO',C12.sz+160,-1],['RIO TAQUARI',1750,-1],['ESCOLA SANTO ANTÔNIO',C12Q.eeem[0],C12Q.eeem[1]],['POSTO DE SAÚDE NOVO TEMPO',C12Q.ubs[0],C12Q.ubs[1]],['ALTO DA ARNOLDO UHRY',C12Q.ubs[0]+130,1],['RÁDIO TOTAL FM',C12Q.radio[0],C12Q.radio[1]],['FARMÁCIA DO CEDRO',C12Q.farm[0],C12Q.farm[1]]],PROPS:[]};
 // gente de cadeira e guarda-sol nos trechos abertos (verao.js põe os guarda-sóis em CIR.praia); cleanTrack() roda depois
-function praia12(){CIR.praia=[];for(let s=CIR.beira[0]+40,n=0;s<CIR.alto[1]+700;s+=(n%3===2?74:9),n++){const i=idxOf(s),g=TLA[i]===4?-1:TRA[i]===4?1:0;if(!g||Math.abs(K[i])>1/90)continue;const d=g*(HWA[i]+6.4),q=ptAt(s,d);if(FAC.some(f=>Math.hypot((f.x1+f.x2)/2-q[0],(f.y1+f.y2)/2-q[1])<5))continue;CIR.praia.push(q);for(const o of[-1.1,1.2]){const c=ptAt(s+o,d-g*.9);SPR.push({x:c[0],y:c[1],z:0,img:'chair'+((n*2+(o>0))%6),w:1.35,anim:n%6})}}}
+function praia12(){CIR.praia=[];for(let s=CIR.beira[0]+40,n=0;s<CIR.alto[1]+700;s+=(n%3===2?74:9),n++){if(CIR.rural&&CIR.rural.some(q=>s>=q[0]&&s<q[1]))continue;const i=idxOf(s),g=TLA[i]===4?-1:TRA[i]===4?1:0;if(!g||Math.abs(K[i])>1/90)continue;const d=g*(HWA[i]+6.4),q=ptAt(s,d);if(FAC.some(f=>Math.hypot((f.x1+f.x2)/2-q[0],(f.y1+f.y2)/2-q[1])<5))continue;CIR.praia.push(q);for(const o of[-1.1,1.2]){const c=ptAt(s+o,d-g*.9);SPR.push({x:c[0],y:c[1],z:0,img:'chair'+((n*2+(o>0))%6),w:1.35,anim:n%6})}}}
 // ---------------------------------------------------------------- circuito 10: Festa no Parque (Parque do Imigrante)
 const C10={"L":2654,"S":{"chegada":[0,160],"campo":[160,434],"avparque":[434,666],"muller":[666,822],"br386":[822,1244],"adao":[1244,1474],"spohr":[1474,1718],"veit":[1718,1986],"muller2":[1986,2120],"azaleias":[2120,2236],"portal":[2236,2370],"pavilhoes":[2370,2654]},"piso":[[1244,1474],[1474,1718],[1718,1986],[2236,2370],[2370,2654]]};
 const CIRC10={n:'FESTA NO PARQUE',sub:'BR-386 · Alberto Müller · Parque do Imigrante',file:'data10.json',id:10,hz:7,rz:10,km:'2,7 km por volta · 3 voltas · a noite cai e a festa começa',laps:3,festa:{portal:2270,parque:[[0,422],[2246,C10.L]],campo:[1062,-742,80],roda:[1061,-757],rodaRot:1.066,palco:[1070,-702],palcoRot:-2.75,barracas:[[104,1],[118,1],[132,1],[146,1],[214,-1],[230,-1],[246,-1],[262,-1],[290,-1],[306,-1],[322,-1],[338,-1],[354,-1],[370,-1]]},dusk:1,d0:.3,d1:.85,vmul:[1.7,1.65,1.65],sk:2.4,dmax:1.2,draft:1,svd:45,party:1,
@@ -816,19 +816,19 @@ const CIRC15={n:'DOIS CAMINHOS',sub:'Castelo Branco · Benjamin · 7 de Setembro
  SV:[],SPEC:{},SIGNS:[],LM2:[['AV. CASTELO BRANCO',420,1],['AV. 7 DE SETEMBRO',C15.sete[0]+420,1]],PROPS:[]};
 // ---------------------------------------------------------------- circuito 16: Rio Taquari
 const C16={"L":4816,"sz":78,"fin":4656,"areia":[[426,668],[2764,3494]],"mad":[[668,2764]],"ponte":800,"emenda":24,"zr":-31.4,"havan":602,"pier":972,"br1952":2782,"varzea":3208,"bento":3494,"tecno":3654,"amizade":4584,"zmin":-30.5,"zmax":21.1};
-const CIRC16={n:'RIO TAQUARI',sub:'Parque Ney Santos Arruda · ponte da BR-386 · Bento Rosa · Rua da Amizade',file:'data16.json',id:16,hz:16,verao:1,rio16:Object.assign({rioRef:[1500,300],parque:[504,828]},C16),casas:1,km:'4,8 km · só largada e chegada · areia e pista flutuante no rio',laps:1,p2p:1,vmul:[1.24,1.2,1.2],sk:2.2,dmax:1.22,draft:1,svd:45,party:1,
+const CIRC16={n:'RIO TAQUARI',sub:'Parque Ney Santos Arruda · ponte da BR-386 · Bento Rosa · Rua da Amizade',file:'data16.json',id:16,hz:16,verao:1,rural:[[C16.bento,C16.fin+60]],rio16:Object.assign({rioRef:[1500,300],parque:[504,828]},C16),casas:1,km:'4,8 km · só largada e chegada · areia e pista flutuante no rio',laps:1,p2p:1,vmul:[1.24,1.2,1.2],sk:2.2,dmax:1.22,draft:1,svd:45,party:1,
  areia:C16.areia,flut:C16.mad,emenda:C16.emenda,gravel:C16.areia.map(q=>[q[0],q[1],2]),cobble:[],beira:[C16.areia[1][0],C16.varzea],alto:[C16.tecno+200,C16.tecno+700],vista:[[0,C16.tecno+100]],
  nomes:[[0,C16.areia[0][0],'RUA OSVALDO ARANHA'],[C16.areia[0][0],C16.mad[0][0],'AREIA DA MARGEM'],[C16.mad[0][0],C16.mad[0][1],'PISTA FLUTUANTE · RIO TAQUARI'],[C16.mad[0][1],C16.varzea,'AREIA DA MARGEM'],[C16.varzea,C16.bento,'TRILHA DA VÁRZEA'],[C16.bento,C16.amizade,'RUA BENTO ROSA'],[C16.amizade,C16.L,'RUA DA AMIZADE']],
  vary:[[0,C16.L,VPQ,VPQT,0]],xb:[],flatX:[],zebra:[],veg:[],crowd:[[C16.sz-70,C16.sz+150],[C16.fin-120,C16.fin+40]],stu:[],sz:C16.sz,boxs:[600,1200,1800,2400,3000,3700,4300],res:2,tex:140,hill:0,fans:.22,hw2:1,
  SV:[],SPEC:{},SIGNS:[],LM2:[['PARQUE NEY SANTOS ARRUDA',C16.sz+60,-1],['HAVAN',C16.havan,-1],['PONTE DA BR-386',C16.ponte-60,1],['PÍER 386',C16.pier,-1],['RIO TAQUARI',1700,1],['BENTO ROSA, 1952',C16.br1952,-1],['FUNDOS DA UNIVATES',C16.tecno,-1],['RUA DA AMIZADE',C16.amizade-40,1]],PROPS:[]};
 // ---------------------------------------------------------------- circuito 17: Da Lua ao Sol
-const C17={"L":7466,"sz":80,"fin":7150,"areia":[[1766,2008],[3408,3574]],"mad":[[2008,3408]],"ponte":2140,"emenda":24,"zr":-31.4,"pasq":6750,"hump":[[6694,6724,6776,6806,6.1]],"pontes":[[6694,6806,[85,90,94,98,100,102,103,104,104,103,102,101]]],"rampa":[608,940],"italo":998,"parque":1550,"osv":1688,"havan":1942,"pier":2312,"retorno":3408,"bento":3574,"alca":[4668,4982],"rs130":5932,"zmin":-30.5,"zmax":10.1};
+const C17={"rural":[3574,4430],"L":7466,"sz":80,"fin":7150,"areia":[[1766,2008],[3408,3574]],"mad":[[2008,3408]],"ponte":2140,"emenda":24,"zr":-31.4,"pasq":6750,"hump":[[6694,6724,6776,6806,6.1]],"pontes":[[6694,6806,[85,90,94,98,100,102,103,104,104,103,102,101]]],"rampa":[608,940],"italo":998,"parque":1550,"osv":1688,"havan":1942,"pier":2312,"retorno":3408,"bento":3574,"alca":[4668,4982],"rs130":5932,"zmin":-30.5,"zmax":10.1};
 const TOT17=TOT13.filter(t=>t[1]>1100&&t[1]<1700).map(t=>[t[0],t[1]+5679,t[2],t[3]]),OUT17=OUT13.filter(t=>t[1]>1100&&t[1]<1780).map(t=>[t[0],t[1]+5679,t[2],t[3]]);
 const CIRC17={n:'DA LUA AO SOL',sub:'BR-386 · Parque Ney Santos Arruda · rio Taquari · Bento Rosa · Lajeado Shopping',file:'data17.json',id:17,hz:17,
  rio16:Object.assign({},C17,{rioRef:[1500,300],parque:[504,800],sz:C17.parque-190,passeios:[[C17.italo+40,C17.parque-20],[C17.osv-40,C17.areia[0][0]-10],[C17.bento+60,C17.alca[0]-50]]}),
  casas:1,km:'7,1 km · só largada e chegada · da madrugada ao amanhecer',laps:1,p2p:1,vmul:[1.42,1.38,1.38],sk:2.2,dmax:1.22,draft:1,svd:45,party:1,
  luar:[[C17.sz,0],[C17.mad[0][0],.1],[C17.mad[0][0]+800,.24],[C17.retorno,.4],[C17.bento+550,.54],[C17.alca[0],.66],[C17.rs130,.82],[C17.pasq,.92],[C17.fin,1]],
- areia:C17.areia,flut:C17.mad,emenda:C17.emenda,gravel:C17.areia.map(q=>[q[0],q[1],2]),cobble:[],vista:[[C17.areia[0][0]-60,C17.alca[0]-150]],hump:C17.hump,openX:[[6690,6812]],humpNs:['VIADUTO DA PASQUALINI'],
+ areia:C17.areia,flut:C17.mad,emenda:C17.emenda,gravel:C17.areia.map(q=>[q[0],q[1],2]),cobble:[],vista:[[C17.areia[0][0]-60,C17.alca[0]-150]],hump:C17.hump,openX:[[6690,6812]],rural:[C17.rural],humpNs:['VIADUTO DA PASQUALINI'],
  fica:[[-375,-1400,150]],shop:{frente:[-467,-1428,-304,-1319,-282,-1350],lado:1,alt:11,torre:42},passarela:[1498+5679,-19.8,12.2,[11.3,-4.2-3.9,-18.8]],passarelas:[[1652+5679,-18.9,13.1,[12.2,-8.1,-17.9]]],
  mureta:[[7070,7440,-7.9]],frentes:[['kia',1376+5679,7,[-309.2,-1297.4,-286.9,-1281.9]],['zag',7120,4.6,null,-33,24],['arco',7256,8,[-498,-1337.8,-527,-1343.5]]],totens:TOT17,outdoors:OUT17,
  palmas:[1396,1418,1440,1462,1530,1552,1574].map(s=>[s+5679,13+2.6]),limpo:[[1380,1620,1],[1340,1410,1]].map(q=>[q[0]+5679,q[1]+5679,q[2]]).concat([[7080,7160,-1],[7220,7300,-1]],TOT17.concat(OUT17).map(t=>[t[1]-34,t[1]+34,t[2]])),
@@ -3576,7 +3576,7 @@ function camLivre(){const M=.7,R=CAMD+M,ax=PL.x,ay=PL.y,bx=-Math.cos(cam.a)*R,by
   for(const f of FAC){if(f.tr||f.ln||f.zb>2||f.zt<1.5)continue;const px=f.x1-ax,py=f.y1-ay;if(px*px+py*py>10000)continue;const qx=f.x2-f.x1,qy=f.y2-f.y1,D=bx*qy-by*qx;if(Math.abs(D)<1e-6)continue;
     const t=(px*qy-py*qx)/D,v=(px*by-py*bx)/D;if(t>0&&t<u&&v>=0&&v<=1)u=t}
   return u<1?Math.max(1.6,u*R-M):CAMD}
-function updCam(dt){const t=PL.spin>0?PL.m:PL.a+(PL.drift?-PL.drift*.18:0);if(CIR.luar&&PL.fin&&raceT-PL.fin>1.2)cam.a+=adiff(.12,cam.a)*Math.min(1,1.1*dt);else cam.a+=adiff(t,cam.a)*Math.min(1,(PL.spin>0?3:7)*dt);const cd=camLivre();camD=cd<camD?cd:Math.min(cd,camD+3*dt);cam.x=PL.x-camD*Math.cos(cam.a);cam.y=PL.y-camD*Math.sin(cam.a);lenteStep(dt)}
+function updCam(dt){const t=PL.spin>0?PL.m:PL.a+(PL.drift?-PL.drift*.18:0);if(CIR.luar&&PL.fin&&raceT-PL.fin>1.2)cam.a+=adiff(.47,cam.a)*Math.min(1,1.1*dt);else cam.a+=adiff(t,cam.a)*Math.min(1,(PL.spin>0?3:7)*dt);const cd=camLivre();camD=cd<camD?cd:Math.min(cd,camD+3*dt);cam.x=PL.x-camD*Math.cos(cam.a);cam.y=PL.y-camD*Math.sin(cam.a);lenteStep(dt)}
 
 // ---- saltos de ladeira e câmeras (scripts/ladeira.js)
 let CAMV=0,VOOK=0;try{CAMV=clamp(+localStorage.getItem('lbk3-cam')|0,0,2)}catch(e){}
@@ -3848,7 +3848,7 @@ function hudC(){if(state==='result'){confete();return}if(SOBN--<=0){SOBN=30;sobr
 // versão: MAIOR.MENOR.CORREÇÃO (circuito/grande novidade . recurso novo . ajuste)
 // torcida: número de tipos de pessoas
 const NF=32;
-const V3D='0.41.0',VERSION='0.30.0';
+const V3D='0.43.0',VERSION='0.30.0';
 function campMenu(){const o=chLoad();CH=null;if(o){state='cmenu';menuI=0;return}ccNext='camp';state='ccsel'}
 let CHSEL=false;
 // campeonato salvo: etapa, lugar e pontos de quem estava jogando

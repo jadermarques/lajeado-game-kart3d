@@ -8,8 +8,8 @@ Complementa as [regras gerais](../REGRAS-GERAIS.md). Aqui fica só o que é dest
 - **Horário e clima:** da madrugada ao amanhecer, noite quente de verão, lua cheia, céu com poucas nuvens
 - **Trânsito na corrida:** não
 - **Novidade da pista:** a hora do dia muda com o avanço do jogador; iates e lanchas navegando; trilha que amanhece junto
-- **Tempos (piloto automático):** 3min54 em 50cc, 2min52 em 100cc, 2min25 em 150cc
-- **Versão:** 0.41.0
+- **Tempos (piloto automático):** 3min53 em 50cc, 2min51 em 100cc, 2min24 em 150cc
+- **Versão:** 0.43.0
 
 ## O que Jader pediu
 - (30 dez) Reutilizar a ideia da pista suspensa num circuito noturno, com vários iates e lanchas circulando, em noite quente de verão.

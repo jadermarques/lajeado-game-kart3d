@@ -1,0 +1,10 @@
+{
+"0":{"nome":"DOM CAPIVARA","descricao":"Dono de meia beira do rio","kart":"#2a8a55","camisa":"#23252d","habilidade":0.94},
+"1":{"nome":"ASTOR COSTELÃO","descricao":"Doze horas de fogo de chão","kart":"#d8302a","camisa":"#efe9dc","habilidade":0.96},
+"2":{"nome":"DONA CUCA","descricao":"Nunca chega de mãos vazias","kart":"#f0c419","camisa":"#c2453a","habilidade":0.98},
+"3":{"nome":"NINA NEBLINA","descricao":"Surge quando a cerração abre","kart":"#2c78d8","camisa":"#7a4a2a","habilidade":1},
+"4":{"nome":"LADY GARÇA","descricao":"Elegante até na curva fechada","kart":"#17b3ab","camisa":"#e86f86","habilidade":0.95},
+"5":{"nome":"TITO CHIMARRÃO","descricao":"Só larga depois do último mate","kart":"#e6eaea","camisa":"#2f6b3a","habilidade":0.97},
+"6":{"nome":"MAX VINIL","descricao":"Corre no ritmo dos anos 70","kart":"#9450d8","camisa":"#f08a1e","habilidade":0.99},
+"7":{"nome":"WILSON WI-FI","descricao":"Cai sempre na curva","kart":"#8a93a3","camisa":"#2f6fd0","habilidade":0.94}
+}

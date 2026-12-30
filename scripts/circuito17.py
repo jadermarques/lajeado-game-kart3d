@@ -160,6 +160,11 @@ fora = PISO != 'asf'; hw = np.where(fora, alvo, hw); hw = uniform_filter1d(hw, 9
 for sd in (-1, 1):
     W[sd] = np.where(PISO == 'mad', hw + .45, np.where(PISO == 'areia', hw + 1.6, W[sd])); TP[sd] = np.where(fora, 4, TP[sd])
 # perto do shopping a outra pista da rodovia fica a uns 8 m: mureta do canteiro no limite esquerdo
+from bento import E as BENTO, tira_casas, baixa  # as construções da Bento Rosa são de bento.js, iguais em todas as pistas
+rural = np.array([Point(q).distance(BENTO) < 9 for q in Q]) & ~fora
+for sd in (-1, 1): m = rural & (TP[sd] != 2); W[sd] = np.where(m, hw + 2.8, W[sd]); TP[sd] = np.where(m, 4, TP[sd])  # beira de capim, sem calçada larga
+RURAL = [int(np.flatnonzero(rural)[0]) * DS, int(np.flatnonzero(rural)[-1]) * DS]; print('bento rural', RURAL)
+B = [(round(baixa(b[3], b[0]), 1),) + tuple(b[1:]) for b in tira_casas(B)]; flat = [f for f in flat if len(f[1]) >= 6 and tira_casas([(0, 0, 0, Polygon(list(zip(f[1][::2], f[1][1::2]))).buffer(0))])]
 q0 = IFIM // DS - 45; W[-1][q0:] = hw[q0:] + 1.5; TP[-1][q0:] = 3
 # ---------- relevo ----------
 # asfalto: relevo real (Copernicus). Rio: nível único (ZR). Areia da margem: 1,3 m acima da água, ondulada (INVENTADO).
@@ -210,6 +215,6 @@ D = {'lm': [], 'box': [round(x0), round(x1), round(y0), round(y1)], 'roads': roa
      'tk': [[round(float(Q[i, 0]), 2), round(float(Q[i, 1]), 2), round(float(hw[i]), 2), round(float(W[-1][i]), 2), round(float(W[1][i]), 2), int(TP[-1][i]), int(TP[1][i])] for i in range(N)],
      'b3': [[z, f, n, [round(v, 1) for c in list(q.exterior.coords)[:-1] for v in c]] for z, f, n, q in B], 'far': [], 's0': IS, 'fin': IFIM, 'water': agua, 'br': [], 'elv': [round(float(v), 2) for v in e]}
 json.dump(D, open('data17.json', 'w'), separators=(',', ':'), ensure_ascii=False)
-C = {'L': N * DS, 'sz': IS, 'fin': IFIM, 'areia': AREIA, 'mad': MAD, 'ponte': IPONTE, 'emenda': EMENDA, 'zr': round(ZR, 2), 'pasq': IPQ, 'hump': HUMP, 'pontes': PON, 'rampa': [em(898, 160), em(948, 476)], 'italo': em(926, 529), 'parque': em(531, 893), 'osv': em(660, 862), 'havan': em(905, 800), 'pier': em(1250, 700), 'retorno': AREIA[-1][0], 'bento': AREIA[-1][1], 'alca': [em(1010, 490), em(935, 187)], 'rs130': em(650, -700), 'zmin': round(float(e.min()), 1), 'zmax': round(float(e.max()), 1)}
+C = {'rural': RURAL, 'L': N * DS, 'sz': IS, 'fin': IFIM, 'areia': AREIA, 'mad': MAD, 'ponte': IPONTE, 'emenda': EMENDA, 'zr': round(ZR, 2), 'pasq': IPQ, 'hump': HUMP, 'pontes': PON, 'rampa': [em(898, 160), em(948, 476)], 'italo': em(926, 529), 'parque': em(531, 893), 'osv': em(660, 862), 'havan': em(905, 800), 'pier': em(1250, 700), 'retorno': AREIA[-1][0], 'bento': AREIA[-1][1], 'alca': [em(1010, 490), em(935, 187)], 'rs130': em(650, -700), 'zmin': round(float(e.min()), 1), 'zmax': round(float(e.max()), 1)}
 json.dump(C, open('scripts/circuito17.json', 'w'), separators=(',', ':')); print(C)
 for a in range(0, N * DS, 300): i = a // DS; print(a, Q[i].round().tolist(), PISO[i], 'z', round(e[i], 1), 'hw', hw[i].round(1), 'esq', TP[-1][i], 'dir', TP[1][i], end=' | ')
