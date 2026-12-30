@@ -13,10 +13,11 @@ import { montaPista, hx } from './pista.js';
 import { carregaHorizonte, montaHorizonte } from './horizonte.js';
 import { montaEvento, limpaBeira } from './evento.js';
 import { montaVerao } from './verao.js';
+import { montaNeblina, luzNebl } from './neblina.js';
 import { escondeGalo } from './galo.js';
 import { carregaJulio, planeja, constroi, trafego, chassi, tabelaLyall, tamanhoLyall } from './marcos.js';
 
-const VERSAO3D = '0.22.0';
+const VERSAO3D = '0.23.0';
 const cv = document.getElementById('scr'), gl3 = document.createElement('canvas'); gl3.id = 'gl';
 const lam = o => new T.MeshLambertMaterial(o), M4 = new T.Matrix4(), QT = new T.Quaternion(), QI = new T.Quaternion(), EZ = new T.Vector3(0, 0, 1), V1 = new T.Vector3(), V2 = new T.Vector3(), UP = new T.Vector3(0, 1, 0), COR = new T.Color(), FAROL = new T.Color('#fff0c0'), LANTERNA = new T.Color('#ff2a1a');
 let R = null, cena, camera, ceu, sol, hemi, G = null, P = null, tempo = { value: 0 }, Q = 0, esc = 1, gente, fr = null, esp = null, matPl, karts = [];
@@ -195,6 +196,7 @@ async function monta(ci, KG) {
   if (fios.length) { const q = new T.BufferGeometry(); q.setAttribute('position', new T.Float32BufferAttribute(fios, 3)); const o = new T.LineSegments(q, new T.LineBasicMaterial({ color: '#17181b' })); solta.push(q, o.material); g.add(o); }
   if (P.vaos.length) for (const f of P.vaos) { const l = Math.hypot(f.x2 - f.x1, f.y2 - f.y1), a = -Math.atan2(f.y2 - f.y1, f.x2 - f.x1), x = (f.x1 + f.x2) / 2, y = (f.y1 + f.y2) / 2, e = elv(proj(x, y, -1).s); if (f.longo) { if (!onTrack(x, y, .1)) obj.box(x, e + .2, y, l / 2 + .02, .22, .09, a, C('#b9b4a6')); continue; } const n = Math.max(1, Math.round(l / .5)); for (let k = 0; k < n; k++) { const t = (k + .5) / n; if (onTrack(f.x1 + (f.x2 - f.x1) * t, f.y1 + (f.y2 - f.y1) * t, .1)) continue; obj.box(f.x1 + (f.x2 - f.x1) * t, e + .72, f.y1 + (f.y2 - f.y1) * t, l / n / 2, .13, .04, a, C(k & 1 ? '#ffffff' : '#d8301f')); } if (!onTrack(x, y, .1)) obj.box(x, e + .32, y, .05, .32, .18, a, C('#3a3a3a')); }
   evento = null; if (CIR.gp) { evento = montaEvento(G, window.LBK_ASSETS || ''); g.add(evento.g); solta.push(evento); } // GP Lajeado: pórtico, painéis, fita de luz e fogos
+  if (CIR.nebl) { evento = montaNeblina(G); g.add(evento.g); solta.push(evento); } // pista 14: mar de neblina no vale
   if (CIR.verao) { evento = montaVerao(G, P, LUZ.verao.dir, tempo, amb.uCeuR, Q === 2); g.add(evento.g); solta.push(evento); } // pista 12: nuvens, sol, miragem, pandorgas e barcos
   if (obj.k) { const q = obj.geo(), o = new T.Mesh(q, matV); o.castShadow = o.receiveShadow = true; solta.push(q); g.add(o); }
   // placas e objetos únicos: chapa com espessura; prédios e brinquedos ficam virados para a câmera
@@ -221,12 +223,17 @@ function quadro() {
   // nitidez se ajusta sozinha à placa de vídeo
   if (corrida && !G.paused && dt < .09 && dt > .002) { media += (dt * 1000 - media) * .05; if (media > 24 && esc > .45) { if ((lento += dt) > 1.6) { esc = Math.max(.45, esc * .84); lento = 0; media = 18; } } else lento = 0; }
   tamanho();
+  // câmera: 0 normal, 1 baixa e colada no kart, 2 do capacete (tecla V, scripts/ladeira.js); no salto ela sobe um pouco com o kart
+  let camX = cam.x, camY = G.camE + G.CAMH, camZ = cam.y; { const cv = corrida ? R3D.camv | 0 : 0, p = G.PL, vk = R3D.vooK || 0;
+    if (cv === 1) { camX += Math.cos(cam.a) * 3.6; camZ += Math.sin(cam.a) * 3.6; camY -= 1.3; }
+    else if (cv === 2 && p) { camX = p.x + Math.cos(cam.a) * .1; camZ = p.y + Math.sin(cam.a) * .1; camY = G.elv(p.s) + (p.hz || 0) + 1.02; }
+    if (cv !== 2 && p) camY += (p.hz || 0) * .45 * vk; }
   // luz
-  let l = CIR.night ? LUZ.noite : CIR.winter ? mistura(LUZ.inverno, LUZ.chuva, G.rainK * .8) : G.DUSK >= 0 ? DK(G.DUSK) : CIR.verao ? LUZ.verao : LUZ.dia; if (CIR.wx) l = mistura(l, LUZ.chuva, clamp(G.rainK, 0, 1)); const TPO = CIR.temp && G.state !== 'title' ? R3D.tempo : null; if (CIR.temp) l = TPO ? luzTempo(TPO, G.paused) : LUZ.frio; const noi = CIR.night ? 1 : TPO ? clamp((TPO.esc - .5) / .4, 0, 1) : G.DUSK > 0 ? clamp((G.DUSK - .55) / .4, 0, 1) : 0, U = ceu.U; if (evento && (CIR.gp || CIR.verao)) evento.quadro(G, dt, noi);
+  let l = CIR.night ? LUZ.noite : CIR.winter ? mistura(LUZ.inverno, LUZ.chuva, G.rainK * .8) : G.DUSK >= 0 ? DK(G.DUSK) : CIR.verao ? LUZ.verao : CIR.nebl ? luzNebl(G, camY) : LUZ.dia; if (CIR.wx) l = mistura(l, LUZ.chuva, clamp(G.rainK, 0, 1)); const TPO = CIR.temp && G.state !== 'title' ? R3D.tempo : null; if (CIR.temp) l = TPO ? luzTempo(TPO, G.paused) : LUZ.frio; const noi = CIR.night ? 1 : TPO ? clamp((TPO.esc - .5) / .4, 0, 1) : G.DUSK > 0 ? clamp((G.DUSK - .55) / .4, 0, 1) : 0, U = ceu.U; if (evento && (CIR.gp || CIR.verao || CIR.nebl)) evento.quadro(G, dt, noi, camY);
   U.uTopo.value.copy(l.topo); U.uHor.value.copy(l.hor); U.uNuv.value.copy(l.nuv); U.uCob.value = l.cob; U.uMorro.value.copy(l.morro); U.uNoite.value = TPO ? 0 : noi; U.uAn.value += dt * (TPO ? 2 + 16 * TPO.vt : 1); { const r = TPO && TPO.raio; U.uRaio.value.set(r ? r.az : 0, r && !G.paused ? TPO.clarao : 0, r ? r.sem : 0, r && r.perto ? 1 : 0); } U.uSolC.value.copy(l.sol).multiplyScalar(CIR.winter || G.rainK > .5 ? .15 : 1); U.uSol.value.set(...l.dir).normalize(); U.uLua.value.set(Math.cos(G.MOONA), .34, Math.sin(G.MOONA)).normalize();
   sol.color.copy(l.sol); sol.intensity = l.si; hemi.color.copy(l.ceu); hemi.groundColor.copy(l.ter); hemi.intensity = l.hi; forcaReflexo(noi > .5 ? .22 : clamp(l.si / 2.5, .3, .75)); cena.fog.color.copy(l.nev); cena.fog.near = l.n0; cena.fog.far = l.n1 * (Q === 2 ? .7 : 1); amb.uCeuR.value.copy(l.hor).lerp(l.topo, .35); amb.uNW.value = TPO ? .62 * noi : G.NW; amb.uMolha.value = TPO ? TPO.molha : CIR.temp ? 0 : CIR.winter || CIR.wx ? clamp(G.rainK, 0, 1) : 0; AG.uAgua.value = TPO ? TPO.agua : 0; amb.uLuz.value = .55 + .45 * Math.max(noi, G.NW);
   // câmera: a mesma do jogo (altura, inclinação e recorte do horizonte)
-  const ch = G.camE + G.CAMH, Y0 = G.Y0 + (R3D.treme || 0), n = .3, f = amb.longe || 6000, F = G.F / (1 + (G.state === 'race' || G.state === 'count' || G.state === 'done' ? R3D.lente || 0 : 0)), k = G.WL / 2; R3D.treme = 0; camera.position.set(cam.x, ch, cam.y); camera.rotation.set(0, -cam.a - Math.PI / 2, 0); camera.projectionMatrix.makePerspective(-n * k / F, n * k / F, n * Y0 / F, -n * (G.VH - Y0) / F, n, f, camera.coordinateSystem); camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert(); const dx = Math.cos(cam.a), dy = Math.sin(cam.a), giro = -cam.a - Math.PI / 2;
+  const ch = G.camE + G.CAMH, Y0 = G.Y0 + (R3D.treme || 0), n = .3, f = amb.longe || 6000, F = G.F / (1 + (G.state === 'race' || G.state === 'count' || G.state === 'done' ? (R3D.lente || 0) + .18 * (R3D.vooK || 0) : 0)), k = G.WL / 2; R3D.treme = 0; camera.position.set(camX, camY, camZ); camera.rotation.set(0, -cam.a - Math.PI / 2, 0); camera.projectionMatrix.makePerspective(-n * k / F, n * k / F, n * Y0 / F, -n * (G.VH - Y0) / F, n, f, camera.coordinateSystem); camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert(); const dx = Math.cos(cam.a), dy = Math.sin(cam.a), giro = -cam.a - Math.PI / 2;
   const fx = cam.x + dx * 38, fy = cam.y + dy * 38, q = 124 / sol.shadow.mapSize.x; sol.target.position.set(Math.round(fx / q) * q, G.camE, Math.round(fy / q) * q); sol.position.copy(sol.target.position).add(V1.set(...l.dir).normalize().multiplyScalar(200)); sol.castShadow = Q !== 2 && l.si > .6;
   P.fazPocas();
   // o que está por perto

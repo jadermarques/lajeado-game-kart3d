@@ -1,6 +1,6 @@
 # Lajeado Bit Kart 3D
 
-Corrida de kart em 3D (Three.js) pelas ruas reais de Lajeado (RS), com as 11 pistas e regras próprias em cima das do [Lajeado Bit Kart](https://github.com/jadermarques/lajeado-game-kart) 0.30.0: sem objetos, três turbos por corrida e saúde do kart. Versão atual: **0.22.0** (30 dez 2026).
+Corrida de kart em 3D (Three.js) pelas ruas reais de Lajeado (RS), com as 12 pistas e regras próprias em cima das do [Lajeado Bit Kart](https://github.com/jadermarques/lajeado-game-kart) 0.30.0: sem objetos, três turbos por corrida e saúde do kart. Versão atual: **0.23.0** (30 dez 2026).
 
 **Jogar no navegador:** https://jadermarques.github.io/lajeado-game-kart3d/
 
@@ -17,8 +17,9 @@ Corrida de kart em 3D (Three.js) pelas ruas reais de Lajeado (RS), com as 11 pis
 9. **Hora do Rush** (`data9.json`), fim de tarde, com trânsito na ponte, na BR-386 e na Alberto Pasqualini
 10. **Minuano** (`data11.json`, 2 voltas), frio com vento que vira temporal
 11. **Verão na Beira Rio** (`data12.json`, 2 voltas), dia de sol e calor; no código é a pista de `id: 12`
+12. **Lomba do Montanha** (`data14.json`, 2 voltas), amanhecer com neblina no vale, saltos de ladeira, paralelepípedo e chão batido
 
-Tem corrida avulsa, campeonato e online. As teclas e os modos de tela são os do Kart: F tela cheia, C controles, Q qualidade, T recordes, O online. L liga e desliga a lente de velocidade.
+Tem corrida avulsa, campeonato e online. As teclas e os modos de tela são os do Kart: F tela cheia, C controles, Q qualidade, T recordes, O online. L liga e desliga a lente de velocidade. V troca a câmera durante a corrida.
 
 ## Como rodar
 
@@ -39,6 +40,9 @@ O jogo precisa de um servidor web. Nesta pasta: `python3 -m http.server 8000` e 
 | `scripts/pilotos.js`, `scripts/turbo.js`, `scripts/saude.js`, `scripts/som.js`, `scripts/placar.js` | O que muda nas regras do Kart: pilotos e retirada dos objetos; turbos, placa de curva e posição; saúde do kart, erros dos rivais e visor; som da derrapagem e da avaria. `placar.js` acerta tempos, resultado, recordes e campeonato salvo. Mudou aqui: rodar `monta.js`. |
 | `scripts/circuito9.py`, `scripts/circuito9.js`, `scripts/musica9.js` | Pista 9, Hora do Rush: traçado (a pista 3 sem o quarteirão da Praça da Matriz), ficha da pista e trilha. Mudou: rodar `circuito9.py`, `monta.js` e `gera.js 9`. |
 | `scripts/transito.js` | Trânsito dentro da corrida (pista 9): veículos que andam, trocam de faixa e batem no kart; desvio dos rivais; carro que corre junto. O desenho fica em `mundo.js` (`window.LBTRF`). Mudou aqui: rodar `monta.js`. |
+| `scripts/circuito14.py`, `scripts/circuito14.js`, `scripts/musica14.js` | Pista 14, Lomba do Montanha: traçado no morro do bairro Montanha (ruas, prédios e relevo dos mapas abertos; a ligação de 70 m entre a Albino Korndörfer e a Alcídio Bruinsma e as lombas dos saltos são inventadas), ficha da pista e trilha. Mudou: rodar `circuito14.py <pasta>`, `monta.js`, `coleta.js <pasta> 14`, `horizontes.py <pasta> 14`, `ruas.py <pasta> 14` e `gera.js 14`. |
+| `scripts/ladeira.js` | Saltos de ladeira (lombas de `CIR.salto`: no ar o kart não vira, pouso alinhado dá impulso, pouso torto tira velocidade e saúde) e a tecla V, que troca a câmera em qualquer pista (normal, baixa, capacete). A câmera é aplicada em `mundo.js` (`R3D.camv`, `R3D.vooK`). Mudou aqui: rodar `monta.js`. |
+| `neblina.js` | Pista 14: luz do amanhecer, neblina por altura (`CIR.nebl` = cota em que é fechada e cota em que acaba) e o mar de neblina visto do alto. |
 | `scripts/fisica.js` | Correções de física e de teclas: batida entre karts, muros, pontas das pistas abertas, pausa na contagem, teclas em telas de mais de 60 Hz. Mudou aqui: rodar `monta.js`. |
 | `scripts/tela.js` | Telas e toque: pausa e saída pelo toque, botões de voltar, placar que desvia dos botões, recordes. Mudou aqui: rodar `monta.js`. |
 | `scripts/lugares.js` | Lugar de cada elemento na tela de corrida, para nada ficar em cima de nada. Entra por último em `monta.js`. Elemento novo na tela: escolher um lugar livre pelo mapa no começo do arquivo, incluir a função em `G` de `scripts/testa-tela.js` e rodar `node scripts/testa-tela.js`. |
