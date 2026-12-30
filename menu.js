@@ -60,10 +60,10 @@
 #abre .aperte{position:absolute;left:0;right:0;bottom:calc(var(--u)*11);text-align:center;font-size:calc(var(--u)*4.6);animation:mnup 1.1s ease-in-out infinite}
 #abre .pula{position:absolute;right:2.5%;bottom:3%;font-size:calc(var(--u)*2.6);color:rgba(255,255,255,.75);background:rgba(8,6,26,.55);padding:calc(var(--u)*.6) calc(var(--u)*1.6);border-radius:calc(var(--u)*2);display:none}
 @keyframes mnup{50%{opacity:.35}}
-`; document.head.appendChild(css);
+`.replace(/#mnu/g, '.mnu'); document.head.appendChild(css);
   if (!document.querySelector('link[href*="Russo+One"]')) { const l = E('link'); l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?family=Russo+One&display=swap'; document.head.appendChild(l); }
 
-  const raiz = E('div'); raiz.id = 'mnu'; const abre = E('div'); abre.id = 'abre'; tela.appendChild(raiz); tela.appendChild(abre);
+  const raiz = E('div'); raiz.id = raiz.className = 'mnu'; const abre = E('div'); abre.id = 'abre'; tela.appendChild(raiz); tela.appendChild(abre);
   const mede = () => { const r = tela.getBoundingClientRect(), u = Math.max(2, r.height / 100); raiz.style.setProperty('--u', u + 'px'); abre.style.setProperty('--u', u + 'px'); raiz.classList.toggle('est', r.width / Math.max(1, r.height) < 1.45); };
   mede(); addEventListener('resize', mede); if (window.ResizeObserver) new ResizeObserver(mede).observe(tela);
 
@@ -145,7 +145,9 @@
 
   const LBKM = window.LBKM = {
     filme: fase !== 'menu',
-    on() { return true; },
+    on() { return true; }, base: B,
+    // o jogo volta para uma página (da escolha do piloto para "Preparar corrida")
+    abre(p, api) { A = api; if (p === 'prep') abrePrep(); else vai(p); },
     // o jogo avisa em que tela está: a camada só aparece na tela de início
     ve(estado) { const v = estado === 'title' && fase === 'menu'; if (v !== visto) { visto = v; raiz.style.display = v ? 'block' : 'none'; if (v) { sujo = true; mede(); engole = 2; } } },
     passo(api) { A = api; if (fase !== 'menu' || engole > 0) { engole--; if (fase !== 'menu') engole = 8; for (const k of ['Enter', 'Space', 'KeyX', 'Escape', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'KeyC', 'NumpadEnter', 'Backspace']) api.hit(k); if (fase !== 'menu') return; if (sujo) desenha(); return; } if (!pronto) { pronto = true; const u = api.ult(); P.ci = u.ci; P.cc = u.cc; P.sel = u.sel; } teclas(); if (sujo) desenha(); },

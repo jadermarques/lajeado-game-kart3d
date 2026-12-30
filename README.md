@@ -1,6 +1,6 @@
 # Lajeado Bit Kart 3D
 
-Corrida de kart em 3D (Three.js) pelas ruas reais de Lajeado (RS), com as 15 pistas e regras próprias em cima das do [Lajeado Bit Kart](https://github.com/jadermarques/lajeado-game-kart) 0.30.0: sem objetos, três turbos por corrida e saúde do kart. Versão atual: **0.34.0** (30 dez 2026).
+Corrida de kart em 3D (Three.js) pelas ruas reais de Lajeado (RS), com as 16 pistas e regras próprias em cima das do [Lajeado Bit Kart](https://github.com/jadermarques/lajeado-game-kart) 0.30.0: sem objetos, três turbos por corrida e saúde do kart. Versão atual: **0.38.0** (30 dez 2026).
 
 **Jogar no navegador:** https://jadermarques.github.io/lajeado-game-kart3d/
 
@@ -21,6 +21,7 @@ Corrida de kart em 3D (Three.js) pelas ruas reais de Lajeado (RS), com as 15 pis
 13. **GP da BR-386** (`data13.json`, 2 voltas), só a rodovia, com arquibancadas e equipes no grid; no código é a pista de `id: 13`
 14. **Lomba do Montanha** (`data14.json`, 2 voltas), amanhecer com neblina no vale, saltos de ladeira, paralelepípedo e chão batido
 15. **Dois Caminhos** (`data15.json`, 2 voltas), manhã de sol; em dois pontos da volta a pista se divide: avenida longa e rápida ou atalho curto e estreito
+16. **Rio Taquari** (`data16.json`, só largada e chegada, 4,6 km), dia de sol de verão; larga no Parque Ney Santos Arruda, desce para a areia na beira do rio, corre 2,1 km numa pista flutuante de madeira por baixo da ponte da BR-386 e chega na Rua da Amizade
 
 Tem corrida avulsa, campeonato e online. As teclas e os modos de tela são os do Kart: F tela cheia, C controles, Q qualidade, T recordes, O online. L liga e desliga a lente de velocidade. V troca a câmera durante a corrida.
 
@@ -38,6 +39,7 @@ O jogo precisa de um servidor web. Nesta pasta: `python3 -m http.server 8000` e 
 | `mundo.js` | Câmera, luz, clima, karts, trânsito, itens e pódio. A versão fica em `VERSAO3D`. |
 | `pista.js` | Ruas, calçadas, relevo, pontes, fachadas e shopping. |
 | `menu.js`, `menu/` | Abertura em vídeo, tela inicial de cartazes, "Preparar corrida", Garagem e Opções: camada por cima do jogo, ligada a ele por `scripts/menu.js`. |
+| `telas.js` | Telas de campeonato, online, ranking, recordes, escolha do piloto e "montando a pista", no estilo do menu novo. Só desenha: lê o estado do jogo (`TAPI`, em `scripts/telas.js`, onde ficam as teclas). Conferir com `node scripts/testa-telas.js` |
 | `karts.js` | Karts e pilotos em 3D (corrida, pódio e retratos do menu) e a lataria amassada pela saúde (`amassa`). |
 | `agua.js` | Pista molhada, reflexos e pingos (usado por `pista.js` e pelas poças de `mundo.js`). As poças e respingos do motor ficam em `scripts/chuva.js`. |
 | `scripts/nivela.js` | Cruzamentos da pista com ela mesma na mesma altura e piso plano no shopping. Mudou aqui: rodar `monta.js`. |
@@ -49,6 +51,7 @@ O jogo precisa de um servidor web. Nesta pasta: `python3 -m http.server 8000` e 
 | `scripts/ladeira.js` | Saltos de ladeira (lombas de `CIR.salto`: no ar o kart não vira, pouso alinhado dá impulso, pouso torto tira velocidade e saúde) e a tecla V, que troca a câmera em qualquer pista (normal, baixa, capacete). A câmera é aplicada em `mundo.js` (`R3D.camv`, `R3D.vooK`). Mudou aqui: rodar `monta.js`. |
 | `neblina.js` | Pista 14: luz do amanhecer, neblina por altura (`CIR.nebl` = cota em que é fechada e cota em que acaba) e o mar de neblina visto do alto. |
 | `scripts/circuito15.py`, `scripts/circuito15.js`, `scripts/musica15.js` | Pista 15, Dois Caminhos: traçado (Castelo Branco, Benjamin Constant, 7 de Setembro e Carlos Spohr Filho; atalhos pelo bairro), ficha da pista e trilha. São inventados: piso dos atalhos, sinalização, largura da Castelo Branco e a falta do canteiro central. Mudou: rodar `circuito15.py <pasta>`, `monta.js`, `horizontes.py <pasta> 15`, `ruas.py <pasta> 15`, `gera.js 15`, `fixas.js`, `fixas.js manter` e `testa-fachadas.js`. |
+| `scripts/circuito16.py`, `scripts/circuito16.js`, `scripts/musica16.js`, `scripts/rio.js`, `rio.js` | Pista 16, Rio Taquari: traçado (Rua Osvaldo Aranha, beira do rio, Rua Bento Rosa, Rua da Amizade), ficha e trilha; `scripts/rio.js` é a física (areia que puxa de leve, pulinho e batida a cada emenda da madeira, som das tábuas) e `rio.js` o cenário (módulos que boiam, cavaletes, ponte com trânsito e público, parque com chafariz, lanchas, gente nas ruas). São reais o lugar do parque, da ponte e das ruas. São inventados: a pista flutuante, a faixa de areia e a trilha que sobe até a Bento Rosa, o desenho do chafariz e dos enfeites do parque, as lanchas e o público. |
 | `scripts/desvio.js` | Pista que se divide e se junta (`D.dv`): a avenida e o atalho têm listas de amostras do mesmo tamanho e cada kart usa as do caminho em que está. `CIR.dvp` = chance de o rival pegar o atalho; `CIR.dvv` = velocidade no atalho em 50, 100 e 150cc. Mudou aqui: rodar `monta.js`. |
 | `bifurca.js` | Pórtico AVENIDA e ATALHO, setas no asfalto e canto listrado da bifurcação. |
 | `scripts/fisica.js` | Correções de física e de teclas: batida entre karts, muros, pontas das pistas abertas, pausa na contagem, teclas em telas de mais de 60 Hz. Mudou aqui: rodar `monta.js`. |
@@ -57,6 +60,7 @@ O jogo precisa de um servidor web. Nesta pasta: `python3 -m http.server 8000` e 
 | `scripts/online.js`, `scripts/camera.js` | Consertos da sala online (terceiro recusado, entrada atrasada, resultado e revanche) e a câmera que não entra nos prédios. Mudou aqui: rodar `monta.js`. |
 | `scripts/relogio.js` | CONTRA O RELÓGIO (corrida sozinho, fantasma da melhor volta, medalhas), desafio do dia, desafio por link (`?d=`), cartão do resultado e foto da corrida (tecla G). O fantasma é desenhado em `mundo.js` a partir de `KG.FANT`. Guarda em `lbk3-tt`. Mudou aqui: rodar `monta.js`. |
 | `scripts/corrida.js` | Lente que abre com a velocidade e tremor (lidos em `mundo.js` por `R3D.lente`), rival da corrida e distâncias ao vivo, JOGAR AGORA e PRÓXIMA PISTA, dicas da primeira corrida. Guarda as escolhas em `lbk3-e1`. Mudou aqui: rodar `monta.js`. |
+| `scripts/camponline.js` | Campeonato na sala online: o anfitrião guarda e soma os pontos e envia tudo pronto (mensagem `camp`); o convidado só mostra. Mudou aqui: rodar `monta.js` e `testa-camponline.js` (dois navegadores e um servidor de salas local, instruções no começo do arquivo). |
 | `perfil.js`, `scripts/perfil.js` | Perfil do jogador no campeonato e no online: nome completo (só no aparelho), nome de usuário, avatar e kart. O primeiro é a tela e os dados; o segundo liga o perfil às regras (rodar `monta.js`). |
 | `scripts/usuarios.js`, `.github/workflows/usuarios.yml` | Reserva de nome de usuário: o botão do jogo abre uma issue `usuario: nome`, a automação confere e grava em `usuarios.json`, no galho `usuarios`, que o jogo consulta. |
 | `recordes.js`, `scripts/cidade.js` | Recordes da cidade: a página da Garagem, os melhores tempos de cada usuário neste aparelho (`lbk3-cid`) e a leitura da lista. `LBKREC.cidade(pista, cc)` devolve o recorde da cidade. |
@@ -72,9 +76,11 @@ O jogo precisa de um servidor web. Nesta pasta: `python3 -m http.server 8000` e 
 | `scripts/benjamin.js` | Largura da Benjamin (três pistas), recuo dos prédios e lugar das paradas. Mudou aqui: rodar `monta.js` e `gera.js 1`. |
 | `horizonte.js`, `horizonte/relevo.json`, `horizonte/centro.json` | Horizonte do circuito 1. Dados de `scripts/horizonte.py`: Copernicus DEM GLO-30, ESA WorldCover 2021 (CC BY 4.0), Google Open Buildings 2.5D Temporal (CC BY 4.0) e Overture Maps / OpenStreetMap (ODbL). |
 | `obra.js` | Peças de prédio em 3D montadas na hora (paredes com aberturas, placas, toldos, telhados, arcos) e a folha de texturas desenhada em tela. |
-| `lojas.js` | Ficha lote a lote da Av. Senador Alberto Pasqualini, da Rua Júlio de Castilhos e da Av. Benjamin Constant (da Santos Filho até depois da Borges): posição ao longo da rua, recuo, altura, cores e letreiros. `inv: 1` marca desenho inventado. A Galo Pneus fica de fora de propósito (segue a do jogo base). |
+| `lojas.js` | Ficha lote a lote da Av. Senador Alberto Pasqualini, da Rua Júlio de Castilhos, da Av. Benjamin Constant (da Santos Filho até depois da Borges) e das outras ruas refeitas por foto (eixos em `EIXO`, entre elas João Abott e Lothar Felipe Christ): posição ao longo da rua, recuo, altura, cores e letreiros. `inv: 1` marca desenho inventado. A Galo Pneus fica de fora de propósito (segue a do jogo base). |
 | `predios.js` | Prédios de destaque: Prefeitura, Casa de Cultura, Biblioteca, Igreja Matriz, Castelinho, Madre Bárbara, Havan e estátua, Benoit, Desco, Atacadão, Carmelito e Beto, Hospital Bruno Born (Júlio), Big da Júlio, Lili Presentes. |
-| `marcos.js` | Coloca tudo no mapa em qualquer pista (coordenadas do mundo), esconde as paredes antigas no mesmo lugar, faz o viaduto da BR-386 com trânsito, a Praça da Matriz e o tamanho do Edifício Lyall. |
+| `marcos.js` | Coloca tudo no mapa em qualquer pista (coordenadas do mundo), esconde as paredes antigas no mesmo lugar, faz o viaduto da BR-386 com trânsito, e a Praça da Matriz. |
+| `lyall.js` | Edifício Lyall: em cada ponto da pista acha o vão entre os prédios por onde a torre aparece e quanto ela precisa crescer. |
+| `hospital.js` | Pessoas de roupa branca abanando panos brancos nas janelas do Hospital Bruno Born, em toda pista que passa na frente dele. |
 | `scripts/fixas.js`, `pistas/fixas/` | **Fachadas fixas: cada endereço tem um desenho só, em todas as pistas.** O dono de um endereço é a primeira pista (1 a 7) que passa na frente dele; as outras escondem o prédio próprio e mostram o do dono, com a pintura de `pistas/cN/` do dono (`carregaFixas` e `planeja` em `marcos.js`). Para mudar um prédio, mude na pista dona. Mudou fachada, traçado ou pista nova: `gera.js N`, depois `node scripts/fixas.js && node scripts/fixas.js manter`. |
 | `scripts/testa-fachadas.js` | Compara cada parede na beira da rua entre todas as pistas e termina com erro se alguma mudar de desenho, fora os casos conhecidos em que o asfalto de uma pista ocupa o lote. |
 | `galo.js` | Galo Pneus modelada pela foto da loja, no mesmo lugar em todas as pistas que passam na frente. |

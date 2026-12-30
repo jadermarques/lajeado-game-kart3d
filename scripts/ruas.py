@@ -2,7 +2,7 @@
 # python3 scripts/ruas.py <pasta com os dados baixados> [circuito]   ->  horizonte/ruas.json (ruasN.json nos circuitos 2 a 7)
 # Dados abertos: Overture Maps / OpenStreetMap (ODbL). Posição de postes, árvores e muros é inventada; ruas e prédios são os do mapa.
 import sys, json, math, zlib, base64, random, shapely
-from shapely.geometry import Polygon, Point, LineString
+from shapely.geometry import Polygon, Point, LineString, MultiPoint
 from shapely.geometry.polygon import orient
 from shapely.ops import unary_union, polygonize
 from shapely.strtree import STRtree
@@ -17,10 +17,19 @@ calca = unary_union([Point(p[1], p[2]).buffer(max(p[8], p[9]) + .4, quad_segs=3)
 if not ponte.is_empty: pista = pista.difference(ponte); calca = calca.difference(ponte)
 # ruas do mapa até 750 m
 ruas = []; LIM = 750 if CI == 1 else 620
+# pista 16: a ponte da BR-386 é feita em rio.js; sem este corte a rua do mapa ficava deitada em cima da água
+rio = None
+if CI == 16:
+    ps = [Polygon(list(zip(w[::2], w[1::2]))).buffer(0) for w in json.load(open('data16.json'))['water']]; rio = max(ps, key=lambda g: g.area)
 for c, n, q, sup in json.load(open(f'{S}/roads{"" if CI == 1 else "G"}.json')):
     if c not in LARG or len(q) < 2: continue
     l = LineString(q)
     if l.length < 2 or l.distance(eixo) > LIM or c == 'service' and l.distance(eixo) > 200: continue
+    if rio is not None and rio.intersects(l):
+        l = l.difference(rio)
+        for h in getattr(l, 'geoms', [l]):
+            if h.length > 2: ruas.append((c, n, h, LARG[c], sup == 'paving_stones'))
+        continue
     ruas.append((c, n, l, LARG[c], sup == 'paving_stones'))
 nos = {}; shapely.prepare(eixo)
 for k, (c, n, l, w, p) in enumerate(ruas):
@@ -156,9 +165,13 @@ for l in corr:
 if CI > 1:  # mata do mapa perto da pista e, onde não há prédio, uma cortina de árvores: fecha a vista do campo aberto
     import numpy as np
     agua = unary_union([Polygon(list(zip(q[::2], q[1::2]))).buffer(3) for q in D.get('water', []) if len(q) > 6]); shapely.prepare(agua); lado7 = calca.buffer(7); shapely.prepare(lado7); feitas = set(); wc = {}
+    # pista 16: vista aberta do rio e da areia para os prédios da Univates (pedido de Jader); fica uma árvore em cada oito
+    janela = None
+    if CI == 16: janela = MultiPoint([tuple(json.load(open('data16.json'))['tk'][s // 2][:2]) for s in range(2300, 3760, 20)] + [(1990, -1500), (1990, -1150)]).convex_hull
     def planta(x, y, k, t):
         o = Point(x, y); c = (round(x / 5), round(y / 5))
         if c in feitas or lado7.contains(o) or asf.dwithin(o, 1.5) or agua.contains(o) or not livre(o, 2.2): return False
+        if janela is not None and janela.contains(o) and rnd.random() > .12: return False
         feitas.add(c); A.append([round(x, 1), round(y, 1), t, round(k, 2)]); return True
     for x, y, z, c in json.load(open(f'{S}/perto{CI}.json')): planta(x + rnd.uniform(-.4, .4), y + rnd.uniform(-.4, .4), rnd.uniform(1.5, 2.3), rnd.choice([0, 1, 2, 2]))
     nm = len(A); s = 0
