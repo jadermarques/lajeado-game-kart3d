@@ -178,4 +178,5 @@ export function amassa(k, n, i) { if (k.nd === n) return; k.nd = n;
 export function criaPiloto(i, pose, av) { const d = ficha(i, av), k = { corpo: new Peca() }; const c = piloto(k, d, pose); void c; const o = new T.Group(); for (const m of junta(k.corpo)) if (m) { m.position.set(.36, .415, 0); o.add(m); } return o; }
 // reflexo de estúdio na pintura; força = quanto o ambiente ilumina (menos à noite)
 export function reflexo(R) { materiais(); const e = new T.Scene(), pl = (x, y, z, w, h, c, i) => { const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ color: new T.Color(c).multiplyScalar(i), side: T.DoubleSide })); m.position.set(x, y, z); m.lookAt(0, 0, 0); e.add(m); }; e.background = new T.Color('#6f7886'); pl(0, 6, 0, 8, 4, '#ffffff', 3); pl(6, 2.5, 4, 3, 4, '#ffeed8', 1.6); pl(-6, 2.5, -4, 3, 4, '#dbe8ff', 1.6); pl(0, -4, 0, 20, 20, '#33343a', 1); const pm = new T.PMREMGenerator(R); ENV = pm.fromScene(e, .03).texture; brilho.envMap = ENV; pm.dispose(); }
+export const ambiente = () => ENV;
 export function forcaReflexo(f) { if (brilho) brilho.envMapIntensity = f; }
