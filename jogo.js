@@ -764,7 +764,7 @@ const CIRC9={n:'HORA DO RUSH',sub:'Benjamin · Taquari · Havan · Ponte · BR-3
 // ---------------------------------------------------------------- circuito 11: Minuano (pista 7 até a Júlio e contorno da pista 1)
 const C11={"A7":4539.756647327888,"L":4766,"o6":2185.8,"s6":2353.9},c11k=C11.A7-1339.9,c11a=T=>T.filter(r=>Math.max(r[0],r[1])<C11.A7-2),c11s=T=>T.filter(r=>r[4]==='xy'||r[1]<C11.A7-2),
  c11b=T=>T.filter(r=>r[0]>1360&&r[1]<1490).map(r=>[r[0]+c11k,r[1]+c11k].concat(r.slice(2))),c11g=T=>T.filter(r=>r[4]!=='xy'&&r[1]>1350&&r[1]<1488).map(r=>[r[0],r[1]+c11k].concat(r.slice(2)));
-const CIRC11={n:'MINUANO',sub:'Benjamin · Parque dos Dick · Taquari · Matriz · Júlio',file:'data11.json',id:11,hz:7,temp:1,km:'4,8 km · 2 voltas · do frio ao temporal',laps:2,winter:1,vmul:[1.7,1.65,1.65],sk:2.4,dmax:1.2,draft:1,svd:45,party:1,
+const CIRC11={n:'MINUANO',sub:'Benjamin · Parque dos Dick · Taquari · Matriz · Júlio',file:'data11.json',id:11,hz:7,temp:1,km:'4,8 km · 2 voltas · do sol ao temporal',laps:2,winter:1,vmul:[1.7,1.65,1.65],sk:2.4,dmax:1.2,draft:1,svd:45,party:1,
  vary:[[0,C11.L,VPQ,VPQT,.5]],xb:[],fx:FX7.filter(o=>o.s1<C11.A7-2),flatX:[],zebra:CIRC7.zebra.filter(a=>a<C11.A7),veg:[],crowd:[[55,275],[900,1020],[2700,2860],[3690,3760],[4440,4530]],stu:[[300,760],[840,1180],[2480,2900],[3660,3900],[4200,4500]],sz:150,boxs:[420,1210,1900,2560,3320,3960],res:2,tex:140,hill:0,fans:.22,hw2:1,
  cut:CIRC7.cut,logo:CIRC7.logo,SV:c11a(CIRC7.SV).concat(c11b(SV1)),SPEC:CIRC7.SPEC,SIGNS:c11s(CIRC7.SIGNS).concat(c11g(SIGNS1)),LM2:c11s(LM27),PROPS:c11s(PROPS7)};
 // ---------------------------------------------------------------- circuito 12: Verão na Beira Rio
@@ -2874,7 +2874,7 @@ function simRun(S,steps){if(!S||S.done)return;const sv=KARTS,k=S.k;KARTS=[k];
 
 // ---------------------------------------------------------------- temporal
 let TMPO=null;
-const TPF=[[0,'FRIO E VENTO'],[.2,'TEMPO FECHANDO'],[.36,'TROVOADA'],[.44,'CHUVA'],[.64,'TEMPORAL']];
+const TPF=[[0,'DIA DE SOL'],[.13,'FRIO E VENTO'],[.25,'TEMPO FECHANDO'],[.36,'TROVOADA'],[.44,'CHUVA'],[.64,'TEMPORAL']];
 // lugares abertos (parque, beira do rio, contorno do Pirâmide) recebem o vento de frente; as ruas do centro são abrigadas
 const TPX=[[40,140,.55],[640,1420,1],[1960,3480,1],[4560,4740,.8]];
 function tpAberto(s){let o=.3;for(const [a,b,f] of TPX){const u=smst(a-60,a+20,s)*(1-smst(b-20,b+60,s));o=Math.max(o,f*u)}return o}
@@ -2896,18 +2896,19 @@ function tpBaixadas(){const c=[];for(let i=0;i<N;i++){const s=i*DS;if(((s-S0+L)%
   for(let i=PUD.length;i--;)if(TMPO.al.some(q=>Math.abs(((q.s-PUD[i].s+L*1.5)%L)-L/2)<60))PUD.splice(i,1)}
 function tpFundo(s){let f=0;for(const q of TMPO.al){const d=((s-q.s+L*1.5)%L)-L/2;if(d<q.a-q.s-2||d>q.b-q.s+2||q.nv<=0)continue;f=Math.max(f,q.z+q.nv-elv(s))}return f}
 function tpPasso(dt){if(!TMPO)return;const T=TMPO;
-  let p=0;for(const k of KARTS)if(!k.dq&&k.prog>p)p=k.prog;p=T.fixo?.06:clamp(p/(LF*LAPS),0,1);T.p=p=Math.max(T.p,p);
-  T.esc=.12*smst(0,.16,p)+.55*smst(.14,.44,p)+.33*smst(.46,.66,p)-.14*smst(.88,1,p);
+  let p=0;for(const k of KARTS)if(!k.dq&&k.prog>p)p=k.prog;p=T.fixo?.24:clamp(p/(LF*LAPS),0,1);T.p=p=Math.max(T.p,p);
+  const frio=smst(.08,.23,p);T.sol=1-frio; // sol: 1 na largada, 0 quando o frio e o vento já chegaram
+  T.esc=.12*smst(.1,.24,p)+.55*smst(.14,.44,p)+.33*smst(.46,.66,p)-.14*smst(.88,1,p);
   T.chuva=.14*smst(.40,.46,p)+.36*smst(.46,.56,p)+.5*smst(.60,.69,p)-.4*smst(.88,.97,p);
-  T.molha=smst(.42,.52,p);T.agua=smst(.45,.80,p);T.temp=9-2*smst(0,.2,p)-3*smst(.25,.5,p)-smst(.6,.75,p);
+  T.molha=smst(.42,.52,p);T.agua=smst(.45,.80,p);T.temp=15-6*smst(.04,.24,p)-2*smst(.2,.36,p)-3*smst(.3,.5,p)-smst(.6,.75,p);
   // rajadas: soma de ondas lentas pelo relógio da corrida (igual para todos), mais fortes quando o tempo vira
-  const t=raceT+(state==='count'?-count:0),g=Math.sin(t*.52)+.6*Math.sin(t*.87+1.7)+.4*Math.sin(t*1.63+.4),base=.34+.22*smst(.18,.40,p)+.3*smst(.6,.7,p)-.15*smst(.9,1,p);
-  T.raj=clamp((g-.35)/1.25,0,1);T.vt=clamp(base*(.55+.95*T.raj)+.1,0,1);const an=T.ang+.35*Math.sin(t*.11);T.vx=Math.cos(an)*T.vt;T.vy=Math.sin(an)*T.vt;
+  const t=raceT+(state==='count'?-count:0),g=Math.sin(t*.52)+.6*Math.sin(t*.87+1.7)+.4*Math.sin(t*1.63+.4),base=.03+.31*frio+.22*smst(.18,.40,p)+.3*smst(.6,.7,p)-.15*smst(.9,1,p);
+  T.raj=clamp((g-.35)/1.25,0,1);T.vt=clamp(base*(.55+.95*T.raj)+.03+.07*frio,0,1);const an=T.ang+.35*Math.sin(t*.11);T.vx=Math.cos(an)*T.vt;T.vy=Math.sin(an)*T.vt;
   for(const q of PUD){const a=clamp((T.agua-q.ini)/.5,0,1);q.k=Math.sqrt(a);q.r=Math.max(.05,q.R*q.k)}
   for(const q of T.al)q.nv=.24*smst(.3,1,T.agua);
   // avisos de cada mudança de tempo
-  let f=0;for(let i=0;i<TPF.length;i++)if(p>=TPF[i][0])f=i;if(f!==T.fase){T.fase=f;if(state==='race'&&PL&&!PL.fin){msg=['','O TEMPO ESTÁ FECHANDO','TROVOADA CHEGANDO!','COMEÇOU A CHOVER!','TEMPORAL! CUIDADO COM A ÁGUA'][f];msgT=2.2}}
-  if(!T.fixo&&T.raj>.55&&!T.avr&&p>.02&&state==='race'&&msgT<=0){T.avr=1;msg='RAJADA DE VENTO! SEGURE O KART';msgT=2}
+  let f=0;for(let i=0;i<TPF.length;i++)if(p>=TPF[i][0])f=i;if(f!==T.fase){T.fase=f;if(state==='race'&&PL&&!PL.fin){msg=['','ESFRIOU E COMEÇOU A VENTAR','O TEMPO ESTÁ FECHANDO','TROVOADA CHEGANDO!','COMEÇOU A CHOVER!','TEMPORAL! CUIDADO COM A ÁGUA'][f];msgT=2.2}}
+  if(!T.fixo&&T.raj>.55&&!T.avr&&p>.16&&state==='race'&&msgT<=0){T.avr=1;msg='RAJADA DE VENTO! SEGURE O KART';msgT=2}
   // raios: distantes no começo da trovoada, perto no temporal; no mínimo 4 s entre um e outro, para não piscar demais
   if(p>.34&&state!=='title'){T.prox-=dt;if(T.prox<=0){const perto=Math.random()<.15+.6*smst(.48,.68,p),d=perto?.25+Math.random()*.6:1.4+Math.random()*2.2;T.prox=(p>.6&&p<.9?4:6)+Math.random()*(p>.6?4:6);
     T.raio={t:0,f:perto?1:.45,az:cam.a+(Math.random()-.5)*1.7,sem:Math.random()*90,perto};trovao(d*1.15,perto?1:.5)}}
@@ -2930,7 +2931,7 @@ function trovao(at,f){if(!AC||paused)return;const t=AC.currentTime+at,dur=f>.8?4
 function tpSom(){if(!AC)return;const on=TMPO&&!paused&&(state==='count'||state==='race'||state==='done');if(!tpS){if(!on)return;const faz=(tipo,f,q)=>{const o=AC.createBufferSource(),b=AC.createBiquadFilter(),g=AC.createGain();o.buffer=tpRuido();o.loop=true;b.type=tipo;b.frequency.value=f;b.Q.value=q;g.gain.value=0;o.connect(b);b.connect(g);g.connect(AC.destination);o.start(0,Math.random()*2);return{b,g}};tpS={v:faz('bandpass',420,1.1),c:faz('highpass',1500,.3),d:faz('lowpass',480,.4)}}
   const t=AC.currentTime,e=on&&PL?.45+.55*tpAberto(PL.s):0;tpS.v.g.gain.setTargetAtTime(on?(.03+.17*TMPO.vt)*e:0,t,.25);tpS.v.b.frequency.setTargetAtTime(on?300+520*TMPO.vt:300,t,.3);tpS.c.g.gain.setTargetAtTime(on?TMPO.chuva*.05:0,t,.3);tpS.d.g.gain.setTargetAtTime(on?TMPO.chuva*TMPO.chuva*.14:0,t,.3)}
 // ---- quadro do tempo no alto da tela: fase, temperatura e uma biruta com o lado e a força do vento, visto de quem dirige
-function tpHud(){const n=TPF[TMPO.fase][1]+' · '+Math.round(TMPO.temp)+'°C',mo=TMPO.molha>.3;ctx.fillStyle=TMPO.fase===4?'#7a1f2e':mo?'#1f4fb8':'#5a6a78';ctx.fillRect(204,33,184,13);txt(n,284,36,7,'#fff','center',false);
+function tpHud(){const n=TPF[TMPO.fase][1]+' · '+Math.round(TMPO.temp)+'°C',mo=TMPO.molha>.3;ctx.fillStyle=TMPO.fase===5?'#7a1f2e':mo?'#1f4fb8':TMPO.fase?'#5a6a78':'#a8660f';ctx.fillRect(204,33,184,13);txt(n,284,36,7,'#fff','center',false);
   const a=Math.atan2(TMPO.vy,TMPO.vx)-cam.a-Math.PI/2,l=4+8*TMPO.vt*(PL?tpAberto(PL.s):1);ctx.save();ctx.translate(376,39.5);ctx.rotate(a);ctx.strokeStyle=TMPO.raj>.5?'#ffd23f':'#fff';ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(-l/2,0);ctx.lineTo(l/2,0);ctx.lineTo(l/2-3,-2.6);ctx.moveTo(l/2,0);ctx.lineTo(l/2-3,2.6);ctx.stroke();ctx.restore()}
 let rocket=0,FGAP=false,SEMP=false;const TPASSO=['Space','ShiftLeft','KeyC','KeyX','KeyE','ControlLeft'];
 // janela perdeu o foco (Alt+Tab): o navegador não avisa que a tecla foi solta, e o kart seguia acelerando sozinho
@@ -3753,7 +3754,7 @@ function hud(){if(state==='result'){confete();return}if(SOBN--<=0){SOBN=30;sobre
 // versão: MAIOR.MENOR.CORREÇÃO (circuito/grande novidade . recurso novo . ajuste)
 // torcida: número de tipos de pessoas
 const NF=32;
-const V3D='0.22.1',VERSION='0.30.0';
+const V3D='0.22.2',VERSION='0.30.0';
 function campMenu(){const o=chLoad();CH=null;if(o){state='cmenu';menuI=0;return}ccNext='camp';state='ccsel'}
 let CHSEL=false;
 function cmenuStep(){chBg();const o=chLoad();txt('CAMPEONATO',256,40,20,'#ffd23f','center');cup(232,80,4,true);
