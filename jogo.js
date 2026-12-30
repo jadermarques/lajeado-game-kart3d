@@ -40,7 +40,18 @@ function resample(p,ds){const o=[];let acc=0;const n=p.length;o.push(p[0].slice(
     while(acc+seg-t>=ds){t+=ds-acc;acc=0;const f=t/seg;o.push([a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f])}acc+=seg-t}
   if(Math.hypot(o[o.length-1][0]-o[0][0],o[o.length-1][1]-o[0][1])<ds*.5)o.pop();return o}
 function smooth(p,w){const n=p.length,o=[];for(let i=0;i<n;i++){let x=0,y=0;for(let k=-w;k<=w;k++){const q=p[(i+k+n)%n];x+=q[0];y+=q[1]}o.push([x/(2*w+1),y/(2*w+1)])}return o}
-function buildTrack(){
+
+// ---- pista com bifurcação (scripts/desvio.js)
+let DV=null,DVC=null,DVON=0,DVM=null,DVA=null,DVNT=0;
+const CORTE=i=>P2P&&i===N-1||DVC!==null&&DVC[i]===1;
+const dvPed=i=>{if(i<=DV.nm)return -1;for(let q=0;q<DV.br.length;q++)if(i<=DV.br[q][1])return q;return -1};
+const dixN=(i,j)=>{const d=Math.abs(i-j);if(!DV||DV.ok)return P2P?d:Math.min(d,N-d);const a=dvPed(i);return a!==dvPed(j)?1e6:a<0?Math.min(d,DV.nm-d):d};
+function dvTrilho(){DV=DVC=DVM=DVA=null;DVON=0;if(!D.dv)return;DV={nm:D.dv.nm,br:D.dv.br,ok:0};DVNT=N;DVC=new Uint8Array(N);DVC[DV.nm]=1;for(const b of DV.br)DVC[b[1]]=1;
+  const viz=(i,o)=>{const p=dvPed(i);if(p<0)return((i+o)%DV.nm+DV.nm)%DV.nm;return clamp(i+o,DV.br[p][0],DV.br[p][1])};
+  for(let i=0;i<N;i++){const a=viz(i,-1),b=viz(i,1),x=TX[b]-TX[a],y=TY[b]-TY[a],l=Math.hypot(x,y)||1;TNX[i]=x/l;TNY[i]=y/l}
+  for(let i=0;i<N;i++){const a=viz(i,-4),b=viz(i,4);K[i]=adiff(Math.atan2(TNY[b],TNX[b]),Math.atan2(TNY[a],TNX[a]))/(8*DS)}}
+function dvRampa(){if(DV)for(let i=0;i<N;i++)if(DVC[i])SLP[i]=i?SLP[i-1]:0}
+function buildTrack(){DV=DVC=null;DVON=0;
   const tk=D.tk;N=tk.length;TX=new Float32Array(N);TY=new Float32Array(N);TNX=new Float32Array(N);TNY=new Float32Array(N);K=new Float32Array(N);
   HWA=new Float32Array(N);WLA=new Float32Array(N);WRA=new Float32Array(N);TLA=new Uint8Array(N);TRA=new Uint8Array(N);
   for(let i=0;i<N;i++){const t=tk[i];TX[i]=t[0];TY[i]=t[1];HWA[i]=t[2];WLA[i]=t[3];WRA[i]=t[4];TLA[i]=t[5];TRA[i]=t[6]}P2P=!!CIR.p2p;benjaLarga();
@@ -48,7 +59,7 @@ function buildTrack(){
   if(P2P){TNX[0]=TNX[1];TNY[0]=TNY[1];TNX[N-1]=TNX[N-2];TNY[N-1]=TNY[N-2]}
   for(let i=0;i<N;i++){const a=(i+N-4)%N,b=(i+4)%N;K[i]=adiff(Math.atan2(TNY[b],TNX[b]),Math.atan2(TNY[a],TNX[a]))/(8*DS)}
   if(P2P)for(let i=0;i<5;i++)K[i]=K[N-1-i]=0;
-  L=N*DS;LF=P2P?D.fin-D.s0:L;
+  dvTrilho();L=N*DS;LF=P2P?D.fin-D.s0:L;
   NAME=new Array(N).fill('');
   const segs=[];for(const r of D.roads)if(r[1]){const q=r[2];for(let i=0;i+3<q.length;i+=2)segs.push([q[i],q[i+1],q[i+2],q[i+3],r[1]])}
   for(let i=0;i<N;i+=3){let best=18,nm='';for(const s of segs){const d=dseg(TX[i],TY[i],s[0],s[1],s[2],s[3]);if(d<best){best=d;nm=s[4]}}for(let k=0;k<3&&i+k<N;k++)NAME[i+k]=nm}
@@ -79,11 +90,11 @@ function dseg(px,py,ax,ay,bx,by){const dx=bx-ax,dy=by-ay,l=dx*dx+dy*dy||1,t=clam
 // projeção na pista: i (amostra), s (m), d (lateral, + = direita)
 let PJB=null;function projBlocos(){const n=Math.ceil(N/16),b=new Float64Array(n*4);for(let q=0;q<n;q++){let a=1e9,c=-1e9,d=1e9,e=-1e9;for(let k=q*16;k<=q*16+16&&k<=N;k++){const i=k%N;a=Math.min(a,TX[i]);c=Math.max(c,TX[i]);d=Math.min(d,TY[i]);e=Math.max(e,TY[i])}b.set([a,c,d,e],q*4)}return PJB={t:TX,b}}
 function proj(x,y,hint){let bi=0,bd=1e9,bt=0;const from=hint<0?0:hint-14,to=hint<0?N:hint+14;let B=null,lim=0;if(hint<0){B=(PJB&&PJB.t===TX?PJB:projBlocos()).b;lim=1e18;for(let i=0;i<N;i+=16){const a=x-TX[i],b=y-TY[i],d=a*a+b*b;if(d<lim)lim=d}lim=lim*1.000001+.01}
-  for(let k=from;k<to;k++){if(B&&!(k&15)){const q=k>>2,a=Math.max(B[q]-x,0,x-B[q+1]),b=Math.max(B[q+2]-y,0,y-B[q+3]);if(a*a+b*b>lim){k+=15;continue}}const i=(k+N)%N;if(P2P&&i===N-1)continue;const j=(i+1)%N,dx=TX[j]-TX[i],dy=TY[j]-TY[i],l=dx*dx+dy*dy,t=clamp(((x-TX[i])*dx+(y-TY[i])*dy)/l,0,1),
+  for(let k=from;k<to;k++){if(B&&!(k&15)){const q=k>>2,a=Math.max(B[q]-x,0,x-B[q+1]),b=Math.max(B[q+2]-y,0,y-B[q+3]);if(a*a+b*b>lim){k+=15;continue}}const i=(k+N)%N;if(CORTE(i))continue;const j=(i+1)%N,dx=TX[j]-TX[i],dy=TY[j]-TY[i],l=dx*dx+dy*dy,t=clamp(((x-TX[i])*dx+(y-TY[i])*dy)/l,0,1),
     ex=x-TX[i]-t*dx,ey=y-TY[i]-t*dy,d=ex*ex+ey*ey;if(d<bd){bd=d;bi=i;bt=t}}
   const j=(bi+1)%N,dx=TX[j]-TX[bi],dy=TY[j]-TY[bi],l=Math.hypot(dx,dy),cx=TX[bi]+bt*dx,cy=TY[bi]+bt*dy;
   return{i:bi,s:(bi+bt)*DS,d:((x-cx)*(-dy)+(y-cy)*dx)/l,nx:-dy/l,ny:dx/l}}
-const ptAt=(s,d)=>{s=((s%L)+L)%L;const i=Math.floor(s/DS)%N,j=P2P&&i===N-1?i:(i+1)%N,f=s/DS-Math.floor(s/DS);const x=TX[i]+(TX[j]-TX[i])*f,y=TY[i]+(TY[j]-TY[i])*f;
+const ptAt=(s,d)=>{s=((s%L)+L)%L;const i=Math.floor(s/DS)%N,j=CORTE(i)?i:(i+1)%N,f=s/DS-Math.floor(s/DS);const x=TX[i]+(TX[j]-TX[i])*f,y=TY[i]+(TY[j]-TY[i])*f;
   const nx=-(TNY[i]*(1-f)+TNY[j]*f),ny=TNX[i]*(1-f)+TNX[j]*f,l=Math.hypot(nx,ny);return[x+nx/l*d,y+ny/l*d,Math.atan2(-nx/l,ny/l)]};
 
 // ---------------------------------------------------------------- textura do chão (Mode 7), em blocos de 256 px só perto da pista
@@ -119,7 +130,7 @@ function buildTexture(){
     // pista com a largura real de cada trecho
     const quad=(i,dl,dr,col)=>{const j=(i+1)%N,s=i*DS,a=ptAt(s,dl(i)),b=ptAt(s,dr(i)),c2=ptAt(s+DS,dr(j)),e=ptAt(s+DS,dl(j));g.fillStyle=col;g.strokeStyle=col;g.lineWidth=.12;
       g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.lineTo(c2[0],c2[1]);g.lineTo(e[0],e[1]);g.closePath();g.fill();g.stroke()};
-    const ids=[];for(let i=0;i<(P2P?N-1:N);i++)if(near(i,40))ids.push(i);
+    const ids=[];for(let i=0;i<(P2P?N-1:N);i++)if(near(i,40)&&!CORTE(i))ids.push(i);
     const sideCol=T=>T===4?'#6f9a52':T===3?'#8a8f86':'#cfc6b2';
     for(const i of ids){quad(i,i=>-WLA[i]-.3,()=>0,sideCol(TLA[i]));quad(i,()=>0,i=>WRA[i]+.3,sideCol(TRA[i]))}
     for(const i of ids){for(const sd of[-1,1]){if((sd>0?TRA[i]:TLA[i])>=3)continue;const w=sd>0?WRA[i]:WLA[i];for(let d=HWA[i]+.6;d<w;d+=1.2){const q=ptAt(i*DS+(d*3%2),sd*d);g.fillStyle='#c2b9a5';g.fillRect(q[0]-.05,q[1]-.05,.12,.12)}}}
@@ -139,12 +150,12 @@ function buildTexture(){
     // tabuleiro de madeira da Ponte de Ferro: dormentes atravessados e as duas trilhas de tábuas compridas
     if(CIR.wood)for(const i of ids){if(!inW(i))continue;const s0=i*DS;quad(i,i=>-HWA[i]-.5,i=>HWA[i]+.5,'#3a3532');for(let k=0;k<5;k++){const a=ptAt(s0+k*.4,-HWA[i]-.4),b=ptAt(s0+k*.4,HWA[i]+.4);line([a[0],a[1],b[0],b[1]],.3,['#8a7f74','#7a7066','#94897d','#6f665d'][(i*3+k*7)&3])}
       for(const c0 of[-1.5,1.5])for(let k=-2;k<=2;k++){const d=c0+k*.38,a=ptAt(s0,d),b=ptAt(s0+DS,d);line([a[0],a[1],b[0],b[1]],.33,['#a89c8e','#9a8e81','#b3a798'][((i>>2)+k+9)%3])}}
-    const offLine=(fn,cond,w,col,dash)=>{let q=[];const flush=()=>{if(q.length>3)line(q,w,col,dash);q=[]};for(let i=0;i<=(P2P?N-1:N);i++){const j=i%N;if(!cond(j)||!near(j,30)||(CIR.wood&&inW(j))||(CIR.gravel&&CIR.gravel.some(([a,b])=>j*DS>=a&&j*DS<=b))){flush();continue}const p=ptAt(i*DS,fn(j));q.push(p[0],p[1])}flush()};
+    const offLine=(fn,cond,w,col,dash)=>{let q=[];const flush=()=>{if(q.length>3)line(q,w,col,dash);q=[]};for(let i=0;i<=(P2P?N-1:N);i++){const j=i%N;if(DVC&&i&&DVC[i-1])flush();if(!cond(j)||!near(j,30)||(CIR.wood&&inW(j))||(CIR.gravel&&CIR.gravel.some(([a,b])=>j*DS>=a&&j*DS<=b))){flush();continue}const p=ptAt(i*DS,fn(j));q.push(p[0],p[1])}flush()};
     const wide=i=>CIR.hw2?HWA[i]>6.5:HWA[i]>5.6,two=i=>CIR.hw2&&HWA[i]>4.4&&HWA[i]<=6.5;
     const LW=CIR.hw2?.36:.18,DSH=CIR.hw2?[4,8]:[3,6];offLine(i=>-HWA[i]/3,wide,LW,'#f2f2f2',DSH);offLine(i=>HWA[i]/3,wide,LW,'#f2f2f2',DSH);offLine(()=>0,two,LW,'#f2f2f2',DSH);
     offLine(()=>0,i=>!wide(i)&&!two(i)&&!CIR.hw2,.18,'#f2c230',[3,5]);
     offLine(i=>-HWA[i]+.45,()=>true,LW,CIR.hw2?'#f2c230':'#f0f0f0');offLine(i=>HWA[i]-.45,()=>true,LW,'#f0f0f0');
-    if(CIR.hump)for(const r of runs){const q=r.filter(i=>{if(humpAt(i*DS)<1)return false;for(let j=0;j<N;j+=3){const di=Math.min(Math.abs(i-j),N-Math.abs(i-j));if(di>60&&humpAt(j*DS)<1&&Math.hypot(TX[i]-TX[j],TY[i]-TY[j])<13)return true}return false});
+    if(CIR.hump)for(const r of runs){const q=r.filter(i=>{if(humpAt(i*DS)<1)return false;for(let j=0;j<N;j+=3){const di=dixN(i,j);if(di>60&&humpAt(j*DS)<1&&Math.hypot(TX[i]-TX[j],TY[i]-TY[j])<13)return true}return false});
       if(q.length>1){const rr=[];for(const i of q){const l=rr[rr.length-1];if(l&&l[l.length-1]===i-1)l.push(i);else rr.push([i])}for(const l of rr)strip(l,0,'#56585e')}}
     // zebras nas curvas
     for(const i of ids){if(Math.abs(K[i])<1/45||onGrv(i*DS))continue;const s=i*DS,h=HWA[i],h2=HWA[(i+1)%N];
@@ -797,12 +808,18 @@ const C14={"L":3184,"ipes":[240,1482],"topo":[1578,1860],"desce":[1860,2738],"ch
 const CIRC14={n:'LOMBA DO MONTANHA',sub:'Av. dos Ipês · Benjamin · Castro Alves · Albino Korndörfer',file:'data14.json',id:14,hz:14,casas:1,nebl:[12,34],nomes:[[0,150,'ACESSO À CARLOS SPOHR FILHO'],[150,C14.ipes[0],'RUA CARLOS SPOHR FILHO'],[C14.ipes[0],C14.ipes[1],'AV. DOS IPÊS'],[C14.topo[0],C14.pico,'RUA OSWALDO MATHIAS ELY'],[C14.desce[0],C14.desce[1],'RUA ALBINO KORNDÖRFER'],[C14.chao[0]+70,C14.L,'RUA ALCÍDIO BRUINSMA']],salto:C14.saltos,km:'3,2 km por volta · 2 voltas · saltos, ladeira e neblina',laps:2,vmul:[1.7,1.65,1.65],sk:2.4,dmax:1.34,draft:1,svd:45,party:1,
  cobble:[C14.desce],gravel:[C14.chao],vary:[[0,C14.L,VPQ,VPQT,0]],xb:[],flatX:[],zebra:[],veg:[],crowd:[[C14.sz-95,C14.sz+110],[C14.pico-70,C14.pico+90]],stu:[],sz:C14.sz,boxs:[700,1300,1900,2500,3000],res:2,tex:140,hill:0,fans:.22,hw2:1,
  SV:[],SPEC:{},SIGNS:[],LM2:[['AV. DOS IPÊS',C14.sz+140,-1],['AV. BENJAMIN CONSTANT',C14.ipes[1]+30,1],['ALTO DO MONTANHA',C14.pico,-1],['RUA ALBINO KORNDÖRFER',C14.desce[0]+70,1],['RUA ALCÍDIO BRUINSMA',C14.chao[0]+120,-1]],PROPS:[]};
+// ---------------------------------------------------------------- circuito 15: Dois Caminhos
+const C15={"L":3786,"benj":[1098,1430],"sete":[1430,3000],"spohr":[3000,3364],"br":[[3788,4390,900,1744],[4392,4854,2714,3564]],"openX":[[954,968],[1676,1692],[2766,2782],[3498,3512],[3784,3856],[4324,4458],[4788,4858]]};
+// dvp: chance de um rival ir pelo atalho em cada bifurcação; dvv: quanto o piso de cada atalho segura a velocidade (50, 100 e 150cc), para o atalho limpo ganhar só um pouco da avenida
+const CIRC15={n:'DOIS CAMINHOS',sub:'Castelo Branco · Benjamin · 7 de Setembro · Carlos Spohr',file:'data15.json',id:15,hz:15,casas:1,cruz:1,dvp:[.4,.4],dvv:[[.7,.72,.74],[.47,.49,.49]],nomes:[[0,C15.benj[0],'AV. PRESIDENTE CASTELO BRANCO'],[C15.benj[0],C15.benj[1],'AV. BENJAMIN CONSTANT'],[C15.sete[0],C15.sete[1],'AV. 7 DE SETEMBRO'],[C15.spohr[0],C15.spohr[1],'RUA CARLOS SPOHR FILHO'],[C15.spohr[1],C15.L+2,'AV. PRESIDENTE CASTELO BRANCO'],[C15.br[0][0],C15.br[0][1]+2,'ATALHO DA WALDEMAR ELY'],[C15.br[1][0],C15.br[1][1]+2,'ATALHO DA RIACHUELO']],km:'3,8 km por volta · 2 voltas · avenida ou atalho: você escolhe',laps:2,vmul:[1.7,1.65,1.65],sk:2,dmax:1.25,draft:1,svd:45,party:1,
+ cobble:[[C15.br[0][0]+72,C15.br[0][1]-66]],gravel:[[C15.br[1][0]+72,C15.br[1][1]-66]],openX:C15.openX,vary:[[0,1e9,VPQ,VPQT,0]],xb:[],flatX:[],zebra:[],veg:[],crowd:[[C15.L-420,C15.L-300],[C15.br[0][2]+20,C15.br[0][2]+90],[C15.br[1][2]+10,C15.br[1][2]+80],[C15.br[0][3]-90,C15.br[0][3]-20]],stu:[],sz:200,boxs:[700,1300,1900,2500,3000],res:2,tex:140,hill:0,fans:.22,hw2:1,
+ SV:[],SPEC:{},SIGNS:[],LM2:[['AV. CASTELO BRANCO',420,1],['AV. 7 DE SETEMBRO',C15.sete[0]+420,1]],PROPS:[]};
 const CIRCS=[
  {n:'CIRCUITO DO CENTRO',sub:'Benjamin · Alberto Torres · Bento · Saldanha · Júlio',centro:1,file:'data.json',km:'1,5 km por volta · 3 voltas',laps:3,sz:150,boxs:[300,760,1150],res:3,tex:200,hill:1,fans:.42,vac:1,party:1,crowd:[[-95,125]],SV:SV1,SPEC:SPEC1,SIGNS:SIGNS1,LM2:LM21,PROPS:PROPS1,cut:['BRADESCO','CASAS BAHIA','DROGA RAIA','CHIQUINHO SORVETES','LOJAS COLOMBO','CONNECT'],logo:{'BANCO DO BRASIL':['#ffe600','#1f3f9a']},drop:[216,271,273],patio:[836,868],openX:[[664,684]],tl:[[665,-5.8],[665,5.8],[683,-5.8],[683,5.8]],xcars:[[673,11.5,0],[673,17.5,1],[673,23.5,2]],zebra:[666.5,681.5],bump:[[664,684,.6]],cobble:[[530,772]],church2:[687,14.5],xsigns:[['CEAT',138.4,130,'#8f949a','#ffffff',17.4,2.7,8],['CEAT',101.1,119.1,'#8f949a','#ffffff',17.3,2.4,8],['COLÉGIO EVANGÉLICO ALBERTO TORRES',135,127.6,'#8f949a','#ffffff',15.6,.9,8],['ALBERT SABIN',146,149,'#25292e','#ffffff',3.4,.9,10]],banner:[105.2,131.6],ceatsign:[113.6,137.2,20.6,11]},
  {n:'CIRCUITO BR-386',sub:'Fruki · Pasqualini · Faleiro · Havan · Ponte do Taquari',file:'data2.json',km:'8,2 km · volta única · até 300 km/h na BR',laps:1,vmul:[1.83,1.782,1.782],draft:1,svd:45,dusk:1,vary:VARY2,sz:8050,boxs:[400,1150,1900,2600,3300,4000,4800,5600,6400,7200],res:2,tex:140,hill:0,fans:.05,hw2:1,hump:[[4850,4985,5185,5310,8],[6180,6305,6505,6640,8]],SV:SV2,SPEC:SPEC2,SIGNS:SIGNS2,LM2:LM22,PROPS:PROPS2,cut:['POSTO FALEIRO','HAVAN']},
  {n:'CIRCUITO DO TAQUARI',sub:'Faleiro · Praça da Matriz · Beira do Taquari · Havan · Ponte',file:'data3.json',km:'7,8 km · volta única · inverno, pode chover',laps:1,vmul:[1.83,1.782,1.782],draft:1,svd:45,winter:1,rain:.85,pud:26,vary:VARY3,sz:640,boxs:[1100,1700,2300,2900,3450,4200,5000,5800,6600,7300,300],res:2,tex:140,hill:0,fans:.12,hw2:1,hump:[[3392,3527,3727,3852,8],[4720,4845,5045,5180,8]],wide:[[2380,3050]],flatX:[[1950,2450]],SV:SV3,SPEC:SPEC3,SIGNS:SIGNS3,LM2:LM23,PROPS:PROPS3,cut:['POSTO FALEIRO','HAVAN','PARQUE BEIRA RIO','PRAÇA DA MATRIZ','IGREJA MATRIZ']},
  {n:'CIRCUITO DA UNIVATES',sub:'Faleiro · Pasqualini · Univates · Piraí · Lyall',file:'data4.json',km:'7,2 km · volta única · sobe e desce, até 280 km/h',laps:1,vmul:[1.7,1.65,1.65],sk:2.4,dmax:1.2,draft:1,svd:45,wx:1,rain:.7,pud:26,vary:[[0,8000,VPQ,VPQT,.34]],sz:3654,boxs:[4200,5000,5900,6600,300,1100,1900,2600,3200],res:2,tex:140,hill:0,fans:.3,hw2:1,stu:[[5960,6700],[6960,7200],[0,470]],chairs:[[4620,5840],[640,1360],[2110,2580],[2620,3500]],crowd:[[3560,3760]],SV:SV4,SPEC:SPEC4,SIGNS:SIGNS4,LM2:LM24,PROPS:PROPS4,cut:['PONTE DO RIO TAQUARI','HAVAN','POSTO FALEIRO','PRAÇA DA LYALL','UNIVATES']},
-  CIRC5,CIRC6,CIRC7,CIRC8,CIRC9,CIRC11,CIRC12,CIRC10,CIRC13,CIRC14];
+  CIRC5,CIRC6,CIRC7,CIRC8,CIRC9,CIRC11,CIRC12,CIRC10,CIRC13,CIRC14,CIRC15];
 const AWN=['#d83b2d','#2b7bd8','#2f9a4a','#e0a21f','#7a3fb0','#1f8a8a'].map(hex);
 const MUROC=hex('#d9d2c0'),RAILC=hex('#c9ced4');
 let SPRITES={};
@@ -1937,9 +1954,9 @@ function buildScene(){q3Zonas();CTB=CIR.centro?centroBoxes():null;if(D.bx){CTB={
   const XM=new Uint8Array(N),cell=new Map(),ck=(x,y)=>(Math.floor(x/12)+500)*4000+Math.floor(y/12)+2000;
   for(let i=0;i<N;i++){const k=ck(TX[i],TY[i]);if(!cell.has(k))cell.set(k,[]);cell.get(k).push(i)}
   const XP=[];for(let i=0;i<N;i++){const cx=Math.floor(TX[i]/12),cy=Math.floor(TY[i]/12);
-    for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const L2=cell.get((cx+a+500)*4000+cy+b+2000);if(!L2)continue;for(const j of L2){const di=Math.min(Math.abs(i-j),N-Math.abs(i-j));if(di<40)continue;const dd=Math.hypot(TX[i]-TX[j],TY[i]-TY[j]);if(dd<HWA[j]+WLA[i]+6){XM[i]=1;if(dd<2)XP.push([i,j])}}}}
+    for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const L2=cell.get((cx+a+500)*4000+cy+b+2000);if(!L2)continue;for(const j of L2){const di=dixN(i,j);if(di<40)continue;const dd=Math.hypot(TX[i]-TX[j],TY[i]-TY[j]);if(dd<HWA[j]+WLA[i]+6){XM[i]=1;if(dd<2)XP.push([i,j])}}}}
   for(const [i,j] of XP){if(HWA[i]<HWA[j]||(HWA[i]===HWA[j]&&i>j))continue;// o trecho mais largo (a BR) passa por cima
-    if(XP.some(([a,b])=>a!==i&&Math.abs(a-i)<6&&HWA[a]>=HWA[b]&&a<i))continue;
+    if(DV)continue;if(XP.some(([a,b])=>a!==i&&Math.abs(a-i)<6&&HWA[a]>=HWA[b]&&a<i))continue;
     if(CIR.flatX&&CIR.flatX.some(([a,b])=>i*DS>=a&&i*DS<=b))continue;
     // vigas do viaduto: só aparecem para quem passa por baixo (no retorno), não para quem está em cima na BR
     const sp=HWA[j]+2.5;for(const sd of[-1,1]){const W=sd>0?WRA:WLA,o=sd*(W[i]+1.2);const a=ptAt(i*DS-sp,o),b=ptAt(i*DS+sp,o),c0=ptAt(i*DS,0),c1=ptAt(i*DS,sd*10);
@@ -1947,7 +1964,7 @@ function buildScene(){q3Zonas();CTB=CIR.centro?centroBoxes():null;if(D.bx){CTB={
   }
   if(CIR.patio){const [a,b]=CIR.patio;for(let i=Math.floor(a/DS);i<=b/DS;i++){TRA[i]=1;if(i%5===0)for(const dd of[5,11]){const q=ptAt(i*DS+dd,WRA[i]+dd*.9);SPR.push({x:q[0],y:q[1],z:0,img:'tree',w:3.8})}}}
   for(const sd of[-1,1]){const W=sd>0?WRA:WLA,T=sd>0?TRA:TLA;
-    for(let i=0;i<(P2P?N-1:N);i++){const j=(i+1)%N;
+    for(let i=0;i<(P2P?N-1:N);i++){if(CORTE(i))continue;const j=(i+1)%N;
       if(XM[i]||XM[j])continue;
       if(T[i]===3&&T[j]===3){const a=ptAt(i*DS,sd*W[i]),b=ptAt(i*DS+DS,sd*W[j]);FAC.push({x1:a[0],y1:a[1],x2:b[0],y2:b[1],zb:0,zt:.85,col:RAILC,aw:0,u0:i*DS,u1:i*DS+DS,k:3,lit:sd>0?.85:1})}
       if(T[i]>=3&&i%7===0&&rnd()<.35&&!(CIR.draft&&(sd<0||T[i]===4))&&humpAt(i*DS)<.4){const q=ptAt(i*DS,sd*(W[i]+(T[i]===4?.8:3+rnd()*9)));SPR.push({x:q[0],y:q[1],z:0,img:'tree',w:3.4+rnd()*1.6})}
@@ -1984,8 +2001,8 @@ function buildScene(){q3Zonas();CTB=CIR.centro?centroBoxes():null;if(D.bx){CTB={
   ELV=new Float32Array(N);let e=0;for(let i=0;i<N;i++){ELV[i]=e;e+=SLP[i]*DS}for(let i=0;i<N;i++)ELV[i]-=e*i/N;
   if(CIR.bump){for(const [a,b,hh] of CIR.bump)for(let i=0;i<N;i++){const s0=i*DS;if(s0>a&&s0<b)ELV[i]+=hh*Math.pow(Math.sin(Math.PI*(s0-a)/(b-a)),2)}for(let i=0;i<N;i++)SLP[i]=(ELV[(i+1)%N]-ELV[i])/DS}
   DKL=DKR=HV=null;
-  if(Q3.on())D.elv=relevo3D(N,DS);else D.elv=pisoPlano(relevosN(N,DS),N,DS)||D.elv;if(D.elv&&D.elv.length===N){for(let i=0;i<N;i++)ELV[i]=D.elv[i];for(let i=0;i<N;i++)SLP[i]=(ELV[(i+1)%N]-ELV[i])/DS}
-  HMP=null;if(CIR.hump&&D.elv){HMP=new Float32Array(N);for(let i=0;i<N;i++)HMP[i]=humpAt(i*DS);pontes3D(N,DS);rampaBR(N,DS)}if(D.elv)nivela3D(N,DS);
+  if(Q3.on())D.elv=relevo3D(N,DS);else if(!DV)D.elv=pisoPlano(relevosN(N,DS),N,DS)||D.elv;if(D.elv&&D.elv.length===N){for(let i=0;i<N;i++)ELV[i]=D.elv[i];for(let i=0;i<N;i++)SLP[i]=(ELV[(i+1)%N]-ELV[i])/DS}
+  HMP=null;if(CIR.hump&&D.elv){HMP=new Float32Array(N);for(let i=0;i<N;i++)HMP[i]=humpAt(i*DS);pontes3D(N,DS);rampaBR(N,DS)}if(D.elv&&!DV)nivela3D(N,DS);dvRampa();
   if(CIR.hump){for(let i=0;i<N;i++)ELV[i]+=HMP?HMP[i]:humpAt(i*DS);for(let i=0;i<N;i++)SLP[i]=(ELV[(i+1)%N]-ELV[i])/DS;if(P2P)SLP[N-1]=SLP[N-2];const HE=HMP||ELV;
     DKL=new Float32Array(N);DKR=new Float32Array(N);HV=new Uint8Array(N);
     for(let i=0;i<N;i++){DKR[i]=WRA[i]+.7;DKL[i]=P2P?WLA[i]+.7:WLA[i]+HWA[i]+2.3}
@@ -2638,7 +2655,8 @@ function night7(){const K7=D.fin-8270;for(const k in AD7)SPRITES['ad_'+k]=lsp(14
 let LEDR=null,ledOrd=[];
 function limpa(y){if(window.R3D&&R3D.on){ctx.clearRect(-OX,0,WL,448);return}ctx.imageSmoothingEnabled=false;if(y)ctx.drawImage(buf,-OX,-2+y,WL,452);else ctx.drawImage(buf,-OX,0,WL,448)}
 function render(){if(window.R3D&&R3D.on){clima3D();R3D.quadro();return}render2D()}
-function clima3D(){
+function clima3D(){dvLiga(PL?PL.alt|0:0);try{climaC()}finally{dvLiga(0)}}
+function climaC(){
   if(CIR&&CIR.night){DUSK=1;NW=.62}else{DUSK=CIR&&CIR.dusk?((state==='race'||state==='done'||state==='result')&&PL?clamp((CIR.d0||0)+PL.prog/(LF*LAPS)*(CIR.d1||1),0,1):(state==='count'?0:.15)):-1;NW=DUSK<0?0:clamp((DUSK-.42)/.4,0,1)}
   const now=performance.now(),dt=Math.min(.1,(now-lastR)/1000||0);lastR=now;const cp=proj(cam.x,cam.y,PL&&state!=='title'?PL.idx:-1),cs=cp.s;camE=elv(cs);const tg=SLP[cp.i]*.6;camP+=(tg-camP)*Math.min(1,dt*3);const lt=HV?2.2*smst(1,7,HMP?hmp(cs):camE):0;camL+=(lt-camL)*Math.min(1,dt*2.5);CAMH=3+camL;Y0=H0+F*camP-camL*F/CAMD+(CIR.night&&state!=='title'?tilt7(cs)*RS:0);
   if(CIR.night)stepNWK();
@@ -2890,9 +2908,9 @@ function newRace(net){
 function qLaps(){return CIR.laps===1?1:2}
 function simStart(){const k=mkKart(0,0,-1,null,0);k.ai=true;k.skill=.97;k.rub=1;k.sim=1;return{k,t:0,ts:[],lap:0,done:false,best:null}}
 function simRun(S,steps){if(!S||S.done)return;const sv=KARTS,k=S.k;KARTS=[k];
-  try{for(let n=0;n<steps;n++){k.rub=1;const inp=aiInput(k,DT);physics(k,inp,DT);S.t+=DT;
+  try{for(let n=0;n<steps;n++){k.rub=1;dvDe(k);const inp=aiInput(k,DT);physics(k,inp,DT);S.t+=DT;
     const nl=Math.floor(k.prog/LF)+1;if(k.prog>0&&nl>S.lap){S.ts.push(S.t);S.lap=nl;if(S.ts.length>qLaps()){S.done=true;break}}
-    if(S.t>60+3*L/2){S.done=true;break}}}finally{KARTS=sv}
+    if(S.t>60+3*L/2){S.done=true;break}}}finally{KARTS=sv;dvLiga(0)}
   if(S.done){const lp=[];for(let i=1;i<S.ts.length;i++)lp.push(S.ts[i]-S.ts[i-1]);S.laps=lp;S.best=lp.length?Math.min(...lp):S.t}}
 
 // ---------------------------------------------------------------- temporal
@@ -3111,13 +3129,13 @@ function physics(k,inp,dt){
   if(k.voo&&k.hz>0)inp={acc:false,brk:false,st:0,hop:false,hopP:false};
   if(k.ai&&!k.fin||k.fin&&!P2P){if(Math.abs(k.v)<2&&k.spin<=0)k.stuck=(k.stuck||0)+dt;else k.stuck=0;if(k.stuck>1.5){const p=ptAt(k.s+3,clamp(RL[k.idx]+k.lane,-3,3));k.x=p[0];k.y=p[1];k.a=k.m=Math.atan2(TNY[k.idx],TNX[k.idx]);k.v=4;k.stuck=0}}
   if(k.spin>0){k.spin-=dt;k.a+=13*dt;k.v*=Math.pow(.25,dt);moveK(k,dt);return}
-  const pr=proj(k.x,k.y,k.idx);const off=Math.abs(pr.d)>HWA[pr.i]+.4;
+  const pr=proj(k.x,k.y,k.idx);const off=Math.abs(pr.d)>HWA[pr.i]+.4&&!k.boca;
   let vmax=vmax0*(off?.55:1)+(k.boost>0?(vm>1?6:8):0);const TP=k.tp||0,DN=1-(k.sd??1),SP=Math.max(0,DN*2-1);vmax*=1-.09*DN;if(off&&!k.eraFora&&k.v>10)dano(k,'fora',k.v);k.eraFora=off;
   // vácuo: colado atrás de outro kart, ganha um pouco de velocidade para ultrapassar
   const sl=SLP[pr.i]*(Math.cos(adiff(k.m,Math.atan2(TNY[pr.i],TNX[pr.i])))>=0?1:-1);
   // lomba: subindo o kart perde força, descendo ganha
   vmax*=clamp(1-sl*(CIR.sk||1.7),.76,CIR.dmax||1.16);
-  if(CIR.hw2&&HWA[pr.i]>6.5&&!off)vmax*=1.06;
+  if(CIR.hw2&&HWA[pr.i]>6.5&&!off)vmax*=1.06;if(k.sep&&CIR.dvv)vmax*=CIR.dvv[k.dvq][cc];
   if(TP)vmax+=vmax0*TBV*TP*clamp(1-sl*5,.5,1.4)*(off?.25:1);
   if(CIR.bump){if(k.hz===0&&k.ls!==undefined)for(const [a,b] of CIR.bump){const c=(a+b)/2;if(k.ls<c&&pr.s>=c&&pr.s-k.ls<15&&k.v>17){k.hv=Math.min(7,(k.v-15)*.5);k.hz=.01;if(k===PL)sfx('hop')}}k.ls=pr.s}
   if(k===PL&&k.fin&&CIR.party&&k.place<=3)vmax=Math.min(vmax,7.5);
@@ -3129,7 +3147,7 @@ function physics(k,inp,dt){
   if(k===PL&&!k.fin&&state==='race'){const slow=Math.abs(k.v)<1.5&&k.spin<=0;k.offT=slow&&(off||Math.abs(pr.d)>HWA[pr.i]-1)?(k.offT||0)+dt:0;
     if(k.offT>1.6&&k.offT-dt<=1.6){msg='SEGURE ↓ PARA DAR RÉ';msgT=2.5}
     if(k.offT>6){const p=ptAt(k.s+2,clamp(pr.d,-HWA[pr.i]+1.5,HWA[pr.i]-1.5));k.x=p[0];k.y=p[1];k.a=k.m=Math.atan2(TNY[pr.i],TNX[pr.i]);k.v=0;k.offT=0;msg='DE VOLTA À PISTA';msgT=1.5}}
-  if(CIR.draft||CIR.vac){const vth=CC[cc].v*vm*.5;let dr=false;for(const o of KARTS){if(o===k)continue;const ds=o.prog-k.prog;if(k.v>vth&&ds>3&&ds<24&&Math.abs(o.d-k.d)<1.7&&o.v>vth*.8){dr=true;break}}
+  if(CIR.draft||CIR.vac){const vth=CC[cc].v*vm*.5;let dr=false;for(const o of KARTS){if(o===k)continue;const ds=o.prog-k.prog;if(k.v>vth&&ds>3&&ds<24&&Math.abs(o.d-k.d)<1.7&&dvJ(o,k)&&o.v>vth*.8){dr=true;break}}
     if(dr){vmax*=1.075;k.dt2=(k.dt2||0)+dt}else k.dt2=0;if(k===PL&&k.dt2>.6&&!k.drMsg){k.drMsg=1;if(!(msgT>0)){msg='VÁCUO!';msgT=.9}}if(!dr)k.drMsg=0;k.draft=dr}
   if(k.boost>0){k.boost-=dt;if(k.v<vmax)k.v=Math.min(vmax,k.v+40*dt)}
   if(k.v>0||sl<0)k.v-=sl*15*dt;
@@ -3255,6 +3273,7 @@ function moveK(k,dt){
   if(P2P&&(k.idx<20||k.idx>N-22)){const c=k.idx<20,i=c?2:N-4,g=c?-1:1,u=((k.x-TX[i])*TNX[i]+(k.y-TY[i])*TNY[i])*g;if(u>0&&u<60){const nx=TNX[i]*g,ny=TNY[i]*g,into=(Math.cos(k.m)*nx+Math.sin(k.m)*ny)*Math.sign(k.v);k.x-=nx*u;k.y-=ny*u;if(into>.12){dano(k,'muro',Math.abs(k.v)*into,parte(k,nx,ny));if(k.v>6&&k.bump<=0){k.bump=.3;if(k===PL){sfx('bump');treme1(Math.abs(k.v)*.2)}}k.v*=Math.abs(k.v)>5?.6:.85}}}
   const p=proj(k.x,k.y,k.idx);
   if(!MUS||MUS.t!==TX)muroSuave();const WM=p.d>0?MUS.r:MUS.l,wf=clamp(p.s/DS-p.i,0,1),WALL=WM[p.i]*(1-wf)+WM[P2P?Math.min(N-1,p.i+1):(p.i+1)%N]*wf;if(Math.abs(p.d)>WALL){const e=Math.abs(p.d)-WALL,sg=Math.sign(p.d);k.x-=p.nx*sg*e;k.y-=p.ny*sg*e;
+    if(k.boca&&k.v>-.5){const da=adiff(Math.atan2(TNY[p.i],TNX[p.i]),k.a);if(Math.abs(da)<2.2){const g=clamp(da,-3.2*dt,3.2*dt);k.a+=g;k.m+=g}}
     // só perde velocidade quem vai contra a parede; dando ré ou manobrando para longe dela o kart sai livre
     const into=(Math.cos(k.m)*p.nx+Math.sin(k.m)*p.ny)*sg*Math.sign(k.v);
     if(into>.12){dano(k,'muro',Math.abs(k.v)*into,parte(k,p.nx*sg,p.ny*sg));if(k.v>6&&k.bump<=0){k.bump=.3;if(k===PL){sfx('bump');treme1(Math.abs(k.v)*.2)}}k.v*=Math.abs(k.v)>5?.6:.85;
@@ -3269,13 +3288,13 @@ function aiInput(k,dt){
   const DF=DIF[cc],sw=DF.var*(1.3-(k.skill-.94)*5);k.laneT-=dt;if(k.laneT<0){k.laneT=2+rnd()*3;k.lane=(rnd()-.5)*2*sw}
   const i1=(k.idx+1)%N,spc=Math.max(1,Math.hypot(TX[i1]-TX[k.idx],TY[i1]-TY[k.idx])/DS);const la=(6+Math.max(0,k.v)*.45)/spc;const ja=idxOf(k.s+la);
   // desvia de karts e cascas à frente
-  let dodge=0;for(const o of KARTS){if(o===k)continue;let ds=o.prog-k.prog;if(ds>0&&ds<12&&Math.abs(o.d-k.d)<2.2)dodge+=(k.d>o.d?1:-1)*1.8}
+  let dodge=0;for(const o of KARTS){if(o===k)continue;let ds=o.prog-k.prog;if(ds>0&&ds<12&&Math.abs(o.d-k.d)<2.2&&dvJ(o,k))dodge+=(k.d>o.d?1:-1)*1.8}
   for(const p of PUD){if(p.k<.3)continue;let ds=p.s-k.s;if(ds<0)ds+=L;if(ds<30&&Math.abs(p.d-k.d)<p.r+1.5&&k.skill>.93)dodge+=(k.d>p.d?1:-1)*3.2}
   for(const p of PEELS){const pp=proj(p.x,p.y,k.idx);let ds=pp.s-k.s;if(ds<0)ds+=L;if(ds<22&&Math.abs(pp.d-k.d)<2)dodge+=(k.d>pp.d?1:-1)*2.5}
   const hw=HWA[ja]-1.0,ER=erroIA(k,dt),TFD=trafDesvio(k,clamp(RL[ja]+k.lane+dodge,-hw,hw),hw);const t2=ptAt(k.s+(TFD?Math.min(la,9+k.v*.3):la),ER&&!TFD?ER*(hw+7):TFD?TFD.d:clamp(RL[ja]+k.lane+dodge,-hw,hw));
   const want=Math.atan2(t2[1]-k.y,t2[0]-k.x);const st=clamp(adiff(want,k.a)*2.6,-1,1);
   // velocidade-alvo pela curvatura à frente
-  let vt=99;const AL=GRIP*DF.al*(1+(k.skill-.97)*2)*(RAIN?1-.45*wetAt(k.s):1)*(1-.3*(1-(k.sd??1)));const LA=Math.max(90,k.v*k.v/24);for(let s=0;s<LA;s+=4){const i=Math.floor(((k.s+s)%L+L)%L/DS)%N;const r=1/Math.max(1e-4,Math.abs(KR[i])+Math.abs(k.lane)*.002);const vc=Math.sqrt(AL*r);vt=Math.min(vt,Math.sqrt(vc*vc+2*(14-4*(1-(k.sd??1)))*s))}
+  let vt=99;const AL=GRIP*DF.al*(1+(k.skill-.97)*2)*(RAIN?1-.45*wetAt(k.s):1)*(1-.3*(1-(k.sd??1)));const LA=Math.max(90,k.v*k.v/24);for(let s=0;s<LA;s+=4){const i=Math.floor(((k.s+s)%L+L)%L/DS)%N;const r=1/Math.max(1e-4,Math.abs(KR[i])+Math.abs(k.lane)*.002);const vc=Math.sqrt(AL*r);vt=Math.min(vt,Math.sqrt(vc*vc+2*(14-4*(1-(k.sd??1)))*s*(k.alt?spc:1)))}
   if(ER)vt*=1.2;if(TFD&&TFD.v<vt)vt=TFD.v;const acc=k.v<vt,brk=k.v>vt+2;turboIA(k,CC[cc].v*(CIR.vmul?CIR.vmul[cc]:1)*k.skill*k.rub*DF.v);
   // itens
   k.itemT-=dt;let use=false;if(k.item&&k.roul<=0&&k.itemT<0){if(k.item===1&&vt>25)use=true;if(k.item===2&&(rnd()<.01||KARTS.some(o=>o!==k&&k.prog-o.prog>0&&k.prog-o.prog<25)))use=true;
@@ -3298,7 +3317,7 @@ function update(dt){
   // rubber band
   for(const k of KARTS){if(!k.ai){k.rub=1;continue}const diff=PL.prog-k.prog,R=DIF[cc].rub;k.rub=QL?1:CIR.draft?1+clamp(diff/260,-R[0],R[1]):1+clamp(diff/500,-R[0]-.03,R[1]-.03);if(k.rub>1)k.rub=1+(k.rub-1)*(k.sd??1)}
   if(QL&&QL.sim&&!QL.sim.done)simRun(QL.sim,400);ttPasso();
-  for(const k of KARTS){let inp;if(k.dq)continue;if(k.net){netKart(k,dt);continue}
+  for(const k of KARTS){let inp;if(k.dq)continue;dvDe(k);if(k.net){netKart(k,dt);continue}
     if(k.fin){inp=aiInput(k,dt);const vf=P2P?clamp((L-60-k.place*7-k.s)*.4,0,14):14;inp.acc=k.v<vf-.3;inp.brk=k.v>vf+(P2P?.6:2);if(P2P&&vf<=0){k.v=0;continue}}
     else if(k.ai||(PERF&&PERF.auto))inp=aiInput(k,dt);
     else{inp={acc:!!keys.ArrowUp||!!keys.KeyW,brk:!!keys.ArrowDown||!!keys.KeyS,st:(keys.ArrowRight||keys.KeyD?1:0)-(keys.ArrowLeft||keys.KeyA?1:0),hop:!!(keys.Space||keys.ShiftLeft||keys.KeyC),hopP:hit('Space')||hit('ShiftLeft')||hit('KeyC')};
@@ -3315,6 +3334,7 @@ function update(dt){
     // parado (sem andar 8 m para a frente) por 1min30 = desclassificado, mesmo liderando
     if(!k.ai&&!k.fin&&state==='race'){if(k.pk==null||k.prog>k.pk+8){k.pk=k.prog;k.stopT=0}else{k.stopT+=dt;if(k.stopT>=STOPMAX)dsq(k,1)}}
   }
+  dvLiga(0);
   // kart x kart
   for(let i=0;i<KARTS.length;i++)for(let j=i+1;j<KARTS.length;j++){const a=KARTS[i],b=KARTS[j];if(a.dq||b.dq)continue;const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy);
     if(d<1.6&&d>0&&(Math.abs(a.prog-b.prog)<60||Math.abs(elv(a.s)-elv(b.s))<2.5)){const e=(1.6-d)/2,nx=dx/d,ny=dy/d;a.x-=nx*e;a.y-=ny*e;b.x+=nx*e;b.y+=ny*e;const bk=a.prog<b.prog?a:b,fr=bk===a?b:a,sg=bk===a?1:-1,rear=(nx*Math.cos(fr.m)+ny*Math.sin(fr.m))*sg>.55&&bk.v>fr.v-.5;
@@ -3333,14 +3353,15 @@ function update(dt){
   // colocação
   const rk=[...KARTS].sort((a,b)=>(a.dq||b.dq)?(a.dq?1:0)-(b.dq?1:0)||b.prog-a.prog:(a.fin&&b.fin)?a.fin-b.fin||(b.fp||0)-(a.fp||0):a.fin?-1:b.fin?1:b.prog-a.prog);rk.forEach((k,i)=>k.place=i+1);
   if(CH&&!NET&&!QL&&!FF)hlTick(dt);
+  dvLiga(PL.alt|0);
   // contramão
   const ta=Math.atan2(TNY[PL.idx],TNX[PL.idx]);if(Math.cos(adiff(PL.m,ta))<-.3&&PL.v>3)wrongT+=dt;else wrongT=0;
   const nm=NAME[PL.idx];if(nm!==lastName){lastName=nm;nameT=3}nameT-=dt;msgT-=dt;
   if(state==='done'&&finT>(QL?3:5)&&!FF){if(QL)qualiDone();else{
     // campeonato: se o jogador saiu (abandono ou desclassificação), a corrida dos outros é terminada na hora para valer a ordem final
     if(CH&&PL.dq&&!NET){FF=1;let n=0;try{while(KARTS.some(k=>!k.fin&&!k.dq)&&n<60*900){update(DT);n++}}finally{FF=0}}showResults()}}
-  {const on=CIR.cobble&&PL.hz===0&&state!=='title'&&CIR.cobble.some(([a,b])=>{const s0=((PL.s%L)+L)%L;return s0>=a&&s0<b})&&Math.abs(PL.d)<HWA[PL.idx]+.4,gv=!on&&PL.hz===0&&state!=='title'&&onGrv(PL.s);cobK+=((on?1:gv?.42:0)-cobK)*Math.min(1,dt*6);if(!on&&!gv&&cobK<.01)cobK=0}
-  updCam(dt);engine()}
+  {const on=CIR.cobble&&PL.hz===0&&state!=='title'&&CIR.cobble.some(([a,b])=>{const s0=dvS(((PL.s%L)+L)%L);return s0>=a&&s0<b})&&Math.abs(PL.d)<HWA[PL.idx]+.4,gv=!on&&PL.hz===0&&state!=='title'&&onGrv(PL.s);cobK+=((on?1:gv?.42:0)-cobK)*Math.min(1,dt*6);if(!on&&!gv&&cobK<.01)cobK=0}
+  dvLiga(0);updCam(dt);engine()}
 
 // ---- etapa 1: lente, rival, jogar agora e dicas (scripts/corrida.js)
 let E1={lente:1,ult:null,dica:{d:0,v:0,t:0}};try{const o=JSON.parse(localStorage.getItem('lbk3-e1')||'null');if(o&&typeof o==='object'){E1.lente=o.lente===0?0:1;if(o.ult&&o.ult.ci>=0)E1.ult={ci:o.ult.ci|0,cc:clamp(o.ult.cc|0,0,2),sel:clamp(o.ult.sel|0,0,7)};if(o.dica)for(const k of 'dvt')E1.dica[k]=o.dica[k]|0}}catch(e){}
@@ -3426,9 +3447,9 @@ function ttPasso(){if(!TTS||!PL)return;
   if(TTS.sim){if(!TTS.sim.done)simRun(TTS.sim,300);else{TTS.ref=TTS.sim.best||0;TTS.sim=null;if(TTS.ref){TTD.ref[ttK()]={v:VERSION+'/'+V3D,t:TTS.ref};ttSalva()}}}
   if(state!=='race'||PL.lap<1||PL.fin||PL.dq){if(FANT&&(PL.fin||PL.dq))FANT.on=0;return}
   const tau=raceT-PL.lapStart,pl=PL.prog-(PL.lap-1)*LF;
-  if(GRV&&tau>=GRV.length/2*GDT)GRV.push(Math.round(pl*10),Math.round(PL.d*10));
+  if(GRV&&tau>=GRV.length/2*GDT)GRV.push(Math.round(pl*10),Math.round(PL.d*10)+(PL.alt?3000:0));
   if(FANT){const g=FANT.g,n=g.length/2,f=tau/FANT.dt,i=Math.floor(f);
-    if(i>=n-1)FANT.on=0;else{const u=f-i,dp=(g[2*i+2]-g[2*i])/10,dd=(g[2*i+3]-g[2*i+1])/10,p=g[2*i]/10+dp*u,d=g[2*i+1]/10+dd*u,q=ptAt(S0+p,d);
+    if(i>=n-1)FANT.on=0;else{const u=f-i,dp=(g[2*i+2]-g[2*i])/10,al=g[2*i+1]>1500?1:0,b0=g[2*i+1]-3000*al,b1=g[2*i+3]>1500?g[2*i+3]-3000:g[2*i+3],dd=(b1-b0)/10,p=g[2*i]/10+dp*u,d=b0/10+dd*u;FANT.alt=al;dvLiga(al);const q=ptAt(S0+p,d);dvLiga(0);
       FANT.on=1;FANT.x=q[0];FANT.y=q[1];FANT.s=((S0+p)%L+L)%L;FANT.a=q[2]+Math.atan2(dd,Math.max(.6,dp))}
     // diferença ao vivo: em que instante o fantasma passou por este ponto da volta
     let j=TTS.gi;const P=pl*10;while(j<n-2&&g[2*j+2]<=P)j++;TTS.gi=j;
@@ -3544,6 +3565,45 @@ function pousa(k){k.voo=0;const i=k.idx,e=Math.abs(adiff(k.m,Math.atan2(TNY[i],T
 window.LBKCAM={get v(){return CAMV},muda(){CAMV=(CAMV+1)%3;try{localStorage.setItem('lbk3-cam',CAMV)}catch(e){}}};
 function camVStep(dt){if(PL&&(state==='race'||state==='count')&&!paused&&hit('KeyV')){CAMV=(CAMV+1)%3;try{localStorage.setItem('lbk3-cam',CAMV)}catch(e){}sfx('item');msg=['CÂMERA NORMAL','CÂMERA BAIXA','CÂMERA DO CAPACETE'][CAMV];msgT=1.2}
   VOOK+=((PL&&PL.voo&&PL.hz>0?1:0)-VOOK)*Math.min(1,dt*5);if(window.R3D){R3D.camv=CAMV;R3D.vooK=VOOK}}
+
+// ---- corrida nos dois caminhos (scripts/desvio.js)
+const dvPega=()=>({TX,TY,TNX,TNY,K,RL,KR,HWA,WLA,WRA,TLA,TRA,ELV,SLP,NAME,MUS,CVS,CVK,PJB});
+function dvPoe(o){({TX,TY,TNX,TNY,K,RL,KR,HWA,WLA,WRA,TLA,TRA,ELV,SLP,NAME,MUS,CVS,CVK,PJB}=o)}
+function dvLiga(a){if(!DV||!DV.ok||DVON===a)return;const o=dvPega();if(DVON)DVA=o;else DVM=o;DVON=a;dvPoe(a?DVA:DVM)}
+// roda fn com a pista inteira de amostras (gente da calçada dos atalhos, no desenho)
+function dvCena(fn){if(!DV||!DV.ok)return fn();const n=N,l=L;dvLiga(0);N=DVNT;L=N*DS;DV.ok=0;try{return fn()}finally{N=n;L=l;DV.ok=1}}
+// posição na cadeia do cenário: é por ela que a ficha da pista diz onde há paralelepípedo e chão batido
+const dvS=s=>{if(!DVON)return s;const q=(((s%L)+L)%L)/DS,i=Math.floor(q)%N;return DV.scn[i]>=0?DV.scn[i]:s};
+const dvJ=(a,b)=>!DV||(a.sep|0)===(b.sep|0);
+function dvPronto(){if(!DV)return;const nm=DV.nm;N=nm;L=N*DS;LF=L;MUS=null;CVS=CVK=PJB=null;
+  // boca da bifurcação: sem parede entre a avenida e o atalho
+  WLA=Float32Array.from(WLA);WRA=Float32Array.from(WRA);const M=dvPega();buildLine();M.RL=RL;M.KR=KR;
+  const c=a=>a.slice(0,nm),A={};for(const k of ['TX','TY','TNX','TNY','K','HWA','WLA','WRA','TLA','TRA','ELV','SLP','NAME'])A[k]=c(M[k]);
+  DV.scn=new Float32Array(nm).fill(-1);DV.f=[];
+  DV.br.forEach(([a,b,i0,i1],q)=>{const n=i1-i0,La=(b-a)*DS,E=40,R=20,st=new Float32Array(n);
+    // passo entre amostras: 2 m perto das pontas (igual ao da avenida), menor no meio, na conta exata do comprimento do atalho
+    const w=j=>{const m=Math.min(j,n-1-j);return m<E?0:Math.min(1,(m-E)/R)};let sw=0;for(let j=0;j<n;j++)sw+=w(j);const k=(n*DS-La)/sw;let u=0;const P=[0];for(let j=0;j<n;j++){st[j]=DS-k*w(j);u+=st[j];P.push(u)}
+    const f={i0,i1,q,sep:new Uint8Array(n+1),La,Lm:n*DS};
+    for(let j=0;j<=n;j++){const i=(i0+j)%nm,v=clamp(P[j]/DS,0,b-a-1e-4),x=a+Math.floor(v),t=v-Math.floor(v),mi=k=>M[k][x]*(1-t)+M[k][x+1]*t;
+      for(const k of ['TX','TY','HWA','WLA','WRA','ELV'])A[k][i]=mi(k);const nx=mi('TNX'),ny=mi('TNY'),l=Math.hypot(nx,ny);A.TNX[i]=nx/l;A.TNY[i]=ny/l;A.K[i]=mi('K');A.SLP[i]=mi('SLP');A.TLA[i]=M.TLA[x];A.TRA[i]=M.TRA[x];A.NAME[i]=M.NAME[x];DV.scn[i]=(a+v)*DS}
+    for(let j=0;j<=n;j++){const i=(i0+j)%nm,x=A.TX[i],y=A.TY[i];let m=1e9;for(let z=j-40;z<=j+40;z++){const e=(i0+z+nm)%nm;m=Math.min(m,Math.hypot(M.TX[e]-x,M.TY[e]-y)-M.HWA[e])}f.sep[j]=m>A.HWA[i]+2.5?1:0}
+    f.e0=f.sep.indexOf(1);f.e1=f.sep.lastIndexOf(1);DV.f.push(f);
+    // lado para onde o atalho sai: o muro da avenida e o do atalho se afastam enquanto os dois asfaltos se tocam
+    for(let j=0;j<=n;j++){if(j>f.e0+5&&j<f.e1-5)continue;const i=(i0+j)%nm;for(const [de,pa] of [[M,A],[A,M]]){const g=((pa.TX[i]-de.TX[i])*-de.TNY[i]+(pa.TY[i]-de.TY[i])*de.TNX[i]);if(Math.abs(g)<.4)continue;const W=g>0?de.WRA:de.WLA;W[i]=Math.max(W[i],Math.min(Math.abs(g)+pa.HWA[i],de.HWA[i]+13))}}});
+  dvPoe({...M,...A,RL:null,KR:null,MUS:null,CVS:null,CVK:null,PJB:null});buildLine();DVA=dvPega();dvPoe(M);DVM=M;DVON=0;DV.ok=1}
+const dvFork=i=>{for(const f of DV.f)if(i>=f.i0&&i<=f.i1)return f;return null};
+// em qual dos dois caminhos está este ponto (h = amostra por perto): o que tem o meio do asfalto mais perto, em proporção
+function dvOnde(x,y,h,at){dvLiga(0);let p=proj(x,y,h);const a=Math.abs(p.d)-HWA[p.i];dvLiga(1);p=proj(x,y,h);const b=Math.abs(p.d)-HWA[p.i];return b<a-.3?1:a<b-.3?0:at|0}
+// antes de mexer num kart: acerta o caminho dele e troca as listas da pista
+function dvDe(k){if(!DV||!DV.ok)return;const f=dvFork(k.idx);
+  if(!f){k.alt=k.sep=k.boca=0;k.dvk=-1;dvLiga(0);return}
+  const j=k.idx-f.i0,livre=j<f.e0+4||j>f.e1-4,robo=k.ai||k===PL&&(k.fin||PERF&&PERF.auto);
+  if(robo){const c=k.lap*4+f.q;if(k.dvk!==c){k.dvk=c;if(j<f.e0-6)k.alt=k.sim?0:rnd()<(CIR.dvp||[.4,.4])[f.q]?1:0;else if(livre)k.alt=dvOnde(k.x,k.y,k.idx,k.alt)}}
+  else if(livre)k.alt=dvOnde(k.x,k.y,k.idx,k.alt);
+  k.sep=k.alt&&f.sep[j]?1:0;k.boca=livre?1:0;k.dvq=f.q;dvLiga(k.alt|0)}
+function elvK(k){if(!DV||!DV.ok)return elv(k.s);const d=DVON;dvLiga(k.alt|0);const e=elv(k.s);dvLiga(d);return e}
+// inclinação da rua na direção em que o kart aponta
+function slpK(k,i){const d=DVON;dvLiga(k.alt|0);const e=SLP[i]*Math.cos(adiff(k.a,Math.atan2(TNY[i],TNX[i])));dvLiga(d);return e}
 // ---------------------------------------------------------------- recordes (guardados neste navegador, por circuito e cilindrada)
 let REC={},recK='',recNew=0,recLapNew=0,recFlash=0;
 try{REC=JSON.parse(localStorage.getItem('lbk3-rec')||localStorage.getItem('lbk-rec')||'{}')||{}}catch(e){REC={}}
@@ -3677,7 +3737,7 @@ function cabe(t,x,y,size,col,align,w){ctx.font=size+'px '+FONT;while(size>6&&ctx
 let MINI;
 function buildMini(){const xs=[...TX],ys=[...TY];const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);const sc=Math.min(80/(x1-x0),110/(y1-y0));
   MINI={x0,y0,sc,w:(x1-x0)*sc,h:(y1-y0)*sc}}
-function drawMini(X,Y){ctx.save();ctx.translate(X,Y);ctx.lineJoin='round';const m=MINI;ctx.beginPath();for(let i=0;i<=(P2P?N-1:N);i+=3){const j=i%N;const x=(TX[j]-m.x0)*m.sc,y=(TY[j]-m.y0)*m.sc;i?ctx.lineTo(x,y):ctx.moveTo(x,y)}if(!P2P)ctx.closePath();
+function drawMini(X,Y){ctx.save();ctx.translate(X,Y);ctx.lineJoin='round';const m=MINI;ctx.beginPath();for(let i=0;i<=(P2P?N-1:N);i+=3){const j=i%N;const x=(TX[j]-m.x0)*m.sc,y=(TY[j]-m.y0)*m.sc;i?ctx.lineTo(x,y):ctx.moveTo(x,y)}if(!P2P)ctx.closePath();if(DV&&DV.ok)for(const [a,b] of DV.br)for(let i=a;i<=b;i+=3){const x=(TX[i]-m.x0)*m.sc,y=(TY[i]-m.y0)*m.sc;i>a?ctx.lineTo(x,y):ctx.moveTo(x,y)}
   ctx.strokeStyle='rgba(0,0,0,.6)';ctx.lineWidth=9;ctx.stroke();ctx.strokeStyle='#d9d4c8';ctx.lineWidth=5;ctx.stroke();
   if(P2P){const e=ptAt(D.fin,0),ex=(e[0]-m.x0)*m.sc,ey=(e[1]-m.y0)*m.sc;for(let a=0;a<4;a++)for(let b=0;b<3;b++){ctx.fillStyle=(a+b)&1?'#111':'#fff';ctx.fillRect(ex-6+a*3,ey-4+b*3,3,3)}}
   const s=ptAt(S0,0);ctx.fillStyle='#fff';ctx.fillRect((s[0]-m.x0)*m.sc-4,(s[1]-m.y0)*m.sc-1,8,3);
@@ -3687,7 +3747,7 @@ const ICONS=[null,icon(1),icon(2),icon(3)];
 // telinha das parciais: diferença de tempo de cada kart para o jogador no último 1/4 de volta
 let gapT=0,gapN=0;
 // paralelepípedo (Alberto Torres): trepidação leve da imagem e ronco grave; cobK vai de 0 a 1
-const onGrv=s=>!!(CIR&&CIR.gravel)&&CIR.gravel.some(q=>s>=q[0]&&s<q[1]);
+const onGrv=s=>{if(!CIR||!CIR.gravel)return false;s=dvS(s);return CIR.gravel.some(q=>s>=q[0]&&s<q[1])};
 let cobK=0;function cobY(){if(!cobK||!PL||paused)return 0;const a=cobK*clamp(Math.abs(PL.v)/16,0,1);return a?(Math.random()-.5)*2.2*a+Math.sin(time*47)*.5*a:0}
 function gapRows(){const n=gapN,Tp=PL.cpT[n],P=n*LF/4;
   return KARTS.map(k=>{let g,est=false;if(k===PL)g=0;else if(k.cpT[n]!=null)g=k.cpT[n]-Tp;else{g=(raceT-Tp)+Math.max(0,P-k.prog)/Math.max(k.v,4);est=true}
@@ -3753,7 +3813,8 @@ let BTX=1e9,BTY=1e9;
 function vacXY(){const x=Math.max(262,velX(-OX)+110);return x+142>BTX&&BTY<444?[x,BTY-46]:[x,402]}
 function confete(){if(CIR.party&&PL&&PL.fin&&PL.place<=3&&(state==='done'||state==='result')){const CF=['#ff3b30','#ffd23f','#34c759','#1f8fff','#ff7ad9','#ffffff','#ff9f0a'];
     for(let i=0;i<230;i++){const h1=(i*0.6180339)%1,h2=(i*0.754877)%1,sp=70+h2*90;const y=((time*sp+h1*470)%470)-12,x=((h2*WL+Math.sin(time*2.2+i)*18+(i%2?-1:1)*y*.12)%WL+WL)%WL-OX;ctx.fillStyle=CF[i%7];const w=(Math.sin(time*9+i)*.5+.5)*6+1.5;ctx.fillRect(x,y,w,4)}}}
-function hud(){if(state==='result'){confete();return}if(SOBN--<=0){SOBN=30;sobrepoe()}pausaHud();
+function hud(){dvLiga(PL?PL.alt|0:0);try{hudC()}finally{dvLiga(0)}}
+function hudC(){if(state==='result'){confete();return}if(SOBN--<=0){SOBN=30;sobrepoe()}pausaHud();
   const HL=-OX,HR=OX;if(P2P)cabe((QL?'QUALI · ':'')+'KM '+(clamp(PL.prog,0,LF)/1000).toFixed(1).replace('.',',')+'/'+(LF/1000).toFixed(1).replace('.',','),HL+14,14,QL?9:12,'#ffd23f','left',156);else txt((QL?'QUALI · VOLTA ':'VOLTA ')+Math.min(LAPS,Math.max(1,PL.lap))+'/'+LAPS,HL+14,QL?15:12,QL?9:16,'#ffd23f');
   txt(fmt(raceT),HL+14,36,16,'#fff');
   {const r=REC[recK];if(recNew||recLapNew)cup(HL+124,57,1.2,recFlash>0);if(r&&r.race!=null)txt('REC '+fmt(r.race),HL+16,58,8,'#ffd23f');if(recFlash>0){recFlash-=1/60;if((time*6|0)&1)txt(recNew?'NOVO RECORDE!':'RECORDE DE VOLTA!',HL+16,78,8,'#fff6c0')}}
@@ -3791,7 +3852,7 @@ function hud(){if(state==='result'){confete();return}if(SOBN--<=0){SOBN=30;sobre
 // versão: MAIOR.MENOR.CORREÇÃO (circuito/grande novidade . recurso novo . ajuste)
 // torcida: número de tipos de pessoas
 const NF=32;
-const V3D='0.32.1',VERSION='0.30.0';
+const V3D='0.33.0',VERSION='0.30.0';
 function campMenu(){const o=chLoad();CH=null;if(o){state='cmenu';menuI=0;return}ccNext='camp';state='ccsel'}
 let CHSEL=false;
 function cmenuStep(){chBg();const o=chLoad();txt('CAMPEONATO',256,40,20,'#ffd23f','center');cup(232,80,4,true);
@@ -3804,7 +3865,7 @@ function cmenuStep(){chBg();const o=chLoad();txt('CAMPEONATO',256,40,20,'#ffd23f
 // tela inicial: primeiro o jeito de jogar (CORRIDA AVULSA, CAMPEONATO, ONLINE); o circuito só é perguntado na corrida avulsa (tela 'circ')
 let TMOPEN=true,tmI=0;
 const CCD=['FÁCIL','MÉDIO','DIFÍCIL'];let ccNext='circ';
-const TMENU=[{n:'CORRIDA AVULSA',d:'Você escolhe o circuito e corre contra o computador',go:()=>{CH=null;ccNext='circ';state='ccsel'}},{n:'CAMPEONATO',d:'Os 14 circuitos em ordem, com qualificação e pontos',go:()=>campMenu()},{n:'ONLINE',d:'Corra com um amigo pela internet',go:()=>netOpen()},{n:'RANKING',d:'Vitórias, pódios e melhores tempos de cada jogador',go:()=>rankOpen()},{n:'TELA',d:'',scr:1,go:()=>setMode(1)}];
+const TMENU=[{n:'CORRIDA AVULSA',d:'Você escolhe o circuito e corre contra o computador',go:()=>{CH=null;ccNext='circ';state='ccsel'}},{n:'CAMPEONATO',d:'Os 15 circuitos em ordem, com qualificação e pontos',go:()=>campMenu()},{n:'ONLINE',d:'Corra com um amigo pela internet',go:()=>netOpen()},{n:'RANKING',d:'Vitórias, pódios e melhores tempos de cada jogador',go:()=>rankOpen()},{n:'TELA',d:'',scr:1,go:()=>setMode(1)}];
 const TMY=112;
 function setMode(d){MODE=CFG.mode=(CFG.mode+d+3)%3;CFG.mset=true;AUTOQ=-1;delete CFG.aq;saveCfg();LITE=false;setQ(qual());fitW();sfx('item')}
 function titleBg(){ctx.fillStyle='#1d1b4a';ctx.fillRect(-OX,0,WL,448);
@@ -4314,6 +4375,48 @@ function stLomba(T,s,t,sp){const j=s%512,bar=j>>4,i=j&15,sec=bar>>3,b8=bar%8,B=s
 
 MTRS.push({n:'LOMBA DO MONTANHA',bpm:146,k:67,b:43,step:stLomba,p:'0M 9m 5M 7M',L:'7 - 12 - 16 - 14 - 12 - 7 - - - . .|9 - 12 - 16 - 14 - 12 - - - - - . .|9 - 12 - 17 - 16 - 14 - 12 - - - . .|14 - - 11 - - 7 - 11 - 14 - - - . .'});
 
+// Trilha do circuito 15 (Dois Caminhos): ska-pop em ré maior, 152 bpm, composição original.
+// A ideia da pista está na música: duas vozes. No A uma pergunta (som de órgão) e a outra responde (gaita), uma em cada compasso;
+// no B, o refrão, as duas andam juntas em terças, como os caminhos que se encontram. Contratempo de guitarra o tempo todo.
+const DC15={
+  cA:[[62,66,69],[62,66,69],[57,61,64],[57,61,64],[59,62,66],[59,62,66],[55,59,62],[57,61,64]],bA:[38,38,33,33,35,35,31,33],
+  cB:[[55,59,62],[57,61,64],[62,66,69],[59,62,66],[55,59,62],[57,61,64],[62,66,69],[57,61,64]],bB:[31,33,38,35,31,33,38,33],
+  A:[[[0,74,2],[2,74,1],[4,78,2],[6,81,3],[10,78,2],[12,74,3]],
+     [[2,81,2],[4,83,2],[6,81,2],[8,78,3],[12,76,2],[14,78,2]],
+     [[0,76,2],[2,76,1],[4,73,2],[6,76,3],[10,81,2],[12,76,3]],
+     [[2,81,2],[4,79,2],[6,76,2],[8,73,3],[12,76,3]],
+     [[0,74,2],[2,74,1],[4,78,2],[6,83,3],[10,78,2],[12,74,3]],
+     [[2,83,2],[4,85,2],[6,86,2],[8,83,3],[12,81,2],[14,78,2]],
+     [[0,79,2],[2,79,1],[4,83,2],[6,79,3],[10,74,2],[12,79,3]],
+     [[0,81,2],[3,81,2],[6,81,2],[8,85,2],[10,83,2],[12,81,4]]],
+  B:[[[0,83,3],[3,86,3],[6,83,2],[8,79,4],[12,81,2],[14,83,2]],
+     [[0,85,3],[3,81,3],[6,76,2],[8,81,6]],
+     [[0,86,3],[3,85,3],[6,81,2],[8,78,4],[12,81,2],[14,85,2]],
+     [[0,86,3],[3,83,3],[6,78,2],[8,83,6]],
+     [[0,83,3],[3,86,3],[6,88,2],[8,86,4],[12,83,2],[14,81,2]],
+     [[0,85,3],[3,88,3],[6,85,2],[8,81,6]],
+     [[0,90,3],[3,88,3],[6,86,2],[8,81,4],[12,83,2],[14,85,2]],
+     [[0,85,2],[2,83,2],[4,81,2],[6,85,2],[8,88,6]]]};
+// terça de baixo dentro de ré maior
+const dc3=m=>{const E=[2,4,6,7,9,11,1],i=E.indexOf(m%12);return i<0?m-4:m-(((m%12)-E[(i+5)%7]+12)%12)};
+function stDois(T,s,t,sp){const j=s%512,bar=j>>4,i=j&15,sec=bar>>3,b=bar%8,B=sec&1,hot=sec===3||MU.press,tp=MU.tp,ch=(B?DC15.cB:DC15.cA)[b],bs=(B?DC15.bB:DC15.bA)[b]+tp,vira=b===7&&i>=12;
+  // bateria: bumbo no 1 e no 3 (reto no refrão), caixa no 2 e no 4, prato no contratempo
+  if(vira){mSnare(t,.09+.025*(i-12));if(i===12)mTom(t,180,.2,.14)}
+  else{if(i===0||i===8||B&&i%4===0||hot&&i===10)mKick(t,hot?.3:.26);if(i===4||i===12){mSnare(t,hot?.18:.14);if(B)mClap(t,.07)}}
+  if(i%4===2)mNoise(t,.06,7800,.05);else if(i%2===0)mNoise(t,.026,9000,.025);
+  if(b===0&&i===0&&bar)mNoise(t,.1,3200,.5,2);
+  // baixo andante: fundamental, terça, quinta, sexta
+  if(i%4===0){const k=[0,(ch[1]-ch[0]),(ch[2]-ch[0]),B?12:9][i>>2];mNote(bs+k,t,sp*3.2,'saw',.085,{lp:760,sus:.6})}
+  // guitarra no contratempo
+  if(i%4===2&&!vira)for(const m of ch)mNote(m+tp,t,sp*.8,'p25',.026,{sus:.2,dec:.05,send:1});
+  if(B&&i===0)for(const m of ch)mNote(m+tp,t,sp*15,'tri',.026,{sus:.8,dec:.2,send:1});
+  for(const [st,m,h] of (B?DC15.B:DC15.A)[b])if(st===i){
+    if(B){mNote(m+tp,t,sp*h*.92,'acc',.075,{sus:.6,dec:.08,send:1,vib:1});mNote(dc3(m)+tp,t,sp*h*.92,'p25',.034,{sus:.55,dec:.08,send:1})}
+    else if(b%2===0||b===7)mNote(m+tp,t,sp*h*.85,'p25',.055,{sus:.5,dec:.07,send:1});
+    if(!B&&(b%2===1))mNote(m+tp,t,sp*h*.9,'acc',.075,{sus:.6,dec:.08,send:1,vib:1});
+    if(hot)mNote(m-12+tp,t,sp*h*.9,'saw',.02,{lp:1800,sus:.5})}}
+MTRS.push({n:'DOIS CAMINHOS',bpm:152,k:62,b:38,step:stDois,p:'0M 7M 9m 5M',L:'12 - - 16 - - 19 - 16 - - - 12 - 14 .|14 - - 11 - - 7 - 14 - - - - - . .|16 - - 12 - - 9 - 16 - - - 17 - 16 .|14 - 12 - 11 - 14 - 12 - - - - - . .'});
+
 //M7>
 const MTRK=MTRS.map(S=>cTrk(S,S.k,S.b)),MTEND={};
 function endTrk(ci,h){const key=ci+(h?'h':'s');if(MTEND[key])return MTEND[key];const T=MTRK[ci]||MTRK[0],k=60+(T.k-60+12)%12,b=36+(T.b-36+12)%12;
@@ -4688,7 +4791,7 @@ function kapply(a){const k=KARTS[a[0]];if(!k||!k.net)return;const s={x:a[1],y:a[
 function netKart(k,dt){const s=k.sn;if(!s)return;const age=Math.min(.25,(performance.now()-s.t)/1000);
   const tx=s.x+Math.cos(s.m)*s.v*age,ty=s.y+Math.sin(s.m)*s.v*age,f=Math.min(1,dt*14);k.x+=(tx-k.x)*f;k.y+=(ty-k.y)*f;
   k.a+=adiff(s.a,k.a)*f;k.m+=adiff(s.m,k.m)*f;k.v=s.v;k.hz=s.hz;k.prog=s.prog+s.v*age;k.lap=s.lap;k.spin=s.spin;k.drift=s.drift;k.boost=s.boost;k.tp=s.tp;k.sd=s.sd;
-  if(s.fin&&!k.fin)k.fin=s.fin;const pr=proj(k.x,k.y,k.idx);k.idx=pr.i;k.s=pr.s;k.d=pr.d}
+  if(s.fin&&!k.fin)k.fin=s.fin;dvDe(k);const pr=proj(k.x,k.y,k.idx);k.idx=pr.i;k.s=pr.s;k.d=pr.d}
 function netEv(m){if(!NET)return;m.t='ev';netSendAll(m)}
 function netOnEv(m){return;if(m.e==='peel'){const o=KARTS[m.o];PEELS.push({id:m.id,x:m.x,y:m.y,o,t:.5})}
   else if(m.e==='shot'){const o=KARTS[m.o];SHOTS.push({id:m.id,x:m.x,y:m.y,a:m.a,v:m.v,life:3.5,o,idx:m.idx,d:0})}
@@ -4873,12 +4976,12 @@ async function loadCircuit(ci){CI=ci;CIR=CIRCS[ci];SV=CIR.SV;SPEC=CIR.SPEC;SIGNS
   FAC.length=0;SPR.length=0;TREES.length=0;PLACES=[];EDG=[];camP=0;seed=12345;demoA=0;
   FOG=hex(CIR.winter?'#c4ccd3':'#cfe9f7');FGA=CIR.winter?70:110;FGB=CIR.winter?330:420;RAIN=null;
   if(CIR.night){FOG=hex('#4a4680');FGA=170;FGB=600}NLT.length=0;MALL=null;NWK=[];
-  buildTrack();buildTexture();seed=4242;buildScene();revisa3D();if(CIR.verao)praia12();cleanTrack();if(CIR.night)night7();else if(CIR.gp)gp8();buildMini();if(window.R3D)if(R3D.on)await R3D.monta(ci,window.KG);LOADED=ci}
+  buildTrack();buildTexture();seed=4242;buildScene();revisa3D();if(CIR.verao)praia12();cleanTrack();if(CIR.night)night7();else if(CIR.gp)gp8();buildMini();if(window.R3D)if(R3D.on)await R3D.monta(ci,window.KG);dvPronto();LOADED=ci}
 // limpeza: nada de pessoas, árvores, cadeiras, pontos de ônibus ou pedaços de parede em cima do asfalto.
 // Vale para qualquer trecho da pista (também quando a pista passa duas vezes pela mesma avenida, nos dois sentidos).
 let TGRID=null,WOK=null;
 function onTrack(x,y,m){const G=TGRID,cx=Math.floor((x-G.x0)/20),cy=Math.floor((y-G.y0)/20);
-  for(let a=cx-1;a<=cx+1;a++)for(let b=cy-1;b<=cy+1;b++){const c=G.c.get(a*100003+b);if(!c)continue;for(const i of c){if(P2P&&i===N-1)continue;const j=(i+1)%N;if(dseg(x,y,TX[i],TY[i],TX[j],TY[j])<HWA[i]+m)return true}}return false}
+  for(let a=cx-1;a<=cx+1;a++)for(let b=cy-1;b<=cy+1;b++){const c=G.c.get(a*100003+b);if(!c)continue;for(const i of c){if(CORTE(i))continue;const j=(i+1)%N;if(dseg(x,y,TX[i],TY[i],TX[j],TY[j])<HWA[i]+m)return true}}return false}
 function cleanTrack(){let x0=1e9,y0=1e9;for(let i=0;i<N;i++){x0=Math.min(x0,TX[i]);y0=Math.min(y0,TY[i])}x0-=40;y0-=40;const c=new Map();
   for(let i=0;i<N;i++){const k=Math.floor((TX[i]-x0)/20)*100003+Math.floor((TY[i]-y0)/20);if(!c.has(k))c.set(k,[]);c.get(k).push(i)}TGRID={x0,y0,c};
   const PEO=/^(fan|stu|chair|fren)/,TRE=/^(tree|stop)/;
@@ -4902,6 +5005,6 @@ async function boot(saved){
   ld.textContent='Pintando os karts...';await new Promise(r=>setTimeout(r,20));
   buildKarts();
   ld.remove();saveCfg();state='title';ttLink();{const q=new URLSearchParams(location.search).get('sala');if(q&&/^\d{4}$/.test(q)){state='net';if(!pf())pfAbre({titulo:'ONLINE · SEU PILOTO E SEU KART',botao:'ENTRAR NA SALA'},()=>netJoin(q),()=>{state='title'});else{netName=pf().u.toUpperCase();sel=pf().kart;netJoin(q)}}}snap();cv.focus();shutOthers();cv.addEventListener('pointerdown',wakeHere);requestAnimationFrame(frame)}
-window.KG={get FANT(){return typeof FANT==='undefined'?null:FANT},get K(){return K},get sel(){return sel},get PODS(){return PODS},get PODX(){return PODX},get PODH(){return PODH},get PODC(){return PODC},get cam(){return cam},get CAMH(){return CAMH},get camE(){return camE},get camP(){return camP},get camL(){return camL},get H0(){return H0},get F(){return F},get CX(){return CX},get VH(){return VH},get VW(){return VW},get WL(){return WL},get Y0(){return Y0},get CIR(){return CIR},get CI(){return CI},get D(){return D},get L(){return L},get N(){return N},get DS(){return DS},get S0(){return S0},get P2P(){return P2P},get LF(){return LF},get LAPS(){return LAPS},get TX(){return TX},get TY(){return TY},get TNX(){return TNX},get TNY(){return TNY},get HWA(){return HWA},get WLA(){return WLA},get WRA(){return WRA},get TLA(){return TLA},get TRA(){return TRA},get ELV(){return ELV},get SLP(){return SLP},get HMP(){return HMP},get HV(){return HV},get DKL(){return DKL},get DKR(){return DKR},get FAC(){return FAC},get FARF(){return FARF},get SPR(){return SPR},get TREES(){return TREES},get PLACES(){return PLACES},get LM2(){return LM2},get BOXES(){return BOXES},get PEELS(){return PEELS},get SHOTS(){return SHOTS},get SPL(){return SPL},get XTRA(){return XTRA},get WALK(){return WALK},get WOK(){return WOK},get NWK(){return NWK},get KARTS(){return KARTS},get PL(){return PL},get state(){return state},get lightState(){return lightState},get time(){return time},get raceT(){return raceT},get paused(){return paused},get count(){return count},get DUSK(){return DUSK},get NW(){return NW},get WIN(){return WIN},get rainK(){return rainK},get RAIN(){return RAIN},get PUD(){return PUD},get NLT(){return NLT},get MALL(){return MALL},get TL(){return TL},get TCW(){return TCW},get TCH(){return TCH},get RES(){return RES},get BX0(){return BX0},get BY0(){return BY0},get GROUND(){return GROUND},get ledOrd(){return ledOrd},get LEDP(){return LEDP},get SPRITES(){return SPRITES},get KSPR(){return KSPR},get KF(){return KF},get CHARS(){return CHARS},get CTB(){return CTB},get EDG(){return EDG},get MODE(){return MODE},get cobK(){return cobK},get NF(){return NF},get MOONA(){return MOONA},get BRL(){return BRL},get BRV(){return BRV},get RS6(){return RS6},get POD(){return POD},get PODS(){return PODS},get TGRID(){return TGRID},standModel,elv,belv,hmp,elo,ptAt,idxOf,proj,onTrack,wetAt,tilt7,facCol,kartModel,mallWalk,mallPlane,stepNWK,drawBR,drawRS,rsPath,moonSpr,cobY,rnd,adiff,clamp,altN};
+window.KG={get FANT(){return typeof FANT==='undefined'?null:FANT},get K(){return K},get sel(){return sel},get PODS(){return PODS},get PODX(){return PODX},get PODH(){return PODH},get PODC(){return PODC},get cam(){return cam},get CAMH(){return CAMH},get camE(){return camE},get camP(){return camP},get camL(){return camL},get H0(){return H0},get F(){return F},get CX(){return CX},get VH(){return VH},get VW(){return VW},get WL(){return WL},get Y0(){return Y0},get CIR(){return CIR},get CI(){return CI},get D(){return D},get L(){return L},get N(){return N},get DS(){return DS},get S0(){return S0},get P2P(){return P2P},get LF(){return LF},get LAPS(){return LAPS},get TX(){return TX},get TY(){return TY},get TNX(){return TNX},get TNY(){return TNY},get HWA(){return HWA},get WLA(){return WLA},get WRA(){return WRA},get TLA(){return TLA},get TRA(){return TRA},get ELV(){return ELV},get SLP(){return SLP},get HMP(){return HMP},get HV(){return HV},get DKL(){return DKL},get DKR(){return DKR},get FAC(){return FAC},get FARF(){return FARF},get SPR(){return SPR},get TREES(){return TREES},get PLACES(){return PLACES},get LM2(){return LM2},get BOXES(){return BOXES},get PEELS(){return PEELS},get SHOTS(){return SHOTS},get SPL(){return SPL},get XTRA(){return XTRA},get WALK(){return WALK},get WOK(){return WOK},get NWK(){return NWK},get KARTS(){return KARTS},get PL(){return PL},get state(){return state},get lightState(){return lightState},get time(){return time},get raceT(){return raceT},get paused(){return paused},get count(){return count},get DUSK(){return DUSK},get NW(){return NW},get WIN(){return WIN},get rainK(){return rainK},get RAIN(){return RAIN},get PUD(){return PUD},get NLT(){return NLT},get MALL(){return MALL},get TL(){return TL},get TCW(){return TCW},get TCH(){return TCH},get RES(){return RES},get BX0(){return BX0},get BY0(){return BY0},get GROUND(){return GROUND},get ledOrd(){return ledOrd},get LEDP(){return LEDP},get SPRITES(){return SPRITES},get KSPR(){return KSPR},get KF(){return KF},get CHARS(){return CHARS},get CTB(){return CTB},get EDG(){return EDG},get MODE(){return MODE},get cobK(){return cobK},get NF(){return NF},get MOONA(){return MOONA},get BRL(){return BRL},get BRV(){return BRV},get RS6(){return RS6},get POD(){return POD},get PODS(){return PODS},get TGRID(){return TGRID},standModel,elv,belv,hmp,elo,ptAt,idxOf,proj,onTrack,wetAt,tilt7,facCol,kartModel,mallWalk,mallPlane,stepNWK,drawBR,drawRS,rsPath,moonSpr,cobY,rnd,adiff,clamp,altN,dixN,CORTE,elvK,slpK,dvCena};
 const h=window.claude?.hot;if(h?.ready)h.ready(boot);else boot(h?.data??{});
 }
