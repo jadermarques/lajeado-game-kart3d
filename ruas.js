@@ -2,7 +2,7 @@
 // Os dados vêm de horizonte/ruas.json, feito por scripts/ruas.py com o mapa aberto (créditos no README).
 import * as T from './three.module.min.js';
 import { dados, Malha, C, clamp, suave, sorteio } from './malha.js';
-export const carregaRuas = (base, ci) => dados(base + `horizonte/ruas${ci ? (ci === 7 ? 7 : ci === 8 ? 3 : ci + 1) : ''}.json`).catch(() => null);
+export const carregaRuas = (base, ci, hz) => dados(base + `horizonte/ruas${hz || (ci ? (ci === 7 ? 7 : ci === 8 ? 3 : ci + 1) : '')}.json`).catch(() => null);
 
 export async function montaRuas(d, G, P, amb, vale) {
   // trabalha em fatias de poucos milissegundos, para o menu e a corrida não travarem
