@@ -14,7 +14,7 @@ import { carregaHorizonte, montaHorizonte } from './horizonte.js';
 import { montaEvento, limpaBeira } from './evento.js';
 import { montaVerao } from './verao.js';
 import { escondeGalo } from './galo.js';
-import { carregaJulio, planeja, constroi, trafego, chassi, tabelaLyall, tamanhoLyall } from './marcos.js';
+import { carregaFixas, planeja, constroi, trafego, chassi, tabelaLyall, tamanhoLyall } from './marcos.js';
 
 const VERSAO3D = '0.22.0';
 const cv = document.getElementById('scr'), gl3 = document.createElement('canvas'); gl3.id = 'gl';
@@ -111,12 +111,12 @@ const MATA = [ // por circuito: lugares onde as fotos de rua mostram mata ou pra
 const PESSOA = /^(fan|stu|noi|shp|fren|chair)/, VEG = { tree: ['redonda', 1], treepalm: ['palmeira', .2], palm7: ['palmeira', .2], jeriva: ['jeriva', .2], arau: ['arau', .19], treecip: ['cipreste', .33], treemilho: ['milho', .55], treeeuc: ['alta', .4], treeipe: ['larga', .24], treerosa: ['larga', .3], bambu: ['bambu', .35], agap: ['flor', .45], iris: ['flor', .5], canteiro: ['flor', .5], orquid: ['flor', .5], vaso: ['moita', .5] };
 const PLACA = /^(led|duo|placa|certel|univ|uboard|utotem|umtotem|mcm|parque|jbplaca|jbmapa|jbseta|gate|ubld|sicr|ccult|boibrasa|charrua|flood|nat)/, LADO = /^(stop|xis7|banco|play|fonte|cascata)/;
 let mv = null, TMP11 = null;
-let JN = null, HZ = null, RU = null, evento = null; // horizonte real (circuito do centro)
+let HZ = null, RU = null, evento = null; // horizonte real (circuito do centro)
 async function monta(ci, KG) {
   G = KG; if (P) { cena.remove(P.g); P.solta(); } if (mv) { cena.remove(mv.g); mv.solta(); mv = null; } P = null;
   if (HZ) { cena.remove(HZ.g); HZ.dispose(); HZ = null; } if (RU) { cena.remove(RU.g); RU.dispose(); RU = null; } amb.horiz = null; /* o que ainda estava montando da pista anterior para aqui */ amb.horiz = await carregaHorizonte(window.LBK_ASSETS || '', G.CI, G.CIR.hz);
-  amb.noite = !!G.CIR.night; const PLN = amb.fora = planeja(G, G.CIR.centro ? null : JN = JN || await carregaJulio(window.LBK_ASSETS || '')); // prédios modelados um a um: marcos.js
-  if (G.CIR.gp) { escondeGalo(G, PLN.sai); window.R3D.beira = [...limpaBeira(G, PLN.sai)]; } // GP Lajeado: a Galo Pneus é modelada (galo.js)
+  amb.noite = !!G.CIR.night; const PLN = amb.fora = planeja(G, await carregaFixas(window.LBK_ASSETS || '', G.CIR.id || G.CI + 1)); // prédios modelados um a um: marcos.js
+  if (G.CIR.gp) { const g = { ...G, FAC: [...G.FAC, ...PLN.faces], CIR: G.CIR, ptAt: G.ptAt, idxOf: G.idxOf }; escondeGalo(g, PLN.sai); window.R3D.beira = [...limpaBeira(g, PLN.sai)]; } // GP Lajeado: a Galo Pneus é modelada (galo.js)
   P = await montaPista(G, amb, window.LBK_ASSETS || ''); cena.add(P.g); ceu.U.uSerra.value = amb.horiz ? 0 : 1; amb.longe = amb.horiz ? 24000 : 6000;
   // o fundo distante chega depois: o jogo já abre enquanto ele é montado
   if (amb.horiz) { const h = amb.horiz; const vale = () => amb.horiz === h; // as ruas transversais começam a chegar depois que o menu aparece

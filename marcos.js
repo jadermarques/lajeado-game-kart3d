@@ -1,7 +1,7 @@
 // Lugares marcantes, Av. Alberto Pasqualini, Júlio de Castilhos e o viaduto da BR-386, iguais em todas as pistas.
 // planeja(): antes da pista, decide onde cada prédio cabe e o que do desenho antigo sai. constroi(): faz a malha.
 import * as T from './three.module.min.js';
-import { Malha, C, clamp } from './malha.js';
+import { Malha, C, clamp, dados } from './malha.js';
 import { Atlas, Quadro, predio, BRANCO } from './obra.js';
 import { EIXO, AV_O, AV_L, JU_O, JU_L } from './lojas.js';
 import * as PR from './predios.js';
@@ -26,11 +26,15 @@ const MARCOS = [
 ];
 const ESP = { bib: PR.biblioteca, lili: PR.liliP, hbb: PR.hbb, mc: PR.mcd, igrejaSC: PR.saoCristovao };
 
-// fachadas do trecho norte da Júlio, feitas por foto no circuito 1 (scripts/julio.js)
-export async function carregaJulio(base) { try { return await (await fetch(base + 'pistas/julio.json')).json(); } catch { return null; } }
+// fachadas fixas (scripts/fixas.js): o prédio de cada endereço vem da primeira pista que passa ali, igual em todas
+let DN = null; const FX = {}; // já lidas, para quando a pista voltar
+export async function carregaFixas(base, id) { try { const [a, b] = await Promise.all([DN || dados(base + 'pistas/fixas/donos.json'), FX[id] || dados(`${base}pistas/fixas/${id}.json`)]); DN = a; FX[id] = b; return { id, eixo: a.eixo, alt: b.alt, g: b.g }; } catch (e) { console.warn('fachadas fixas', e); return null; } }
 export function planeja(G, JN) {
   const { TX, TY, TNX, TNY, WLA, WRA, N, P2P, FAC, FARF, D, CIR } = G, cel = new Map(), K = 40, NN = P2P ? N - 1 : N; for (let i = 0; i < NN; i++) { const k = Math.floor(TX[i] / K) + ',' + Math.floor(TY[i] / K); let c = cel.get(k); if (!c) cel.set(k, c = []); c.push(i); }
   const perto = (x, y, r) => { const o = [], a = Math.ceil(r / K), cx = Math.floor(x / K), cy = Math.floor(y / K); for (let i = -a; i <= a; i++) for (let j = -a; j <= a; j++) { const c = cel.get((cx + i) + ',' + (cy + j)); if (c) o.push(...c); } return o; };
+  // dono do endereço: a primeira pista que passa bem na frente do prédio (22 m); se nenhuma passa, a mais próxima
+  const eixoPerto = d => { const E = JN.eixo[d], H = new Map(), C = 48; for (let i = 0; i < E.length; i += 2) { const k = Math.floor(E[i] / C) + ',' + Math.floor(E[i + 1] / C); (H.get(k) || H.set(k, []).get(k)).push(i); } return (x, y) => { let m = 1e9; const cx = Math.floor(x / C), cy = Math.floor(y / C); for (let a = -4; a < 5; a++) for (let b = -4; b < 5; b++) { if (m < C && (Math.abs(a) > 1 || Math.abs(b) > 1)) continue; for (const i of H.get((cx + a) + ',' + (cy + b)) || []) m = Math.min(m, Math.hypot(E[i] - x, E[i + 1] - y)); } return m; }; };
+  const EP = JN ? Object.keys(JN.eixo).map(Number).sort((a, b) => a - b).map(d => [d, eixoPerto(d)]) : [], dono = l => { let r = JN ? JN.id : 0, m = 1e9, cx = 0, cy = 0, R = 0; for (const f of l) { cx += (f.x1 + f.x2) / 2 / l.length; cy += (f.y1 + f.y2) / 2 / l.length; } for (const f of l) R = Math.max(R, Math.hypot(f.x1 - cx, f.y1 - cy), Math.hypot(f.x2 - cx, f.y2 - cy)); for (const [d, p] of EP) { let v = 1e9; if (p(cx, cy) - R > Math.max(22, Math.min(m, 190))) continue; for (const f of l) for (const t of [0, .25, .5, .75, 1]) v = Math.min(v, p(f.x1 + (f.x2 - f.x1) * t, f.y1 + (f.y2 - f.y1) * t)); if (v < 22) return d; if (v < m - .5) { m = v; r = d; } } return m < 190 ? r : JN ? JN.id : 0; };
   const dist = (x, y, max) => { let m = 1e9; for (let i = 0; i < NN; i += 4) m = Math.min(m, Math.hypot(TX[i] - x, TY[i] - y)); return m; };
   const folga = (x, y) => { let m = 99; for (const i of perto(x, y, 40)) { const dx = x - TX[i], dy = y - TY[i], al = dx * TNX[i] + dy * TNY[i]; if (Math.abs(al) > 1.6) continue; const d = -dx * TNY[i] + dy * TNX[i]; m = Math.min(m, Math.abs(d) - (d > 0 ? WRA[i] : WLA[i])); } return m; };
   const obras = [], add = (nome, x0, y0, x1, y1, dep, alc, fn, a, o) => {
@@ -45,10 +49,12 @@ export function planeja(G, JN) {
   for (const [nome, x0, y0, x1, y1, dep, alc, fn, a] of MARCOS) { if (a.av) { const [t0, t1, d] = a.av, p = av(t0, d), q = av(t1, d); add(nome, p[0], p[1], q[0], q[1], dep, alc, fn, { frente: 2, ...a, av: 0 }); } else add(nome, x0, y0, x1, y1, dep, alc, fn, a); }
   // caixas de busca
   for (const o of obras) { const v = o.z.flatMap(([a, b, c, d]) => [[a, c], [b, c], [b, d], [a, d]]).map(([p, q]) => [o.x + o.ux * p - o.uy * q, o.y + o.uy * p + o.ux * q]); if (o.a.centro) o.z = [[-9, 9, -9, 9]]; o.bb = [Math.min(...v.map(q => q[0])) - 2, Math.min(...v.map(q => q[1])) - 2, Math.max(...v.map(q => q[0])) + 2, Math.max(...v.map(q => q[1])) + 2]; if (o.a.centro) o.bb = [o.x - 14, o.y - 14, o.x + 14, o.y + 14]; }
-  const extras = []; if (JN && !CIR.centro) for (const l of JN.g) { // cada prédio importado vira um lote, se couber
+  const extras = [], fora = []; let gp = 0; if (JN) for (const [src, l0] of JN.g) { let l = l0; // cada prédio importado vira um lote, se couber
     const f0 = l.reduce((a, b) => b.zt - b.zb > 2 && Math.hypot(b.x2 - b.x1, b.y2 - b.y1) > Math.hypot(a.x2 - a.x1, a.y2 - a.y1) ? b : a), a = Math.hypot(f0.x2 - f0.x1, f0.y2 - f0.y1), ux = (f0.x2 - f0.x1) / a, uy = (f0.y2 - f0.y1) / a; let p0 = 1e9, p1 = -1e9, q0 = 1e9, q1 = -1e9; for (const f of l) for (const [x, y] of [[f.x1, f.y1], [f.x2, f.y2]]) { const p = x * ux + y * uy, q = -x * uy + y * ux; p0 = Math.min(p0, p); p1 = Math.max(p1, p); q0 = Math.min(q0, q); q1 = Math.max(q1, q); }
-    const at = (p, q) => [p * ux - q * uy, p * uy + q * ux], m = at((p0 + p1) / 2, (q0 + q1) / 2), alto = Math.max(...l.map(f => f.zt)); if (dist(m[0], m[1]) > 140) continue; let ok = true; for (let i = 0; i <= 4 && ok; i++) for (let j = 0; j <= 4; j++) if (folga(...at(p0 + (p1 - p0) * i / 4, q0 + (q1 - q0) * j / 4)) < -.15) { ok = false; break; } if (!ok) continue;
-    for (const o of obras) { const dx = m[0] - o.x, dy = m[1] - o.y, p = dx * o.ux + dy * o.uy, q = -dx * o.uy + dy * o.ux; if (p > 0 && p < o.L && q < 1 && q > -o.dep) { ok = false; break; } } if (!ok) continue; const o = at(p0, q1); if (p1 - p0 > 2 && q1 - q0 > 2 && alto > 2.5) extras.push({ x: o[0], y: o[1], ux, uy, L: p1 - p0, dep: q1 - q0, a: {}, z: [[-.3, p1 - p0 + .3, q0 - q1 - .3, .6]], ext: 1 }); extras.push(...l.map((f, i) => ({ ...f, ext: 1, cb: 90000 + JN.g.indexOf(l) }))); }
+    const at = (p, q) => [p * ux - q * uy, p * uy + q * ux], m = at((p0 + p1) / 2, (q0 + q1) / 2), alto = Math.max(...l.map(f => f.zt)); if (dist(m[0], m[1]) > 150) continue; const cabe = (dx, dy) => { for (const f of l0) for (const t of [0, .25, .5, .75, 1]) if (folga(f.x1 + (f.x2 - f.x1) * t + dx, f.y1 + (f.y2 - f.y1) * t + dy) < -.15) return false; return true; }; let ok = cabe(0, 0);
+    if (!ok) { // a rua é mais larga nesta pista: o prédio recua inteiro, até 6 m, sem mudar de desenho
+      let bi = 0, bd = 1e9; for (let i = 0; i < NN; i++) { const e = Math.hypot(TX[i] - m[0], TY[i] - m[1]); if (e < bd) { bd = e; bi = i; } } const sd = -(m[0] - TX[bi]) * TNY[bi] + (m[1] - TY[bi]) * TNX[bi] > 0 ? 1 : -1, nx = -TNY[bi] * sd, ny = TNX[bi] * sd; for (let r = .5; r <= 6; r += .5) if (cabe(nx * r, ny * r)) { l = l0.map(f => ({ ...f, ox: f.x1, oy: f.y1, x1: f.x1 + nx * r, y1: f.y1 + ny * r, x2: f.x2 + nx * r, y2: f.y2 + ny * r })); const a = nx * ux + ny * uy, b = -nx * uy + ny * ux; p0 += a * r; p1 += a * r; q0 += b * r; q1 += b * r; m[0] += nx * r; m[1] += ny * r; ok = true; break; } } if (!ok) { fora.push([src, m[0] | 0, m[1] | 0]); continue; }
+    for (const o of obras) { const dx = m[0] - o.x, dy = m[1] - o.y, p = dx * o.ux + dy * o.uy, q = -dx * o.uy + dy * o.ux; if (p > 0 && p < o.L && q < 1 && q > -o.dep) { ok = false; break; } } for (const o of extras) if (ok && o.z && o.src !== src) { const dx = m[0] - o.x, dy = m[1] - o.y, p = dx * o.ux + dy * o.uy, q = -dx * o.uy + dy * o.ux; if (p > 0 && p < o.L && q < 0 && q > -o.dep) ok = false; } if (!ok) continue; gp++; const o = at(p0, q1); if (p1 - p0 > 2 && q1 - q0 > 2 && alto > 2.5) extras.push({ x: o[0], y: o[1], ux, uy, L: p1 - p0, dep: q1 - q0, a: {}, z: [[-.3, p1 - p0 + .3, q0 - q1 - .3, .6]], ext: 1, src }); extras.push(...l.map(f => ({ ...f, ext: 1, src, cb: 90000 + gp }))); }
   const imp = extras.filter(o => o.z), faces = extras.filter(o => !o.z); obras.push(...imp); for (const o of imp) { const v = [[0, 0], [o.L, 0], [o.L, -o.dep], [0, -o.dep]].map(([p, q]) => [o.x + o.ux * p - o.uy * q, o.y + o.uy * p + o.ux * q]); o.bb = [Math.min(...v.map(q => q[0])) - 2, Math.min(...v.map(q => q[1])) - 2, Math.max(...v.map(q => q[0])) + 2, Math.max(...v.map(q => q[1])) + 2]; }
   const VI = viaduto(G, dist, perto);
   const lotes = obras.slice(), dentro = (x, y, m = 0) => { for (const o of lotes) { const b = o.bb; if (x < b[0] || y < b[1] || x > b[2] || y > b[3]) continue; const dx = x - o.x, dy = y - o.y, p = dx * o.ux + dy * o.uy, q = -dx * o.uy + dy * o.ux; for (const [a0, a1, d0, d1] of o.z) if (p > a0 - m && p < a1 + m && q > d0 - m && q < d1 + m) return o; } if (VI && VI.perto(x, y, m)) return VI; return null; };
@@ -61,6 +67,8 @@ export function planeja(G, JN) {
     const c = corpo(g.x / g.n, g.y / g.n); if (g.d / g.n >= (c ? .2 : .42) || g.l.length === 1 && g.d && g.l[0].k) for (const f of g.l) sai.add(f); }
   for (const f of todas) if (!sai.has(f) && !f.far) { const o = corpo((f.x1 + f.x2) / 2, (f.y1 + f.y2) / 2, .5); if (o && o !== VI) sai.add(f); } // parede solta dentro de um lote
   for (const g of gr.values()) if (Math.hypot(g.x / g.n - LX, g.y / g.n - LY) < 42) for (const f of g.l) sai.add(f); // o Lyall agora vem do horizonte, em todas as pistas
+  // endereço de outra pista: o prédio daqui sai inteiro e fica o do dono
+  if (JN) { const ML = G.MALL; for (const [k, g] of gr) { if (k[0] === 'n' && (g.l[0].k || g.l[0].tr || g.l[0].nx === undefined) || g.l[0].k || g.l[0].tr || g.l[0].far || g.l[0].ln) continue; const x = g.x / g.n, y = g.y / g.n; if (ML && Math.hypot(x - ML.cx, y - ML.cy) < 140 || dist(x, y) > 150) continue; if (dono(g.l) !== JN.id) for (const f of g.l) sai.add(f); } }
   // prédios do fundo que caíam em cima da avenida ou da Júlio
   { const E = []; for (let t = 0; t < 2440; t += 8) E.push(av(t)); for (let t = 0; t < 1480; t += 8) E.push(ju(t)); const livre = (x, y) => { for (const e of E) if (Math.abs(e[0] - x) < 9 && Math.abs(e[1] - y) < 9) return false; return true; };
     for (const [k, g] of gr) if (k[0] === 'c' && g.l.some(f => f.far && !livre((f.x1 + f.x2) / 2, (f.y1 + f.y2) / 2))) for (const f of g.l) sai.add(f); }
@@ -73,7 +81,7 @@ export function planeja(G, JN) {
   // árvore antiga na frente de um marco esconde a fachada
   const tapa = (x, y) => obras.some(o => { if (o.o || x < o.bb[0] - 14 || y < o.bb[1] - 14 || x > o.bb[2] + 14 || y > o.bb[3] + 14) return false; const dx = x - o.x, dy = y - o.y, p = dx * o.ux + dy * o.uy, q = -dx * o.uy + dy * o.ux; return p > -8 && p < o.L + 8 && q > -o.dep && q < 12; });
   for (let i = obras.length; i--;) if (obras[i].ext) obras.splice(i, 1);
-  return { obras, imp, faces, alt: JN && JN.alt, dentro, corpo, sai, VI, folga, praca, naPraca, tapa };
+  return { obras, imp, faces, fora, dono, alt: JN && JN.alt, dentro, corpo, sai, VI, folga, praca, naPraca, tapa };
 }
 
 // ---------- viaduto da BR-386: duas pistas em paralelo por cima da avenida
