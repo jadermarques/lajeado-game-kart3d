@@ -25,6 +25,10 @@ Corrida de kart em 3D (Three.js) pelas ruas reais de Lajeado (RS), com as 16 pis
 
 Tem corrida avulsa, campeonato e online. As teclas e os modos de tela são os do Kart: F tela cheia, C controles, Q qualidade, T recordes, O online. L liga e desliga a lente de velocidade. V troca a câmera durante a corrida.
 
+## Especificação
+
+A pasta `especificacao/` descreve o jogo inteiro (versão 0.33.0) em texto, sem o código, para outra IA refazer ou alterar o mesmo jogo. Comece por `especificacao/LEIA-ME.md`. Ela não vai para o site.
+
 ## Como rodar
 
 O jogo precisa de um servidor web. Nesta pasta: `python3 -m http.server 8000` e abra http://localhost:8000.
@@ -52,6 +56,7 @@ O jogo precisa de um servidor web. Nesta pasta: `python3 -m http.server 8000` e 
 | `neblina.js` | Pista 14: luz do amanhecer, neblina por altura (`CIR.nebl` = cota em que é fechada e cota em que acaba) e o mar de neblina visto do alto. |
 | `scripts/circuito15.py`, `scripts/circuito15.js`, `scripts/musica15.js` | Pista 15, Dois Caminhos: traçado (Castelo Branco, Benjamin Constant, 7 de Setembro e Carlos Spohr Filho; atalhos pelo bairro), ficha da pista e trilha. São inventados: piso dos atalhos, sinalização, largura da Castelo Branco e a falta do canteiro central. Mudou: rodar `circuito15.py <pasta>`, `monta.js`, `horizontes.py <pasta> 15`, `ruas.py <pasta> 15`, `gera.js 15`, `fixas.js`, `fixas.js manter` e `testa-fachadas.js`. |
 | `scripts/circuito16.py`, `scripts/circuito16.js`, `scripts/musica16.js`, `scripts/rio.js`, `rio.js` | Pista 16, Rio Taquari: traçado (Rua Osvaldo Aranha, beira do rio, Rua Bento Rosa, Rua da Amizade), ficha e trilha; `scripts/rio.js` é a física (areia que puxa de leve, pulinho e batida a cada emenda da madeira, som das tábuas) e `rio.js` o cenário (módulos que boiam, cavaletes, ponte com trânsito e público, parque com chafariz, lanchas, gente nas ruas). São reais o lugar do parque, da ponte e das ruas. São inventados: a pista flutuante, a faixa de areia e a trilha que sobe até a Bento Rosa, o desenho do chafariz e dos enfeites do parque, as lanchas e o público. |
+| `scripts/bento.py`, `bento.json`, `bento.js` | Rua Bento Rosa depois da BR-386 (mata, casas simples, obras), por coordenada da cidade. `python3 scripts/bento.py DADOS` gera `bento.json`; pista nova que passe ali usa `from bento import tira_casas, baixa` no gerador do traçado e `CIR.rural` no trecho |
 | `scripts/desvio.js` | Pista que se divide e se junta (`D.dv`): a avenida e o atalho têm listas de amostras do mesmo tamanho e cada kart usa as do caminho em que está. `CIR.dvp` = chance de o rival pegar o atalho; `CIR.dvv` = velocidade no atalho em 50, 100 e 150cc. Mudou aqui: rodar `monta.js`. |
 | `bifurca.js` | Pórtico AVENIDA e ATALHO, setas no asfalto e canto listrado da bifurcação. |
 | `scripts/fisica.js` | Correções de física e de teclas: batida entre karts, muros, pontas das pistas abertas, pausa na contagem, teclas em telas de mais de 60 Hz. Mudou aqui: rodar `monta.js`. |
@@ -66,7 +71,7 @@ O jogo precisa de um servidor web. Nesta pasta: `python3 -m http.server 8000` e 
 | `recordes.js`, `scripts/cidade.js` | Recordes da cidade: a página da Garagem, os melhores tempos de cada usuário neste aparelho (`lbk3-cid`) e a leitura da lista. `LBKREC.cidade(pista, cc)` devolve o recorde da cidade. |
 | `scripts/recordes.js`, `scripts/limites.json`, `.github/workflows/recordes.yml` | O botão do jogo abre uma issue `recorde: nome`; a automação confere e grava em `recordes.json`, no galho `usuarios` (10 melhores por pista e cilindrada). Só a conta do GitHub que reservou o nome envia por ele. O dono tira alguém da lista com uma issue `apagar-recorde: nome`. Pista nova ou velocidade diferente: rodar `node scripts/limites.js`, senão os tempos dela são recusados. Conferir com `node scripts/testa-recordes.js`. |
 | `malha.js`, `pessoas.js`, `natureza.js`, `veiculos.js`, `ceu.js` | Peças do cenário. |
-| `modernos.js` | Carros, caminhões e ônibus atuais do trânsito da pista 9 (`CIR.rush`). Modelo novo: acrescentar em `CARROS` ou `PESADOS` e em `TROCA`. |
+| `modernos.js` | Carros, caminhões e ônibus atuais de todas as pistas, andando e estacionados. Modelo novo: acrescentar em `CARROS` ou `PESADOS` e em `TROCA`. |
 | `pistas/cN/` | Fachadas pintadas por `scripts/gera.js`; o jogo carrega só as que estão perto. |
 | `data*.json` | Traçado, prédios, relevo e locais de cada circuito. |
 | `base/` | Cópia do Kart 0.30.0 (`game.js`, `index.html`), de onde saem as regras. |
