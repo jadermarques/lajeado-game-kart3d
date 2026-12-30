@@ -3045,6 +3045,7 @@ function padStep(){if(padWait){if(hit('Escape'))padWait=false;padScreen();return
 function openPad(){if(state==='load'||state==='loading'||state==='pad')return;if(state==='race'||state==='count'){if(NET){msg='CONTROLES: SÓ NO MENU';msgT=2;return}paused=true}padBack=state;state='pad';padWait=false}
 window.lbkPad=()=>{audioInit();if(state==='pad'){state=padBack}else openPad()};
 // qualidade: ALTA por padrão no PC, LEVE na TV e no celular (Q troca e fica guardado); no automático o jogo baixa sozinho se pesar
+if(window.R3D)R3D.baixa=function(){if(CFG.q>=0)return false;const q=qual();if(q===2)return false;AUTOQ=q===1?0:2;CFG.aq=[MODE,AUTOQ];saveCfg();LITE=false;setQ(AUTOQ);return true};
 function qual(){return CFG.q>=0?CFG.q:AUTOQ>=0?AUTOQ:(MODE===0?1:2)}
 function fitW(){try{const fs=!!(document.fullscreenElement||document.webkitFullscreenElement);let w=512;
   if(fs||MODE===1||(MODE===2&&innerWidth>innerHeight)){const ar=fs?screen.width/screen.height:innerWidth/Math.max(1,innerHeight-(MODE===1?70:0));w=Math.max(512,Math.min(800,Math.round(448*ar/4)*4))}setW(w)}catch(e){}}
@@ -3929,7 +3930,7 @@ function hudC(){if(state==='result'){confete();return}if(SOBN--<=0){SOBN=30;sobr
 // versão: MAIOR.MENOR.CORREÇÃO (circuito/grande novidade . recurso novo . ajuste)
 // torcida: número de tipos de pessoas
 const NF=32;
-const V3D='0.45.0',VERSION='0.30.0';
+const V3D='0.45.1',VERSION='0.30.0';
 function campMenu(){const o=chLoad();CH=null;if(o){state='cmenu';menuI=0;return}ccNext='camp';state='ccsel'}
 let CHSEL=false;
 // campeonato salvo: etapa, lugar e pontos de quem estava jogando

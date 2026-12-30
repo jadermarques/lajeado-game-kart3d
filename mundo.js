@@ -28,7 +28,7 @@ import { carregaFixas, planeja, constroi, trafego, chassi } from './marcos.js';
 import { tabelaLyall, tamanhoLyall } from './lyall.js';
 import { montaHospital } from './hospital.js';
 
-const VERSAO3D = '0.45.0';
+const VERSAO3D = '0.45.1';
 const cv = document.getElementById('scr'), gl3 = document.createElement('canvas'); gl3.id = 'gl';
 const lam = o => new T.MeshLambertMaterial(o), M4 = new T.Matrix4(), QT = new T.Quaternion(), QI = new T.Quaternion(), EZ = new T.Vector3(0, 0, 1), V1 = new T.Vector3(), V2 = new T.Vector3(), UP = new T.Vector3(0, 1, 0), COR = new T.Color(), FAROL = new T.Color('#fff0c0'), LANTERNA = new T.Color('#ff2a1a');
 let R = null, cena, camera, ceu, sol, hemi, G = null, P = null, tempo = { value: 0 }, Q = 0, esc = 1, gente, fr = null, esp = null, matPl, karts = [];
@@ -244,12 +244,31 @@ function cilindro(m, tipo, x, e, y, w, i) { const S = G.SPRITES[tipo] || G.SPRIT
 
 // ---------- um quadro ----------
 let ultT = 0, amostra = null, media = 16, lento = 0, tam = '';
+// Nitidez e qualidade se ajustam sozinhas à placa de vídeo (scripts/desempenho.js liga a troca de qualidade ao jogo).
+// Pesou por 1,6 s seguidos: a nitidez cai um degrau (16% menos pontos por lado). Chegou perto do piso e a qualidade está
+// no automático: desce um degrau de qualidade (ALTA, NORMAL, LEVE) e guarda a escolha. Sobrou folga por 4 s: a nitidez
+// sobe um degrau; se pesar de novo logo depois, volta e espera cada vez mais para tentar outra vez (não fica oscilando).
+// Um engasgo isolado (pista montando, aba parada) não conta: cada quadro vale no máximo 100 ms na média.
+const AUTO = { liga: !/[?&]perf/.test(location.search), folga: 0, espera: 0, recuo: 8, prova: 99, volta: 1, seguidos: 0, aquece: 0, desceu: false };
+function ajusta(bruto) {
+  if (bruto > 3 || bruto < .002 || document.hidden) { lento = AUTO.folga = AUTO.seguidos = 0; return; }
+  const ms = Math.min(100, bruto * 1000); AUTO.seguidos = ms > 60 ? AUTO.seguidos + 1 : 0; const passo = AUTO.seguidos > 2 ? Math.min(1, bruto) : ms / 1000;
+  media += (ms - media) * (1 - Math.exp(-passo / .6)); AUTO.espera = Math.max(0, AUTO.espera - passo); AUTO.prova += passo;
+  if (media > 24) {
+    AUTO.folga = 0; if ((lento += passo) < 1.6) return; lento = 0; media = 18;
+    if (AUTO.prova < 8) { esc = AUTO.volta; AUTO.recuo = Math.min(240, AUTO.recuo * 2); AUTO.espera = AUTO.recuo; AUTO.prova = 99; return; } // a subida não coube: volta
+    if (esc < .62 && R3D.baixa) { AUTO.desceu = true; let ok = false; try { ok = R3D.baixa(); } catch (e) { } AUTO.desceu = false; if (ok) { AUTO.espera = 6; return; } }
+    if (esc > .45) { esc = Math.max(.45, esc * .84); AUTO.espera = Math.max(AUTO.espera, 6); }
+  } else {
+    lento = 0; if (media < 19 && esc < 1 && !AUTO.espera) { if ((AUTO.folga += passo) > 4) { AUTO.folga = 0; AUTO.volta = esc; AUTO.prova = 0; esc = Math.min(1, esc / .84); media = 16; } } else AUTO.folga = 0;
+  }
+}
 const nn = v => Math.max(.001, v), DK = d => d <= .45 ? mistura(LUZ.tarde, LUZ.ocaso, clamp(d / .72, 0, 1)) : mistura(mistura(LUZ.tarde, LUZ.ocaso, clamp(d / .72, 0, 1)), LUZ.noite, clamp((d - .6) / .4, 0, 1));
 function tamanho() { const w = cv.clientWidth || 512, h = cv.clientHeight || 448, dpr = Math.min(window.devicePixelRatio || 1, [1.35, 2, 1][Q]) * esc, k = w + '|' + h + '|' + dpr.toFixed(3); if (k === tam) return; tam = k; R.setPixelRatio(1); R.setSize(Math.max(64, Math.round(w * dpr)), Math.max(56, Math.round(h * dpr)), false); }
 function quadro() {
-  if (!P || !mv) return; const now = performance.now(), dt = Math.min(.1, (now - ultT) / 1000); ultT = now; tempo.value = G.time % 3600; const t = G.time, cam = G.cam, CIR = G.CIR, corrida = G.state === 'race' || G.state === 'done' || G.state === 'count';
-  // nitidez se ajusta sozinha à placa de vídeo
-  if (corrida && !G.paused && dt < .09 && dt > .002) { media += (dt * 1000 - media) * .05; if (media > 24 && esc > .45) { if ((lento += dt) > 1.6) { esc = Math.max(.45, esc * .84); lento = 0; media = 18; } } else lento = 0; }
+  if (!P || !mv) return; const now = performance.now(), bruto = (now - ultT) / 1000, dt = Math.min(.1, bruto); ultT = now; tempo.value = G.time % 3600; const t = G.time, cam = G.cam, CIR = G.CIR, corrida = G.state === 'race' || G.state === 'done' || G.state === 'count';
+  // só mede com a corrida andando, e depois de 2 s: na contagem e logo após a largada as fachadas ainda estão chegando
+  if (G.state === 'race' && !G.paused && AUTO.liga) { if (AUTO.aquece < 2) AUTO.aquece += dt; else ajusta(bruto); } else { AUTO.aquece = 0; lento = AUTO.folga = 0; }
   tamanho();
   // câmera: 0 normal, 1 baixa e colada no kart, 2 do capacete (tecla V, scripts/ladeira.js); no salto ela sobe um pouco com o kart
   let camX = cam.x, camY = G.camE + G.CAMH, camZ = cam.y; { const cv = corrida ? R3D.camv | 0 : 0, p = G.PL, vk = R3D.vooK || 0;
@@ -366,8 +385,8 @@ function itens(t, dx, dy, giro, noi) {
   if (noi > .3 && trans) for (const k in trans) { const ge = trans[k].geo || fr[k], ud = trans[k].geo ? ge.userData : null, h = ge.boundingBox || (ge.computeBoundingBox(), ge.boundingBox), m = ud ? ud.leve : k === 'carro' || k === 'suv' || k === 'pick'; for (const [x, y, z, g] of trans[k].it) { if (!perto(x, z, 260)) continue; const c = Math.cos(g), n = -Math.sin(g), f = c * (cam.x - x) + n * (cam.y - z) > 0, a = f ? h.max.x + .12 : h.min.x - .12, l = ud ? ud.zl * .85 : k === 'moto' ? .05 : m ? .6 : .92; for (const v of [-l, l]) por('halo', x + c * a - n * v, y + (ud ? f ? ud.yf : ud.yt : f ? m ? .64 : .82 : m ? .74 : .95), z + n * a + c * v, f ? .9 : .6, face, f ? FAROL : LANTERNA); } }
   for (const m of ['po', 'gota', 'faisca', 'halo', 'poca', 'spr', 'som', 'leq']) { const o = p[m]; o.count = zera[m] || 0; o.visible = o.count > 0; o.instanceMatrix.needsUpdate = true; if (o.instanceColor) o.instanceColor.needsUpdate = true; }
 }
-function qualidade(q) { if (!R) return; const antes = amb.leve; Q = q; esc = 1; tam = ''; amb.leve = q === 2; amb.alcTex = q === 2 ? 240 : q === 1 ? 480 : 380; const s = q === 1 ? 2048 : 1536; if (sol.shadow.mapSize.x !== s) { sol.shadow.mapSize.set(s, s); sol.shadow.map?.dispose(); sol.shadow.map = null; } }
+function qualidade(q) { if (!R) return; Q = q; if (!AUTO.desceu) { esc = 1; AUTO.recuo = 8; AUTO.espera = 0; AUTO.prova = 99; } tam = ''; amb.leve = q === 2; amb.alcTex = q === 2 ? 240 : q === 1 ? 480 : 380; const s = q === 1 ? 2048 : 1536; if (sol.shadow.mapSize.x !== s) { sol.shadow.mapSize.set(s, s); sol.shadow.map?.dispose(); sol.shadow.map = null; } }
 
-const R3D = window.R3D = { on: false, versao: VERSAO3D, retrato, retratoAv, rostoAv, avatar, AVATAR, tela: gl3, treme: 0, monta, quadro, qualidade, publico: reageGente, get info() { return R.info; }, get dbg() { return { R, cena, camera, P, mv, amb, gente, sol }; } };
+const R3D = window.R3D = { on: false, versao: VERSAO3D, retrato, retratoAv, rostoAv, avatar, AVATAR, tela: gl3, treme: 0, monta, quadro, qualidade, baixa: null, get nitidez() { return esc; }, get auto() { return AUTO.liga; }, set auto(v) { AUTO.liga = !!v; }, publico: reageGente, get info() { return R.info; }, get dbg() { return { R, cena, camera, P, mv, amb, gente, sol }; } };
 try { inicia(); R3D.on = true; document.documentElement.classList.add('tem3d'); } catch (e) { console.log('sem WebGL, jogo em 2D', e); gl3.remove(); }
 window.LBK_VAI && window.LBK_VAI();
