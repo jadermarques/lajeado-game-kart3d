@@ -5,7 +5,7 @@ import { Malha, C, clamp, tela, textura, sorteio } from './malha.js';
 
 const SOMA = 2; // mistura aditiva
 // uma nuvem de verão: base reta e sombreada, topo em bolas iluminadas pelo lado do sol (esquerda da figura)
-function pintaNuvem(n) {
+export function pintaNuvem(n) {
   const W = 768, H = 420, r = sorteio(400 + n * 37), larg = .3 + .1 * (n % 3), torres = 2 + n % 3;
   return tela(W, H, g => {
     const P = []; for (let t = 0; t < torres; t++) { const cx = W * (.5 + (t - (torres - 1) / 2) * larg * .72 + (r() - .5) * .06), alt = H * (.42 + r() * .3) * (t === (n % torres) ? 1.05 : .72), lg = W * larg * .55;

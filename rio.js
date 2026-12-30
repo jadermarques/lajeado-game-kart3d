@@ -22,7 +22,7 @@ export function montaRio(G, P, tempo) {
   // de que lado fica o rio e de que lado fica o parque (o sinal de d em ptAt)
   const ladoDe = (s, alvo) => { const a = ptAt(s, 30), b = ptAt(s, -30); return Math.hypot(a[0] - alvo[0], a[1] - alvo[1]) < Math.hypot(b[0] - alvo[0], b[1] - alvo[1]) ? 1 : -1; };
   const SM = (FA + FB) / 2, LR = (() => { let a = -1e9, b = -1e9; for (let d = 50; d <= 260; d += 15) { const p = ptAt(SM, d), q = ptAt(SM, -d); a = Math.max(a, P.terra(p[0], p[1])); b = Math.max(b, P.terra(q[0], q[1])); } return a > b ? -1 : 1; })(), LP = ladoDe(R.sz + 40, R.parque); // a margem é o lado em que o chão sobe
-  const ZA = (() => { const p = ptAt(SM, LR * 40); return P.nivel(p[0], p[1]); })(); // nível da água que a pista desenhou // nível da água que a pista desenhou
+  const ZA = (() => { const p = ptAt(SM, LR * 40); return P.nivel(p[0], p[1]); })(); // nível da água que a pista desenhou
   const malhaDe = m => { const o = new T.Mesh(uso(m.geo()), cores); g.add(o); return o; };
 
   // ======================================================== pista flutuante
@@ -95,16 +95,17 @@ export function montaRio(G, P, tempo) {
   // ======================================================== lanchas ancoradas
   const lanchas = [];
   { const casco = C('#f6f6f2'), faixa = C('#1d3f77'), vidro = C('#1c2733'), deck = C('#c79a63'), cr = C('#dfe3e6');
-    for (let k = 0, s = FA + 190; s < FB - 120; s += 215 + r() * 80, k++) { const i = idxOf(s), d = LR * (HWA[i] + 13 + r() * 20), q = ptAt(s, d), m = new Malha(), C2 = k % 3 === 1 ? C('#12284d') : casco, L2 = 5.4 + (k % 3) * 1.2;
+    for (let k = 0, s = FA + 190; s < FB - 120; s += 215 + r() * 80, k++) { const i = idxOf(s), d = CIR.luar ? -LR * (HWA[i] + 11 + r() * 5) : LR * (HWA[i] + 13 + r() * 20), q = ptAt(s, d), m = new Malha(), C2 = k % 3 === 1 ? C('#12284d') : casco, L2 = 5.4 + (k % 3) * 1.2;
       m.box(0, .55, 0, L2, .55, 1.75, 0, C2); m.box(L2 + .7, .62, 0, .7, .48, 1.2, 0, C2); m.box(L2 + 1.7, .7, 0, .45, .38, .6, 0, C2); m.box(0, 1.02, 0, L2 + .1, .09, 1.8, 0, faixa); // casco com proa afinada
       m.box(-L2 * .45, 1.13, 0, L2 * .5, .03, 1.6, 0, deck); m.box(L2 * .35, 1.75, 0, L2 * .42, .62, 1.45, 0, casco); m.box(L2 * .35, 1.86, 0, L2 * .43, .3, 1.47, 0, vidro); m.box(L2 * .2, 2.5, 0, L2 * .34, .07, 1.5, 0, casco); m.box(L2 * .2, 3.05, 0, .05, .5, 1.2, 0, cr); m.box(L2 * .2, 3.56, 0, L2 * .3, .04, 1.3, 0, casco); m.box(-L2 * .9, 1.4, 0, .05, .28, 1.6, 0, cr);
       const o = new T.Mesh(uso(m.geo()), cores); o.position.set(q[0], ZA - .25, q[1]); o.rotation.y = r() * 6.28; g.add(o); const gente2 = []; for (let n = 0; n < 4 + (k % 3); n++) gente2.push({ dx: -L2 * (.15 + .2 * n) + (n > 3 ? L2 * .7 : 0), dz: (n % 2 ? .8 : -.8), dy: n > 3 ? 2.57 : 1.16, ap: aparencia(500 + k * 7 + n, 'fan', false), pose: [POSE.senta, POSE.aceno, POSE.senta, POSE.torce, POSE.filma, POSE.palma][n % 6], fase: r() }); lanchas.push({ o, y: ZA - .25, f: r() * 6.28, gente: gente2 }); } }
 
   // ======================================================== gente caminhando e correndo nas ruas (calçadas do asfalto)
-  const rua = []; for (const [a, b] of [[R.bento + 60, R.fin - 30], [8, CIR.areia[0][0] - 60]]) for (let s = a, k = 0; s < b; s += 26 + r() * 22, k++) rua.push({ a, b, s, sd: k % 2 ? 1 : -1, vel: (k % 3 === 0 ? 3.1 : 1.25) * (k % 4 < 2 ? 1 : -1), corre: k % 3 === 0, ap: aparencia(700 + rua.length, k % 4 === 1 ? 'stu' : 'fan', false), fase: r() });
+  const rua = []; for (const [a, b] of R.passeios || [[R.bento + 60, R.fin - 30], [8, CIR.areia[0][0] - 60]]) for (let s = a, k = 0; s < b; s += 26 + r() * 22, k++) rua.push({ a, b, s, sd: k % 2 ? 1 : -1, vel: (k % 3 === 0 ? 3.1 : 1.25) * (k % 4 < 2 ? 1 : -1), corre: k % 3 === 0, ap: aparencia(700 + rua.length, k % 4 === 1 ? 'stu' : 'fan', false), fase: r() });
 
   const gente = new Gente(g, 520, tempo), eixoZ = new T.Vector3(), mapaB = () => (window.LBKRIO ? window.LBKRIO.b : {});
   return {
+    lanchas, nivel: ZA, lado: LR, chafariz: [FX, fe, FY], // a pista 17 (luar.js) põe os barcos dela na mesma lista
     g, dispose() { for (const o of lixo) o.dispose(); for (const v of gente.niveis) { v.g.dispose(); v.o.material.dispose(); if (v.o.customDepthMaterial) v.o.customDepthMaterial.dispose(); } },
     // carros, ônibus e caminhões em cima da ponte, nos dois sentidos
     transito(t, cam, poe) { if (Math.hypot(cam.x - 1090, cam.y - 800) > 950) return; for (const dir of [1, -1]) { let s = dir > 0 ? 0 : 14, n = dir > 0 ? 0 : 5; while (s < LPN) { const k = SEQ[n % SEQ.length], len = COMP[k], u = (s + t * 19) % LPN; s += len + 16 + ((n * 37) % 23); n++; if (u < len || u > LPN - len) continue; const c = chassi(v => { const w = dir > 0 ? v : LPN - v, q = naPonte(w, 3.1); return [q[0], q[1], altP(w) + .06]; }, u, len); poe(k, c[0], c[1], c[2], c[3], n, c[4], u, LPN); } } },
@@ -113,7 +114,7 @@ export function montaRio(G, P, tempo) {
       for (const m of modulos) { if (m.fixo) continue; let y = .035 * Math.sin(t * 1.7 + m.n * 1.9), rol = .006 * Math.sin(t * 1.3 + m.n * 2.3); const tb = B[m.n]; if (tb !== undefined) { const d = t - tb; if (d >= 0 && d < 3) { const e = Math.exp(-d * 2.4); y -= .085 * e * Math.cos(d * 8.5); rol += .013 * e * Math.sin(d * 7 + m.n); } } m.gr.position.y = m.y + y; m.gr.quaternion.setFromAxisAngle(m.eixo, rol); }
       if (modulos.espuma) modulos.espuma.offset.y = (t * .12) % 1;
       for (const j of jatos) { const k = .55 + .45 * Math.sin(t * j.vel + j.fase), h = j.alt * (.25 + .75 * k * k); j.o.scale.set(.5 + j.alt * .13, h, .5 + j.alt * .13); }
-      for (const l of lanchas) { l.o.position.y = l.y + .07 * Math.sin(t * 1.1 + l.f); l.o.rotation.z = .025 * Math.sin(t * .9 + l.f); }
+      for (const l of lanchas) { if (l.movel) continue; l.o.position.y = l.y + .07 * Math.sin(t * 1.1 + l.f); l.o.rotation.z = .025 * Math.sin(t * .9 + l.f); }
       gente.inicio(); const alc = leve ? 100 : 165, det = leve ? 14 : 28;
       const poe = (ap, x, h, y, gira, pose, fase) => { const ex = x - cam.x, ey = y - cam.y, d = ex * ex + ey * ey, zz = ex * dx + ey * dy; if (d > alc * alc || zz < -2 || Math.abs(ey * dx - ex * dy) > zz * .95 + 4) return; gente.poe(ap, x, h, y, gira, pose, d < det * det, fase); };
       for (const p of povo) poe(p.ap, p.x, p.h, p.y, p.gira, p.pose, p.fase);
