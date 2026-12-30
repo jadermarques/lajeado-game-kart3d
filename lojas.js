@@ -1,10 +1,12 @@
-// Lojas e prédios da Av. Senador Alberto Pasqualini e da Rua Júlio de Castilhos, um por um.
+// Lojas e prédios da Av. Senador Alberto Pasqualini, da Rua Júlio de Castilhos e da Av. Benjamin Constant
+// (da Rua Santos Filho até depois da Borges de Medeiros), um por um.
 // Posição: metros ao longo do eixo da rua (t0, t1) e distância do eixo até a frente (d), medidos no contorno real dos
 // prédios (Overture/OSM). Nomes e números: Overture Places e placas vistas nas fotos de rua. Cores e desenho: fotos de rua
 // (Mapillary, 2023 e 2024); onde não há foto o desenho é inventado e a linha leva inv: 1.
 export const EIXO = {
   av: [-282.4, -150, -250, -230, -250, -250, -246.8, -290, -190.4, -870, -184.2, -910, -177.7, -930, -166.4, -950, -152.7, -970, -64.7, -1090, -43.4, -1130, -17.7, -1210, 48, -1430, 57.9, -1470, 125.9, -1650, 144.2, -1690, 157.3, -1710, 218.3, -1790, 246.7, -1830, 279.4, -1870, 300.4, -1890, 378.7, -1950, 406.5, -1970, 473.7, -2010, 500.6, -2030, 515.8, -2050, 524.6, -2070, 538.6, -2130, 533.6, -2150, 544.9, -2190, 545.6, -2210, 549.9, -2230, 599.1, -2330],
-  ju: [196, 648, 174, 592, 152, 536, 130, 481, 108, 425, 86, 369, 64, 313, 42, 257, 20, 202, -2, 146, -29, 92, -59, 40, -89, -12]
+  ju: [196, 648, 174, 592, 152, 536, 130, 481, 108, 425, 86, 369, 64, 313, 42, 257, 20, 202, -2, 146, -29, 92, -59, 40, -89, -12],
+  be: [-132.6, 223.1, -116.7, 261.9, -100.8, 300.8, -84.8, 339.6, -68.9, 378.5, -52.9, 417.4, -37, 456.2, -21, 495.1, -5, 533.9, 10.9, 572.7, 26.9, 611.6, 42.8, 650.5, 58.8, 689.3, 80.9, 721.6]
 };
 const B = '#ffffff', K = '#17181b', OU = '#e8b93a', VM = '#d0202a', AZ = '#1f4fa8', VD = '#1f8a4a';
 // [t0, t1, d, fundo, desenho]
@@ -201,4 +203,50 @@ export const JU_O = [
   [686, 698.6, 8.2, 20, { h: 8.2, n: 1, cor: '#ff9ad8', base: '#f48acb', tr: B, S: [['ÓTICA OTTO', '#1f3f7a', B, 'b', { vt: 'joia' }], ['DÉIA SORVETERIA', '#ff6ac4', B, 'm', { vt: 'mesa' }]], jan: 'j' }],
   [699, 712.6, 8.2, 22, { h: 9.4, n: 1, cor: '#f3f1ec', base: '#1f4f8a', tr: '#1f4f8a', S: [['LOJAS DULLIUS', '#1f4f8a', B, 'b', { vt: 'roupa' }]], jan: 'v', topo: ['DULLIUS', '#f3f1ec', '#1f4f8a', 'b', {}, 8, 1.4] }],
   [713.2, 729.6, 8.2, 20, { h: 10.6, n: 2, cor: '#ddd6c6', S: [['CENTRAL FM', '#1c1c1f', '#ffd400', 'b'], ['CALÇADOS', '#8a4a24', B, 'b', { vt: 'roupa' }]], jan: 'g' }]
+];
+
+// Av. Benjamin Constant, metros a partir da Alberto Torres, no sentido da Igreja Matriz. BE_L: lado do Café Barbera; BE_O: lado da Brava Forma.
+// Desenho pelas fotos 360 do Mapillary (santamariense, 21/02/2024, CC BY-SA 4.0). As fotos não entram no jogo.
+const pinta = (cor, tr) => ({ cor, base: cor, tr });
+export const BE_L = [
+  [113, 128, 10, 16, { h: 17, n: 4, cor: '#cfc6b2', base: '#8f8a80', tr: '#e8e2d2', S: [['CAFETERIA', '#a8281e', B, 's', { vt: 'mesa' }], ['ESCRITÓRIO', '#efe9dc', '#5a4a30', 'a']], jan: 's' }],
+  [128.4, 137, 10, 15, { h: 10.2, n: 2, cor: '#b5b1a8', base: '#8e8a82', tr: '#d6d2c8', tex: 'con', S: [['ESTÉTICA', '#e9e6de', '#4a4a4a', 'a']], jan: 'j' }],
+  [137.6, 143.6, 12, 10, { h: 4.6, cor: '#ece4d4', tr: '#f6f2e8', telha: '#c0592f', S: [null] }],
+  [144.2, 161, 10.5, 12, { h: 4.3, ...pinta('#8f9290', '#c9ccca'), telha: '#77787a', texb: 'tij', base: '#a8714c', S: [['CONSTRUTORA ZAGONEL', '#a8714c', '#1f4fa8', 'b', { w: 1.2 }], null] }],
+  [163, 187, 10, 14, { h: 36, n: 10, cor: '#80584f', base: '#e6dfcd', tr: '#efe8d8', S: [['CAFÉ BARBERA', '#1f1f22', '#f0593a', 's', { vt: 'mesa', w: 1.6 }], ['CAFÉS E SUCOS', '#1f1f22', '#e8e2d2', 'a', { vt: 'mesa' }]], jan: 's', gc: '#2f4468', pil: '#ece5d4', lat: '#80584f' }],
+  [194, 213, 10, 20, { posto: ['IPIRANGA', '#ffd400', '#0a3a8a', '#1f4fa8'] }],
+  [219, 226, 9, 16, { h: 7.4, n: 1, ...pinta('#b9bdbd', '#d6d9d8'), S: [null], jan: 'c' }],
+  [226.2, 233, 9, 16, { h: 8, n: 1, cor: '#2f4f44', base: '#1f2522', tr: '#3f6a5a', S: [['SD MODAS', '#17201c', '#d6e8de', 'a', { vt: 'roupa' }]], jan: 'f' }],
+  [233.2, 241, 9, 16, { h: 8.4, n: 1, cor: '#b04e34', base: '#8a3b28', tr: '#c8644a', S: [['CONSULTORIA', '#1f3f8a', B, 'b']], jan: 'j' }],
+  [241.2, 248, 9, 16, { h: 7.6, n: 1, cor: '#a9aba4', base: '#2f3a36', tr: '#3f5a50', S: [['PROVALE', '#26332e', B, 'a']], jan: 'f' }],
+  [248.2, 259, 9, 16, { h: 7.8, n: 1, cor: '#85857f', base: '#3a3a38', tr: '#4f9a8a', tex: 'con', S: [['KING KOIL', '#33312f', B, 'i', { vt: 'movel', w: 1.4 }], ['SONHAR', '#26262a', B, 's', { vt: 'movel' }]], jan: 'j', pil: '#4f9a8a' }],
+  [272, 287, 9, 11, { h: 7.8, n: 1, cor: '#efe9d6', base: '#e6ddb8', tr: '#f6f2e4', telha: '#6e4a3a', S: [null], fechado: 1, jan: 'j' }],
+  [288, 297.5, 10.5, 13, { h: 5.4, tex: 'tij', cor: '#8a5a4c', base: '#8a5a4c', tr: '#f0ece2', S: [null] }],
+  [298.6, 306, 14, 14, { h: 5.6, cor: '#e2d3b4', base: '#e2d3b4', tr: '#f4ecd8', telha: '#a8502f', S: [null], fechado: 1, faz: (Q, L) => { Q.placa(['VENDE', B, VM, 'b'], 1, 2.6, 1.2, 1.9, 0, .1); } }],
+  [307.4, 328, 10.8, 14, { h: 6.4, ...pinta('#33363a', '#1f2124'), tex: 'zin', S: [['DL MOTORS', '#1b1d20', B, 'i', { vt: 'moto' }]] }],
+  [331, 343, 12, 9, { h: 3.8, ...pinta('#4a4c50', '#2a2c30'), S: [['VEÍCULOS', '#2a2c30', B, 'i', { vt: 'moto' }]] }],
+  [452, 475, 12.2, 17, { h: 6.8, ...pinta('#2c3a46', '#22303c'), S: [['ÓTICA', '#22303c', B, 's', { vt: 'prat' }], ['CAIXA', '#1f5fb0', B, 'b', { w: 1.4 }]], topo: ['AGRO CAIXA', '#1f5fb0', '#ffd23a', 'b', {}, 9, 1.2] }],
+  [478, 484.6, 10, 16, { h: 5.6, ...pinta('#8a5a38', '#5a3a24'), S: [['ORTOBOM', '#1f2f9a', B, 'b', { vt: 'movel' }]] }],
+  [485, 500, 9, 24, { h: 11.4, n: 2, cor: '#3a4650', base: '#2b343c', tr: '#22292f', S: [['LOJA', '#c8282e', B, 'b', { vt: 'roupa' }], null], jan: 'v' }]
+];
+export const BE_O = [
+  [112, 134, 14, 22, { h: 11, n: 2, cor: '#a39478', base: '#6f6656', tr: '#c4b698', tex: 'con', S: [['STAR', '#26262a', '#f07a2a', 'i', { vt: 'prat' }], ['ESCREVA O FUTURO', '#2a2a2e', '#d6d6d6', 'a', { w: 1.6 }]], jan: 'f' }],
+  [135.5, 145.5, 14, 10, { h: 3.9, ...pinta('#2b2c30', '#1c1d20'), S: [['HB DENTAL DESIGN', '#17181b', B, 'a']] }],
+  [160, 182, 16, 18, { h: 26, n: 7, cor: '#e0d0a8', base: '#d2c096', tr: '#b0844e', S: [null], fechado: 1, jan: 's', gc: '#b98d58' }],
+  [195, 206, 12, 18, { h: 19, n: 4, cor: '#7f6a50', base: '#4f4336', tr: '#a08a6a', tex: 'tij', S: [['LOJA 10', B, VM, 'b', { vt: 'prat' }]], jan: 'j', bay: 3.6 }],
+  [206.4, 214.5, 12, 16, { h: 6.6, ...pinta('#7a6448', '#5a4934'), S: [['SUPER LOJA', '#1f8a4a', '#ffe14a', 'b', { vt: 'prat' }], ['FLOR DE LIS', '#d9d6ce', '#6a6258', 's', { vt: 'roupa' }]] }],
+  [215, 227, 12.3, 18, { h: 14, n: 3, cor: '#cfd6b4', base: '#b8bfa0', tr: '#e8ecd8', S: [['LANCHERIA', '#e8c83a', '#8a1a1a', 's', { vt: 'mesa' }], ['BAZAR', '#1f7a4a', B, 'b', { vt: 'prat' }]], jan: 's' }],
+  [236, 246, 12.4, 18, { h: 6.8, ...pinta('#eceeec', '#1f8a4a'), S: [null] }],
+  [246.4, 257, 12, 24, { h: 16, n: 3, cor: '#dfe8f0', base: '#26262a', tr: '#3a5f9a', S: [['BOM NEGÓCIO', '#1b1b1e', '#d6d2c0', 'a', { vt: 'movel' }]], jan: 'v', vid: '#8fb4e8', pil: '#3a5f9a' }],
+  [274, 287, 9, 15, { h: 8.8, n: 1, cor: '#ead9a6', base: '#e2cf98', tr: '#d2b878', S: [['FRUTAS E VERDURAS', '#4a6a2a', '#ffe9a0', 'b', { vt: 'prat' }]], jan: 'j' }],
+  [287.6, 298, 13, 18, { h: 26, n: 7, cor: '#5b6b88', base: '#3a4048', tr: '#3a4a68', S: [null], jan: 'v', vid: '#6f94e8', pil: '#7a8088' }],
+  [299, 310, 11, 18, { h: 11, n: 2, cor: '#cdc6b6', base: '#8f8a7e', tr: '#e6e0d2', S: [['CLÍNICA', '#1f2f5a', B, 'b']], jan: 's' }],
+  [311, 319.4, 9.5, 14, { h: 7.6, n: 1, cor: '#c9b48c', base: '#a88f66', tr: '#6a4c34', telha: '#4f3a30', S: [['PIZZARIA', '#efe9da', '#b0261e', 's', { vt: 'mesa' }]], jan: 'j' }],
+  [320, 341, 9.3, 14, { h: 14.6, n: 3, cor: '#d6cab0', base: '#2a2a2c', tr: '#6a5c48', S: [['D MOTORS', '#1c1d20', B, 'i', { vt: 'moto' }], ['DIREITO PREVIDENCIÁRIO', '#1c1d20', B, 'a', { w: 1.5 }]], jan: 'b', al: '#77695a' }],
+  [360, 390, 9, 15, { h: 12.6, n: 2, cor: '#e2dac8', base: '#d6ccb6', tr: '#f2ecdc', S: [null, ['CEAPAC', '#b02a22', B, 'b', { w: 1.2 }]], marq: ['#e8e0cc', 1.4], jan: 'j', bay: 3 }],
+  [406, 440, 10, 19, { h: 11.6, n: 2, cor: '#b9b7b0', base: '#26262a', tr: '#d9d7d0', S: [['MARCHESE', '#1c1c20', B, 's', { vt: 'prat' }], ['IMÓVEIS', '#e8e6e0', '#33373c', 'a'], ['PRESENTES', '#a8281e', B, 'b', { vt: 'prat' }]], jan: 'f', vid: '#7a8894' }],
+  [453, 459, 10.4, 14, { h: 7.4, ...pinta('#2a2b2f', '#1b1c1f'), S: [['BRAVA FORMA', '#1b1c1f', B, 'b', { vt: 'movel' }]] }],
+  [459.2, 476, 10.8, 14, { h: 5.8, cor: '#e4e4e0', base: '#e4e4e0', tr: '#33353a', S: [['SOFÁS · TAPETES', '#33353a', B, 'a', { vt: 'movel' }], ['TECIDOS', '#33353a', B, 'a', { vt: 'movel' }]], tol: ['#26272b', null] }],
+  [486, 498, 15, 18, { h: 4.8, ...pinta('#8a9296', '#1c1d20'), S: [['CONZATTI', '#17181b', B, 's']] }],
+  [506, 523, 11.7, 30, { h: 10.4, ...pinta('#3a3f46', '#2a2e34'), tex: 'zin', S: [['IGREJA LAGOINHA', '#1f2226', B, 'a']], topo: ['LAGOINHA', '#1f2226', B, 'b', {}, 9, 1.6] }]
 ];
