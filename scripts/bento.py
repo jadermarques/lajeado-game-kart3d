@@ -1,5 +1,5 @@
 # Rua Bento Rosa, do fundo da Havan até a Rua da Amizade: mata nativa, poucas construções, casas simples.
-# python3 scripts/bento.py <pasta dos dados>   ->  bento.json (o mesmo para qualquer pista e nos dois sentidos: tudo em coordenada da cidade)
+# python3 scripts/bento.py <pasta dos dados>   ->  horizonte/bento.json (o mesmo para qualquer pista e nos dois sentidos: tudo em coordenada da cidade)
 # Posição e contorno das casas: Overture/OSM. O que há em cada ponto (mata, capim, muro, galpão, casa de madeira) foi visto por Jader na rua
 # (15 imagens, 30 dez 2026) e está nas listas LADO e CASA; nada foi copiado das imagens. Fora desses pontos a mata e as cores são inventadas.
 # Quem cria pista por aqui: from bento import tira_casas, baixa   (as casas do corredor saem do dataN.json e quem as desenha é bento.js)
@@ -18,7 +18,7 @@ def baixa(p, z):  # atrás do corredor também não há prédio: a altura do sat
     c = p.centroid; return min(z, 6.4) if c.x > 1262 and min(E.distance(c), A.distance(c)) < 200 and not CAMPUS.contains(c) else z
 def tira_casas(B, poli=lambda b: b[3]): return [b for b in B if not no_corredor(poli(b))]
 def contornos():  # para horizontes.py e ruas.py não porem outra casa ou árvore no mesmo lugar
-    f = os.path.join(AQUI, '../bento.json'); o = []
+    f = os.path.join(AQUI, '../horizonte/bento.json'); o = []
     if os.path.exists(f):
         for c in json.load(open(f))['casas']:
             x, y, a, b, r = c[:5]; u, v = (math.cos(r), math.sin(r)), (-math.sin(r), math.cos(r)); o.append(Polygon([(x + u[0] * a * i + v[0] * b * j, y + u[1] * a * i + v[1] * b * j) for i, j in ((1, 1), (-1, 1), (-1, -1), (1, -1))]))
@@ -88,5 +88,5 @@ if __name__ == '__main__':
     pecas += [['barranco', *p(em(2150, -882) + i * 5, 10.2)] for i in range(8)] + [['torre', *p(em(2154, -885) + 42, -27)]]
     pecas += [['pilares', *p(em(2095, -821) - 14, 9.6)], ['pilares', *p(em(2075, -804) + 12, 9.6)]] + [['grade', *p(em(2044, -785) + 12 + i * 5, 9.4)] for i in range(8)] + [['grade', *p(em(2075, -804) - 8 + i * 5, -9.6)] for i in range(2)]
     pecas += [['cerca', *p(em(2085, -811) + i * 5, -9.4)] for i in range(10)] + [['lixeira', *p(em(2193, -930) + 3, 9.3)]]
-    json.dump({'eixo': [[round(v, 1) for v in q] for q in EIXO + AMIZADE[1:]], 'casas': casas, 'arvores': arv, 'chao': ch, 'pecas': pecas}, open(os.path.join(AQUI, '../bento.json'), 'w'), separators=(',', ':'))
-    print('comprimento', round(E.length), 'casas', len(casas), 'árvores', len(arv), 'moitas e capim', len(ch), 'peças', len(pecas), os.path.getsize(os.path.join(AQUI, '../bento.json')) // 1024, 'KB')
+    json.dump({'eixo': [[round(v, 1) for v in q] for q in EIXO + AMIZADE[1:]], 'casas': casas, 'arvores': arv, 'chao': ch, 'pecas': pecas}, open(os.path.join(AQUI, '../horizonte/bento.json'), 'w'), separators=(',', ':'))
+    print('comprimento', round(E.length), 'casas', len(casas), 'árvores', len(arv), 'moitas e capim', len(ch), 'peças', len(pecas), os.path.getsize(os.path.join(AQUI, '../horizonte/bento.json')) // 1024, 'KB')
