@@ -88,7 +88,7 @@ return {h:hs,n:FAC.length,img,alt:pages.map(p=>p.y),f:F.flatMap(q=>q.p===undefin
 (async () => {
   const quais = process.argv.slice(2).map(Number).filter(Boolean), { b, p } = await require('./abre')(+(process.env.PT || 8123));
   for (const n of quais.length ? quais : [1, 2, 3, 4, 5, 6, 7, 8]) {
-    const t0 = Date.now(), r = await p.evaluate(async ([n, s]) => { window.__ci = n - 1; await __ev('loadCircuit(__ci)'); return __ev(s); }, [n, NOPAR.replace('__DEN', process.env.DEN || '1')]);
+    const t0 = Date.now(), r = await p.evaluate(async ([n, s]) => { const k = __ev('CIRCS.findIndex(c=>c.id===' + n + ')'); window.__ci = k >= 0 ? k : n - 1; /* pistas novas têm número próprio (id) */ await __ev('loadCircuit(__ci)'); return __ev(s); }, [n, NOPAR.replace('__DEN', process.env.DEN || '1')]);
     const d = path.join(OUT, 'c' + n); fs.rmSync(d, { recursive: true, force: true }); fs.mkdirSync(d, { recursive: true }); let kb = 0;
     for (let i = 0; i < r.img.length; i++) { const f = path.join(d, `folha${i}.webp`); await sharp(Buffer.from(r.img[i].split(',')[1], 'base64')).webp({ quality: 80, alphaQuality: 100, effort: 5 }).toFile(f); kb += fs.statSync(f).size / 1024; }
     fs.writeFileSync(path.join(d, 'fachadas.json'), JSON.stringify({ z: require('zlib').deflateSync(JSON.stringify({ h: r.h, n: r.n, alt: r.alt, f: r.f, s: r.s, r: r.r }), { level: 9 }).toString('base64') }));
