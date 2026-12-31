@@ -128,8 +128,19 @@ Considerar estas instruções sempre que Jader solicitar uma alteração no jogo
 - Kart parado por 1min30 é desclassificado. Quem sai da pista recebe a dica de ré e volta sozinho depois de alguns segundos.
 - Pessoas variadas: homens, mulheres, crianças e idosos, com gestos diferentes (aceno, palmas, bandeira, olhando o celular).
 
+## Marcas e estabelecimentos
+*Seção acrescentada em 30 dez 2026, na 0.53.0. Vale para o Lajeado Bit e para o Generic Bit.*
+- O jogo escreve só nomes fictícios. A única marca real é a **Galo Pneus**, que tem acordo de patrocínio: a loja dela fica com o layout, a estrutura e o logo como estão (`galo.js`).
+- Toda marca ou estabelecimento novo que aparecer no mapa ao criar um circuito vai para uma tabela antes de entrar no jogo: nome original, 3 nomes fictícios parecidos, uma 4ª opção para Jader digitar o nome e a indicação de se o logo muda. Só entra com o nome que ele aprovar. Essa aprovação continua necessária mesmo com a regra de publicar direto.
+- Letreiro que é só o nome em letras sobre a cor da loja: muda só o nome; cor, tamanho e lugar ficam.
+- Símbolo, emblema, estátua ou fachada desenhados como os reais: redesenhar com forma própria do jogo.
+- A mesma marca tem o mesmo nome fictício em todas as pistas, na ficha da pista, no mapa e no nome dos prédios dos arquivos de dados.
+- Ruas, praças, escolas estaduais, Prefeitura, UPA, SAMU e outros lugares públicos ficam com o nome real.
+- Conferir com `node scripts/testa-marcas.js` (tem de dar "nenhum nome real no jogo"). Depois de aprovada uma marca nova, incluir o nome real com `node scripts/testa-marcas.js + "Nome Real"`: o arquivo guarda só um resumo dele, não o nome.
+- Trocado um nome, rodar `gera.js` com o número de todas as pistas, `fixas.js`, `fixas.js manter` e `testa-fachadas.js`, porque os letreiros são pintados nas folhas de `pistas/`.
+
 ## Locais da cidade
-*Seção acrescentada em 30 dez 2026. Vale em qualquer pista que passe pelo local ou o mostre.*
+*Seção acrescentada em 30 dez 2026. Vale em qualquer pista que passe pelo local ou o mostre. Os nomes abaixo são os dos lugares reais; no jogo aparecem com o nome fictício da tabela.*
 - **Edifício Lyall** (Av. Piraí, 300): o mais alto do estado. De qualquer ponto, olhando na direção dele, aparece ao fundo, sempre grande, com a antena de três cores (verde, vermelho e amarelo). À noite fica iluminado.
 - **Viaduto da BR-386 sobre a Alberto Pasqualini**: a rodovia passa por cima e o kart por baixo. Quando a corrida não entra na rodovia, o viaduto tem bastante ônibus, caminhão e carro passando em cima.
 - **Av. Senador Alberto Pasqualini**: prédio por prédio pelas fotos. Desco, Farmácia São João e McDonald's no lado leste; Galo Pneus no lado oeste, bem bonita e iluminada, no mesmo lugar em todas as pistas.
@@ -142,7 +153,7 @@ Considerar estas instruções sempre que Jader solicitar uma alteração no jogo
 - **Beef House**: Bento Gonçalves, 997, em frente ao prédio alto do estacionamento.
 - **Rua Alberto Torres**: em paralelepípedo. **CEAT** recuado, com pátio.
 - **Rádio A Hora**: com a antena e gente trabalhando no estúdio.
-- **Havan**: com a estátua. **Ponte do Taquari**: elevada sobre o rio.
+- **Havan** (no jogo, Ravan): com o monumento da cuia de chimarrão no lugar da estátua. **Ponte do Taquari**: elevada sobre o rio.
 - **Passarela "Bem-vindos a Lajeado"** (BR-386, perto do nº 739): em todas as pistas que passam ali, com o letreiro na cor e no tipo de letra da foto (azul-marinho sobre branco), um pouco maior que o real. Só na face de quem entra na cidade, vindo da Havan; no outro sentido, saindo de Lajeado, a passarela não tem letreiro. *(30 dez 2026)*
 - **BR-386, lado direito no sentido norte**: prédio por prédio, do ABC Lajeado (testeira vermelha igual à foto) até a saída 347-A, em todas as pistas que passam no trecho. *(30 dez 2026)*
 - **Shopping**: prédio real, com a passarela de pedestres sobre a BR-386.

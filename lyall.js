@@ -5,7 +5,7 @@ const volta = a => Math.atan2(Math.sin(a), Math.cos(a));
 // paredes de tudo o que é alto e pode ficar na frente: [x1, y1, x2, y2, altura do topo]
 function paredes(G, PLN) {
   const S = []; for (const f of [...G.FAC, ...PLN.faces]) if (!PLN.sai.has(f) && f.zt > 3.4 && f.nx !== undefined) S.push([f.x1, f.y1, f.x2, f.y2, (f.el || 0) + f.zt]);
-  for (const o of PLN.obras) { const h = (o.e || 0) + (o.o && o.o.h || (o.nome === 'Igreja Matriz' ? 15 : o.nome === 'hbb' ? 55 : o.nome === 'Benoit' ? 18 : 12)), v = [[0, 0], [o.L, 0], [o.L, -o.dep], [0, -o.dep]].map(([p, q]) => [o.x + o.ux * p - o.uy * q, o.y + o.uy * p + o.ux * q]); for (let i = 0; i < 4; i++) S.push([...v[i], ...v[(i + 1) % 4], h]); }
+  for (const o of PLN.obras) { const h = (o.e || 0) + (o.o && o.o.h || (o.nome === 'Igreja Matriz' ? 15 : o.nome === 'hbb' ? 55 : o.nome === 'Benito' ? 18 : 12)), v = [[0, 0], [o.L, 0], [o.L, -o.dep], [0, -o.dep]].map(([p, q]) => [o.x + o.ux * p - o.uy * q, o.y + o.uy * p + o.ux * q]); for (let i = 0; i < 4; i++) S.push([...v[i], ...v[(i + 1) % 4], h]); }
   return S;
 }
 export function tabelaLyall(G, PLN) {
