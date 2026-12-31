@@ -67,7 +67,7 @@ function render2D(){`);
   s = troca(s, 'if(D.elv&&D.elv.length===N){', 'if(Q3.on())D.elv=relevo3D(N,DS);else D.elv=pisoPlano(relevosN(N,DS),N,DS)||D.elv;if(D.elv&&D.elv.length===N){');
   s = troca(s, 'for(let i=0;i<N;i++)HMP[i]=humpAt(i*DS)}', 'for(let i=0;i<N;i++)HMP[i]=humpAt(i*DS);pontes3D(N,DS);rampaBR(N,DS)}if(D.elv)nivela3D(N,DS);');
   s = troca(s, 'for(let i=0;i<N;i++)ELV[i]+=humpAt(i*DS);', 'for(let i=0;i<N;i++)ELV[i]+=HMP?HMP[i]:humpAt(i*DS);');
-  s = troca(s, 'if(!CTB||SPEC[nm])return false;', 'if(!CTB||SPEC[nm]&&!(Q3.on()&&/^(CEAT|Colégio Evangélico|Lojas Benoit filial Lajeado III)/.test(nm)))return false;');
+  s = troca(s, 'if(!CTB||SPEC[nm])return false;', 'if(!CTB||SPEC[nm]&&!(Q3.on()&&/^(CEAT|Colégio Evangélico|Lojas Benito filial Lajeado III)/.test(nm)))return false;');
   s = troca(s, '.push({s:paintSpr(n,0),s2:b.anim', '.push({n,s:paintSpr(n,0),s2:b.anim');
   // o traçado do primeiro circuito já foi pedido pela página (index.html)
   s = troca(s, "const r=await fetch((window.LBK_BASE||'')+CIR.file+(window.LBK_V?'?v='+window.LBK_V:''));", "const u=(window.LBK_BASE||'')+CIR.file+(window.LBK_V?'?v='+window.LBK_V:''),P=window.LBK_PRE||{};let r;try{r=await(P[u]||fetch(u))}catch(e){r=await fetch(u)}delete P[u];");
@@ -75,7 +75,7 @@ function render2D(){`);
   s = troca(s, "if(b.art&&i===0)sig(b.art", "if(b.q3)f.q3=1;if(b.laje)f.shop=true;if(b.telha!=null)f.telha=b.telha;if(b.pl&&i===0)for(const o of b.pl)sig(...o);if(b.tras&&i===2)sig(b.tras,0,l,f.zb,f.zt);if(b.art&&i===0)sig(b.art");
   // Pão Quente na esquina certa: saem os contornos da casa de arcos (271) e do prédio da esquina (273), refeitos em centro.js
   s = troca(s, 'drop:[216]', 'drop:[216,271,273]');
-  s = troca(s, '["PÃO QUENTE",1014,1]', '["PÃO QUENTE",1020,1]');
+  s = troca(s, '["PÃO MORNINHO",1014,1]', '["PÃO MORNINHO",1020,1]');
   s = require('./circuito8')(s, troca); // pista 8: vale também para a pintura das fachadas
   s = require('./circuito9')(s, troca); // pista 9
   s = require('./circuito11')(s, troca); // pista 11

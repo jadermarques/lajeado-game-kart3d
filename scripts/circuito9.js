@@ -14,10 +14,10 @@ const c9H=h=>h.slice(0,4).map(c9).concat(h.slice(4));
 // Fica só onde a pista é larga; some antes do retorno apertado depois da ponte e na alça do viaduto, como na rua de verdade:
 // quem está na rodovia segue reto para Estrela ou para Soledade, e o kart é que sai dela.
 const C9T=[[40,760,0,[-.5,.5]],[3150,3430,1,[-.6,0,.6]],[4325,6765,1,[-.6,0,.6]]]; // faixas em fração da meia largura do asfalto
-const CIRC9={n:'HORA DO RUSH',sub:'Benjamin · Taquari · Havan · Ponte · BR-386 · Pasqualini',file:'data9.json',km:'7,4 km · volta única · trânsito na pista',laps:1,rush:1,traf:C9T,vmul:[1.83,1.782,1.782],draft:1,svd:45,dusk:1,
+const CIRC9={n:'HORA DO RUSH',sub:'Benjamin · Taquari · Ravan · Ponte · BR-386 · Pasqualini',file:'data9.json',km:'7,4 km · volta única · trânsito na pista',laps:1,rush:1,traf:C9T,vmul:[1.83,1.782,1.782],draft:1,svd:45,dusk:1,
  vary:[[660,c9(2560),VPQ,VPQT,.34],[c9(7470),C9.L,VPQ,VPQT,.34],[0,660,VPQ,VPQT,.34],[c9(2560),c9(7470),VBR,VBRT,.08]],sz:640,boxs:[1100,1700,2300,2900,3450,4200,5000,5800,6600,7300].map(c9).concat(300),res:2,tex:140,hill:0,fans:.2,hw2:1,
  hump:[[3392,3527,3727,3852,8],[4720,4845,5045,5180,8]].map(c9H),wide:[[c9(2380),c9(3050)]],flatX:[[C9.a-20,c9(2450)]],
- SV:c9F(SV3),SPEC:SPEC3,SIGNS:c9P(SIGNS3),LM2:c9P(LM23),PROPS:c9P(PROPS3),cut:['POSTO FALEIRO','HAVAN','PARQUE BEIRA RIO','PRAÇA DA MATRIZ','IGREJA MATRIZ']};
+ SV:c9F(SV3),SPEC:SPEC3,SIGNS:c9P(SIGNS3),LM2:c9P(LM23),PROPS:c9P(PROPS3),cut:['POSTO VALEIRO','RAVAN','PARQUE BEIRA RIO','PRAÇA DA MATRIZ','IGREJA MATRIZ']};
 const CIRCS=[`);
   s = troca(s, 'CIRC7,CIRC8];', 'CIRC7,CIRC8,CIRC9];');
   s = troca(s, 'const RELEVOS={', `const RELEVOS={9:${JSON.stringify(rel)},`);
