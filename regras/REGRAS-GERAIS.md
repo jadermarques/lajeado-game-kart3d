@@ -143,7 +143,7 @@ Considerar estas instruções sempre que Jader solicitar uma alteração no jogo
 - **Rua Alberto Torres**: em paralelepípedo. **CEAT** recuado, com pátio.
 - **Rádio A Hora**: com a antena e gente trabalhando no estúdio.
 - **Havan**: com a estátua. **Ponte do Taquari**: elevada sobre o rio.
-- **Passarela "Bem-vindos a Lajeado"** (BR-386, perto do nº 739): em todas as pistas que passam ali, com o letreiro na cor e no tipo de letra da foto (azul-marinho sobre branco), um pouco maior que o real. *(30 dez 2026)*
+- **Passarela "Bem-vindos a Lajeado"** (BR-386, perto do nº 739): em todas as pistas que passam ali, com o letreiro na cor e no tipo de letra da foto (azul-marinho sobre branco), um pouco maior que o real. Só na face de quem entra na cidade, vindo da Havan; no outro sentido, saindo de Lajeado, a passarela não tem letreiro. *(30 dez 2026)*
 - **BR-386, lado direito no sentido norte**: prédio por prédio, do ABC Lajeado (testeira vermelha igual à foto) até a saída 347-A, em todas as pistas que passam no trecho. *(30 dez 2026)*
 - **Shopping**: prédio real, com a passarela de pedestres sobre a BR-386.
 - **Univates**: os prédios dela aparecem no horizonte de quem passa perto.

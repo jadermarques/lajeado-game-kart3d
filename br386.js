@@ -187,10 +187,10 @@ export function montaTravessias(at, cel, P, PLN, dist) {
     viga(Q, A0, b(A0), t(A0), A1 + 1.4, b(A1 + 1.4), t(A1 + 1.4), -.85, .85, CONC); viga(Q, A0 - 1, t(A0 - 1), t(A0 - 1) + .26, A1 + 2.4, t(A1 + 2.4), t(A1 + 2.4) + .26, -1.45, 1.45, LAJE); for (const d of [-1.38, 1.38]) bar(Q, A0 - 1, t(A0 - 1) + .26, A1 + 2.4, t(A1 + 2.4) + .26, d);
     const zc = z(PC, 0); Q.cx(PC - .36, PC + .36, zc - 2, b(PC) - .7, -.68, .68, CONC, 'con', 'fedt', 3); Q.cx(PC - .6, PC + .6, b(PC) - .7, b(PC) + .05, -1.15, 1.15, LAJE, 'con', 'fedtb', 3);
     for (const a of [A0, A1]) Q.cx(a - .1, a + 1.4, z(a, 0) - 2, b(a) + .05, -1.9, 1.9, CONC, 'con', 'fedtc', 3);
-    // letreiros: o da foto (face sul, sobre quem entra na cidade) e o mesmo na outra face
+    // letreiro só na face sul, sobre quem entra na cidade vindo da Havan; quem sai não vê boas-vindas (pedido de Jader)
     const V = costas(Q, L, 0); at.faz('bemvindos', 840, 118, (g, w, h) => { R(g, '#c9c8c0', 0, 0, w, h); R(g, '#e6e5dd', 4, 4, w - 8, h - 8); E(g, 'BEM-VINDOS A LAJEADO', w / 2, h / 2 + 2, w * .95, h * .66, '#1c2f86', 'a', 'bold'); }, .9);
     const letreiro = (F, c, hb) => { const a0 = c - 7.4, a1 = c + 7.4, H = 2.1, d0 = 1.46, d1 = 1.62, K = (a, h, d) => F.P(a, hb(a) + h, d); F.q4([K(a0, 0, d1), K(a1, 0, d1), K(a1, H, d1), K(a0, H, d1)], W, 'bemvindos'); for (const h of [0, H]) F.q4([K(a0, h, d1), K(a1, h, d1), K(a1, h, d0), K(a0, h, d0)], '#b9b8b0'); for (const a of [a0, a1]) F.q4([K(a, 0, d1), K(a, 0, d0), K(a, H, d0), K(a, H, d1)], '#b9b8b0'); F.q4([K(a1, 0, d0), K(a0, 0, d0), K(a0, H, d0), K(a1, H, d0)], '#9a9992'); for (const k of [-6, -2, 2, 6]) { const h = hb(c + k); F.cx(c + k - .05, c + k + .05, h + .2, h + 1.3, .84, d0, '#7d8388', 'br', 'edcb'); } };
-    letreiro(Q, 52.4, a => b(a) + .02); letreiro(V, L - 27.6, a => b(L - a) + .02);
+    letreiro(Q, 52.4, a => b(a) + .02);
     altura(Q, 43.4, b(43.4) + .75, 1.62); altura(V, L - 36.8, b(36.8) + .75, 1.62);
     // lado leste: talude gramado com a rampa e o gradil; lado oeste: barranco de pedra e capim
     const cam = (a, sn, c, tx) => { const q0 = Q.P(a, 0, 0), q1 = [q0[0] + sn * .132, 0, q0[2] + sn * .991], [E] = quadro(at, cel, [q0[0], q0[2]], [q1[0], q1[2]]), ze = chao(E), h0 = t(a) + .24, h1 = ze(30, 0) + .12; aterro(E, ze, -1.6, h0, 30, h1, 1.55, c, tx, .5, livre(E)); viga(E, -1.4, h0, h0 + .1, 30, h1, h1 + .1, -1, 1, LAJE); for (const d of [-.95, .95]) bar(E, 1.6, h0 + (h1 - h0) * 3.2 / 31.6 + .1, 30, h1 + .1, d); };
