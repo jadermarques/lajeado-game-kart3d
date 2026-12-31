@@ -1,0 +1,52 @@
+# Monta o aplicativo de computador (pasta desktop/): instalador e zip para Windows, e o dmg para Mac.
+# Não publica nada: os arquivos ficam na página da execução (Actions), em "Artifacts", por 30 dias.
+# Roda quando alguém aperta "Run workflow" ou quando a pasta desktop/ muda num galho de trabalho.
+name: Montar aplicativo de computador
+on:
+  workflow_dispatch:
+  push:
+    branches: ['claude/**']
+    paths: ['desktop/**', '.github/workflows/aplicativo.yml']
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Instala e monta
+        working-directory: desktop
+        run: |
+          npm install --no-audit --no-fund
+          npm run win
+      - uses: actions/upload-artifact@v4
+        with:
+          name: LajeadoBitKart3D-Windows
+          path: |
+            desktop/saida/*.exe
+            desktop/saida/*.zip
+          retention-days: 30
+          compression-level: 0
+  mac:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Instala e monta (sem assinatura da Apple)
+        working-directory: desktop
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+        run: |
+          npm install --no-audit --no-fund
+          npm run mac
+      - uses: actions/upload-artifact@v4
+        with:
+          name: LajeadoBitKart3D-Mac
+          path: desktop/saida/*.dmg
+          retention-days: 30
+          compression-level: 0

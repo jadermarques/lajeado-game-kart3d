@@ -31,7 +31,7 @@ import { carregaFixas, planeja, constroi, trafego, chassi } from './marcos.js';
 import { tabelaLyall, tamanhoLyall } from './lyall.js';
 import { montaHospital } from './hospital.js';
 
-const VERSAO3D = '0.51.1';
+const VERSAO3D = '0.52.1';
 const cv = document.getElementById('scr'), gl3 = document.createElement('canvas'); gl3.id = 'gl';
 const lam = o => new T.MeshLambertMaterial(o), M4 = new T.Matrix4(), QT = new T.Quaternion(), QI = new T.Quaternion(), EZ = new T.Vector3(0, 0, 1), V1 = new T.Vector3(), V2 = new T.Vector3(), UP = new T.Vector3(0, 1, 0), COR = new T.Color(), FAROL = new T.Color('#fff0c0'), LANTERNA = new T.Color('#ff2a1a');
 let R = null, cena, camera, ceu, sol, hemi, G = null, P = null, tempo = { value: 0 }, Q = 0, esc = 1, gente, fr = null, esp = null, matPl, karts = [];
@@ -239,7 +239,29 @@ async function monta(ci, KG) {
   R3D.parados = PARA.map(([x, y, vg, vt, e]) => { const o = fr[vt.slice(2)]; if (!o.boundingBox) o.computeBoundingBox(); const b = o.boundingBox; /* caixa de batida de sempre, para a corrida não mudar com o desenho */ return [x, y, -vg, Math.max(b.max.x, -b.min.x), Math.min(b.max.z, .95 + (b.max.z > 1.2 ? .4 : 0)), e]; });
   if (inv || CIR.temp || CIR.rain || CIR.wx) { const gr = R3D.abrigos = achaAbrigos(G, P, PLN, pessoas), t = criaToldos(gr, P); toldos = t; if (t) { g.add(t.o); solta.push({ dispose: t.solta }); } } else toldos = null; // onde o público corre para se proteger da chuva
   mv = { g, B, carros, pessoas, fixos, giros, ult: [1e9, 0, 0], solta() { for (const o of solta) o.dispose(); for (const k in B) B[k].o.dispose(); } };
-  const s = ptAt(S0 - 10, 0); P.atualizaChao(s[0], s[1], 99); P.atualizaFolhas(s[0], s[1]); amostra = null;
+  const s = ptAt(S0 - 10, 0); P.atualizaChao(s[0], s[1], 99); const fs = P.atualizaFolhas(s[0], s[1], true); amostra = null;
+  const pr = aquece3D(s, fs, KG.state === 'loading'); if (KG.state === 'loading') await pr; // na abertura do jogo prepara por trás, sem segurar a tela
+}
+// Uma folha de fachada por quadro para a placa: várias juntas davam um tranco. Com a página escondida não há quadro, então vale o relógio.
+let filaV = Promise.resolve();
+const respira = ms => new Promise(r => { let f = 0; const g = () => { if (!f) { f = 1; r(); } }; if (!(ms > 60)) requestAnimationFrame(g); setTimeout(g, ms || 60); });
+amb.vez = () => (filaV = filaV.then(() => respira()));
+amb.envia = t => { try { R.initTexture(t); } catch (e) { } };
+// Ainda na tela de montagem: espera as fachadas da largada (até 2,5 s), prepara os materiais e desenha um quadro escondido. Antes isso tudo caía na contagem.
+async function aquece3D(s, fs, carga) {
+  try {
+    const p = P, lim = ms => new Promise(r => setTimeout(r, ms)); await Promise.race([fs, lim(2500)]); if (P !== p) return;
+    const a = G.ptAt(G.S0, 0), k = Math.atan2(a[1] - s[1], a[0] - s[0]); camera.position.set(s[0], G.camE + G.CAMH, s[1]); camera.rotation.set(0, -k - Math.PI / 2, 0);
+    for (const b in mv.B) mv.B[b].atualiza(s[0], s[1], Math.cos(k), Math.sin(k), Q === 2 ? .62 : 1);
+    await Promise.race([R.compileAsync(cena, camera), lim(4000)]); if (P !== p) return; await respira();
+    if (carga) { // com os karts e a sombra ligados, como na largada
+      const D = V1.set(.5, .8, .3).normalize().clone(), cs = sol.castShadow; sol.target.position.set(a[0], G.camE, a[1]); sol.position.copy(sol.target.position).addScaledVector(D, 200); sol.castShadow = Q !== 2;
+      const v = karts.map(o => [o, o.g.visible]); v.forEach(([o], i) => { o.g.visible = true; o.g.position.set(a[0] + (i % 4) * 2 - 3, G.camE, a[1] + (i >> 2) * 3); });
+      R.render(cena, camera); v.forEach(([o, b]) => { o.g.visible = b; }); sol.castShadow = cs;
+    }
+    // as fotos dos pilotos do quadro do rival: cada uma travava a corrida na primeira vez que o rival aparecia
+    for (let i = 0; i < karts.length; i++) if (!RET[i]) { await respira(carga ? 60 : 500); if (P !== p || !carga && !['title', 'loading'].includes(G.state)) return; if (!RET[i]) retrato(i); }
+  } catch (e) { console.warn('aquecimento', e); }
 }
 function sprite(f, t) { const S = G.SPRITES, s = f.s; let k = f.im; if (s.led) { const n = G.ledOrd.length || 1, ad = G.ledOrd[Math.floor(t / 4.5) % n] || 0; k = 'led' + (ad * 2 + ((t * 1.4 | 0) & 1)); } else if (s.scr) k = 'duo' + (((t / 4 | 0) % 4) * 2 + ((t * 1.4 | 0) & 1)); else if (s.anim !== undefined) k += ((t * 2.5 + s.anim) | 0) & 1; return S[k] || S[f.im] || S[f.im + '0']; }
 let geoCarrinho = null;

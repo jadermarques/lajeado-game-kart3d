@@ -3520,7 +3520,7 @@ function e1Hud(HL,HR){if(!PL||QL)return;
 // jogar agora: repete a última corrida avulsa (ou começa pelo Centro em 100cc)
 function e1Ult(){const u=E1.ult||{ci:0,cc:1,sel};return{ci:u.ci<CIRCS.length?u.ci:0,cc:u.cc,sel:u.sel}}
 function e1Corre(ci){CH=null;if(ci===LOADED){newRace();return}pick=ci;state='loading';ctx.fillStyle='#1d1b4a';ctx.fillRect(-OX,0,WL,448);txt('MONTANDO O CIRCUITO...',256,200,14,'#ffd23f','center');txt(CIRCS[ci].n,256,240,10,'#fff','center');
-  setTimeout(async()=>{await loadCircuit(ci);CH=null;newRace();snap()},40)}
+  musAntes(ci);setTimeout(async()=>{await loadCircuit(ci);CH=null;newRace();snap()},40)}
 function jogarAgora(){const u=e1Ult();cc=u.cc;sel=u.sel;e1Corre(u.ci)}
 function proximaPista(){e1Corre((CI+1)%CIRCS.length)}
 
@@ -3864,7 +3864,7 @@ function chGo(){const q=CH.round?null:CH.q;CH.rain=undefined;CH.q=q||null;CH.gri
   if(CH.round>0&&CH.last)CH.grid=CH.last.r.map(q=>q[0]);
   const ci=CH.round;pick=ci;const go=()=>{state='camp';CHP=q?'qres':'intro';menuI=0};if(LOADED===ci){go();return}
   state='loading';ctx.fillStyle='#1d1b4a';ctx.fillRect(-OX,0,WL,448);txt('MONTANDO O CIRCUITO...',256,200,14,'#ffd23f','center');txt(CIRCS[ci].n,256,240,10,'#fff','center');
-  setTimeout(async()=>{await loadCircuit(ci);go();snap()},40)}
+  musAntes(ci);setTimeout(async()=>{await loadCircuit(ci);go();snap()},40)}
 // classificação: ordem dos 8 pilotos
 function chTable(){return[0,1,2,3,4,5,6,7].map(ci=>{const pl=CH.pl[ci],c=p=>pl.filter(x=>x===p).length,ok=pl.filter(x=>x>0);
   return{ci,pts:CH.pts[ci],w:c(1),s2:c(2),s3:c(3),avg:ok.length?ok.reduce((a,b)=>a+b,0)/ok.length:9}}).sort((a,b)=>b.pts-a.pts||b.w-a.w||b.s2-a.s2||b.s3-a.s3||a.avg-b.avg||a.ci-b.ci)}
@@ -4008,7 +4008,7 @@ function hudC(){if(state==='result'){confete();return}if(SOBN--<=0){SOBN=30;sobr
 // versão: MAIOR.MENOR.CORREÇÃO (circuito/grande novidade . recurso novo . ajuste)
 // torcida: número de tipos de pessoas
 const NF=32;
-const V3D='0.51.1',VERSION='0.30.0';
+const V3D='0.52.1',VERSION='0.30.0';
 function campMenu(){const o=chLoad();CH=null;if(o){state='cmenu';menuI=0;return}ccNext='camp';state='ccsel'}
 let CHSEL=false;
 // campeonato salvo: etapa, lugar e pontos de quem estava jogando
@@ -4093,7 +4093,7 @@ function click(x,y){if(toque(x,y))return;if(state==='title'){const i=tmHit(y);if
 
 // ---------------------------------------------------------------- som (WebAudio, chiptune original)
 let sqG=null,cbG=null,sirG=null,sirO=null;let AC=null,eng=null,engG=null,music=true,mG=null;
-function audioInit(){if(AC||window.LBKM&&LBKM.filme)return;try{AC=new (window.AudioContext||window.webkitAudioContext)();eng=AC.createOscillator();eng.type='sawtooth';const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=900;engG=AC.createGain();engG.gain.value=0;eng.connect(lp);lp.connect(engG);engG.connect(AC.destination);eng.start();mG=AC.createGain();mG.gain.value=MVOL;mG.connect(AC.destination);
+function audioInit(){if(AC&&AC.state!=='running'&&!document.hidden)try{AC.resume()}catch(e){}if(AC||window.LBKM&&LBKM.filme)return;try{AC=new (window.AudioContext||window.webkitAudioContext)();eng=AC.createOscillator();eng.type='sawtooth';const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=900;engG=AC.createGain();engG.gain.value=0;eng.connect(lp);lp.connect(engG);engG.connect(AC.destination);eng.start();mG=AC.createGain();mG.gain.value=MVOL;mG.connect(AC.destination);
   {const b=AC.createBuffer(1,AC.sampleRate,AC.sampleRate),a=b.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1;const src=AC.createBufferSource();src.buffer=b;src.loop=true;sqG=AC.createGain();sqG.gain.value=0;
     for(const [fq,q,v] of [[560,4,.8],[880,5,.7],[1250,4,.22]]){const bp=AC.createBiquadFilter();bp.type='bandpass';bp.frequency.value=fq;bp.Q.value=q;const g=AC.createGain();g.gain.value=v;src.connect(bp);bp.connect(g);g.connect(sqG)}
     const F=(t,f,q)=>{const x=AC.createBiquadFilter();x.type=t;x.frequency.value=f;x.Q.value=q;return x},V=v=>{const x=AC.createGain();x.gain.value=v;return x},liga=(...a)=>a.reduce((p,q)=>(p.connect(q),q));
@@ -4785,7 +4785,7 @@ function orqStep(T,s,t,sp){let bar=s>>4;const i=s&15;if(bar>=T.len){if(!T.loop)r
 // ---- motor da trilha (WebAudio); as notas são agendadas ~0,25 s à frente
 let MU={key:'',T:null,s:0,t:0,rate:1,tp:0,press:false,end:null,ac:null};
 const MVOL=.055;
-function musSetup(X,out){if(MU.ac===X)return;MU.ac=X;MU.bus=X.createGain();MU.bus.gain.value=1;MU.bus.connect(out);
+function musSetup(X,out){if(MU.ac===X)return;MU.ac=X;MU.out=out;MU.bus=X.createGain();MU.bus.gain.value=1;MU.bus.connect(out);
   const d=X.createDelay(1),fb=X.createGain(),lp=X.createBiquadFilter();d.delayTime.value=.3;fb.gain.value=.32;lp.type='lowpass';lp.frequency.value=2600;
   MU.send=X.createGain();MU.send.gain.value=.3;MU.send.connect(d);d.connect(lp);lp.connect(fb);fb.connect(d);lp.connect(MU.bus);MU.dly=d;
   const nb=X.createBuffer(1,X.sampleRate,X.sampleRate),a=nb.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1;MU.nz=nb;
@@ -4832,7 +4832,7 @@ function musStep(T,s,t,sp){if(T.step){T.step(T,s,t,sp);return}const N=T.F.length
     const hh=MU.press?(i%2?'x':dh[i]):dh[i];if(hh==='o')mNoise(t,.07,6500,.07);else if(hh!=='.')mNoise(t,hh==='h'&&i%2?.03:.055,7500,.018);
     if(i===0&&(j===0&&T.crash!==0||T.B&&bar===T.B||T.C&&bar===T.C))mNoise(t,.13,4500,.35,1.6)}}
 // avança o agendador até X.currentTime+ahead; w = {key,T,press}
-function musRun(X,w,ahead){if(w.key!==MU.key){MU.key=w.key;MU.T=w.T;MU.s=0;MU.t=X.currentTime+.06;MU.bus.gain.setTargetAtTime(w.T&&w.T.g||1,X.currentTime,.02)}
+function musRun(X,w,ahead){if(w.key!==MU.key){musCala(X);MU.key=w.key;MU.T=w.T;MU.s=0;MU.t=X.currentTime+.06;MU.bus.gain.setTargetAtTime(w.T&&w.T.g||1,X.currentTime,.02)}
   MU.press=w.press;if(MU.t<X.currentTime)MU.t=X.currentTime+.04;
   while(MU.T&&MU.t<X.currentTime+ahead){if((MU.s&15)===0){MU.rate=MU.press?1.14:1;MU.tp=MU.press?1:0;MU.dly.delayTime.setValueAtTime(Math.min(.9,3*60/(MU.T.bpm*MU.rate)/4),MU.t)}
     const sp=60/(MU.T.bpm*MU.rate)/4;musStep(MU.T,MU.s,MU.t,sp);MU.t+=sp;MU.s++;
@@ -4846,7 +4846,10 @@ function musWant(){const RS=state==='count'||state==='race'||state==='done'||sta
   if(state==='podio'||state==='camp'&&CHP==='end')return{key:'podio',T:MPOD,press:false};
   const ci=state==='circ'||state==='select'?pick:(state==='camp'||state==='cmenu')&&CH?CH.round%MTRK.length:0;return{key:'t'+ci,T:MTRK[ci]||MTRK[0],press:false}}
 function musFin(h){MU.end={h:h?1:0}}
-function musicTick(){tpSom();engine();if(!AC||!mG||state==='load')return;musSetup(AC,mG);if(!music){MU.key='';return}musRun(AC,musWant(),.25)}
+function musAntes(ci){if(!AC||!mG||!music)return;musSetup(AC,mG);const w={key:'t'+ci,T:MTRK[ci]||MTRK[0],press:false};let h=0;const f=()=>{if(state!=='loading'||!music){clearInterval(h);return}musRun(AC,w,10)};f();h=setInterval(f,200)}
+// trilha trocada com muita coisa já escrita à frente: a antiga se cala na saída dela e a nova ganha uma saída própria
+function musCala(X){if(!MU.bus||MU.out!==mG||!(MU.t-X.currentTime>.3))return;const b=MU.bus,n=MU.send;b.gain.cancelScheduledValues(X.currentTime);b.gain.setTargetAtTime(0,X.currentTime,.03);setTimeout(()=>{b.disconnect();n.disconnect()},300);MU.ac=null;musSetup(X,mG)}
+function musicTick(){tpSom();engine();if(!AC||!mG||state==='load')return;musSetup(AC,mG);if(!music){MU.key='';return}musRun(AC,musWant(),state==='count'||state==='race'?.9:.25)}
 
 // ---------------------------------------------------------------- final do campeonato: clipe do campeão (20 s) e pódio na largada do centro
 // Durante cada corrida do campeonato o jogo guarda a posição dos karts perto do jogador (10 por segundo). Quando acontece um lance
@@ -5061,7 +5064,7 @@ function netOpen(){CH=null;CHSEL=false;audioInit&&audioInit();state='net';netMen
 function netLeave(){netScanT=0;if(!NET)return;ncLimpa();const N=NET;NET=null;try{for(const c of N.conns)c.close()}catch(e){}try{N.conn&&N.conn.close()}catch(e){}try{N.peer.destroy()}catch(e){}
   for(const k of KARTS)if(k.net){k.net=false;k.ai=true;k.rub=1}}
 function netErr(t){netLeave();state='net';NP='menu';NETIN=null;netNoteSet(t)}
-function netLink(){return location.origin+location.pathname+'?sala='+(NET?NET.code:'')}
+function netLink(){return(/^https?:$/.test(location.protocol)?location.origin+location.pathname:SITE)+'?sala='+(NET?NET.code:'')}
 function netSendAll(m,except){if(!NET)return;if(NET.host){for(const c of NET.conns)if(c!==except&&c.open)try{c.send(m)}catch(e){}}else if(NET.conn&&NET.conn.open)try{NET.conn.send(m)}catch(e){}}
 function netPlayers(){return NET?NET.players:[]}
 function netBroadcastPlayers(){netSendAll({t:'players',p:NET.players.map(p=>({id:p.id,name:p.name,av:p.av,sel:p.sel,ld:p.ld}))})}
@@ -5139,7 +5142,7 @@ function ncVai(){for(const p of NET.players)if(p.id)p.ld=0;netBroadcastPlayers()
   ncPista(()=>{ncTela(p);ncSenta()})}
 function ncPista(go){const ci=CH.round,N=NET;pick=ci;if(LOADED===ci){go();return}
   state='loading';ctx.fillStyle='#1d1b4a';ctx.fillRect(-OX,0,WL,448);txt('MONTANDO O CIRCUITO...',256,200,14,'#ffd23f','center');txt(CIRCS[ci].n,256,240,10,'#fff','center');
-  setTimeout(async()=>{await loadCircuit(ci);if(NET===N&&ncOn())go();else if(state==='loading'){state='net';NP='menu'}},40)}
+  musAntes(ci);setTimeout(async()=>{await loadCircuit(ci);if(NET===N&&ncOn())go();else if(state==='loading'){state='net';NP='menu'}},40)}
 function ncQuali(){CH.qt={};ncManda('quali');NXT={q:1,rain:null};newRace()}
 // fim da qualificação deste computador: cada um manda o seu melhor tempo; o anfitrião junta com os dos rivais
 function ncQualiFim(){const me=PL.laps.length&&!PL.dq?Math.min(...PL.laps):null,S=QL.sim;if(NET.host){while(S&&!S.done)simRun(S,4000);CH.qref=S&&S.best?S.best:60}
@@ -5363,7 +5366,7 @@ function cleanTrack(){let x0=1e9,y0=1e9;for(let i=0;i<N;i++){x0=Math.min(x0,TX[i
   // pedestres que andam pela calçada: marca onde a calçada (e o caminho para fora) não encosta em nenhum asfalto
   WOK=new Uint8Array(N*2);for(let i=0;i<N;i++)for(let sd=0;sd<2;sd++){const W=sd?WRA[i]:WLA[i],g=sd?1:-1;let ok=W-HWA[i]>=1.1;
     if(ok)for(const o of[-.5,2,4.5,7,9.5]){const p=ptAt(i*DS,g*(W+o));if(onTrack(p[0],p[1],.6)){ok=false;break}}WOK[i*2+sd]=ok?1:0}}
-function goPick(){if(pick===LOADED){state='select';sfx('item');return}state='loading';sfx('item');
+function goPick(){if(pick===LOADED){state='select';sfx('item');return}state='loading';musAntes(pick);sfx('item');
   ctx.fillStyle='#1d1b4a';ctx.fillRect(-OX,0,WL,448);txt('MONTANDO O CIRCUITO...',256,200,14,'#ffd23f','center');txt(CIRCS[pick].n,256,240,10,'#fff','center');
   setTimeout(async()=>{await loadCircuit(pick);state='select';snap()},40)}
 
