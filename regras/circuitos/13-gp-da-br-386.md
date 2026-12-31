@@ -31,4 +31,4 @@ Complementa as [regras gerais](../REGRAS-GERAIS.md). Aqui fica só o que é dest
 ## Inventado ou não conferido
 - O retorno de evento no fim da reta e o desenho dos totens das empresas.
 - Barranco e defensa metálica do lado sul não foram feitos.
-- BR-386, lado direito: inventados o letreiro na face norte da passarela, os carros nos pátios, o pavilhão atrás da Boi e Brasa e a rampa única da passarela da Fruki; a sede da Scapini tem posição estimada pela foto. Sem foto: os galpões do nº 739 e o prédio ao norte do ABC.
+- BR-386, lado direito: inventados os carros nos pátios, o pavilhão atrás da Boi e Brasa e a rampa única da passarela da Fruki; a sede da Scapini tem posição estimada pela foto. Sem foto: os galpões do nº 739 e o prédio ao norte do ABC.
