@@ -12,7 +12,7 @@ Complementa as [regras gerais](../REGRAS-GERAIS.md). Aqui fica só o que é dest
 - **Trânsito na corrida:** não (nem carro, poste ou fio dentro do parque)
 - **Novidade da pista:** os bichos do parque: bandos de patos na margem levantam voo para o lago quando um kart chega a 21 m
 - **Tempos no piloto automático:** 3min06 em 50cc, 2min45 em 100cc, 2min36 em 150cc
-- **Versão em que entrou:** 0.54.0
+- **Versão em que entrou:** 0.55.0
 
 ## O que Jader pediu
 - 1 jan 2027, 19h36: um circuito só por dentro do Parque do Engenho, contornando o lago, depois de uma pesquisa bem profunda sobre o parque; explorar a mata nativa, os patos do parque e do lago, o moinho antigo desativado que ainda tem um pouco de água, animais voando, pássaros e barulho de água; o mais real possível, interessante e divertido.

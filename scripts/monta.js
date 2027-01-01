@@ -76,6 +76,10 @@ function render2D(){`);
   // Pão Quente na esquina certa: saem os contornos da casa de arcos (271) e do prédio da esquina (273), refeitos em centro.js
   s = troca(s, 'drop:[216]', 'drop:[216,271,273]');
   s = troca(s, '["PÃO MORNINHO",1014,1]', '["PÃO MORNINHO",1020,1]');
+  // pista 1 pelos vídeos de Jader (1º jan 2027): a Alberto Torres é de paralelepípedo só da Benjamin até a Júlio,
+  // a Júlio inteira é de paralelepípedo, e na corrida não há carros parados no cruzamento
+  s = troca(s, 'cobble:[[530,772]]', 'cobble:[[530,700],[1122,1456]],faixaV:[[544,660]]');
+  s = troca(s, 'xcars:[[673,11.5,0],[673,17.5,1],[673,23.5,2]],', '');
   s = require('./circuito8')(s, troca); // pista 8: vale também para a pintura das fachadas
   s = require('./circuito9')(s, troca); // pista 9
   s = require('./circuito11')(s, troca); // pista 11
