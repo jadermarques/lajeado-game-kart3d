@@ -110,9 +110,14 @@ function centroBenjamin({B,C,grade,muro,chao,casa,lat}){
   chao('i23r',413.6,427,12,12,2.8,.6,'#c9cccc');grade('i23g',414,424,11.9,11.9,1.5,'#d8dada','#c9cfd0',.6);
   // ---------- lado esquerdo ----------
   // 125 Triauto
-  const tri=(c,n)=>{const{R,W,H}=c;Z3.par(c,'#2348b8','#1b3796',16);R('#152c7c',0,4.1,W,.35);R('#e8ecf4',0,H-.35,W,.35);for(let i=0;i<n;i++){const x=1+i*(W-1)/n;Z3.vit(c,x,.1,(W-1)/n-.8,2.8,3,{a:'#bcd0dc',b:'#5a7688',m:'#e8ecf4',q:['#d8d8d8','#c8303a','#2a2a2a']})}};
-  C('i125',97.4,110.2,-12.6,-12.6,26,{h:8,col:'#1f3fa8',laje:1},c=>{tri(c,3);for(let i=0;i<2;i++){c.V(8.6+i*2.1,5,1.5,1.6,{m:'#e8ecf4'});Z3.tol(c,8.5+i*2.1,6.3,1.7,.5,'#dfe4ea')}},c=>{tri(c,5);const{R,D,P,W}=c;for(let i=0;i<4;i++)c.V(2+i*3.6,5,1.8,1.6,{m:'#e8ecf4'});R('#101214',W-7.4,4.8,5.6,3);D('#7a5ad0','#2a8fd0',W-7.2,5,5.2,2.6);P('#e8e4ff',W-7,5.4,W-5,6.8,W-3,5.8,W-2.2,7,W-2.2,5.1,W-7,5.1)},
-    [L3(2.8,4.7,5.4,1.7,null,'TRICARRO','#ffd23f'),X3(.6,4.6,2.1,2.2,c=>{Z3.limpa(c);const q=[];for(let i=0;i<10;i++){const a=Math.PI/2+i*Math.PI/5,r=i&1?.42:1.02;q.push(1.05+Math.cos(a)*r,1.1+Math.sin(a)*r)}c.P('#ffd23f',...q)}),L3(.8,3.05,11,.95,'#f4f6fa','TRICARRO  ·  PNEUS E SERVIÇOS','#1f3fa8')]);
+  // (vídeo de Jader, 1º jan 2027) casa azul de dois andares: janelas pequenas de moldura branca em cima, vãos fechados em branco embaixo,
+  // painel branco de texto no alto e a estrela amarela; o telão de LED fica num poste na calçada (mundo.js)
+  const tri=(c,n,pn)=>{const{R,W,H}=c;Z3.par(c,'#2b4fc4','#2443ae',16);R('#1c3590',0,3.95,W,.16);R('#eef1f6',0,H-.3,W,.3);R('#1c3590',0,H-.42,W,.12);R('#1c3590',0,0,W,.35);const p=(W-1)/n;
+    for(let i=0;i<n;i++){const x=.5+i*p+p*.16,a=p*.68;q3F(x,.55,a,2.5,-.18);R('#1c3590',x-.1,.45,a+.2,2.7);R('#f1f3f6',x,.55,a,2.5);R('rgba(0,0,0,.08)',x,.55,a,.12);
+      if(pn&&i<pn)continue;const w=Math.min(1.25,a*.5);for(const k of(a>2.6?[.27,.73]:[.5])){const u=x+a*k-w/2;R('#f4f6fa',u-.1,4.85,w+.2,1.65);c.V(u,4.95,w,1.45,{m:'#f4f6fa'})}}};
+  C('i125',97.4,110.2,-12.6,-12.6,26,{h:8,col:'#2443ae',laje:1},c=>{tri(c,3,1);const{R}=c;R('#1c3590',.5,4.55,4.3,2.5);R('#f4f6fa',.6,4.65,4.1,2.3);Z3.txt(c,'PROTEÇÃO',.8,5.85,3.7,.8,'#2443ae','bold');Z3.txt(c,'VEICULAR',.8,4.9,3.7,.8,'#2443ae','bold')},
+    c=>{tri(c,6,2);const{R,P,W}=c;R('#1c3590',.5,4.5,7.3,2.6);R('#f4f6fa',.6,4.6,7.1,2.4);Z3.txt(c,'A melhor proteção',.9,6,6.5,.75,'#2443ae','bold');Z3.txt(c,'veicular do',.9,5.3,6.5,.65,'#2443ae','bold');Z3.txt(c,'Rio Grande do Sul',.9,4.7,6.5,.6,'#2443ae','bold')},
+    [X3(5,4.5,1.3,1.35,c=>{Z3.limpa(c);const q=[];for(let i=0;i<10;i++){const a=Math.PI/2+i*Math.PI/5,r=i&1?.27:.64;q.push(.65+Math.cos(a)*r,.66+Math.sin(a)*r)}c.P('#ffd23f',...q)}),L3(6.4,4.55,5.9,1.25,null,'TRICARRO','#ffd23f'),L3(6.1,4.12,6.2,.42,null,'PROTEÇÃO VEICULAR','#ffffff')]);
   // 127 cabine de energia e muro azulado
   C('i127',111.4,117,-17,-17,7,{h:3.5,col:'#e6dcc0',laje:1},c=>{Z3.par(c,'#ece2c8','#d9ceb2');c.R('#6f9bd0',0,3,c.W,.5);Z3.por(c,3.6,1.1,2.2,'#8fa8c4');c.R('#5a6a78',1,1.9,1.4,.6)},c=>{Z3.par(c,'#e2d7bb');c.R('#6f9bd0',0,3,c.W,.5)});
   grade('i127m',118,133,-11.6,-11.6,1.7,'#7f9cc8','#c9d4e4',.85);grade('i127p',110.6,117.6,-11.9,-11.6,1.9,'#8fa8c4','#dfe4e8',.1);
@@ -373,7 +378,14 @@ function centroJulio({C,grade,muro,chao,casa,lat}){
   C('i119f',1468.4,1474.6,9.6,10.2,12,{h:9.6,zb:6.4,col:'#44484b',laje:1},c=>{c.R('#4a4e51',0,0,c.W,c.H);c.V(1,.7,2.4,1.4,{m:'#6a6e70'});c.V(6.6,.7,2.4,1.4,{m:'#6a6e70'})},c=>c.R('#44484b',0,0,c.W,c.H));
   // ---------- lado esquerdo ----------
   // 90 Quinta e Quentão e Visão Solidária: lojas azuis
-  C('i90',1126,1147.8,-8.8,-8.8,18,{h:8.4,col:'#1f3f8a',laje:1},c=>{const{R,W,H}=c;R('#24489a',0,0,W*.52,H);R('#1f86c8',W*.52,0,W*.48,H);Z3.rip(c,0,5,W*.52,H-5,'#1f3f8a','#2a52a8',.5);R('#d8a83a',0,3,W*.52,.12);R('#fff',W*.52,3,W*.48,.12);for(let i=0;i<4;i++)Z3.vit(c,.6+i*5.5,.15,4.4,2.7,3,{q:i<2?['#f2c21c','#c8202a','#f4f4f2']:['#f4f4f2','#8ac8f8']})},lat('#1f3f8a'),[L3(1.4,3.3,8.4,1.7,'#1b3678','5QUENTÃO','#e8b83a'),L3(12.2,3.3,8.8,1.7,'#f6fafc','OLHAR SOLIDÁRIO','#1f6fb0')]);
+  // (vídeo de Jader, 1º jan 2027) na esquina fica a farmácia: térreo branco com vidro e painéis amarelos, faixa alta azul-anil com o nome;
+  // depois dela a 5Quentão, de faixa anil e vitrine escura, e a loja azul pequena
+  C('i90',1126,1147.8,-8.8,-8.8,18,{h:8.4,col:'#22246e',laje:1},c=>{const{R,W,H}=c,A=12.6,B=18.6;R('#f3f4f6',0,0,A,3.5);R('#22246e',0,3.5,A,H-3.5);R('#f2c230',0,3.38,A,.14);R('#23257a',0,H-.3,A,.3);
+      for(let i=0;i<3;i++){const x=.5+i*4.05;Z3.vit(c,x,i===1?.12:1.25,3.5,i===1?3:1.9,3,{m:'#e8eaee',a:'#a9c4d0',b:'#4a6676',q:['#f4f4f2','#22246e','#f2c230','#5ab0d8']});if(i!==1)R('#f2c230',x,.12,3.5,1.1)}
+      R('#1d1f62',A,0,B-A,H);R('#1b1e5e',A,3.3,B-A,.14);Z3.vit(c,A+.4,.15,B-A-.8,2.9,3,{q:['#f2c21c','#c8202a','#f4f4f2']});
+      R('#2f7fd0',B,0,W-B,H);R('#fff',B,3.1,W-B,.12);R('#2466ad',B,H-.5,W-B,.5);Z3.vit(c,B+.3,.15,W-B-.6,2.7,2,{q:['#f4f4f2','#8ac8f8']})},
+    c=>{const{R,W,H}=c;R('#f3f4f6',0,0,W,3.5);R('#22246e',0,3.5,W,H-3.5);R('#f2c230',0,3.38,W,.14);R('#23257a',0,H-.3,W,.3);const n=Math.max(2,W/4.4|0),p=(W-1)/n;for(let i=0;i<n;i++){const x=.5+i*p+.3;Z3.vit(c,x,1.25,p-.6,1.9,3,{m:'#e8eaee',a:'#a9c4d0',b:'#4a6676',q:['#f4f4f2','#22246e','#f2c230']});R('#f2c230',x,.12,p-.6,1.1)}Z3.txt(c,'PANVAL',W*.28,4.9,W*.44,1.7,'#ffffff','bold');Z3.txt(c,'FARMÁCIAS',W*.36,4.25,W*.28,.55,'#ffffff','bold')},
+    [L3(2.6,4.85,7.4,1.9,null,'PANVAL','#ffffff','bold'),L3(4.4,4.2,3.8,.6,null,'FARMÁCIAS','#ffffff','bold'),L3(12.9,4.5,5.4,1.5,null,'5QUENTÃO','#ffffff','bold'),L3(18.8,3.6,2.8,1.1,'#f6fafc','OLHAR SOLIDÁRIO','#1f6fb0')]);
   // 92 muro de tijolo com topo inclinado e portão
   C('i92',1148.2,1161.4,-7.6,-7.6,.4,{h:3.4,col:'#94472c',tr:1,ca:.01},c=>{const{g,P,R,W}=c;Z3.limpa(c);R('#4a4c4e',0,0,3.4,2.5);for(let x=0;x<3.4;x+=.25)R('#5d6062',x,0,.12,2.5);R('#c9c4b8',3.4,0,.5,3);g.save();g.beginPath();const k=c.kx,ky=c.ky,y=z=>c.h-z*ky;g.moveTo(3.9*k,y(0));g.lineTo(W*k,y(0));g.lineTo(W*k,y(3.3));g.lineTo(3.9*k,y(2.2));g.closePath();g.clip();Z3.tij(c,3.9,0,W-3.9,3.4,'#a8553a','#87402a');g.restore();P('#c9c4b8',3.9,2.2,W,3.3,W,3.4,3.9,2.32);for(let x=6;x<W;x+=2.6)R('#87402a',x,0,.35,2.2+(x-3.9)*.11)});
   // 95 Flavia Eliel: painéis de tijolo, brises escuros e ar-condicionado

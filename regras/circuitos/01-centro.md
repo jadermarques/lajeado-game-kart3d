@@ -17,6 +17,7 @@ Complementa as [regras gerais](../REGRAS-GERAIS.md). Aqui fica só o que é dest
 - (26 e 27 dez) Refazer todos os prédios dos dois lados, ponto a ponto, e a altura da rua pelo relevo real. Mostrar cada prédio: foto, antes e depois.
 - (27 dez) Mais detalhe no fim da Alberto Torres e nas ruas fora do trajeto, sem carros.
 - (30 dez) A Lyall tem de aparecer também nos trechos do centro em que sumia atrás dos prédios.
+- (1º jan 2027) Três vídeos filmados de carro no trajeto real: deixar fachadas e layout o mais perto possível deles, só nesta pista. Sem sinaleira com parada e sem carros: só os karts. O telão de LED atrás do posto fica sempre aceso. Sem enfeites de Natal.
 
 ## Trajeto
 - Desce a Av. Benjamin Constant, esquerda na Alberto Torres, sobe a Bento Gonçalves, Saldanha Marinho, sobe a Júlio de Castilhos até o grampo no triângulo do Shell.
@@ -27,6 +28,8 @@ Complementa as [regras gerais](../REGRAS-GERAIS.md). Aqui fica só o que é dest
 - No fim da Júlio, da direita para a esquerda: Mega Compra, Lebes, Styllo Casa, OrthoDontic.
 - Casa creme de janelas em arco, com jardim, no lote antes do cruzamento da Bento com a Saldanha.
 - Cruzamento da Júlio aberto, com sinaleiras e faixas de pedestre; lombada com pulinho.
+- Piso (vídeos de 1º jan 2027): Benjamin, Bento e Saldanha em asfalto; Alberto Torres em paralelepípedo com faixa de lajota vermelha no meio, da Benjamin até a Júlio, e asfalto dali até a Bento; Júlio inteira em paralelepípedo.
+- Largada: casa azul de dois andares na esquina esquerda, com o telão de LED num poste na calçada e o outdoor azul em cima. Farmácia de faixa azul-anil na esquina da Saldanha com a Júlio, à esquerda de quem entra na Júlio.
 - Torcida mais cheia perto do Posto Faleiro. Pódio do campeonato na largada, com gente correndo ao lado do kart.
 - Jader mandou manter como estão: Rádio A Hora, Lebes e Edifício Pirâmide.
 
