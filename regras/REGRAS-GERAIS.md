@@ -129,7 +129,7 @@ Considerar estas instruções sempre que Jader solicitar uma alteração no jogo
 - Pessoas variadas: homens, mulheres, crianças e idosos, com gestos diferentes (aceno, palmas, bandeira, olhando o celular).
 
 ## Marcas e estabelecimentos
-*Seção acrescentada em 30 dez 2026, na 0.53.0. Vale para o Lajeado Bit e para o Generic Bit.*
+*Seção acrescentada em 30 dez 2026, na 0.53.0. Vale para o Lajeado Bit.*
 - O jogo escreve só nomes fictícios. A única marca real é a **Galo Pneus**, que tem acordo de patrocínio: a loja dela fica com o layout, a estrutura e o logo como estão (`galo.js`).
 - Toda marca ou estabelecimento novo que aparecer no mapa ao criar um circuito vai para uma tabela antes de entrar no jogo: nome original, 3 nomes fictícios parecidos, uma 4ª opção para Jader digitar o nome e a indicação de se o logo muda. Só entra com o nome que ele aprovar. Essa aprovação continua necessária mesmo com a regra de publicar direto.
 - Letreiro que é só o nome em letras sobre a cor da loja: muda só o nome; cor, tamanho e lugar ficam.
