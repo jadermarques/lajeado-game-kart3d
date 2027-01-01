@@ -33,7 +33,7 @@ import { tabelaLyall, tamanhoLyall } from './lyall.js';
 import { montaHospital } from './hospital.js';
 import { Vista, reparte } from './alivio.js';
 
-const VERSAO3D = '0.55.0';
+const VERSAO3D = '0.56.0';
 const cv = document.getElementById('scr'), gl3 = document.createElement('canvas'); gl3.id = 'gl';
 const lam = o => new T.MeshLambertMaterial(o), M4 = new T.Matrix4(), QT = new T.Quaternion(), QI = new T.Quaternion(), EZ = new T.Vector3(0, 0, 1), V1 = new T.Vector3(), V2 = new T.Vector3(), UP = new T.Vector3(0, 1, 0), COR = new T.Color(), FAROL = new T.Color('#fff0c0'), LANTERNA = new T.Color('#ff2a1a');
 let R = null, cena, camera, ceu, sol, hemi, G = null, P = null, tempo = { value: 0 }, Q = 0, esc = 1, gente, fr = null, esp = null, matPl, karts = [];
@@ -303,7 +303,9 @@ function ajusta(bruto) {
 // até onde se desenha: onde a neblina já cobriu tudo. Na LEVE a neblina chega mais perto e o corte vem junto.
 const NEV2 = .5, corta = f => Q === 2 ? Math.max(260, f * .96) : Math.max(900, f * 1.1);
 const nn = v => Math.max(.001, v), DK = d => d <= .45 ? mistura(LUZ.tarde, LUZ.ocaso, clamp(d / .72, 0, 1)) : mistura(mistura(LUZ.tarde, LUZ.ocaso, clamp(d / .72, 0, 1)), LUZ.noite, clamp((d - .6) / .4, 0, 1));
-function tamanho() { const w = cv.clientWidth || 512, h = cv.clientHeight || 448, dpr = Math.min(window.devicePixelRatio || 1, [1.35, 2, 1][Q]) * esc, k = w + '|' + h + '|' + dpr.toFixed(3); if (k === tam) return; tam = k; R.setPixelRatio(1); R.setSize(Math.max(64, Math.round(w * dpr)), Math.max(56, Math.round(h * dpr)), false); }
+// teto de pontos por qualidade: tela cheia em 4K pintava quatro vezes mais que em 1080p sem ganho visível
+const PONTOS = [2.1e6, 3.7e6, 1.25e6];
+function tamanho() { const w = cv.clientWidth || 512, h = cv.clientHeight || 448, dpr = Math.min(window.devicePixelRatio || 1, [1.35, 2, 1][Q], Math.sqrt(PONTOS[Q] / (w * h))) * esc, k = w + '|' + h + '|' + dpr.toFixed(3); if (k === tam) return; tam = k; R.setPixelRatio(1); R.setSize(Math.max(64, Math.round(w * dpr)), Math.max(56, Math.round(h * dpr)), false); }
 function quadro() {
   if (!P || !mv) return; const now = performance.now(), bruto = (now - ultT) / 1000, dt = Math.min(.1, bruto); ultT = now; tempo.value = G.time % 3600; const t = G.time, cam = G.cam, CIR = G.CIR, corrida = G.state === 'race' || G.state === 'done' || G.state === 'count';
   // só mede com a corrida andando, e depois de 2 s: na contagem e logo após a largada as fachadas ainda estão chegando
@@ -429,4 +431,5 @@ function qualidade(q) { if (!R) return; Q = q; if (!AUTO.desceu) { esc = 1; AUTO
 
 const R3D = window.R3D = { on: false, versao: VERSAO3D, retrato, retratoAv, rostoAv, avatar, AVATAR, tela: gl3, treme: 0, reparo: poeReparo, monta, quadro, qualidade, baixa: null, get nitidez() { return esc; }, get auto() { return AUTO.liga; }, set auto(v) { AUTO.liga = !!v; }, publico: reageGente, get info() { return R.info; }, get dbg() { return { R, cena, camera, P, mv, amb, gente, sol }; } };
 try { inicia(); R3D.on = true; document.documentElement.classList.add('tem3d'); } catch (e) { console.log('sem WebGL, jogo em 2D', e); gl3.remove(); }
+if (R3D.on && /[?&]medir/.test(location.search)) import('./medidor.js');
 window.LBK_VAI && window.LBK_VAI();

@@ -1,6 +1,6 @@
 // Alívio da placa de vídeo: o que está longe custa menos, sem mexer no que está perto.
 //  - niveis(): versões simples de uma malha, na mesma lista de pontos (só muda quais triângulos são ligados);
-//  - reparte(): malha comprida vira pedaços de 110 m, para a placa descartar o que está atrás da câmera e fora da sombra;
+//  - reparte(): malha comprida vira pedaços de 180 m, para a placa descartar o que está atrás da câmera e fora da sombra;
 //  - Vista: tira do desenho as peças paradas que a neblina já cobriu inteiras.
 // Nada daqui mexe na corrida: batida, muro e carro parado continuam valendo mesmo sem desenho.
 
@@ -23,9 +23,9 @@ export function niveis(g, grade) {
 // Divide as malhas paradas grandes em pedaços. Os pontos são os mesmos (nada é copiado), só a lista de triângulos é dividida.
 // A malha original fica no lugar, sem desenhar, e os pedaços seguem o material, a sombra e o .visible dela: quem troca
 // o material depois (fachada que chega pela rede) continua mexendo só na original.
-const LADO = 110;
+const LADO = 180;
 export function reparte(grupos, solta) {
-  const L = []; for (const g of grupos) g.traverse(o => { const q = o.geometry; if (!o.isMesh || o.isInstancedMesh || o.userData.partes || o.userData.parte || Array.isArray(o.material) || !q || !q.index || q.index.count < 9000 || q.groups.length || q.drawRange.count !== Infinity || o.material.transparent || o.frustumCulled === false || o.children.length) return; if (!q.boundingSphere) q.computeBoundingSphere(); if (q.boundingSphere.radius > LADO * .9) L.push(o); });
+  const L = []; for (const g of grupos) g.traverse(o => { const q = o.geometry; if (!o.isMesh || o.isInstancedMesh || o.userData.partes || o.userData.parte || Array.isArray(o.material) || !q || !q.index || q.index.count < 12000 || q.groups.length || q.drawRange.count !== Infinity || o.material.transparent || o.frustumCulled === false || o.children.length) return; if (!q.boundingSphere) q.computeBoundingSphere(); if (q.boundingSphere.radius > LADO * .7) L.push(o); });
   for (const o of L) {
     const q = o.geometry, P = q.attributes.position, I = q.index.array, A = P.array, cel = new Map(); if (P.isInterleavedBufferAttribute) continue;
     for (let t = 0; t < I.length; t += 3) { const a = I[t] * 3, b = I[t + 1] * 3, c = I[t + 2] * 3, k = Math.floor((A[a] + A[b] + A[c]) / 3 / LADO) * 4096 + Math.floor((A[a + 2] + A[b + 2] + A[c + 2]) / 3 / LADO); let l = cel.get(k); if (!l) cel.set(k, l = []); l.push(I[t], I[t + 1], I[t + 2]); }
