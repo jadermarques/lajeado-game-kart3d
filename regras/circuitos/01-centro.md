@@ -18,6 +18,7 @@ Complementa as [regras gerais](../REGRAS-GERAIS.md). Aqui fica só o que é dest
 - (27 dez) Mais detalhe no fim da Alberto Torres e nas ruas fora do trajeto, sem carros.
 - (30 dez) A Lyall tem de aparecer também nos trechos do centro em que sumia atrás dos prédios.
 - (1º jan 2027) Três vídeos filmados de carro no trajeto real: deixar fachadas e layout o mais perto possível deles, só nesta pista. Sem sinaleira com parada e sem carros: só os karts. O telão de LED atrás do posto fica sempre aceso. Sem enfeites de Natal.
+- (1º jan 2027) Viu a primeira leva (0.54.0) e disse "ficou bom"; a segunda (0.56.0) cobre as lojas da Júlio e as árvores.
 
 ## Trajeto
 - Desce a Av. Benjamin Constant, esquerda na Alberto Torres, sobe a Bento Gonçalves, Saldanha Marinho, sobe a Júlio de Castilhos até o grampo no triângulo do Shell.
@@ -30,6 +31,8 @@ Complementa as [regras gerais](../REGRAS-GERAIS.md). Aqui fica só o que é dest
 - Cruzamento da Júlio aberto, com sinaleiras e faixas de pedestre; lombada com pulinho.
 - Piso (vídeos de 1º jan 2027): Benjamin, Bento e Saldanha em asfalto; Alberto Torres em paralelepípedo com faixa de lajota vermelha no meio, da Benjamin até a Júlio, e asfalto dali até a Bento; Júlio inteira em paralelepípedo.
 - Largada: casa azul de dois andares na esquina esquerda, com o telão de LED num poste na calçada e o outdoor azul em cima. Farmácia de faixa azul-anil na esquina da Saldanha com a Júlio, à esquerda de quem entra na Júlio.
+- Júlio pelos vídeos, na ordem de quem corre. Direita: Calci, Costura, Bertossi, celulares, Ponto Econômico, Império, Báh, Tom, Decker, mercado, Vita Farmácias, Milão, ótica, Art Modas, galeria de pontas, Sebras. Esquerda: farmácia, 5Quentão, muro de tijolo, Flora Eliel, prédio branco de faixa vermelha, prédio branco de portas de enrolar, Manjuá, Solar, Benito, arcadas, farmácia branca, muro antigo.
+- Letreiros só descritivos (CELULARES, ÓTICA, MARMITAS, MODA, OUTLET, FARMÁCIA) onde o vídeo mostra marca que não está na tabela de nomes aprovados.
 - Torcida mais cheia perto do Posto Faleiro. Pódio do campeonato na largada, com gente correndo ao lado do kart.
 - Jader mandou manter como estão: Rádio A Hora, Lebes e Edifício Pirâmide.
 
