@@ -76,6 +76,10 @@ function render2D(){`);
   // Pão Quente na esquina certa: saem os contornos da casa de arcos (271) e do prédio da esquina (273), refeitos em centro.js
   s = troca(s, 'drop:[216]', 'drop:[216,271,273]');
   s = troca(s, '["PÃO MORNINHO",1014,1]', '["PÃO MORNINHO",1020,1]');
+  // pista 1 pelos vídeos de Jader (1º jan 2027): a Alberto Torres é de paralelepípedo só da Benjamin até a Júlio,
+  // a Júlio inteira é de paralelepípedo, e na corrida não há carros parados no cruzamento
+  s = troca(s, 'cobble:[[530,772]]', 'cobble:[[530,700],[1122,1456]],faixaV:[[544,660]]');
+  s = troca(s, 'xcars:[[673,11.5,0],[673,17.5,1],[673,23.5,2]],', '');
   s = require('./circuito8')(s, troca); // pista 8: vale também para a pintura das fachadas
   s = require('./circuito9')(s, troca); // pista 9
   s = require('./circuito11')(s, troca); // pista 11
@@ -88,8 +92,9 @@ function render2D(){`);
   s = require('./circuito17')(s, troca); // pista 17
   s = require('./circuito18')(s, troca); // pista 18
   s = require('./circuito20')(s, troca); // pista 20
-  s = require('./circuito19')(s, troca); // pista 19: entrou depois da 20, por isso é a última do menu
-  if (!bake) for (const m of ['pilotos', 'turbo', 'saude', 'perfil', 'som', 'chuva', 'movimento', 'fisica', 'placar', 'tela', 'online', 'camera', 'ranking', 'corrida', 'relogio', 'lugares', 'transito', 'tempestade', 'ladeira', 'desvio', 'rio', 'luar', 'susto', 'camponline', 'cidade', 'menu', 'telas', 'rivais', 'publico', 'obras', 'reparo', 'desempenho', 'aplicativo', 'largada']) s = require('./' + m)(s, troca);
+  s = require('./circuito19')(s, troca); // pista 19: entrou depois da 20, por isso vem depois dela no menu
+  s = require('./circuito21')(s, troca); // pista 21
+  if (!bake) for (const m of ['pilotos', 'turbo', 'saude', 'perfil', 'som', 'chuva', 'movimento', 'fisica', 'placar', 'tela', 'online', 'camera', 'ranking', 'corrida', 'relogio', 'lugares', 'transito', 'tempestade', 'ladeira', 'desvio', 'rio', 'luar', 'susto', 'camponline', 'cidade', 'menu', 'telas', 'rivais', 'publico', 'obras', 'reparo', 'desempenho', 'aplicativo', 'largada', 'engenho']) s = require('./' + m)(s, troca);
   const v3 = /VERSAO3D *= *'([^']+)'/.exec(fs.readFileSync(path.join(K, 'mundo.js'), 'utf8'));
   s = troca(s, "const VERSION='", `const V3D='${v3 ? v3[1] : ''}',VERSION='`);
   s = troca(s, "txt('v'+VERSION,", "txt('3D '+V3D+' (regras '+VERSION+')',", 3);

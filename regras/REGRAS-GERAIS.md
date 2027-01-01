@@ -151,7 +151,7 @@ Considerar estas instruções sempre que Jader solicitar uma alteração no jogo
 - **Hospital Bruno Born**: pessoas felizes abanando panos brancos nas janelas.
 - **Padaria Pão Quente**: na esquina da Bento Gonçalves com a Saldanha Marinho, em frente à Vovó Faz Bolo, depois do cruzamento.
 - **Beef House**: Bento Gonçalves, 997, em frente ao prédio alto do estacionamento.
-- **Rua Alberto Torres**: em paralelepípedo. **CEAT** recuado, com pátio.
+- **Rua Alberto Torres**: em paralelepípedo com faixa de lajota vermelha no meio, da Benjamin até a Júlio; asfalto da Júlio até a Bento. **Rua Júlio de Castilhos**: em paralelepípedo do cruzamento com a Saldanha até o grampo do Benoit. *(vídeos de Jader, 1º jan 2027)* **CEAT** recuado, com pátio.
 - **Rádio A Hora**: com a antena e gente trabalhando no estúdio.
 - **Havan** (no jogo, Ravan): com o monumento da cuia de chimarrão no lugar da estátua. **Ponte do Taquari**: elevada sobre o rio.
 - **Passarela "Bem-vindos a Lajeado"** (BR-386, perto do nº 739): em todas as pistas que passam ali, com o letreiro na cor e no tipo de letra da foto (azul-marinho sobre branco), um pouco maior que o real. Só na face de quem entra na cidade, vindo da Havan; no outro sentido, saindo de Lajeado, a passarela não tem letreiro. *(30 dez 2026)*
