@@ -5,7 +5,6 @@
 import * as T from './three.module.min.js';
 import { Malha, C, tela, textura, sorteio } from './malha.js';
 
-const CORES_CARRO = ['#e8e8e6', '#c9ccd0', '#2b2d31', '#8d9399', '#b3261e', '#1f4f8f', '#d9d4c7', '#3a3f45', '#6b7075', '#f2f2f0', '#7a1f1f', '#27513a'];
 const BALOES = [['#e63946', '#ffd23f'], ['#1d6fb8', '#f2f2f0'], ['#2a9d4a', '#ffd23f'], ['#f28c28', '#f2f2f0'], ['#7b2cbf', '#ffd23f'], ['#e63946', '#f2f2f0'], ['#00a6a6', '#ffd23f']];
 
 export function montaAereo(G, P, relogio, leve) {
@@ -23,7 +22,7 @@ export function montaAereo(G, P, relogio, leve) {
   for (let c0 = 0; c0 < N; c0 += PED) {
     const aco = new Malha(), vid = new Malha(), piso = new Malha();
     for (let i = c0; i < Math.min(N, c0 + PED); i += P2) {
-      const j = Math.min(i + P2, N) % N, s0 = i * DS, s1 = s0 + P2 * DS, gl = tem(s0 + 1);
+      if (CIR.vao && i * DS >= CIR.vao.a && i * DS < CIR.vao.b) continue; /* aqui a pista não existe */ const j = Math.min(i + P2, N) % N, s0 = i * DS, s1 = s0 + P2 * DS, gl = tem(s0 + 1);
       for (const sd of [-1, 1]) {
         const w0 = (sd > 0 ? WRA[i] : WLA[i]) + .7, w1 = (sd > 0 ? WRA[j] : WLA[j]) + .7, q = (a, b, c, d, col, m = aco) => sd > 0 ? m.quad(a, b, c, d, col) : m.quad(b, a, d, c, col);
         // aba lateral da viga e a saia branca por baixo
@@ -51,6 +50,22 @@ export function montaAereo(G, P, relogio, leve) {
     malha(aco, mAco, true); malha(piso, mPiso, false, 3); malha(vid, mVid, false, 4);
   }
 
+  // ---------- salto no vão: arrancada, portal, beiradas, argolas no ar e a pista de pouso (INVENTADO) ----------
+  let argolas = null, riscos = null; const VV = CIR.vao;
+  if (VV) { const m = new Malha(), luz = new Malha(), CY = C('#35e0ff'), PR = C('#16181d'), lar = s => HWA[idxOf(s)] - .35, UP = [0, 1, 0];
+    for (let s = VV.a - 88; s < VV.a - 8; s += 8) { const h = lar(s), k = (s - VV.a + 88) / 80; for (const sd of [-1, 1]) for (const [e, w] of [[0, 1.5], [3.1, .7]]) luz.quad(pt(s + e, sd * h, .035), pt(s + e + w, sd * h, .035), pt(s + e + w + 3.2, 0, .035), pt(s + e + 3.2, 0, .035), k > .72 ? AM : CY, null, UP); } // setas da arrancada
+    for (const [s, f] of [[VV.a, -1], [VV.b, 1]]) { const h = lar(s) + .3, n = 14; for (let i = 0; i < n; i++) { const a = -h + 2 * h * i / n, b = -h + 2 * h * (i + 1) / n, c = i & 1 ? PR : AM; m.quad(pt(s + f * 1.5, a, .04), pt(s + f * 1.5, b, .04), pt(s, b, .04), pt(s, a, .04), c, null, UP); const q = [pt(s, a, .04), pt(s, b, .04), pt(s, b, -.75), pt(s, a, -.75)]; f < 0 ? m.quad(q[0], q[3], q[2], q[1], c) : m.quad(...q, c); }
+      const e = WRA[idxOf(s)] + .7; m.quad(pt(s, -e, -.55), pt(s, e, -.55), pt(s - f * -1, e - .6, -1.9), pt(s - f * -1, -e + .6, -1.9), CZ); m.quad(pt(s, e, -.55), pt(s, -e, -.55), pt(s + f, -e + .6, -1.9), pt(s + f, e - .6, -1.9), CZ); }
+    for (let s = VV.b + 6; s < VV.b + 64; s += 9) { const h = lar(s) * .62; for (const sd of [-1, 1]) luz.quad(pt(s, sd * h, .035), pt(s + 1, sd * h, .035), pt(s + 3.4, 0, .035), pt(s + 2.4, 0, .035), C('#3df08a'), null, UP); } // verde: onde se cai
+    const px = VV.a - 92, e = lar(px) + 1.5, i = idxOf(px), rot = -Math.atan2(TNY[i], TNX[i]); for (const sd of [-1, 1]) { const q = pt(px, sd * e, 0); m.box(q[0], q[1] + 3.6, q[2], .32, 4.3, .32, rot, BR); m.box(q[0], q[1] + 8, q[2], .5, .2, .5, rot, AZ); } const c = pt(px, 0, 7.1); m.box(c[0], c[1], c[2], .25, .95, e, rot, AZ);
+    const cv = tela(1024, 128, (g, w, h) => { g.fillStyle = '#12306b'; g.fillRect(0, 0, w, h); for (let k = 0; k < 5; k++) for (const x of [26 + k * 34, w - 40 - k * 34]) { g.fillStyle = k & 1 ? '#ffc933' : '#35e0ff'; g.beginPath(); g.moveTo(x, 104); g.lineTo(x + 14, 104); g.lineTo(x + 7 + 7, 64); g.lineTo(x + 7, 24); g.closePath(); g.fill(); } g.fillStyle = '#fff'; g.font = '900 86px Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('SALTO NO VÃO', w / 2, h / 2 + 5); }), tf = uso(textura(cv)), pl = new T.Mesh(uso(new T.PlaneGeometry(2 * e, 1.86)), uso(new T.MeshBasicMaterial({ map: tf }))); pl.position.set(c[0] - TNX[i] * .3, c[1], c[2] - TNY[i] * .3); pl.rotation.y = rot - Math.PI / 2; g.add(pl);
+    malha(m, mAco, true); g.add(new T.Mesh(uso(luz.geo()), uso(new T.MeshBasicMaterial({ vertexColors: true, side: T.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }))));
+    // três argolas no caminho do voo: largas o bastante para qualquer velocidade passar por dentro
+    argolas = new T.Group(); const ga = uso(new T.TorusGeometry(7.4, .3, 8, 40)), cor = ['#ffcf3a', '#35e0ff', '#ffcf3a']; for (let k = 0; k < 3; k++) { const s = VV.a + 14 + k * 20, i = idxOf(s), q = ptAt(s, 0), o = new T.Mesh(ga, uso(new T.MeshBasicMaterial({ color: cor[k] }))); o.position.set(q[0], elv(s) + 4.6, q[1]); o.rotation.y = Math.PI / 2 - Math.atan2(TNY[i], TNX[i]); argolas.add(o); } g.add(argolas);
+    // riscos de vento em volta do kart enquanto ele voa
+    riscos = new T.InstancedMesh(uso(new T.BoxGeometry(1, .035, .035)), uso(new T.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: .55, depthWrite: false })), leve ? 24 : 54); riscos.frustumCulled = false; riscos.visible = false; g.add(riscos); lixo.push(riscos);
+  }
+
   // ---------- mastros: um a cada 60 m, fora de prédio e de rua; cabeça em V ----------
   const dentro = (q, x, y) => { let c = false; for (let i = 0, n = q.length / 2, j = n - 1; i < n; j = i++) { const a = q[2 * i + 1], b = q[2 * j + 1]; if ((a > y) !== (b > y) && x < (q[2 * j] - q[2 * i]) * (y - a) / (b - a) + q[2 * i]) c = !c; } return c; };
   const cx = new Map(), chv = (x, y) => (Math.floor(x / 60) + 500) * 4096 + Math.floor(y / 60) + 500;
@@ -60,9 +75,9 @@ export function montaAereo(G, P, relogio, leve) {
   const seg = []; for (const [c, , q] of D.roads || []) { const w = LARG[c]; if (!w) continue; for (let i = 0; i + 3 < q.length; i += 2) seg.push([q[i], q[i + 1], q[i + 2], q[i + 3], w]); }
   const sx = new Map(); seg.forEach(sg => { const n = Math.max(1, Math.ceil(Math.hypot(sg[2] - sg[0], sg[3] - sg[1]) / 40)); for (let i = 0; i <= n; i++) { const k = chv(sg[0] + (sg[2] - sg[0]) * i / n, sg[1] + (sg[3] - sg[1]) * i / n); if (!sx.has(k)) sx.set(k, new Set()); sx.get(k).add(sg); } });
   const naRua = (x, y) => { for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) for (const [x1, y1, x2, y2, w] of sx.get(chv(x + a * 60, y + b * 60)) || []) { const dx = x2 - x1, dy = y2 - y1, t = Math.max(0, Math.min(1, ((x - x1) * dx + (y - y1) * dy) / (dx * dx + dy * dy || 1))); if (Math.hypot(x - x1 - dx * t, y - y1 - dy * t) < w / 2 + 1.6) return true; } return false; };
-  const mastros = new Malha(); let nm = 0;
-  for (let s = 30; s < L - 20; s += 60) {
-    let ok = null; for (const o of [0, 8, -8, 16, -16, 24, -24]) { const q = ptAt(s + o, 0); if (!noPredio(q[0], q[1]) && !naRua(q[0], q[1])) { ok = s + o; break; } }
+  const mastros = new Malha(); let nm = 0; const lugM = []; for (let s = 30; s < L - 20; s += 60) lugM.push(s); if (CIR.vao) lugM.push(CIR.vao.a - 50.5, CIR.vao.b + 50.5);
+  for (const s of lugM) {
+    if (CIR.vao && s > CIR.vao.a - 50 && s < CIR.vao.b + 50) continue; let ok = null; for (const o of [0, 8, -8, 16, -16, 24, -24]) { const q = ptAt(s + o, 0); if (!noPredio(q[0], q[1]) && !naRua(q[0], q[1])) { ok = s + o; break; } }
     if (ok === null) continue; const q = ptAt(ok, 0), e = elv(ok), ch = Math.min(P.terra(q[0], q[1]), belv(ok)) - 1.5, i = idxOf(ok), rot = -Math.atan2(TNY[i], TNX[i]), h = e - 1.7 - ch; if (h < 4) continue; nm++;
     const l = Math.min(1.5, .75 + h / 90); mastros.box(q[0], ch + (h - 3.2) / 2, q[1], l, (h - 3.2) / 2, l * .62, rot, BR);
     for (const sd of [-1, 1]) { const a = pt(ok, sd * .3, -4.9), b = pt(ok, sd * 2.2, -1.7), nx = -TNY[i] * sd * .45, ny = TNX[i] * sd * .45, tx = TNX[i] * .6, ty = TNY[i] * .6; for (const k of [-1, 1]) mastros.quad([a[0] + tx * k, a[1], a[2] + ty * k], [b[0] + tx * k, b[1], b[2] + ty * k], [b[0] + tx * k + nx, b[1], b[2] + ty * k + ny], [a[0] + tx * k + nx, a[1] - .2, a[2] + ty * k + ny], CZ);
@@ -93,31 +108,18 @@ export function montaAereo(G, P, relogio, leve) {
     const cb = new Malha(); cb.box(-6.3, -.3, 0, 2.9, .03, .03, 0, C('#33373b')); aviao.add(new T.Mesh(uso(cb.geo()), mAco)); g.add(aviao); }
   const AV = { cx: 40, cy: -250, R: 620, h: A.zmax + 38, w: .055 };
 
-  // ---------- trânsito lá embaixo: carros que andam nas ruas do mapa (não nas rodovias) ----------
-  const rotas = []; { const perto = (x, y) => { const k = (x, y, m) => { let b = 1e9; for (let i = 0; i < N; i += 12) { const d = (G.TX[i] - x) ** 2 + (G.TY[i] - y) ** 2; if (d < b) b = d; } return b < m * m; }; return k(x, y, 300); };
-    for (const [c, , q] of D.roads || []) { if (!/^(primary|secondary|tertiary|residential)$/.test(c) || q.length < 6) continue; const p = []; let l = 0;
-      for (let i = 0; i + 3 < q.length; i += 2) { const d = Math.hypot(q[i + 2] - q[i], q[i + 3] - q[i + 1]), n = Math.max(1, Math.round(d / 14)); for (let k = 0; k < n; k++) { const x = q[i] + (q[i + 2] - q[i]) * k / n, y = q[i + 1] + (q[i + 3] - q[i + 1]) * k / n; p.push([x, y, 0, l + d * k / n]); } l += d; }
-      p.push([q[q.length - 2], q[q.length - 1], 0, l]); if (l < 90 || !perto(p[p.length >> 1][0], p[p.length >> 1][1])) continue; for (const v of p) v[2] = P.terra(v[0], v[1]) + .05; rotas.push({ p, l, w: c === 'residential' ? 1.5 : 2.4 }); } }
-  const NC = Math.min(leve ? 70 : 190, rotas.length * 2), carros = []; let frota = null;
-  if (NC > 0) { const m = new Malha(), B = C('#ffffff'); m.box(0, .62, 0, 2.1, .38, .88, 0, B); m.box(-.15, 1.18, 0, 1.15, .26, .78, 0, C('#b9c4cc')); for (const [a, b] of [[-1.3, -.9], [1.3, -.9], [-1.3, .9], [1.3, .9]]) m.box(a, .3, b, .32, .3, .1, 0, C('#1b1c1e'));
-    frota = new T.InstancedMesh(uso(m.geo()), mAco, NC); frota.frustumCulled = false; frota.castShadow = !leve; const cor = new T.Color();
-    for (let k = 0; k < NC; k++) { const ro = rotas[Math.floor(r() * rotas.length)], ida = r() < .5 ? 1 : -1; carros.push({ ro, s: r() * ro.l, v: (7 + r() * 6) * ida, i: 0 }); frota.setColorAt(k, cor.set(CORES_CARRO[Math.floor(r() * CORES_CARRO.length)])); }
-    g.add(frota); }
 
   const M = new T.Matrix4(), Q = new T.Quaternion(), E = new T.Euler(), V1 = new T.Vector3(), V2 = new T.Vector3(1, 1, 1);
-  const info = { mastros: nm, baloes: baloes.length, bandos: NBD, carros: NC, rotas: rotas.length };
+  const info = { mastros: nm, baloes: baloes.length, bandos: NBD };
   return { g, info,
     quadro(G, dt, cam) {
       const t = relogio.value, anda = G.paused ? 0 : dt;
+      if (argolas) { for (let k = 0; k < 3; k++) { const o = argolas.children[k], e = 1 + Math.sin(t * 3 - k * .9) * .025; o.scale.set(e, e, e); } const vk = window.R3D && R3D.vaoK || 0, p = G.PL; riscos.visible = vk > .05 && !!p; if (riscos.visible) { const c = Math.cos(p.a), n = Math.sin(p.a), h = elv(p.s) + (p.hz || 0), I = riscos.instanceMatrix.count; E.set(0, -p.a, 0); Q.setFromEuler(E); for (let k = 0; k < I; k++) { const u = ((k * .618 - t * (2.1 + k % 5 * .22)) % 1 + 1) % 1, f = -12 + u * 46, a = k * 2.4, R = 2.6 + (k * 7 % 11) * .55; V1.set(p.x + c * f - n * Math.cos(a) * R, h + .8 + Math.sin(a) * R * .8, p.y + n * f + c * Math.cos(a) * R); M.compose(V1, Q, V2.set(3.5 * vk, vk, vk)); riscos.setMatrixAt(k, M); } riscos.instanceMatrix.needsUpdate = true; V2.set(1, 1, 1); } }
       for (const o of baloes) { const u = o.userData; o.position.y = u.y + Math.sin(t * u.v + u.f) * 2.2; o.rotation.y = t * .05 + u.f; }
       let c = 0; for (const b of bandos) { const perto = (b.x - cam.x) ** 2 + (b.y - cam.y) ** 2 < 500 * 500; for (let k = 0; k < POR; k++) { if (!perto) { M.makeScale(0, 0, 0); passaros.setMatrixAt(c++, M); continue; } const a = t * b.w + b.f + k * .5, R = b.R + (k % 3) * 4, bt = Math.sin(t * 7 + k * 1.7 + b.f);
         V1.set(b.x + Math.cos(a) * R, b.h + Math.sin(a * 2 + k) * 1.5 + (k % 2), b.y + Math.sin(a) * R); E.set(0, -a - (b.w > 0 ? 0 : Math.PI), 0); M.compose(V1, Q.setFromEuler(E), V2.set(1.1, bt * 1.6, 1.1)); passaros.setMatrixAt(c++, M); } }
       passaros.instanceMatrix.needsUpdate = true;
       { const a = t * AV.w; aviao.position.set(AV.cx + Math.cos(a) * AV.R, AV.h + Math.sin(t * .3) * 3, AV.cy + Math.sin(a) * AV.R); aviao.rotation.set(.25, -a - Math.PI / 2, 0); }
-      if (frota) { for (let k = 0; k < NC; k++) { const o = carros[k], p = o.ro.p; o.s += o.v * anda; if (o.s > o.ro.l) { o.s -= o.ro.l; o.i = 0; } else if (o.s < 0) { o.s += o.ro.l; o.i = p.length - 2; }
-          let i = Math.min(o.i, p.length - 2); while (i < p.length - 2 && p[i + 1][3] <= o.s) i++; while (i > 0 && p[i][3] > o.s) i--; o.i = i; const a = p[i], b = p[i + 1], f = (o.s - a[3]) / (b[3] - a[3] || 1), dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1, sd = o.v > 0 ? 1 : -1;
-          V1.set(a[0] + dx * f - dy / l * o.ro.w * sd, a[2] + (b[2] - a[2]) * f, a[1] + dy * f + dx / l * o.ro.w * sd); E.set(0, -Math.atan2(dy * sd, dx * sd), 0); M.compose(V1, Q.setFromEuler(E), V2.set(1, 1, 1)); frota.setMatrixAt(k, M); }
-        frota.instanceMatrix.needsUpdate = true; }
     },
-    dispose() { lixo.forEach(o => o.dispose()); passaros.dispose(); if (frota) frota.dispose(); } };
+    dispose() { lixo.forEach(o => o.dispose()); passaros.dispose(); } };
 }
