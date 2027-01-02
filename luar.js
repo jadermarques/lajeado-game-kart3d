@@ -1,4 +1,4 @@
-// Pista 17, "Da Lua ao Sol": o que se vê da madrugada ao amanhecer. A hora (0 a 1) vem do jogo em window.LBKLUAR.k (scripts/luar.js).
+// Pista 17, "Da Lua ao Sol": o que se vê da madrugada ao amanhecer. A hora (0 a 1) vem do jogo em window.LBKLUAR.k (circuitos/17-da-lua-ao-sol/luar.js).
 // Céu com lua cheia, aurora do lado certo do horizonte (leste, por cima do rio), nuvens de algodão que pegam cor, brilho da lua e do sol na
 // água, iates e lanchas navegando com luz de bordo e esteira, lâmpadas na pista flutuante, tochas na areia e o chafariz iluminado.
 // REAL: os rumos do nascente e do poente da lua cheia no fim do verão em Lajeado (sol a uns 97 graus; a lua vai do nordeste ao oeste).

@@ -1,5 +1,5 @@
 // Desenho da faixa de reparo: pintura verde num lado do asfalto, com setas na entrada, cruzes brancas e um poste baixo na beira da rua,
-// para dar para ver de longe. O lugar e a regra estão em scripts/reparo.js. Inventado para o jogo: não existe nas ruas de verdade.
+// para dar para ver de longe. O lugar e a regra estão em scripts/motor/reparo.js. Inventado para o jogo: não existe nas ruas de verdade.
 import * as T from './three.module.min.js';
 import { Malha, C } from './malha.js';
 const VD = C('#0f9a5c'), VE = C('#0a7a48'), CL = C('#46e896'), BR = C('#f4f6f2'), CZ = C('#6b7078');

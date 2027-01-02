@@ -1,5 +1,5 @@
 // Ruas fora do trajeto asfalto, calçadas, faixas, terrenos com muros e jardins, postes, fios e placas.
-// Os dados vêm de horizonte/ruas.json, feito por scripts/ruas.py com o mapa aberto (créditos no README).
+// Os dados vêm de horizonte/ruas.json, feito por scripts/mapas/ruas.py com o mapa aberto (créditos no README).
 import * as T from './three.module.min.js';
 import { dados, Malha, C, clamp, suave, sorteio } from './malha.js';
 export const carregaRuas = (base, ci, hz) => dados(base + `horizonte/ruas${hz || (ci ? (ci === 7 ? 7 : ci === 8 ? 3 : ci + 1) : '')}.json`).catch(() => null);

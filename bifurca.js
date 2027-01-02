@@ -1,5 +1,5 @@
 // Bifurcações da pista 15 (Dois Caminhos): pórtico que avisa os dois caminhos, setas pintadas no asfalto e o canto listrado que
-// separa a avenida do atalho. Tudo aqui é sinalização de corrida, inventada. As contas do caminho ficam em scripts/desvio.js.
+// separa a avenida do atalho. Tudo aqui é sinalização de corrida, inventada. As contas do caminho ficam em scripts/motor/desvio.js.
 import * as T from './three.module.min.js';
 import { Malha, C, tela, textura } from './malha.js';
 

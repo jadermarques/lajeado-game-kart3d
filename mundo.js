@@ -35,7 +35,7 @@ import { tabelaLyall, tamanhoLyall } from './lyall.js';
 import { montaHospital } from './hospital.js';
 import { Vista, reparte } from './alivio.js';
 
-const VERSAO3D = '0.59.0';
+const VERSAO3D = '0.59.1';
 const cv = document.getElementById('scr'), gl3 = document.createElement('canvas'); gl3.id = 'gl';
 const lam = o => new T.MeshLambertMaterial(o), M4 = new T.Matrix4(), QT = new T.Quaternion(), QI = new T.Quaternion(), EZ = new T.Vector3(0, 0, 1), V1 = new T.Vector3(), V2 = new T.Vector3(), UP = new T.Vector3(0, 1, 0), COR = new T.Color(), FAROL = new T.Color('#fff0c0'), LANTERNA = new T.Color('#ff2a1a');
 let R = null, cena, camera, ceu, sol, hemi, G = null, P = null, tempo = { value: 0 }, Q = 0, esc = 1, gente, fr = null, esp = null, matPl, karts = [];
@@ -195,7 +195,7 @@ async function monta(ci, KG) {
   // casas de beira de estrada: mato, árvores e carros estacionados como nas fotos do Street View
   const NN = P2P ? N - 1 : N, emRio = (x, y) => { const c = P.pixel(x, y); return c && (c >> 16 & 255) > (c & 255) + 60; };
   const livre = (x, y, m) => !onTrack(x, y, m) && !PLN.dentro(x, y, 1) && !PLN.tapa(x, y) && !PLN.naPraca(x, y) && !noShop(x, y, 7) && P.verde(x, y) && !emRio(x, y);
-  // (no centro as árvores e jardins já vêm das fotos: scripts/centro.js)
+  // (no centro as árvores e jardins já vêm das fotos: circuitos/01-centro/centro.js)
   const naArq = (s, sd) => !!CIR.arq && CIR.arq.some(a => a[2] === sd && s > a[0] - 5 && s < a[1] + 5); /* nada na frente das arquibancadas */
   const semMato = (s, sd) => naArq(s, sd) || !!CIR.limpo && CIR.limpo.some(a => a[2] === sd && s > a[0] && s < a[1]); /* sem árvores na frente do shopping e das empresas */
   if (!CIR.centro) for (let i = 0; i < NN; i += 2) for (const sd of [-1, 1]) { const s = i * DS, t = P.TP(i, sd), W = P.W(i, sd); if (P.alto(s) > .3 || P.tem(CIR.bank, s) || P.tem(CIR.flut, s) || naArq(s, sd)) continue; const mato = !semMato(s, sd); const den = t >= 3 ? 1 : t === 2 ? 0 : .22; if (!den) continue; for (let k = 0; k < 3; k++) { if (r() > den * (k ? .75 : .55)) continue; if (k && !mato) continue; const d = W + (k === 0 ? 1.6 + r() * 3 : k === 1 ? 4 + r() * 9 : 12 + r() * 26), q = ptAt(s + r() * 4, sd * d); if (k && CIR.festa && (P.tem(CIR.festa.parque, s) && k === 1 || Math.hypot(q[0] - CIR.festa.campo[0], q[1] - CIR.festa.campo[1]) < CIR.festa.campo[2])) continue; /* o campo da festa fica aberto */ if (amb.limpa && amb.limpa(q[0], q[1])) continue; if (!livre(q[0], q[1], 2.5) || !P.verde(q[0] + 1.5, q[1]) || !P.verde(q[0] - 1.5, q[1])) continue; const n = r() * 1e4 | 0; if (k === 0) planta(r() < .6 ? 'capim' : 'moita', q[0], q[1], .8 + r() * 1.1, n); else planta(['redonda', 'larga', 'redonda', 'moita', 'alta', 'redonda', 'larga', k > 1 ? 'pinheiro' : 'moita'][n & 7], q[0], q[1], (n & 7) === 3 || k === 1 && (n & 7) === 7 ? 1.4 + r() * 1.6 : 1.05 + r() * 1.05, n); } }
@@ -244,7 +244,7 @@ async function monta(ci, KG) {
   // placas e objetos únicos: chapa com espessura; prédios e brinquedos ficam virados para a câmera
   const geo = rec.geo, preto = lam({ color: '#33363c' }); solta.push(preto); for (const f of fixos) { if (!f.s) continue; const s0 = sprite(f, 0); if (!s0) { console.log('sem desenho', f.im); continue; } f.o = new T.Mesh(geo, f.s.led ? aceso(rec.mat(s0)) : rec.mat(s0)); f.h0 = s0.h / s0.w; f.o.scale.set(f.w, f.w * f.h0, 1); f.o.position.set(f.x, f.e, f.y); f.o.castShadow = true; g.add(f.o); if (f.gira !== null) { f.o.rotation.y = f.gira; if (/^(led|duo|nat)/.test(f.im)) { const kt = f.s.tela ? 72 / 192 : 1, c = new T.Mesh(new T.BoxGeometry(f.w * 1.02, f.w * f.h0 * 1.01 * kt, .35), preto); solta.push(c.geometry); c.position.set(f.x - Math.sin(f.gira) * .2, f.e + f.w * f.h0 * (1 - kt / 2), f.y - Math.cos(f.gira) * .2); /* s.tela: caixa só atrás da tela, o poste fica fino */ c.rotation.y = f.gira; c.castShadow = true; g.add(c); } } }
   cena.add(g); if (!karts.length) for (let i = 0; i < G.CHARS.length; i++) { const k = kartDe(i); k.g.visible = false; k.g.rotation.order = 'YZX'; cena.add(k.g); karts.push(k); }
-  // carros parados: caixa no chão (centro, direção, meio comprimento, meia largura, altura do piso) para o kart bater neles (scripts/fisica.js)
+  // carros parados: caixa no chão (centro, direção, meio comprimento, meia largura, altura do piso) para o kart bater neles (scripts/motor/fisica.js)
   R3D.parados = PARA.map(([x, y, vg, vt, e]) => { const o = fr[vt.slice(2)]; if (!o.boundingBox) o.computeBoundingBox(); const b = o.boundingBox; /* caixa de batida de sempre, para a corrida não mudar com o desenho */ return [x, y, -vg, Math.max(b.max.x, -b.min.x), Math.min(b.max.z, .95 + (b.max.z > 1.2 ? .4 : 0)), e]; });
   if (inv || CIR.temp || CIR.rain || CIR.wx) { const gr = R3D.abrigos = achaAbrigos(G, P, PLN, pessoas), t = criaToldos(gr, P); toldos = t; if (t) { g.add(t.o); solta.push({ dispose: t.solta }); } } else toldos = null; // onde o público corre para se proteger da chuva
   mv = { g, B, carros, pessoas, fixos, giros, ult: [1e9, 0, 0], solta() { for (const o of solta) o.dispose(); for (const k in B) B[k].o.dispose(); } };
@@ -284,7 +284,7 @@ function cilindro(m, tipo, x, e, y, w, i) { const S = G.SPRITES[tipo] || G.SPRIT
 
 // ---------- um quadro ----------
 let ultT = 0, amostra = null, media = 16, lento = 0, tam = '';
-// Nitidez e qualidade se ajustam sozinhas à placa de vídeo (scripts/desempenho.js liga a troca de qualidade ao jogo).
+// Nitidez e qualidade se ajustam sozinhas à placa de vídeo (scripts/motor/desempenho.js liga a troca de qualidade ao jogo).
 // Pesou por 1,6 s seguidos: a nitidez cai um degrau (16% menos pontos por lado). Chegou perto do piso e a qualidade está
 // no automático: desce um degrau de qualidade (ALTA, NORMAL, LEVE) e guarda a escolha. Sobrou folga por 4 s: a nitidez
 // sobe um degrau; se pesar de novo logo depois, volta e espera cada vez mais para tentar outra vez (não fica oscilando).
@@ -314,7 +314,7 @@ function quadro() {
   // só mede com a corrida andando, e depois de 2 s: na contagem e logo após a largada as fachadas ainda estão chegando
   if (G.state === 'race' && !G.paused && AUTO.liga) { if (AUTO.aquece < 2) AUTO.aquece += dt; else ajusta(bruto); } else { AUTO.aquece = 0; lento = AUTO.folga = 0; }
   tamanho();
-  // câmera: 0 normal, 1 baixa e colada no kart, 2 do capacete (tecla V, scripts/ladeira.js); no salto ela sobe um pouco com o kart
+  // câmera: 0 normal, 1 baixa e colada no kart, 2 do capacete (tecla V, scripts/motor/ladeira.js); no salto ela sobe um pouco com o kart
   let camX = cam.x, camY = G.camE + G.CAMH, camZ = cam.y; { const cv = corrida ? R3D.camv | 0 : 0, p = G.PL, vk = R3D.vooK || 0;
     if (cv === 1) { camX += Math.cos(cam.a) * 3.6; camZ += Math.sin(cam.a) * 3.6; camY -= 1.3; }
     else if (cv === 2 && p) { camX = p.x + Math.cos(cam.a) * .1; camZ = p.y + Math.sin(cam.a) * .1; camY = G.elvK(p) + (p.hz || 0) + 1.02; }
@@ -372,7 +372,7 @@ function poeVeiculo(k, n, x, h, y, g, s, cor, incl) {
 function transito(cam, dx, dy, t) {
   if (!trans) { trans = {}; for (const k in fr) if (k !== 'samu' && !TROCA[k]) { const b = trans[k] = new Banco(fr[k], lam({ vertexColors: true, side: T.DoubleSide }), 90, 900); cena.add(b.o); b.chao = new Banco(sombraVeiculo(fr[k]), MSV = MSV || matSombraV(), 90, 260, false); b.chao.o.receiveShadow = false; b.chao.o.renderOrder = 2; cena.add(b.chao.o); } } frotaMat(0).giro.value = t * 14; for (const k in trans) trans[k].it.length = 0; const { CIR, D } = G, V = G.BRV, CC = ['#e8e6e0', '#c9ccd0', '#c8202a', '#f08a2a', '#f4f4f2', '#1f5fb8', '#2a2e36', '#2a7a4a', '#8d9196', '#1f4fa8', '#b8261f', '#f2c230'];
   if (CIR.br && D.br && D.br[1]) { G.drawBR(() => { }, G.idxOf(0), 1, 0); const m = (CIR.hump[0][1] + CIR.hump[0][2]) / 2, mp = G.ptAt(m, 0); if (Math.hypot(cam.x - mp[0], cam.y - mp[1]) < 900) { G.drawBR(() => { }, m, dx, dy); if (G.BRL) for (const { P: Q0, o, v, car } of G.BRL) for (const [s0, n] of car) { const c = chassi(s => { let i = 1; while (i < Q0.c.length - 1 && Q0.c[i] < s) i++; const a = Q0.q[i - 1], b = Q0.q[i], l = Q0.c[i] - Q0.c[i - 1] || 1, f = (s - Q0.c[i - 1]) / l, ux = (b[0] - a[0]) / l, uy = (b[1] - a[1]) / l, x = a[0] + (b[0] - a[0]) * f - uy * o, y = a[1] + (b[1] - a[1]) * f + ux * o; return [x, y, P.terra(x, y) + .05]; }, (s0 + t * v) % Q0.len, V[n][0]); poeVeiculo(V[n][2], s0 * 7, c[0], c[1], c[2], c[3], surge((s0 + t * v) % Q0.len, Q0.len), C(CC[n]), c[4]); } } }
-  // trânsito dentro da corrida (scripts/transito.js): cada veículo segue a pista na sua faixa
+  // trânsito dentro da corrida (scripts/motor/transito.js): cada veículo segue a pista na sua faixa
   for (const v of window.LBTRF || []) { if (v.off > 0 || !(trans[v.g] || TROCA[v.g])) continue; const q = G.ptAt(v.s, v.d); if (Math.hypot(q[0] - cam.x, q[1] - cam.y) > 520) continue; const c = chassi(u => { const p = G.ptAt(u, v.d); return [p[0], p[1], G.elv(u) + .04]; }, v.s, v.len); poeVeiculo(v.g, v.jo * 1e5, c[0], c[1], c[2], c[3], v.al, C(v.cor), c[4]); }
   if (rio && CIR.rio16) rio.transito(t, cam, (k, x, h, y, g, n, incl, u, L) => poeVeiculo(k, n, x, h, y, g, surge(u, L, 40), C(CC[n % CC.length]), incl));
   if (amb.fora) trafego(amb.fora.VI, t, dx, dy, cam, (k, x, h, y, g, n, incl, u, L) => poeVeiculo(k, n, x, h, y, g, surge(u, L, 40), C(CC[n % CC.length]), incl));

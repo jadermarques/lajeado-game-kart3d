@@ -1,6 +1,6 @@
 // Pista 19, "Primavera Florida": árvores floridas nas calçadas, tapete de pétalas, pétalas caindo e levantadas pelos karts,
 // canteiros, borboletas e nuvens. Tudo é enfeite: nada disso fica no caminho do kart nem muda a aderência.
-// As ruas são reais; a árvore de cada ponto é INVENTADA, escolhida pelo nome da rua (CIR.flora, em scripts/circuito19.js).
+// As ruas são reais; a árvore de cada ponto é INVENTADA, escolhida pelo nome da rua (CIR.flora, em circuitos/19-primavera-florida/circuito.js).
 import * as T from './three.module.min.js';
 import { C, tela, textura, sorteio } from './malha.js';
 import { arvore, moita, matPlanta } from './natureza.js';

@@ -22,4 +22,4 @@ jobs:
           AUTOR: ${{ github.event.issue.user.login }}
           DONO: ${{ github.repository_owner }}
           NUMERO: ${{ github.event.issue.number }}
-        run: node scripts/recordes.js
+        run: node scripts/site/recordes.js

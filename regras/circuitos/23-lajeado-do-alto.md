@@ -28,9 +28,9 @@ Complementa as [regras gerais](../REGRAS-GERAIS.md). Aqui fica só o que é dest
 - Trilha própria: lá maior, 128 bpm, arpejo que sobe e sopro de vento.
 
 ## Particularidades do código
-- `CIR.aereo` liga `aereo.js` (raiz). A altura do tabuleiro vem de `alt` em `scripts/circuito23.json` (a cada 4 m), somada ao chão.
+- `CIR.aereo` liga `aereo.js` (raiz). A altura do tabuleiro vem de `alt` em `circuitos/23-lajeado-do-alto/circuito.json` (a cada 4 m), somada ao chão.
 - `marcos.js`: a pista não ocupa lugar no chão (`folga`), a segunda torre fica, e o prédio daqui só sai quando o dono do endereço tem mesmo um prédio pintado ali.
-- `pista.js`: os prédios debaixo do tabuleiro ficam na altura do chão. `scripts/gera.js`: pinta os quatro lados. `scripts/ruas.py`: calçadas e lotes em todas as ruas a até 190 m do eixo.
+- `pista.js`: os prédios debaixo do tabuleiro ficam na altura do chão. `scripts/fachadas/gera.js`: pinta os quatro lados. `scripts/mapas/ruas.py`: calçadas e lotes em todas as ruas a até 190 m do eixo.
 
 ## Inventado ou não conferido
 - INVENTADO: a pista inteira (não existe viaduto nem passarela assim em Lajeado), os mastros, os balões, o avião, os pássaros, os carros das ruas e as rampas de salto.

@@ -42,7 +42,7 @@ function render2D(){`);
   s = troca(s, "'lbk-last'", "'lbk3-last'", 2); s = troca(s, "BroadcastChannel('lajeado-bit-kart')", "BroadcastChannel('lajeado-bit-kart-3d')");
   s = troca(s, "txt('KART',256,76,38,'#ff5a4a','center')", "txt('KART 3D',256,76,34,'#ff5a4a','center')");
   // letreiros e placas em alta definição e com letra comum; na pintura das fachadas entram também os detalhes de detalhe.js
-  { const [dA, dB] = fs.readFileSync(path.join(__dirname, 'detalhe.js'), 'utf8').split('/*SO_PINTURA*/'); const l = s.split('\n'), at = re => { const i = l.findIndex(x => re.test(x)); if (i < 0) throw Error('não achei ' + re); return i; };
+  { const [dA, dB] = fs.readFileSync(path.join(__dirname, 'motor/detalhe.js'), 'utf8').split('/*SO_PINTURA*/'); const l = s.split('\n'), at = re => { const i = l.findIndex(x => re.test(x)); if (i < 0) throw Error('não achei ' + re); return i; };
     const i0 = at(/^function wallSign\(/); for (let i = 0; i < l.length; i++) if (/^\s*g\.|^\s*const c=cnv\(w,H\)/.test(l[i]) && i > i0 && i < i0 + 5 || i === i0) l[i] = l[i].replaceAll('cnv(w,h)', 'cnvH(w,h)').replaceAll('cnv(w,H)', 'cnvH(w,H)').replaceAll('cnv(8,8)', 'cnvH(8,8)');
     { const i = at(/^function makeSign\(/); l[i] = l[i].replaceAll('cnv(', 'cnvH('); } { const i = at(/^function c2\(w,h\)/); l[i] = 'function c2(w,h){const c=cnvH(w,h,6);return[c,c.getContext("2d")]}'; }
     { const i = at(/cc=\(w,h\)=>\{const c=cnv\(w,h\)/); l[i] = l[i].replace('cc=(w,h)=>{const c=cnv(w,h)', 'cc=(w,h)=>{const c=cnvH(w,h,3)'); }
@@ -50,9 +50,9 @@ function render2D(){`);
       const w = at(/^    if\(!k&&o\.dep!==\.6/); l[w] = l[w].replace('R(fxMix(o.c,-.1),0,0,L,H-.45);', 'R(fxMix(o.c,.06),0,0,L,H-.45);'); if (!/for\(let i=0;i<n;i\+\+\)for\(let x=1\.4;/.test(l[w + 2])) throw Error('lado da ficha'); l[w + 2] = '      else mdLado(o,L,H,n,fh,R,vid);';
       const v = at(/^  const vid=\(x,z0,w,z1,c,fr\)=>/); l[v] = "  const vid=(x,z0,w,z1,c,fr)=>{R(fr&&fxEsc(fr)?fr:'#2b2f34',x,z0,w,z1);const b=.07,d=g.createLinearGradient(0,(H-z1)*m,0,(H-z0)*m),k=z0>3.2&&w<3.2&&c&&fxQue(c)?'#8db6d0':c||'#7fb0d2',q=fxVid(k);if(q){d.addColorStop(0,fxMix(k,.22));d.addColorStop(.45,fxMix(k,-.04));d.addColorStop(1,fxMix(k,-.24));R(d,x+b,z0+b,w-2*b,z1-b)}else R(k,x+b,z0+b,w-2*b,z1-b);P('rgba(255,255,255,.17)',x+w*.18,z1-b,x+w*.42,z1-b,x+w*.22,z0+b,x+b,z0+b,x+b,z0+(z1-z0)*.4)};"; const j = at(/const fl=Math\.floor\(h\/3\),fy=h-fl\*3;let c=f\.col;/); l[j] = '  {const q=facHD(f,u,h);if(q)return q}\n' + l[j];
       const t = at(/^\s*const top=f\.zt;if\(top-h<\.35\)return shade\(/); l[t] = '  {const q=facMod(f,u,h);if(q)return q}\n' + l[t]; }
-    s = l.join('\n') + ''; s = troca(s, 'function toSpr(c){', dA + fs.readFileSync(path.join(__dirname, 'revisao.js'), 'utf8') + (bake ? dB + fs.readFileSync(path.join(__dirname, 'moderno.js'), 'utf8') : '') + 'function toSpr(c){'); }
-  // quadra da Benjamin refeita pelas fotos (scripts/quadra.js): caixas, pinturas, letreiros e árvores
-  s = troca(s, 'function centroBoxes(){const B=[];', (fs.readFileSync(path.join(__dirname, 'relevo.js'), 'utf8') + fs.readFileSync(path.join(__dirname, 'relevos.js'), 'utf8') + fs.readFileSync(path.join(__dirname, 'nivela.js'), 'utf8') + fs.readFileSync(path.join(__dirname, 'alturas.js'), 'utf8') + fs.readFileSync(path.join(__dirname, 'benjamin.js'), 'utf8') + fs.readFileSync(path.join(__dirname, 'centro.js'), 'utf8') + fs.readFileSync(path.join(__dirname, 'quadra.js'), 'utf8')).replace('__Q3PX', bake ? '44' : '9') + 'function centroBoxes(){const B=[];');
+    s = l.join('\n') + ''; s = troca(s, 'function toSpr(c){', dA + fs.readFileSync(path.join(__dirname, 'motor/revisao.js'), 'utf8') + (bake ? dB + fs.readFileSync(path.join(__dirname, 'motor/moderno.js'), 'utf8') : '') + 'function toSpr(c){'); }
+  // quadra da Benjamin refeita pelas fotos (scripts/motor/quadra.js): caixas, pinturas, letreiros e árvores
+  s = troca(s, 'function centroBoxes(){const B=[];', (fs.readFileSync(path.join(__dirname, 'motor/relevo.js'), 'utf8') + fs.readFileSync(path.join(__dirname, 'motor/relevos.js'), 'utf8') + fs.readFileSync(path.join(__dirname, 'motor/nivela.js'), 'utf8') + fs.readFileSync(path.join(__dirname, 'motor/alturas.js'), 'utf8') + fs.readFileSync(path.join(__dirname, '../circuitos/01-centro/benjamin.js'), 'utf8') + fs.readFileSync(path.join(__dirname, '../circuitos/01-centro/centro.js'), 'utf8') + fs.readFileSync(path.join(__dirname, 'motor/quadra.js'), 'utf8')).replace('__Q3PX', bake ? '44' : '9') + 'function centroBoxes(){const B=[];');
   s = troca(s, 'return{B,A,C}}\nlet CTB', 'q3Predios(B);benjaCaixas(B);return{B,A,C}}\nlet CTB');
   s = troca(s, 'TRA[i]=t[6]}P2P=!!CIR.p2p;', 'TRA[i]=t[6]}P2P=!!CIR.p2p;benjaLarga();');
   s = troca(s, 'function buildScene(){', 'function buildScene(){q3Zonas();');
@@ -80,28 +80,30 @@ function render2D(){`);
   // a Júlio inteira é de paralelepípedo, e na corrida não há carros parados no cruzamento
   s = troca(s, 'cobble:[[530,772]]', 'cobble:[[530,700],[1122,1456]],faixaV:[[544,660]]');
   s = troca(s, 'xcars:[[673,11.5,0],[673,17.5,1],[673,23.5,2]],', '');
-  s = require('./circuito8')(s, troca); // pista 8: vale também para a pintura das fachadas
-  s = require('./circuito9')(s, troca); // pista 9
-  s = require('./circuito11')(s, troca); // pista 11
-  s = require('./circuito12')(s, troca); // pista 12
-  s = require('./circuito10')(s, troca); // pista 10: entra no fim da lista, depois das que foram publicadas antes
-  s = require('./circuito13')(s, troca); // pista 13
-  s = require('./circuito14')(s, troca); // pista 14
-  s = require('./circuito15')(s, troca); // pista 15 (e a montagem de pistas com bifurcação)
-  s = require('./circuito16')(s, troca); // pista 16
-  s = require('./circuito17')(s, troca); // pista 17
-  s = require('./circuito18')(s, troca); // pista 18
-  s = require('./circuito20')(s, troca); // pista 20
-  s = require('./circuito19')(s, troca); // pista 19: entrou depois da 20, por isso vem depois dela no menu
-  s = require('./circuito21')(s, troca); // pista 21
-  s = require('./circuito22')(s, troca); // pista 22
-  s = require('./circuito23')(s, troca); // pista 23 (a 22, do Parque dos Dick, é de outra conversa e entra antes desta no menu)
-  if (!bake) for (const m of ['pilotos', 'turbo', 'saude', 'perfil', 'som', 'chuva', 'movimento', 'fisica', 'placar', 'tela', 'online', 'camera', 'ranking', 'corrida', 'relogio', 'lugares', 'transito', 'tempestade', 'ladeira', 'desvio', 'rio', 'luar', 'susto', 'camponline', 'cidade', 'menu', 'telas', 'rivais', 'publico', 'obras', 'reparo', 'desempenho', 'aplicativo', 'largada', 'engenho']) s = require('./' + m)(s, troca);
+  s = require('../circuitos/08-gp-lajeado/circuito')(s, troca); // pista 8: vale também para a pintura das fachadas
+  s = require('../circuitos/09-hora-do-rush/circuito')(s, troca); // pista 9
+  s = require('../circuitos/10-minuano/circuito')(s, troca); // pista 11
+  s = require('../circuitos/11-verao-na-beira-rio/circuito')(s, troca); // pista 12
+  s = require('../circuitos/12-festa-no-parque/circuito')(s, troca); // pista 10: entra no fim da lista, depois das que foram publicadas antes
+  s = require('../circuitos/13-gp-da-br-386/circuito')(s, troca); // pista 13
+  s = require('../circuitos/14-lomba-do-montanha/circuito')(s, troca); // pista 14
+  s = require('../circuitos/15-dois-caminhos/circuito')(s, troca); // pista 15 (e a montagem de pistas com bifurcação)
+  s = require('../circuitos/16-rio-taquari/circuito')(s, troca); // pista 16
+  s = require('../circuitos/17-da-lua-ao-sol/circuito')(s, troca); // pista 17
+  s = require('../circuitos/18-noite-na-mata/circuito')(s, troca); // pista 18
+  s = require('../circuitos/20-cidade-em-obras/circuito')(s, troca); // pista 20
+  s = require('../circuitos/19-primavera-florida/circuito')(s, troca); // pista 19: entrou depois da 20, por isso vem depois dela no menu
+  s = require('../circuitos/21-parque-do-engenho/circuito')(s, troca); // pista 21
+  s = require('../circuitos/22-parque-dos-dick/circuito')(s, troca); // pista 22
+  s = require('../circuitos/23-lajeado-do-alto/circuito')(s, troca); // pista 23 (a 22, do Parque dos Dick, é de outra conversa e entra antes desta no menu)
+  if (!bake) for (const m of ['motor/pilotos', 'motor/turbo', 'motor/saude', 'motor/perfil', 'motor/som', 'motor/chuva', 'motor/movimento', 'motor/fisica', 'motor/placar', 'motor/tela', 'motor/online', 'motor/camera', 'motor/ranking', 'motor/corrida', 'motor/relogio', 'motor/lugares', 'motor/transito', '../circuitos/10-minuano/tempestade', 'motor/ladeira', 'motor/desvio', '../circuitos/16-rio-taquari/rio', '../circuitos/17-da-lua-ao-sol/luar', '../circuitos/18-noite-na-mata/susto', 'motor/camponline', 'motor/cidade', 'motor/menu', 'motor/telas', 'motor/rivais', 'motor/publico', '../circuitos/20-cidade-em-obras/obras', 'motor/reparo', 'motor/desempenho', 'motor/aplicativo', 'motor/largada', '../circuitos/21-parque-do-engenho/engenho']) s = require('./' + m)(s, troca);
   const v3 = /VERSAO3D *= *'([^']+)'/.exec(fs.readFileSync(path.join(K, 'mundo.js'), 'utf8'));
   s = troca(s, "const VERSION='", `const V3D='${v3 ? v3[1] : ''}',VERSION='`);
   s = troca(s, "txt('v'+VERSION,", "txt('3D '+V3D+' (regras '+VERSION+')',", 3);
   s = troca(s, 'const h=window.claude?.hot;if(h?.ready)', `window.KG={get FANT(){return typeof FANT==='undefined'?null:FANT},${v.map(n => `get ${n}(){return ${n}}`).join(',')},${f.filter(n => !bake || !/^(elvK|slpK|dvCena)$/.test(n)).join(',')}};${bake ? 'window.__ev=x=>eval(x);' : ''}\nconst h=window.claude?.hot;if(h?.ready)`);
   return '// GERADO por scripts/monta.js a partir de base/game.js. Não editar aqui.\n' + s;
 }
-module.exports = { jogo, troca };
-if (require.main === module) { const s = jogo(false); fs.writeFileSync(path.join(K, 'jogo.js'), s); console.log('jogo.js', s.length); }
+// grava só se mudou, e de uma vez: vários testes podem montar ao mesmo tempo
+function escreve() { const a = path.join(K, 'jogo.js'), s = jogo(false); if (!fs.existsSync(a) || fs.readFileSync(a, 'utf8') !== s) { const t = a + '.' + process.pid; fs.writeFileSync(t, s); fs.renameSync(t, a); } return s.length; }
+module.exports = { jogo, troca, escreve };
+if (require.main === module) { console.log('jogo.js', escreve()); }
