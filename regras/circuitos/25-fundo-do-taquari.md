@@ -12,7 +12,7 @@ Complementa as [regras gerais](../REGRAS-GERAIS.md). Aqui fica só o que é dest
 - **Trânsito na corrida:** não; carros, caminhões e ônibus passam na ponte da BR-386, só como cenário
 - **Novidade da pista:** correr dentro do rio vendo tudo do lado de fora pelo vidro; três saltos nos trechos ao ar livre (as regras do salto são as da Lomba do Montanha)
 - **Tempos no piloto automático:** 4min55 em 50cc, 3min33 em 100cc, 2min58 em 150cc
-- **Versão em que entrou:** a preencher na publicação
+- **Versão em que entrou:** 0.61.0
 
 ## O que Jader pediu
 - 1 jan 2027, 23h00: uma pista subterrânea dentro do rio, por toda a extensão do rio, com uma tubulação transparente de onde se enxergue toda a parte externa do rio. Explorar esse recurso e essa jogabilidade durante todo o projeto.
