@@ -43,7 +43,7 @@ export function montaGaleria(G, tempo) {
 
   // ---------- placa com o nome do túnel na testa de cada boca de entrada ----------
   [[T1, 'OBRA DA GALERIA', 'GALERIA DA BENJAMIN · TRECHO EM OBRAS', '#f07a12', '#17181b'], [T2, 'ADUTORA DA BENTO', 'ÁGUA NA PISTA · SIGA EM FRENTE', '#1f5f9e', '#f2f4f6'], [T3, 'TUBOS DA KARNAL', 'GALERIA DE SERVIÇO', '#1f6a45', '#f2f4f6']].forEach(([q, l1, l2, fu, le]) => {
-    const s = q[0] - .08, h = (q[2].h || 5) + .45, w = 3.6, a = 1.8, m = new Malha(), tx = uso(textura(placa(l1, l2, fu, le)));
+    const s = q[0] - .08, h = (q[2].h || 5) + .28, w = 3.4, a = 1.25, m = new Malha(), tx = uso(textura(placa(l1, l2, fu, le)));
     m.quad(pt(s, -w, h), pt(s, w, h), pt(s, w, h + a), pt(s, -w, h + a), C('#ffffff'), [0, 0, 1, 0, 1, 1, 0, 1]); malha(m, uso(new T.MeshLambertMaterial({ map: tx, side: T.DoubleSide })));
   });
 
@@ -60,12 +60,12 @@ export function montaGaleria(G, tempo) {
   const anel = (W, r0, r1, w, cor, k) => { const c = tin(cor, k); for (let j = 0; j < NL; j++) { const [a, b] = circ(r0, j), [c1, d1] = circ(r0, j + 1), [e, f] = circ(r1, j + 1), [p, q2] = circ(r1, j); fx.quad(W(a, b, w), W(c1, d1, w), W(e, f, w), W(p, q2, w), c); } };
   const ACO = C('#8f969d'), FER = C('#8a4a2a'), VD = C('#2f6b4f'), ESC = C('#0a0b0d'), MAD = C('#a07a4a'), VM = C('#c8281e');
   const ramal = (q, s, sd, tipo) => {
-    const k = lum(s), r = 1.05, W = peca(q, s, sd, 2.75);
-    cano(W, r, -.5, .3, CO, k);
-    if (tipo === 0) { disco(W, r, .06, ESC, 1); for (let x = -r + .21; x < r; x += .3) { const y = Math.sqrt(r * r - x * x); barra(W, x, -y, x, y, .035, .24, ACO, k); } barra(W, -r, 0, r, 0, .05, .26, ACO, k); }                                       // grade
-    else if (tipo === 1) { disco(W, r, .22, sd > 0 ? FER : VD, k); barra(W, -r * .95, 0, r * .95, 0, .07, .25, ACO, k * .8); barra(W, 0, -r * .95, 0, r * .95, .07, .25, ACO, k * .8); anel(W, .26, .36, .4, VM, k); barra(W, -.3, 0, .3, 0, .03, .4, VM, k); barra(W, 0, -.3, 0, .3, .03, .4, VM, k); for (let j = 0; j < NL; j += 2) { const [a, b] = circ(r * .88, j); disco((u, v, w) => W(u * .07 + a, v * .07 + b, w), 1, .245, ACO, k * .7); } } // tampa com volante
-    else { disco(W, r, .06, ESC, 1); barra(W, -r * 1.05, -.5, r * 1.05, -.2, .16, .33, MAD, k); barra(W, -r * 1.05, .42, r * 1.05, .2, .16, .34, MAD, k * .9); barra(W, -r * .8, -r * .8, r * .8, r * .8, .13, .36, MAD, k * .8);
-      for (let j = 0; j < 6; j++) barra(W, -.9 + j * .3, 1.32, -.6 + j * .3, 1.32, .12, .37, j % 2 ? PR : AM, k); }                                                                                       // tábuas e faixa zebrada
+    const k = lum(s) * 1.15, r = 1.4, W = peca(q, s, sd, 2.55);
+    cano(W, r, -.7, .45, C('#d8d4c8'), k); anel(W, r * 1.2, r * 1.32, .46, tipo === 2 ? AM : C('#5d6066'), k);
+    if (tipo === 0) { disco(W, r, .1, ESC, 1); for (let x = -r + .21; x < r; x += .3) { const y = Math.sqrt(r * r - x * x); barra(W, x, -y, x, y, .05, .36, ACO, k); } barra(W, -r, 0, r, 0, .07, .38, ACO, k); }                                       // grade
+    else if (tipo === 1) { disco(W, r, .34, sd > 0 ? FER : VD, k); barra(W, -r * .95, 0, r * .95, 0, .09, .37, ACO, k * .8); barra(W, 0, -r * .95, 0, r * .95, .09, .37, ACO, k * .8); anel(W, .36, .5, .56, VM, k); barra(W, -.42, 0, .42, 0, .05, .56, VM, k); barra(W, 0, -.42, 0, .42, .05, .56, VM, k); for (let j = 0; j < NL; j += 2) { const [a, b] = circ(r * .88, j); disco((u, v, w) => W(u * .09 + a, v * .09 + b, w), 1, .365, ACO, k * .7); } } // tampa com volante
+    else { disco(W, r, .1, ESC, 1); barra(W, -r * 1.05, -.62, r * 1.05, -.3, .2, .47, MAD, k); barra(W, -r * 1.05, .5, r * 1.05, .28, .2, .48, MAD, k * .9); barra(W, -r * .8, -r * .8, r * .8, r * .8, .16, .5, MAD, k * .8); barra(W, -r * .8, r * .8, r * .8, -r * .8, .16, .52, MAD, k * .85);
+      for (let j = 0; j < 8; j++) barra(W, -1.2 + j * .3, -r - .45, -.9 + j * .3, -r - .45, .16, .3, j % 2 ? PR : AM, k); }                                                                                       // tábuas e faixa zebrada
   };
   const despejo = (q, s, sd) => {
     const k = lum(s), yc = 1.5, r = .42, W = peca(q, s, sd, yc), piso = (q[2].agua || 0) + .05; cano(W, r, -.4, .3, sd > 0 ? FER : CO2, k); disco(W, r, .05, ESC, 1);
@@ -74,7 +74,7 @@ export function montaGaleria(G, tempo) {
   };
   // tubulação que corre pela parede: gomos de 6 lados, com flange de tanto em tanto
   const corre = (q, sd, y, r, cor, de, ate) => { const x0 = parede(q, y) - r - .1, n = 6; for (let i = idx(de); i * DS < ate; i++) { const s0 = i * DS, s1 = s0 + DS, k0 = lum(s0), fl = i % 4 === 0;
-    for (let j = 0; j < n; j++) { const a = j / n * 6.2832, b = (j + 1) / n * 6.2832, P = (s, t, e) => pt(s, sd * (x0 + Math.cos(t) * r * e), y + Math.sin(t) * r * e), c = tin(cor, k0 * (.62 + .38 * Math.max(0, Math.sin((a + b) / 2)))); fx.quad(P(s0, a, 1), P(s1, a, 1), P(s1, b, 1), P(s0, b, 1), c); if (fl) fx.quad(P(s0, a, 1.45), P(s0 + .16, a, 1.45), P(s0 + .16, b, 1.45), P(s0, b, 1.45), tin(cor, k0 * .55)); }
+    for (let j = 0; j < n; j++) { const a = j / n * 6.2832, b = (j + 1) / n * 6.2832, P = (s, t, e) => pt(s, sd * (x0 + Math.cos(t) * r * e), y + Math.sin(t) * r * e), c = tin(cor, k0 * (.38 + .62 * (.5 + .5 * Math.sin((a + b) / 2))) * (j % 2 ? 1 : .93)); fx.quad(P(s0, a, 1), P(s1, a, 1), P(s1, b, 1), P(s0, b, 1), c); if (fl) fx.quad(P(s0, a, 1.45), P(s0 + .16, a, 1.45), P(s0 + .16, b, 1.45), P(s0, b, 1.45), tin(cor, k0 * .55)); }
     if (i % 4 === 2) { const P = (u, v, w) => pt(s0 + u, sd * (x0 + r + .1 - w), y + v); fx.quad(P(-.06, -r - .05, 0), P(.06, -r - .05, 0), P(.06, -r - .05, r * 2 + .2), P(-.06, -r - .05, r * 2 + .2), tin(CZ, k0)); } } };
   const bandeja = (q, sd, y, de, ate) => { for (let i = idx(de); i * DS < ate; i++) { const s0 = i * DS, s1 = s0 + DS, x = parede(q, y), k = lum(s0); fx.quad(pt(s0, sd * (x - .05), y), pt(s1, sd * (x - .05), y), pt(s1, sd * (x - .5), y), pt(s0, sd * (x - .5), y), tin(CZ, k)); for (const [w, c] of [[.16, PR], [.28, C('#2c4f86')], [.4, PR]]) fx.quad(pt(s0, sd * (x - w), y + .01), pt(s1, sd * (x - w), y + .01), pt(s1, sd * (x - w - .07), y + .07), pt(s0, sd * (x - w - .07), y + .07), tin(c, k * 1.2)); } };
   const arco = (q, s) => { const a = (q[2].r || 5.6) * .975, h = (q[2].h || 5) * .975, NS = 12, k = lum(s), c1 = tin(AM, k), c2 = tin(AM, k * .7); for (let j = 0; j < NS; j++) { const t0 = Math.PI * j / NS, t1 = Math.PI * (j + 1) / NS, P = (u, t, e) => pt(s + u, a * e * Math.cos(t), h * e * Math.sin(t)); fx.quad(P(-.16, t0, 1), P(.16, t0, 1), P(.16, t1, 1), P(-.16, t1, 1), c1); for (const u of [-.16, .16]) fx.quad(P(u, t0, 1), P(u, t1, 1), P(u, t1, 1.03), P(u, t0, 1.03), c2); } };
@@ -84,7 +84,7 @@ export function montaGaleria(G, tempo) {
   bandeja(T1, -1, 3.9, T1[0] + 2, T1[1] - 2);
   // túnel 2, a adutora: canos despejando dos dois lados, grades e a tubulação azul
   for (let s = T2[0] + 12, n = 0; s < T2[1] - 8; s += 11, n++) { const sd = n % 2 ? 1 : -1; if (n % 4 === 3) ramal(T2, s, sd, rnd() < .5 ? 0 : 1); else despejo(T2, s, sd); }
-  corre(T2, 1, 3.55, .24, C('#2b6fb8'), T2[0] + 2, T2[1] - 2); corre(T2, -1, 3.75, .15, C('#c9a227'), T2[0] + 2, T2[1] - 2);
+  corre(T2, 1, 3.6, .2, C('#2b6fb8'), T2[0] + 2, T2[1] - 2); corre(T2, -1, 3.75, .15, C('#c9a227'), T2[0] + 2, T2[1] - 2);
   // túnel 3, a galeria de serviço: fileira de tampas com volante, tubos verdes e amarelos e as bandejas de cabos
   for (let s = T3[0] + 14, n = 0; s < T3[1] - 10; s += 18, n++) { ramal(T3, s, n % 2 ? 1 : -1, n % 4 === 2 ? 0 : 1); if (n % 4 === 1) despejo(T3, s + 8, n % 2 ? -1 : 1); }
   corre(T3, -1, 3.5, .26, C('#2f8a57'), T3[0] + 2, T3[1] - 2); corre(T3, -1, 4.05, .13, C('#d9b01e'), T3[0] + 2, T3[1] - 2); corre(T3, 1, 3.7, .18, C('#b23a2a'), T3[0] + 2, T3[1] - 2); bandeja(T3, 1, 4.25, T3[0] + 2, T3[1] - 2);

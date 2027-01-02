@@ -135,7 +135,7 @@ export function montaTubo(G, amb) {
       an += dt; tAgua.offset.y = -an * .35; tAgua.offset.x = Math.sin(an * .6) * .04;
       if (k < .002) return k;
       sol.intensity *= 1 - .97 * k; hemi.intensity *= 1 - .45 * k; hemi.color.lerp(cor0.set('#ffe9bd'), k * .7); hemi.groundColor.lerp(cor0.set('#5a5348'), k * .7);
-      fog.color.lerp(esc, k); fog.near *= 1 - .6 * k; fog.far = fog.far * (1 - k) + 420 * k; if (k > .5) sol.castShadow = false;
+      fog.color.lerp(esc, k); fog.near *= 1 - .6 * k; fog.far = fog.far * (1 - k) + 420 * k; if (k > .06) sol.castShadow = false;
       return k;
     },
     dispose() { lixo.forEach(o => o.dispose()); if (window.LBKTUBO === est) window.LBKTUBO = null; }
