@@ -54,7 +54,7 @@ export function montaTubo(G, amb) {
     mAgua = uso(new T.MeshBasicMaterial({ map: tAgua, transparent: true, opacity: .74, depthWrite: false, side: T.DoubleSide })), mEsc = uso(new T.MeshBasicMaterial({ color: '#05060a' }));
   const malha = (m, mat, ordem) => { if (!m.k) return null; const o = new T.Mesh(uso(m.geo()), mat); if (ordem) o.renderOrder = ordem; if (mat === mMuro) o.receiveShadow = true; g.add(o); return o; };
   // ---------- clarão das bocas e das luminárias, cozido na cor de cada vértice ----------
-  const bocas = []; for (const q of TB.tr) if (fech(q)) bocas.push(q[0], q[1]);
+  const bocas = []; for (const q of TB.tr) if (fech(q)) bocas.push(...(TB.junta ? [[q[0], -1], [q[1], 1]].filter(([s, d]) => !fech(em(s + d * 1.2))).map(v => v[0]) : [q[0], q[1]]));
   const LAMP = 14, daBoca = s => { let m = 1e9; for (const b of bocas) { const d = Math.abs(((s - b + L * 1.5) % L) - L / 2); if (d < m) m = d; } return m; };
   const claro = (s, q, topo) => { const lz = q[2].luz === undefined ? 1 : q[2].luz, f = ((s % LAMP) + LAMP) % LAMP, dl = Math.min(f, LAMP - f), lp = Math.exp(-dl * dl / 14) * lz, bo = Math.exp(-daBoca(s) / 16); return clamp(.16 + .5 * lp * (.55 + .45 * topo) + .75 * bo, 0, 1.05); };
   const tinta = (hex, k) => { const c = C(hex); return { r: c.r * k, g: c.g * k, b: c.b * k }; };
@@ -94,7 +94,7 @@ export function montaTubo(G, amb) {
         for (const sd of [-1, 1]) { const c = tinta('#6e6c66', claro(s0, q, 0) * .8); m.quad(pt(s0, sd * HWA[i], .015), pt(s1, sd * HWA[j], .015), pt(s1, sd * a1, .03), pt(s0, sd * a0, .03), c, [s0 / rep, 0, s1 / rep, 0, s1 / rep, .06, s0 / rep, .06]); }
       }
       // luminária no teto
-      if ((o.luz === undefined || o.luz > 0) && Math.floor(s0 / LAMP) !== Math.floor(s1 / LAMP)) { const sl = Math.ceil(s0 / LAMP) * LAMP; const c = { r: 1, g: .93, b: .72 }; luz.quad(pt(sl - 1.1, -.28, h - .07), pt(sl + 1.1, -.28, h - .07), pt(sl + 1.1, .28, h - .07), pt(sl - 1.1, .28, h - .07), c); for (const sd of [-1, 1]) luz.quad(pt(sl - 1.1, sd * .28, h - .07), pt(sl + 1.1, sd * .28, h - .07), pt(sl + 1.1, sd * .2, h - .32), pt(sl - 1.1, sd * .2, h - .32), { r: .75, g: .68, b: .5 }); }
+      if ((o.luz === undefined || o.luz > 0) && o.lamp !== 0 && Math.floor(s0 / LAMP) !== Math.floor(s1 / LAMP)) { const sl = Math.ceil(s0 / LAMP) * LAMP; const c = { r: 1, g: .93, b: .72 }; luz.quad(pt(sl - 1.1, -.28, h - .07), pt(sl + 1.1, -.28, h - .07), pt(sl + 1.1, .28, h - .07), pt(sl - 1.1, .28, h - .07), c); for (const sd of [-1, 1]) luz.quad(pt(sl - 1.1, sd * .28, h - .07), pt(sl + 1.1, sd * .28, h - .07), pt(sl + 1.1, sd * .2, h - .32), pt(sl - 1.1, sd * .2, h - .32), { r: .75, g: .68, b: .5 }); }
       if (o.agua > 0) agua.quad(pt(s0, -a0, o.agua), pt(s1, -a1, o.agua), pt(s1, a1, o.agua), pt(s0, a0, o.agua), C('#ffffff'), [0, s0 / 7, 0, s1 / 7, a1 / 3.5, s1 / 7, a0 / 3.5, s0 / 7]);
     }
     for (const [mat, m] of cas) malha(m, mat); malha(luz, mLuz); malha(mur, mMuro); const ag = malha(agua, mAgua, 3); if (ag) ag.userData.agua = 1;
@@ -103,7 +103,7 @@ export function montaTubo(G, amb) {
   {
     const m = new Malha(), fundo = new Malha();
     for (const q of TB.tr) if (fech(q)) for (const [s, dir] of [[q[0], -1], [q[1], 1]]) {
-      const viz = em(s + dir * 1.2); if (!viz || !viz[2].aberto) continue;   // a boca só existe onde o tubo dá numa vala
+      const viz = em(s + dir * 1.2); if (!viz || !viz[2].aberto || q[2].testa === 0) continue;   // a boca só existe onde o tubo dá numa vala
       const i = Math.round(s / DS) % N, a = larg(q[2], i), h = ALT(q), d = prof(s), H = d + Math.min(1, d * 1.4), cz = tinta('#cfccc2', 1), P = (x, y) => pt(s - dir * .02, x, y), ar = [];
       for (let k = 0; k <= NS; k++) { const t = Math.PI * k / NS; ar.push([a * Math.cos(t), h * Math.sin(t)]); }
       for (let k = 0; k < NS; k++) { const [x0, y0] = ar[k], [x1, y1] = ar[k + 1]; if (H > Math.min(y0, y1)) m.quad(P(x0, y0), P(x1, y1), P(x1, Math.max(H, y1)), P(x0, Math.max(H, y0)), cz, [x0 / 6, y0 / 4, x1 / 6, y1 / 4, x1 / 6, H / 4, x0 / 6, H / 4]); }
@@ -125,7 +125,7 @@ export function montaTubo(G, amb) {
       for (let d = -w; d <= w; d += .22) { const c = cor[d < 0 ? 0 : 1] || cor[0] || cor[1]; if (!c) continue; const p = ptAt(s, d), q = px(p[0], p[1]); if (q) { const f = .92 + rnd() * .14; q[0][q[1]] = (c & 0xff000000) | (Math.min(255, (c >> 16 & 255) * f) << 16) | (Math.min(255, (c >> 8 & 255) * f) << 8) | Math.min(255, (c & 255) * f); } } }
   }
   // ---------- quadro: quanto a câmera está dentro, e a luz de fora que sobra ----------
-  const dentro = s => { const q = em(s); if (!fech(q)) return 0; return Math.min(suave(-4, 16, s - q[0]), suave(-4, 16, q[1] - s)); };
+  const dentro = s => { const q = em(s); if (!fech(q)) return 0; let a = q[0], b = q[1]; if (TB.junta) for (let v; fech(v = em(a - 1)) && v[0] < a;) a = v[0]; if (TB.junta) for (let v; fech(v = em(b + 1)) && v[1] > b;) b = v[1]; return Math.min(suave(-4, 16, s - a), suave(-4, 16, b - s)); };
   const est = { k: 0, tr: null, dentro, prof, em }, cor0 = new T.Color(), esc = new T.Color('#0b0d12'); window.LBKTUBO = est; let an = 0;
   return {
     g, est, dentro,

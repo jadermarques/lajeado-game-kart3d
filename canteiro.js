@@ -65,7 +65,7 @@ function grua(mat, alt) {
   const c = M(a), t = M(b); t.position.y = alt; g.add(c, t); return { g, passo(q) { t.rotation.y = q * .05 + alt; } };
 }
 
-export { Peca, escavadeira, rolo, cacamba, grua, cartaz };
+export { Peca, escavadeira, rolo, cacamba, grua, cartaz, losango };
 export function montaCanteiro(G, tempo, leve) {
   const g = new T.Group(), lixo = [], { CIR, DS } = G, OB = CIR.obras, mat = new T.MeshStandardMaterial({ vertexColors: true, roughness: .62, metalness: .12 }), gente = new Gente(g, 220, tempo), matF = new T.MeshLambertMaterial({ vertexColors: true, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }); lixo.push(mat, matF);
   const mapa = new Map(), placaMat = (ch, cv, tr) => { let m = mapa.get(ch); if (!m) { const tx = textura(cv()); m = new T.MeshLambertMaterial({ map: tx, transparent: !!tr, alphaTest: tr ? .5 : 0 }); mapa.set(ch, m); lixo.push(tx, m); } return m; };
