@@ -30,9 +30,9 @@ const MARCOS = [
 ];
 const ESP = { bib: PR.biblioteca, lili: PR.liliP, hbb: PR.hbb, mc: PR.mcd, igrejaSC: PR.saoCristovao };
 
-// fachadas fixas (scripts/fixas.js): o prédio de cada endereço vem da primeira pista que passa ali, igual em todas
+// fachadas fixas (scripts/fachadas/fixas.js): o prédio de cada endereço vem da primeira pista que passa ali, igual em todas
 let DN = null; const FX = {}; // já lidas, para quando a pista voltar
-export async function carregaFixas(base, id) { try { const [a, b] = await Promise.all([DN || dados(base + 'pistas/fixas/donos.json'), FX[id] || dados(`${base}pistas/fixas/${id}.json`)]); DN = a; FX[id] = b; return { id, eixo: b.ex ? { ...a.eixo, ...b.ex } : a.eixo, ex: b.ex || {}, pasta: b.pasta || {}, alt: b.alt, g: b.g }; /* ex: eixo emprestado de uma pista que não é dona (scripts/fixas.js, EXTRA) */ } catch (e) { console.warn('fachadas fixas', e); return null; } }
+export async function carregaFixas(base, id) { try { const [a, b] = await Promise.all([DN || dados(base + 'pistas/fixas/donos.json'), FX[id] || dados(`${base}pistas/fixas/${id}.json`)]); DN = a; FX[id] = b; return { id, eixo: b.ex ? { ...a.eixo, ...b.ex } : a.eixo, ex: b.ex || {}, pasta: b.pasta || {}, alt: b.alt, g: b.g }; /* ex: eixo emprestado de uma pista que não é dona (scripts/fachadas/fixas.js, EXTRA) */ } catch (e) { console.warn('fachadas fixas', e); return null; } }
 export function planeja(G, JN) {
   const { TX, TY, TNX, TNY, WLA, WRA, N, P2P, FAC, FARF, D, CIR } = G, cel = new Map(), K = 40, NN = P2P ? N - 1 : N; for (let i = 0; i < NN; i++) { const k = Math.floor(TX[i] / K) + ',' + Math.floor(TY[i] / K); let c = cel.get(k); if (!c) cel.set(k, c = []); c.push(i); }
   const perto = (x, y, r) => { const o = [], a = Math.ceil(r / K), cx = Math.floor(x / K), cy = Math.floor(y / K); for (let i = -a; i <= a; i++) for (let j = -a; j <= a; j++) { const c = cel.get((cx + i) + ',' + (cy + j)); if (c) o.push(...c); } return o; };

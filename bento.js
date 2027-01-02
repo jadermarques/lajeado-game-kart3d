@@ -1,5 +1,5 @@
 // Rua Bento Rosa depois da BR-386: rua de mata nativa, com poucas construções (pedido de Jader, 30 dez 2026).
-// Vale para qualquer pista que passe por ali, nos dois sentidos: tudo vem de horizonte/bento.json (scripts/bento.py), em coordenada da cidade.
+// Vale para qualquer pista que passe por ali, nos dois sentidos: tudo vem de horizonte/bento.json (scripts/mapas/bento.py), em coordenada da cidade.
 // Lugar e contorno das casas são do mapa; o jeito de cada trecho foi visto por Jader na rua. São inventados: cor e janelas da maioria das casas e cada árvore.
 import * as T from './three.module.min.js';
 import { Malha, C, cinza, dados } from './malha.js';

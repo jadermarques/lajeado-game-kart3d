@@ -1,6 +1,6 @@
 // Telas do Kart 3D no estilo do menu novo (pedido de Jader, 30 dez 2026): campeonato, online, ranking, recordes,
 // escolha do piloto e "montando a pista". Camada por cima do jogo, com o mesmo CSS de menu.js.
-// O jogo chama LBKT.ve(api) a cada quadro (ver scripts/telas.js). Cada tela devolve o seu HTML a partir do estado do jogo
+// O jogo chama LBKT.ve(api) a cada quadro (ver scripts/motor/telas.js). Cada tela devolve o seu HTML a partir do estado do jogo
 // e a página só é refeita quando esse HTML muda. As teclas ficam no jogo; aqui só o clique e o toque (atributo data-a).
 (function () {
   'use strict';

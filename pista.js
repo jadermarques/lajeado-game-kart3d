@@ -27,7 +27,7 @@ function texturas() {
   return TX = { asf, par, cal, sai, brt, tar, mad, are, flu: textura(flu, 1), gra, bri, det: D, jan: J, tlh: H };
 }
 const MEIO = 1;
-const VAO = { 0: 2.6, 1: 2.4, 2: 3.4, 3: 1.8, 4: 4.2, 5: 3, 14: 3, 12: 3.2 }; // largura do vão de cada tipo de parede (a mesma de scripts/detalhe.js)
+const VAO = { 0: 2.6, 1: 2.4, 2: 3.4, 3: 1.8, 4: 4.2, 5: 3, 14: 3, 12: 3.2 }; // largura do vão de cada tipo de parede (a mesma de scripts/motor/detalhe.js)
 export async function montaPista(G, amb, base) {
   const { TX: X, TY: Y, N, DS, L, HWA, WLA, WRA, TLA, TRA, CIR, D, P2P, S0, FAC, FARF, EDG, elo: eloG, ptAt, elv, belv, hmp, idxOf, proj } = G, elo = CIR.aereo ? (x, y) => belv(proj(x, y, -1).s) : eloG; // pista aérea: os prédios embaixo dela ficam no chão, não na altura do tabuleiro
   const g3 = new T.Group(), tx = texturas(), r = sorteio(77), soltar = [], uso = o => { soltar.push(o); return o; };
@@ -77,7 +77,7 @@ export async function montaPista(G, amb, base) {
   for (const [q, nv] of agua) { const v = []; for (let i = 0; i < q.length; i += 2) v.push(new T.Vector2(q[i], q[i + 1])); if (v.length > 3 && v[0].distanceTo(v[v.length - 1]) < .1) v.pop(); let tri; try { tri = T.ShapeUtils.triangulateShape(v, []); } catch { continue; } const g = uso(new T.BufferGeometry()); g.setAttribute('position', new T.Float32BufferAttribute(v.flatMap(p => [p.x, nv, p.y]), 3)); g.setAttribute('normal', new T.Float32BufferAttribute(v.flatMap(() => [0, 1, 0]), 3)); g.setIndex(tri.flat()); const o = new T.Mesh(g, amb.matAgua); g3.add(o); }
 
   // ---------- rua, calçada, meio-fio, acostamento ----------
-  const W = (i, sd) => sd > 0 ? WRA[i] : WLA[i], TP = (i, sd) => sd > 0 ? TRA[i] : TLA[i], NN = P2P ? N - 1 : N, NM = D.dv ? D.dv.nm * DS : 1e9, pt = (s, d, h) => { const q = ptAt(s, d); return [q[0], elv(s) + h - (s > NM ? .02 : 0), q[1]]; }; // atalho (scripts/desvio.js): 2 cm abaixo da avenida, para os dois asfaltos não brigarem na boca
+  const W = (i, sd) => sd > 0 ? WRA[i] : WLA[i], TP = (i, sd) => sd > 0 ? TRA[i] : TLA[i], NN = P2P ? N - 1 : N, NM = D.dv ? D.dv.nm * DS : 1e9, pt = (s, d, h) => { const q = ptAt(s, d); return [q[0], elv(s) + h - (s > NM ? .02 : 0), q[1]]; }; // atalho (scripts/motor/desvio.js): 2 cm abaixo da avenida, para os dois asfaltos não brigarem na boca
   const mats = { asf: tx.asf, par: tx.par, cal: tx.cal, sai: tx.sai, brt: tx.brt, tar: tx.tar, mad: tx.mad, are: tx.are, flu: tx.flu, gra: tx.gra, bri: tx.bri }, M = {}; for (const k in mats) { const f = /asf|par|sai|brt|tar|mad|are|flu/.test(k) ? -2 : 0, m = lam({ map: mats[k], side: T.DoubleSide, polygonOffset: !!f, polygonOffsetFactor: f, polygonOffsetUnits: f }); // o asfalto da corrida fica por cima do das ruas que o cruzam (ruas.js usa -1)
     if (k !== 'gra') molha(m, amb, k === 'cal' || k === 'bri' ? .6 : k === 'par' ? .85 : 1); M[k] = uso(m); }
   const MV = uso(lam({ vertexColors: true, side: T.DoubleSide })), MP = uso(molha(lam({ vertexColors: true, side: T.DoubleSide, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }), amb, .8));

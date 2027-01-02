@@ -68,7 +68,7 @@ Considerar estas instruções sempre que Jader solicitar uma alteração no jogo
 - Trazer uma novidade em cada pista, sem perder a essência do jogo. (Estava na primeira lista e saiu do texto de Jader; voltou porque ele pediu isso em quase todas as pistas. Ele pode mandar retirar.)
 - Nenhuma pista muda as regras do jogo: 8 karts, 3 turbos por corrida para todos, saúde do kart de 0 a 100% (sempre 100% na largada), vácuo como está, sem caixinhas, objetos ou arremesso, sem torcida empurrando o kart.
 - Saúde (escolha de Jader, 30 dez 2026): cada erro conta uma vez só. Fora do asfalto só tira saúde depois de meio segundo e uma vez a cada 4 s; muro conta uma vez a cada 2,5 s, sem multa por repetição.
-- Faixa de reparo em toda pista, uma a cada 2,4 km mais ou menos: trecho verde pintado num lado do asfalto que devolve até 25% da saúde e custa cerca de 1 s. O jogo acha o lugar sozinho (`scripts/reparo.js`); em pista nova, conferir se ela caiu em reta e se não ficou em cima de nada. Vale também para os rivais.
+- Faixa de reparo em toda pista, uma a cada 2,4 km mais ou menos: trecho verde pintado num lado do asfalto que devolve até 25% da saúde e custa cerca de 1 s. O jogo acha o lugar sozinho (`scripts/motor/reparo.js`); em pista nova, conferir se ela caiu em reta e se não ficou em cima de nada. Vale também para os rivais.
 - As três cilindradas valem em toda pista: 50cc é a base, 100cc anda 20% a mais e 150cc 20% a mais que a 100cc. O dano é menor nas cilindradas menores.
 - Na tela: placa da próxima curva no alto, nome da rua no topo, posição sempre no mesmo lugar. Sem avisos amarelos com nome de loja e sem mensagens no meio da tela.
 - Conferir que não há árvore, poste, cavalete, pedaço de fachada, carro ou pessoa sobre o asfalto, medindo a cena inteira e não só por fotos.
@@ -105,13 +105,13 @@ Considerar estas instruções sempre que Jader solicitar uma alteração no jogo
 ### Lista de conferência de pista nova
 *Acrescentada em 30 dez 2026. Os comandos estão explicados no `README.md`.*
 1. A pista entra no **fim** da lista de pistas, nunca no meio (recordes e tempos são guardados pela posição), com `id` próprio.
-2. Gerar o traçado, rodar `monta.js` e pintar as fachadas com `gera.js N`.
-3. Fachadas fixas: `node scripts/fixas.js && node scripts/fixas.js manter` e depois `node scripts/testa-fachadas.js`, que tem de terminar com 0 paredes diferentes.
-4. Tela sem sobreposição: `node scripts/testa-tela.js` com `PISTA=N`.
-5. Recordes da cidade: `node scripts/limites.js` e `node scripts/testa-recordes.js`, senão os tempos da pista são recusados.
+2. Criar a pasta `circuitos/NN-nome/` (mesmo nome da ficha) com `circuito.js`, `circuito.json`, `circuito.py`, `musica.js` e o que for só dessa pista; ligar o `circuito.js` em `scripts/monta.js` e incluir a linha em `circuitos/LEIA-ME.md`. Os dados que o site carrega (`dataN.json`, `pistas/cN/`, `horizonte/`) ficam onde sempre ficaram. Gerar o traçado, rodar `scripts/monta.js` e pintar as fachadas com `scripts/fachadas/gera.js N`.
+3. Fachadas fixas: `node scripts/fachadas/fixas.js && node scripts/fachadas/fixas.js manter` e depois `node scripts/testes/testa-fachadas.js`, que tem de terminar com 0 paredes diferentes.
+4. Tela sem sobreposição: `node scripts/testes/testa-tela.js` com `PISTA=N`.
+5. Recordes da cidade: `node scripts/site/limites.js` e `node scripts/testes/testa-recordes.js`, senão os tempos da pista são recusados.
 6. Miniatura da pista no menu, pista no campeonato, no contra o relógio e no desafio do dia, e o número de circuitos acertado na página e no `README.md`.
-7. Corrida completa simulada em 50, 100 e 150cc, sem kart parado, e as outras pistas com o mesmo tempo de antes. Conferir com `node scripts/testa-corrida.js`; a pista nova ou alterada é gravada com `node scripts/testa-corrida.js grava N`.
-   Peso da cena: `node scripts/testa-peso.js N` tem de dar "ok", porque o jogo roda em TVs e celulares.
+7. Corrida completa simulada em 50, 100 e 150cc, sem kart parado, e as outras pistas com o mesmo tempo de antes. Conferir com `node scripts/testes/testa-corrida.js`; a pista nova ou alterada é gravada com `node scripts/testes/testa-corrida.js grava N`.
+   Peso da cena: `node scripts/testes/testa-peso.js N` tem de dar "ok", porque o jogo roda em TVs e celulares.
 8. Varredura da cena: nada sobre o asfalto.
 9. Capturas nos ângulos fixos, mapa, música e ficha do circuito prontos.
 
@@ -137,7 +137,7 @@ Considerar estas instruções sempre que Jader solicitar uma alteração no jogo
 - Símbolo, emblema, estátua ou fachada desenhados como os reais: redesenhar com forma própria do jogo.
 - A mesma marca tem o mesmo nome fictício em todas as pistas, na ficha da pista, no mapa e no nome dos prédios dos arquivos de dados.
 - Ruas, praças, escolas estaduais, Prefeitura, UPA, SAMU e outros lugares públicos ficam com o nome real.
-- Conferir com `node scripts/testa-marcas.js` (tem de dar "nenhum nome real no jogo"). Depois de aprovada uma marca nova, incluir o nome real com `node scripts/testa-marcas.js + "Nome Real"`: o arquivo guarda só um resumo dele, não o nome.
+- Conferir com `node scripts/testes/testa-marcas.js` (tem de dar "nenhum nome real no jogo"). Depois de aprovada uma marca nova, incluir o nome real com `node scripts/testes/testa-marcas.js + "Nome Real"`: o arquivo guarda só um resumo dele, não o nome.
 - Trocado um nome, rodar `gera.js` com o número de todas as pistas, `fixas.js`, `fixas.js manter` e `testa-fachadas.js`, porque os letreiros são pintados nas folhas de `pistas/`.
 
 ## Locais da cidade

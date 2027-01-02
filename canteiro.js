@@ -1,5 +1,5 @@
 // Pista 20 (Cidade em Obras): o desenho dos canteiros. Barreiras plásticas, cones, placas, painel de seta, vala com tubos, chapa de aço,
-// escavadeira, rolo, caminhão caçamba, operários e gruas. A regra de qual obra vale em cada volta está em scripts/obras.js
+// escavadeira, rolo, caminhão caçamba, operários e gruas. A regra de qual obra vale em cada volta está em circuitos/20-cidade-em-obras/obras.js
 // (window.LBKOB): as barreiras são desenhadas em cima do MESMO limite em que o kart bate.
 // Cada canteiro tem um desenho por volta; troca para o da volta seguinte 100 m depois que o jogador passa dele, fora da vista.
 // Tudo aqui é inventado para o jogo: não há registro dessas obras.

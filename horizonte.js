@@ -1,5 +1,5 @@
 // Horizonte real do circuito do centro: morros, mata, prédios, caixas d'água e o Edifício Lyall no lugar certo do mapa.
-// Os dados vêm de horizonte/centro.json, feito por scripts/horizonte.py com dados abertos (créditos no README).
+// Os dados vêm de horizonte/centro.json, feito por scripts/mapas/horizonte.py com dados abertos (créditos no README).
 import * as T from './three.module.min.js';
 import { dados, Malha, C, clamp, sorteio, tela } from './malha.js';
 const LYALL = 480; // altura no jogo; o prédio de verdade tem perto de 150 m, mas nessa medida as fachadas da rua o escondem em todo o circuito

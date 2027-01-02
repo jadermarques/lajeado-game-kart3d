@@ -2,7 +2,7 @@
 // A luz muda com o lugar: nas ruas a lua ilumina e se enxerga mais longe; dentro da mata fechada (CIR.mata3) escurece e a
 // cerração fecha. A câmera baixa e aperta um pouco na mata (suspense) e treme quando o bicho pula.
 // O bicho é uma onça-parda (leão-baio, que existe nas matas do Vale do Taquari) maior do que o natural. Quando e onde ele
-// sai é decidido em scripts/susto.js (LBKSUSTO.at); aqui só se desenha. Ele não bate no kart: é só o susto.
+// sai é decidido em circuitos/18-noite-na-mata/susto.js (LBKSUSTO.at); aqui só se desenha. Ele não bate no kart: é só o susto.
 import * as T from './three.module.min.js';
 import { C, clamp, tela, textura, sorteio, suave } from './malha.js';
 import { mistura } from './ceu.js';
@@ -10,7 +10,7 @@ import { mistura } from './ceu.js';
 const LUA = [-.36, .27, -.89]; // de onde vem o luar: lua baixa a noroeste, de frente para quem sobe a Arnoldo Uhry
 const ABERTO = { topo: C('#040816'), hor: C('#17233c'), nuv: C('#1b2640'), cob: .42, morro: C('#060a14'), sol: C('#a9bcf0'), si: 1.05, ceu: C('#52689e'), ter: C('#0c0f18'), hi: .62, nev: C('#17233c'), n0: 10, n1: 230, dir: LUA.map(v => v * 100) },
   FECHADO = { topo: C('#02040c'), hor: C('#0d1524'), nuv: C('#101828'), cob: .42, morro: C('#04060c'), sol: C('#8ea4dc'), si: .56, ceu: C('#3d4f80'), ter: C('#090c14'), hi: .48, nev: C('#0e1626'), n0: 4, n1: 118, dir: LUA.map(v => v * 100) };
-const ESPERA = .45, VOO = .85; // os mesmos tempos de scripts/susto.js
+const ESPERA = .45, VOO = .85; // os mesmos tempos de circuitos/18-noite-na-mata/susto.js
 export function luzBreu(G, ev) { const k = ev ? ev.k : 0; return k <= .001 ? ABERTO : k >= .999 ? FECHADO : mistura(ABERTO, FECHADO, k); }
 
 const bola = (m, sx, sy, sz, x, y, z) => { const o = new T.Mesh(BOLA, m); o.scale.set(sx, sy, sz); o.position.set(x, y, z); return o; };
