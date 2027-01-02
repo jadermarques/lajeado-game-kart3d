@@ -97,7 +97,8 @@ x0, x1, y0, y1 = Q[:, 0].min() - 170, Q[:, 0].max() + 170, Q[:, 1].min() - 170, 
 # nomes do mapa: lugar público fica com o nome real; marca ou estabelecimento só entra depois de aprovado na tabela de nomes
 PUBLICO = ('Ginásio', 'Concha', 'Hospital', 'Delegacia', 'Colégio', 'Escola', 'Prefeitura', 'Igreja'); MARCAS = set()
 JA = {'Bradesco': 'Gradesco', 'Panvel': 'Panval', 'Construtora Zagonel': 'Construtora Zagonal'}   # nomes já aprovados, iguais aos das pistas 1, 6 e 9
-MESMO = ('Centro Profissional Alberto Torres', 'Centro de Tecnologia Avançado Bruno Born', 'Edificio Pirâmide', 'Edifício Safira', 'Genes Work & Shop', 'Safe Park')   # como estão nas pistas 1, 6 e 9
+JA.update({'Centro Profissional Alberto Torres': 'Centro Profissional da Torres', 'Centro de Tecnologia Avançado Bruno Born': 'Centro de Tecnologia Avançada Bruno Borne', 'Edificio Pirâmide': 'Edifício Piramidal', 'Edifício Safira': 'Edifício Zafira', 'Genes Work & Shop': 'Gens Work & Shop', 'Safe Park': 'Seif Park'})   # aprovados por Jader em 2 jan 2027 (tabela da pista 24)
+MESMO = ()
 def nome(n):
     if not n or n.startswith(PUBLICO) or n in MESMO: return n
     if n in JA: return JA[n]

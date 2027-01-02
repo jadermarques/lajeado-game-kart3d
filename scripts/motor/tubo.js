@@ -16,6 +16,6 @@ const elo=(x,y)=>{`);
   s = troca(s, '} // BR-386: até 180 km/h', '} // BR-386: até 180 km/h\n  if(CIR.tubo)tuboAgua(k,vmax0,dt);');
   // eco do motor dentro do tubo: uma volta de atraso que abre conforme a câmera entra (window.LBKTUBO.k)
   s = troca(s, 'engG.connect(AC.destination);', 'engG.connect(AC.destination);try{const d=AC.createDelay(.5),fb=AC.createGain(),w=AC.createGain();d.delayTime.value=.085;fb.gain.value=.4;w.gain.value=0;engG.connect(d);d.connect(fb);fb.connect(d);d.connect(w);w.connect(AC.destination);window.LBKECO=w}catch(e){}');
-  s = troca(s, 'function engine(){if(!AC||!engG)return;', 'function engine(){if(!AC||!engG)return;if(window.LBKECO)LBKECO.gain.value=window.LBKTUBO&&CIR&&CIR.tubo?LBKTUBO.k*.75:0;');
+  s = troca(s, 'function engine(){if(!AC||!engG)return;', 'function engine(){if(!AC||!engG)return;if(window.LBKECO)LBKECO.gain.value=window.LBKTUBO&&CIR&&CIR.tubo?LBKTUBO.k*.22:0;');
   return s;
 };
