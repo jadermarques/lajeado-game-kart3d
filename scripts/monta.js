@@ -97,6 +97,7 @@ function render2D(){`);
   s = require('../circuitos/22-parque-dos-dick/circuito')(s, troca); // pista 22
   s = require('../circuitos/23-lajeado-do-alto/circuito')(s, troca); // pista 23 (a 22, do Parque dos Dick, é de outra conversa e entra antes desta no menu)
   s = require('../circuitos/24-lajeado-subterraneo/circuito')(s, troca); // pista 24
+  s = require('../circuitos/25-fundo-do-taquari/circuito')(s, troca); // pista 25
   s = require('./motor/tubo')(s, troca); // pista abaixo do chão (CIR.tubo)
   if (!bake) for (const m of ['motor/pilotos', 'motor/turbo', 'motor/saude', 'motor/perfil', 'motor/som', 'motor/chuva', 'motor/movimento', 'motor/fisica', 'motor/placar', 'motor/tela', 'motor/online', 'motor/camera', 'motor/ranking', 'motor/corrida', 'motor/relogio', 'motor/lugares', 'motor/transito', '../circuitos/10-minuano/tempestade', 'motor/ladeira', 'motor/desvio', '../circuitos/16-rio-taquari/rio', '../circuitos/17-da-lua-ao-sol/luar', '../circuitos/18-noite-na-mata/susto', 'motor/camponline', 'motor/cidade', 'motor/menu', 'motor/telas', 'motor/rivais', 'motor/publico', '../circuitos/20-cidade-em-obras/obras', 'motor/reparo', 'motor/desempenho', 'motor/aplicativo', 'motor/largada', '../circuitos/21-parque-do-engenho/engenho']) s = require('./' + m)(s, troca);
   const v3 = /VERSAO3D *= *'([^']+)'/.exec(fs.readFileSync(path.join(K, 'mundo.js'), 'utf8'));
