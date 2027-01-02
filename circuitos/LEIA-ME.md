@@ -4,6 +4,25 @@ Uma pasta por circuito com o que é só dele: `circuito.js` (regras e entrada no
 
 O que o site carrega continua na raiz, porque o endereço não pode mudar: `dataN.json`, `pistas/cN/`, `horizonte/`. N é o número de código da pista, pela ordem em que foi feita.
 
+## Como uma pista entra no jogo
+
+1. Pôr o nome da pasta no **fim** de `ordem.json` (é a ordem do menu; nunca no meio, porque recorde e link de desafio usam a posição).
+2. No `circuito.js`, usar os encaixes de `scripts/encaixes.js`:
+
+```js
+const fs = require('fs'), path = require('path'), encaixe = require('../../scripts/encaixes');
+module.exports = (s, troca) => {
+  const M = JSON.parse(fs.readFileSync(path.join(__dirname, 'circuito.json'), 'utf8')), rel = M.relevo; delete M.relevo;
+  s = encaixe.codigo(s, `const C99=${JSON.stringify(M)};\nconst CIRC99={n:'NOME DA PISTA',file:'data99.json',id:99,hz:99 /* ... */};\n`);
+  s = encaixe.lista(s, 'CIRC99');
+  s = encaixe.relevo(s, 'V99', rel);
+  s = encaixe.musica(s, fs.readFileSync(path.join(__dirname, 'musica.js'), 'utf8'));
+  return s;
+};
+```
+
+`troca` (procurar e trocar um trecho do jogo) fica só para o que ainda não tem encaixe. Precisou do mesmo trecho em duas pistas? Criar um encaixe.
+
 | Pasta | N | Ficha | Arquivos |
 |---|---|---|---|
 | `circuitos/01-centro` | 1 | [01-centro](../regras/circuitos/01-centro.md) | benjamin.js, centro.js |

@@ -3,10 +3,11 @@
 // das pistas 4 e 7 levado para a posição nova, o shopping de dia, a tarde que vira noite ao longo das voltas e a trilha.
 // Mudou aqui: rodar monta.js e gera.js 8.
 const fs = require('fs'), path = require('path');
+const encaixe = require('../../scripts/encaixes');
 module.exports = (s, troca) => {
   const M = JSON.parse(fs.readFileSync(path.join(__dirname, 'circuito.json'), 'utf8')), rel = M.relevo; delete M.relevo;
   const mus = fs.readFileSync(path.join(__dirname, 'musica.js'), 'utf8');
-  s = troca(s, 'const CIRCS=[', `// ---------------------------------------------------------------- circuito 8: GP Lajeado (trechos das pistas 4 e 7)
+  s = encaixe.codigo(s, `// ---------------------------------------------------------------- circuito 8: GP Lajeado (trechos das pistas 4 e 7)
 const C8=${JSON.stringify(M)},c8a=s=>s>=C8.A4&&s<=C8.B4?(s-C8.A4)*C8.k:null,c8b=s=>s>=C8.A7&&s<=C8.B7?C8.oB+(s-C8.A7)*C8.k:null;
 const c8F=(T,f)=>T.map(r=>{const a=f(r[0]),b=f(r[1]);return a==null||b==null?null:[a,b].concat(r.slice(2))}).filter(Boolean);   // [s0,s1,...]
 const c8P=(T,f)=>T.map(r=>{if(r[4]==='xy')return r;const a=f(r[1]);return a==null?null:[r[0],a].concat(r.slice(2))}).filter(Boolean); // [nome,s,...]
@@ -27,14 +28,13 @@ for(let n=SPR.length-1;n>=0;n--)if(SPR[n].img==='cav'&&!SPR[n].gp&&C8.cruz.some(
 for(const c of C8.cruz)for(let s=c-58;s<=c+58;s+=4){const i=idxOf(s);for(const sd of [-1,1])if((sd<0?TLA:TRA)[i]===2)cav(s,sd*(HWA[i]+.55),1.5)}
 /* 2) onde os dois sentidos dividem o mesmo asfalto (sob o viaduto e perto dele): fileira de cavaletes no meio */
 {const [a,b]=C8.dupla[0];for(let s=a;s<b;s+=6){const i=idxOf(s);if(TLA[i]===4&&WLA[i]-HWA[i]<1.3)cav(s,-WLA[i],.12)}}}
-const CIRCS=[`);
-  s = troca(s, 'CIRC5,CIRC6,CIRC7];', 'CIRC5,CIRC6,CIRC7,CIRC8];');
+`);
+  s = encaixe.lista(s, 'CIRC8');
   s = troca(s, 'if(CIR.night)night7();buildMini();', 'if(CIR.night)night7();else if(CIR.gp)gp8();buildMini();');
   // a tarde vira noite ao longo de todas as voltas, não só da primeira
   s = troca(s, 'PL?clamp(PL.prog/LF,0,1)', 'PL?clamp(PL.prog/(LF*LAPS),0,1)', 2);
-  s = troca(s, 'const RELEVOS={', `const RELEVOS={8:${JSON.stringify(rel)},`);
+  s = encaixe.relevo(s, '8', rel);
   s = troca(s, 'function altN(q,i){', 'ALTURAS[7]=ALTURAS[6];function altN(q,i){'); // mesmos prédios da pista 7, na mesma ordem
-  s = troca(s, '//M7>', mus + '\n//M7>');
-  s = troca(s, 'Os 7 circuitos em ordem', 'Os 8 circuitos em ordem');
+  s = encaixe.musica(s, mus);
   return s;
 };
