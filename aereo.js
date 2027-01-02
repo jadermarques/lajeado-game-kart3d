@@ -85,6 +85,16 @@ export function montaAereo(G, P, relogio, leve) {
   }
   malha(mastros, mAco, true);
 
+  // ---------- placas de telhado: o nome da loja virado e inclinado para quem vem pela pista (placa INVENTADA; a loja e o lugar são os do mapa) ----------
+  for (const [nome, l1, l2, w, h, s, fundo, c1, c2, sobe = 0] of CIR.placas || []) { const b = D.b3.find(q => q[2] === nome); if (!b) continue;
+    const q = b[3], n = q.length / 2; let x = 0, y = 0, teto = -1e9; for (let k = 0; k < n; k++) { x += q[2 * k] / n; y += q[2 * k + 1] / n; teto = Math.max(teto, P.pe(q[2 * k], q[2 * k + 1]) + b[0] + sobe); }
+    const v = ptAt(s, 0), a = Math.atan2(v[0] - x, v[1] - y), inc = Math.min(.75, Math.atan2(elv(s) - teto, Math.hypot(v[0] - x, v[1] - y))), o = new T.Group(); o.position.set(x, teto + .7, y); o.rotation.y = a;
+    const f = tela(1024, Math.round(1024 * h / w), (c, W, H) => { c.fillStyle = fundo; c.fillRect(0, 0, W, H); c.strokeStyle = c2; c.lineWidth = H * .05; c.strokeRect(H * .05, H * .05, W - H * .1, H - H * .1); c.textAlign = 'center'; c.textBaseline = 'middle';
+      const poe = (t, yy, alt, cor) => { c.fillStyle = cor; c.font = `bold ${alt}px sans-serif`; c.fillText(t, W / 2, yy, W * .88); }, [g1, g2] = l1.length > 5 ? [.46, .24] : [.24, .52]; poe(l1, H * (l1.length > 5 ? .4 : .25), H * g1, c1); poe(l2, H * (l1.length > 5 ? .76 : .63), H * g2, c2); });
+    const pl = new T.Mesh(uso(new T.PlaneGeometry(w, h)), uso(new T.MeshBasicMaterial({ map: uso(textura(f)) }))), pv = new T.Group(); pl.position.set(0, h / 2, .09); pv.rotation.x = -inc; pv.add(pl);
+    const cx = new Malha(), pe = new Malha(), co = h * Math.cos(inc), si = h * Math.sin(inc); cx.box(0, h / 2, 0, w / 2 + .12, h / 2 + .12, .08, 0, CZ); pv.add(new T.Mesh(uso(cx.geo()), mAco));
+    for (const u of [-.42, -.14, .14, .42]) { pe.box(u * w, -.6, 0, .09, .8, .09, 0, ES); pe.box(u * w, (co - 1.4) / 2 * .9, -si * .9, .09, (co + 1.4) / 2 * .9, .09, 0, ES); } o.add(new T.Mesh(uso(pe.geo()), mAco), pv); g.add(o); }
+
   // ---------- balões de ar quente: parados no ar ao lado da pista, subindo e descendo devagar ----------
   const baloes = []; { const nb = leve ? 5 : 9;
     for (let k = 0; k < nb; k++) { const s = (k + .35) * L / nb, i = idxOf(s), sd = k % 2 ? 1 : -1, dl = 55 + r() * 60, x = G.TX[i] - TNY[i] * sd * dl, y = G.TY[i] + TNX[i] * sd * dl, m = new Malha(), [c1, c2] = BALOES[k % BALOES.length].map(C), R = 7.5, NG = 12, NL = 9;
