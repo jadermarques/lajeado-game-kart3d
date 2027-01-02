@@ -8,6 +8,7 @@ export async function montaRuas(d, G, P, amb, vale) {
   if (G.CIR.limpo) { const fr = (x, y) => { const p = G.proj(x, y, -1); return !(Math.abs(p.d) < 85 && G.CIR.limpo.some(a => a[2] === (p.d > 0 ? 1 : -1) && p.s > a[0] && p.s < a[1])); }; d = { ...d, a: d.a.filter(q => fr(q[0], q[1])) }; } /* sem árvores entre a rodovia e o shopping ou as empresas */
   if (G.CIR.arq && amb.fora) { const fr = (x, y) => !amb.fora.dentro(x, y, 4); d = { ...d, p: d.p.filter(q => fr(q[0], q[1])), a: d.a.filter(q => fr(q[0], q[1])) }; } /* nada dentro nem na frente das arquibancadas */
   else if (amb.fora) { const fr = q => !amb.fora.dentro(q[0], q[1], 0); d = { ...d, p: d.p.filter(fr), a: d.a.filter(fr) }; } /* nem poste nem árvore dentro dos prédios modelados */
+  if (amb.limpa) { const fr = q => !amb.limpa(q[0], q[1]); d = { ...d, p: d.p.filter(fr), a: d.a.filter(fr) }; } /* pista 22: quadras, ginásio, letreiro e lago ficam sem poste nem árvore do mapa */
   // trabalha em fatias de poucos milissegundos, para o menu e a corrida não travarem
   let t0 = performance.now(), fatia = 9; const pausa = async () => { const a = performance.now(); if (a - t0 < fatia || window.LBK_JA) return true; await new Promise(q => setTimeout(q, 4)); t0 = performance.now(); fatia = Math.min(120, Math.max(9, (t0 - a) * .4)); amb.fat = (amb.fat || 0) + 1; return vale(); };
 
