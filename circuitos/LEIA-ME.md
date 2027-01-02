@@ -48,3 +48,4 @@ module.exports = (s, troca) => {
 | `circuitos/21-parque-do-engenho` | 21 | [21-parque-do-engenho](../regras/circuitos/21-parque-do-engenho.md) | circuito.js, circuito.json, circuito.py, engenho.js, musica.js |
 | `circuitos/22-parque-dos-dick` | 22 | [22-parque-dos-dick](../regras/circuitos/22-parque-dos-dick.md) | circuito.js, circuito.json, circuito.py, musica.js |
 | `circuitos/23-lajeado-do-alto` | 23 | [23-lajeado-do-alto](../regras/circuitos/23-lajeado-do-alto.md) | circuito.js, circuito.json, circuito.py, musica.js |
+| `circuitos/24-lajeado-subterraneo` | 24 | [24-lajeado-subterraneo](../regras/circuitos/24-lajeado-subterraneo.md) | circuito.js, circuito.json, circuito.py, marcas.json, musica.js |

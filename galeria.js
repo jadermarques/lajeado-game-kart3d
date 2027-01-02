@@ -43,7 +43,7 @@ export function montaGaleria(G, tempo) {
 
   // ---------- placa com o nome do túnel na testa de cada boca de entrada ----------
   [[T1, 'OBRA DA GALERIA', 'GALERIA DA BENJAMIN · TRECHO EM OBRAS', '#f07a12', '#17181b'], [T2, 'ADUTORA DA BENTO', 'ÁGUA NA PISTA · SIGA EM FRENTE', '#1f5f9e', '#f2f4f6'], [T3, 'TUBOS DA KARNAL', 'GALERIA DE SERVIÇO', '#1f6a45', '#f2f4f6']].forEach(([q, l1, l2, fu, le]) => {
-    const s = q[0] - .08, h = (q[2].h || 5) + .45, w = 3.6, a = 1.8, m = new Malha(), tx = uso(textura(placa(l1, l2, fu, le)));
+    const s = q[0] - .08, h = (q[2].h || 5) + .28, w = 3.4, a = 1.25, m = new Malha(), tx = uso(textura(placa(l1, l2, fu, le)));
     m.quad(pt(s, -w, h), pt(s, w, h), pt(s, w, h + a), pt(s, -w, h + a), C('#ffffff'), [0, 0, 1, 0, 1, 1, 0, 1]); malha(m, uso(new T.MeshLambertMaterial({ map: tx, side: T.DoubleSide })));
   });
 
