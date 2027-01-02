@@ -2,6 +2,7 @@
 // as letras do Google guardadas junto, para o aplicativo funcionar sem internet. Uso: node desktop/prepara.js
 const fs = require('fs'), path = require('path'), K = path.join(__dirname, '..'), D = path.join(__dirname, 'jogo');
 const AGENTE = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0 Safari/537.36';
+require('../scripts/monta').escreve(); // o jogo.js não fica no repositório
 (async () => {
   fs.rmSync(D, { recursive: true, force: true }); fs.mkdirSync(D, { recursive: true });
   for (const f of fs.readdirSync(K)) if (/^(index\.html|manifest\.webmanifest|pistas|horizonte|menu)$/.test(f) || /^[^.].*\.js$/.test(f) || /^data\d*\.json$/.test(f)) fs.cpSync(path.join(K, f), path.join(D, f), { recursive: true });

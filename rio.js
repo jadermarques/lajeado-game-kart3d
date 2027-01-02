@@ -1,12 +1,12 @@
 // Pista 16, "Rio Taquari": o que se vê além da pista.
 //  - pista flutuante: cada módulo (CIR.emenda metros) é uma peça solta, com tábuas e frestas de verdade (dá para ver a água),
 //    vigas, tambores que boiam e cavaletes baixos nas beiras. Os módulos balançam o tempo todo e afundam um pouco quando um
-//    kart entra neles (window.LBKRIO.b, preenchido por scripts/rio.js).
+//    kart entra neles (window.LBKRIO.b, preenchido por circuitos/16-rio-taquari/rio.js).
 //  - ponte da BR-386 por cima da pista, com trânsito e gente olhando a corrida.
 //  - Parque Ney Santos Arruda enfeitado, com o chafariz no centro e crianças brincando.
 //  - lanchas ancoradas com gente tomando sol, gente caminhando e correndo nas ruas.
 // REAL: o lugar do parque, da ponte e das ruas. INVENTADO: o desenho do chafariz e dos enfeites, a pista flutuante, as lanchas
-// e a quantidade de gente. A física (aderência, pulinhos, som das tábuas) está em scripts/rio.js.
+// e a quantidade de gente. A física (aderência, pulinhos, som das tábuas) está em circuitos/16-rio-taquari/rio.js.
 import * as T from './three.module.min.js';
 import { Malha, C, clamp, tela, textura, sorteio } from './malha.js';
 import { Gente, aparencia, POSE } from './pessoas.js';

@@ -1,0 +1,31 @@
+# Circuitos
+
+Uma pasta por circuito com o que é só dele: `circuito.js` (regras e entrada no jogo), `circuito.json` (medidas), `circuito.py` (como o traçado foi feito), `musica.js` e os arquivos próprios. O número da pasta é o da ficha em `regras/circuitos/`. As pistas 2 a 7 ainda vivem em `base/game.js` e por isso não têm pasta.
+
+O que o site carrega continua na raiz, porque o endereço não pode mudar: `dataN.json`, `pistas/cN/`, `horizonte/`. N é o número de código da pista, pela ordem em que foi feita.
+
+| Pasta | N | Ficha | Arquivos |
+|---|---|---|---|
+| `circuitos/01-centro` | 1 | [01-centro](../regras/circuitos/01-centro.md) | benjamin.js, centro.js |
+| (em base/game.js) | 2 | [02-br-386](../regras/circuitos/02-br-386.md) |  |
+| (em base/game.js) | 3 | [03-taquari](../regras/circuitos/03-taquari.md) |  |
+| (em base/game.js) | 4 | [04-univates](../regras/circuitos/04-univates.md) |  |
+| (em base/game.js) | 5 | [05-ponte-de-ferro](../regras/circuitos/05-ponte-de-ferro.md) |  |
+| (em base/game.js) | 6 | [06-jardim-botanico](../regras/circuitos/06-jardim-botanico.md) |  |
+| (em base/game.js) | 7 | [07-lajeado-by-night](../regras/circuitos/07-lajeado-by-night.md) |  |
+| `circuitos/08-gp-lajeado` | 8 | [08-gp-lajeado](../regras/circuitos/08-gp-lajeado.md) | circuito.js, circuito.json, circuito.py, musica.js |
+| `circuitos/09-hora-do-rush` | 9 | [09-hora-do-rush](../regras/circuitos/09-hora-do-rush.md) | circuito.js, circuito.json, circuito.py, musica.js |
+| `circuitos/10-minuano` | 11 | [10-minuano](../regras/circuitos/10-minuano.md) | circuito.js, circuito.json, circuito.py, musica.js, tempestade.js |
+| `circuitos/11-verao-na-beira-rio` | 12 | [11-verao-na-beira-rio](../regras/circuitos/11-verao-na-beira-rio.md) | circuito.js, circuito.json, circuito.py, musica.js |
+| `circuitos/12-festa-no-parque` | 10 | [12-festa-no-parque](../regras/circuitos/12-festa-no-parque.md) | circuito.js, circuito.json, circuito.py, dados, fogos.js, musica.js |
+| `circuitos/13-gp-da-br-386` | 13 | [13-gp-da-br-386](../regras/circuitos/13-gp-da-br-386.md) | circuito.js, circuito.json, circuito.py, musica.js |
+| `circuitos/14-lomba-do-montanha` | 14 | [14-lomba-do-montanha](../regras/circuitos/14-lomba-do-montanha.md) | circuito.js, circuito.json, circuito.py, musica.js |
+| `circuitos/15-dois-caminhos` | 15 | [15-dois-caminhos](../regras/circuitos/15-dois-caminhos.md) | circuito.js, circuito.json, circuito.py, musica.js |
+| `circuitos/16-rio-taquari` | 16 | [16-rio-taquari](../regras/circuitos/16-rio-taquari.md) | circuito.js, circuito.json, circuito.py, musica.js, rio.js |
+| `circuitos/17-da-lua-ao-sol` | 17 | [17-da-lua-ao-sol](../regras/circuitos/17-da-lua-ao-sol.md) | circuito.js, circuito.json, circuito.py, luar.js, musica.js |
+| `circuitos/18-noite-na-mata` | 18 | [18-noite-na-mata](../regras/circuitos/18-noite-na-mata.md) | circuito.js, circuito.json, circuito.py, musica.js, susto.js |
+| `circuitos/19-primavera-florida` | 19 | [19-primavera-florida](../regras/circuitos/19-primavera-florida.md) | circuito.js, circuito.json, circuito.py, musica.js |
+| `circuitos/20-cidade-em-obras` | 20 | [20-cidade-em-obras](../regras/circuitos/20-cidade-em-obras.md) | circuito.js, circuito.json, circuito.py, musica.js, obras.js |
+| `circuitos/21-parque-do-engenho` | 21 | [21-parque-do-engenho](../regras/circuitos/21-parque-do-engenho.md) | circuito.js, circuito.json, circuito.py, engenho.js, musica.js |
+| `circuitos/22-parque-dos-dick` | 22 | [22-parque-dos-dick](../regras/circuitos/22-parque-dos-dick.md) | circuito.js, circuito.json, circuito.py, musica.js |
+| `circuitos/23-lajeado-do-alto` | 23 | [23-lajeado-do-alto](../regras/circuitos/23-lajeado-do-alto.md) | circuito.js, circuito.json, circuito.py, musica.js |

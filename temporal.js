@@ -1,4 +1,4 @@
-// Temporal do circuito 11 (Minuano): o que se vê do tempo virando. As regras (fase, vento, água, raios) vêm de scripts/tempestade.js
+// Temporal do circuito 11 (Minuano): o que se vê do tempo virando. As regras (fase, vento, água, raios) vêm de circuitos/10-minuano/tempestade.js
 // por R3D.tempo: esc = quanto o céu fechou, chuva, agua = quanto a água subiu, vx/vy = vento, raio, al = baixadas alagadas.
 import * as T from './three.module.min.js';
 import { LUZ, mistura } from './ceu.js';

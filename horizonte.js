@@ -1,5 +1,5 @@
 // Horizonte real do circuito do centro: morros, mata, prédios, caixas d'água e o Edifício Lyall no lugar certo do mapa.
-// Os dados vêm de horizonte/centro.json, feito por scripts/horizonte.py com dados abertos (créditos no README).
+// Os dados vêm de horizonte/centro.json, feito por scripts/mapas/horizonte.py com dados abertos (créditos no README).
 import * as T from './three.module.min.js';
 import { dados, Malha, C, clamp, sorteio, tela } from './malha.js';
 const LYALL = 480; // altura no jogo; o prédio de verdade tem perto de 150 m, mas nessa medida as fachadas da rua o escondem em todo o circuito
@@ -39,7 +39,7 @@ export async function montaHorizonte(H, amb, ret) {
     if (h > 24) caixa(P, L, x, y, a, w * .4, l * .4, 4, zz + h, PAR[(c + 3) % 9], LAJ[0]); }
   // mata: copas baixas e leves
   const VE = ['#4e7a3a', '#5b8a42', '#446d35', '#6a9448', '#52803e', '#3f6632', '#749a4e', '#5f7f3c'].map(c => C(c));
-  for (let i = 0; i < d.a.length; i += (amb.leve ? 16 : 8)) { const [x, y, z, c] = d.a.slice(i, i + 4); if (!nn && dentro(x, y, 0) || H.fora && H.fora(x, y, 40)) continue; const L = setor(x, y)[1], h = 7 + r() * 6, w = 4 + r() * 4, zz = dentro(x, y, 0) && H.perto ? H.perto(x, y) : z, o = r() * 6.3, cor = VE[c], p = [0, 1, 2, 3, 4].map(k => { const t = o + k * 1.2566; return [x + Math.cos(t) * w, zz + (k & 1) * 1.2 - 1, y + Math.sin(t) * w]; }), tp = [x + (r() - .5) * 2, zz + h, y + (r() - .5) * 2];
+  for (let i = 0; i < d.a.length; i += (amb.leve ? 16 : 8)) { const [x, y, z, c] = d.a.slice(i, i + 4); if (!nn && dentro(x, y, 0) || H.fora && H.fora(x, y, 40) || amb.limpa && amb.limpa(x, y)) continue; const L = setor(x, y)[1], h = 7 + r() * 6, w = 4 + r() * 4, zz = dentro(x, y, 0) && H.perto ? H.perto(x, y) : z, o = r() * 6.3, cor = VE[c], p = [0, 1, 2, 3, 4].map(k => { const t = o + k * 1.2566; return [x + Math.cos(t) * w, zz + (k & 1) * 1.2 - 1, y + Math.sin(t) * w]; }), tp = [x + (r() - .5) * 2, zz + h, y + (r() - .5) * 2];
     for (let k = 0; k < 5; k++) { const A = p[k], B = p[(k + 1) % 5], nx = (A[0] + B[0]) / 2 - x, ny = (A[2] + B[2]) / 2 - y, m = Math.hypot(nx, ny) || 1; L.tri(tp, B, A, cor, 0, [nx / m * .6, .8, ny / m * .6]); } }
   for (const [P, L] of set.values()) { if (P.k) g.add(new T.Mesh(uso(P.geo()), mP)); if (L.k) g.add(new T.Mesh(uso(L.geo()), mT)); }
   // caixas d'água brancas no alto e torres de comunicação

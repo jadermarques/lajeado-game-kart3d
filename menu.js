@@ -1,6 +1,6 @@
 // Menu do Kart 3D (pedido de Jader, 29 dez 2026): abertura em vídeo, tela inicial com quatro cartazes,
 // tela única "Preparar corrida", Garagem e Opções. Tudo anda com o controle ou com as setas; mouse e toque também valem.
-// O jogo chama LBKM.ve(estado) e LBKM.passo(api) a cada quadro (ver scripts/menu.js).
+// O jogo chama LBKM.ve(estado) e LBKM.passo(api) a cada quadro (ver scripts/motor/menu.js).
 (function () {
   'use strict';
   const B = (window.LBK_ASSETS || '') + 'menu/', Q = new URLSearchParams(location.search), DIRETO = Q.has('d') || Q.has('sala') || Q.has('perf') || Q.has('semabertura');
