@@ -49,13 +49,13 @@ export function montaLeito(G, P, relogio, leve) {
 
   // ---------- arcos de aço do tubo (a cada 12 m, na pista toda menos ao ar livre) e o vidro dos trechos meio fora da água ----------
   const RT = R.raio || 4.85, HT = R.teto || 5.4;
-  { const na = [], ACO = lamb({ color: '#e4e9ec' }); for (let s = 6; s < L - 2; s += 12) if (modo(s) !== 'A' && modo(s + 6) !== 'A' && modo(s - 6) !== 'A') na.push(s);
+  { const na = [], ACO = lamb({ color: '#e4e9ec' }); for (let s = 6; s < L - 2; s += 12) if (elv(s) < ZA + .35) na.push(s); // no trecho ao ar livre não há tubo
     const arcos = new T.InstancedMesh(uso(new T.BoxGeometry(1, 1, 1)), ACO, na.length * 3); arcos.frustumCulled = false; g.add(arcos); let c = 0;
     for (const s of na) { const e = eixo(s), y = elv(s), rot = -Math.atan2(e[3], e[2]); E.set(0, rot, 0); Q.setFromEuler(E);
       for (const d of [-RT, RT]) { const p = fora(s, d); V1.set(p[0], y + HT / 2, p[1]); M.compose(V1, Q, V2.set(.22, HT, .22)); arcos.setMatrixAt(c++, M); }
       V1.set(e[0], y + HT, e[1]); M.compose(V1, Q, V2.set(.22, .22, RT * 2 + .22)); arcos.setMatrixAt(c++, M); }
     const mVid = lamb({ color: '#bfe6f5', transparent: true, opacity: .17, side: T.DoubleSide, depthWrite: false });
-    for (const [a, b] of R.M || []) for (let c0 = a; c0 < b; c0 += 240) { const v = new Malha(), BR = C('#ffffff');
+    for (const [a, b] of R.meio || []) for (let c0 = a; c0 < b; c0 += 240) { const v = new Malha(), BR = C('#ffffff');
       for (let s = c0; s < Math.min(b, c0 + 240); s += 4) { const y0 = elv(s), y1 = elv(s + 4); for (const d of [-RT, RT]) { const p = fora(s, d), q = fora(s + 4, d); v.quad([p[0], y0, p[1]], [q[0], y1, q[1]], [q[0], y1 + HT, q[1]], [p[0], y0 + HT, p[1]], BR); }
         const p = fora(s, -RT), q = fora(s + 4, -RT), p2 = fora(s, RT), q2 = fora(s + 4, RT); v.quad([p[0], y0 + HT, p[1]], [q[0], y1 + HT, q[1]], [q2[0], y1 + HT, q2[1]], [p2[0], y0 + HT, p2[1]], BR, null, [0, 1, 0]); }
       malha(v, mVid, 9); } }
@@ -136,6 +136,21 @@ export function montaLeito(G, P, relogio, leve) {
   const tEst = uso(textura(tela(64, 256, (c, w, h) => { const q = c.createLinearGradient(0, 0, 0, h); q.addColorStop(0, 'rgba(255,255,255,.95)'); q.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = q; c.beginPath(); c.moveTo(w * .42, 0); c.lineTo(w * .58, 0); c.lineTo(w, h); c.lineTo(0, h); c.fill(); })));
   const mEst = basico({ map: tEst, transparent: true, depthWrite: false, side: T.DoubleSide }); for (const j of jets) { const e = new T.Mesh(uso(new T.PlaneGeometry(4.2, 17)), mEst); e.rotation.set(-Math.PI / 2, 0, -Math.PI / 2); e.position.set(-9.6, .06, 0); e.renderOrder = 8; j.o.add(e); }
 
+  // ---------- ponte da BR-386 (real; o eixo é o da pista 16): tabuleiro, guarda-corpo, pilares que descem até o fundo e trânsito ----------
+  const PONTE = [[978, 478], [998, 530], [1058, 692], [1083, 763], [1101, 825], [1120, 912], [1136, 1000], [1148, 1110], [1160, 1230]], HP = ZA + 10, LG = 11.5, pl = []; { let a = 0; for (let i = 0; i < PONTE.length; i++) { if (i) a += Math.hypot(PONTE[i][0] - PONTE[i - 1][0], PONTE[i][1] - PONTE[i - 1][1]); pl.push(a); } }
+  const LPN = pl[pl.length - 1], naPonte = (w, o) => { w = clamp(w, 0, LPN - .01); let i = 1; while (pl[i] < w) i++; const f = (w - pl[i - 1]) / (pl[i] - pl[i - 1]), a = PONTE[i - 1], b = PONTE[i], tx = b[0] - a[0], ty = b[1] - a[1], l = Math.hypot(tx, ty); return [a[0] + tx * f - ty / l * o, a[1] + ty * f + tx / l * o, Math.atan2(ty, tx)]; };
+  const veic = [];
+  { const m = new Malha(), conc = C('#b9b6ad'), esc = C('#8f8c84'), asf = C('#4d4f54'), gr = C('#d8d5cc'), eixoP = []; for (let s = R.ponte - 80; s <= R.ponte + 80; s += 4) eixoP.push(ptAt(s, 0));
+    for (let w = 0; w < LPN - 5; w += 10) { const q = naPonte(w + 5, 0), rot = -q[2]; m.box(q[0], HP - .5, q[1], 5.05, .5, LG, rot, conc); m.box(q[0], HP + .02, q[1], 5.05, .03, LG - .9, rot, asf); m.box(q[0], HP + .05, q[1], 5.05, .01, .1, rot, C('#e9c23a'));
+      for (const sd of [-1, 1]) { const e = naPonte(w + 5, sd * (LG - .12)); m.box(e[0], HP + .14, e[1], 5.05, .14, .12, rot, gr); m.box(e[0], HP + 1, e[1], 5.05, .04, .05, rot, gr); m.box(e[0], HP + .6, e[1], .05, .42, .05, rot, gr); const v = naPonte(w + 5, sd * 4.6); m.box(v[0], HP - 1.6, v[1], 5.05, .7, .45, rot, esc); } }
+    for (let w = 24; w < LPN - 10; w += 42) { const q = naPonte(w, 0), chao = ZA - FUNDO - 1; if (eixoP.some(t => Math.hypot(t[0] - q[0], t[1] - q[1]) < 14)) continue; // nenhum pilar no caminho do tubo
+      for (const sd of [-1, 1]) { const e = naPonte(w, sd * 5.2); m.box(e[0], (HP - 2.3 + chao) / 2, e[1], .9, (HP - 2.3 - chao) / 2, .9, -q[2], conc); m.box(e[0], ZA - FUNDO + .4, e[1], 1.6, .9, 1.6, -q[2], esc); } m.box(q[0], HP - 2.6, q[1], 1, .5, 7.4, -q[2], esc); }
+    const CORES = ['#e8e8e6', '#c9ccd0', '#2b2d31', '#b3261e', '#1f4f8f', '#8d9399', '#d9d4c7', '#27513a'];
+    for (let k = 0; k < (leve ? 8 : 16); k++) { const cam = k % 4 === 3, comp = cam ? 12 + r() * 5 : 4.2, o = new T.Group(), v = new Malha(), c = C(CORES[k % CORES.length]), PR = C('#1c1e22');
+      if (cam) { v.box(0, 1.9, 0, comp / 2 - 1.2, 1.4, 1.25, 0, C('#eef0ee')); v.box(comp / 2 - .4, 1.5, 0, 1, 1.1, 1.2, 0, c); v.box(0, .55, 0, comp / 2, .2, 1.1, 0, PR); } else { v.box(0, .62, 0, 2.1, .36, .88, 0, c); v.box(-.15, 1.15, 0, 1.1, .28, .8, 0, C('#1b2430')); v.box(0, .3, 0, 1.9, .2, .9, 0, PR); }
+      o.add(new T.Mesh(uso(v.geo()), mBarco)); g.add(o); veic.push({ o, w: r() * LPN, v: (cam ? 17 : 22 + r() * 6) * (k % 2 ? 1 : -1), lado: k % 2 ? 2.9 : -2.9 }); }
+    malha(m, lamb({ vertexColors: true })); }
+
   const FUN = new T.Color('#134a44');
   const info = { cardumes: cardumes.length, iates: barcos.length, jets: jets.length, naufragios: naufragios.length, nivel: ZA };
   return { g, info, nivel: ZA, naufragios, cardumes, peixes,
@@ -154,7 +169,8 @@ export function montaLeito(G, P, relogio, leve) {
         V1.set(x + .18 * h, ZA - h / 2, z); E.set(0, q.f + t * .05, .36); M.compose(V1, Q.setFromEuler(E), V2.set(q.w * (.7 + .3 * Math.sin(t * q.i * 1.7 + q.f)), h, 1)); raios.setMatrixAt(i, M); }
       raios.instanceMatrix.needsUpdate = true;
       for (const o of barcos) { const u = o.userData; o.position.y = SUP + Math.sin(t * .9 + u.f) * .07; o.rotation.z = Math.sin(t * .7 + u.f) * u.bal; o.rotation.x = Math.sin(t * .55 + u.f * 2) * u.bal * .6; }
-      const anda = G.paused ? 0 : dt; for (const j of jets) { j.s += j.v * anda; if (j.s > j.b) { j.s = j.b; j.v = -Math.abs(j.v); } if (j.s < j.a) { j.s = j.a; j.v = Math.abs(j.v); } const d = j.d + Math.sin(t * .5 + j.f) * 1.6, p = fora(j.s, d);
+      const anda = G.paused ? 0 : dt; for (const c of veic) { c.w = ((c.w + c.v * anda) % LPN + LPN) % LPN; const q = naPonte(c.w, c.lado); c.o.position.set(q[0], HP + .05, q[1]); c.o.rotation.y = -q[2] + (c.v < 0 ? Math.PI : 0); }
+      for (const j of jets) { j.s += j.v * anda; if (j.s > j.b) { j.s = j.b; j.v = -Math.abs(j.v); } if (j.s < j.a) { j.s = j.a; j.v = Math.abs(j.v); } const d = j.d + Math.sin(t * .5 + j.f) * 1.6, p = fora(j.s, d);
         j.o.position.set(p[0], SUP + .12 + Math.abs(Math.sin(t * 5 + j.f)) * .16, p[1]); j.o.rotation.set(Math.sin(t * 2.3 + j.f) * .12, -p[2] + (j.v < 0 ? Math.PI : 0), Math.sin(t * 5 + j.f) * .07); }
     },
     dispose() { lixo.forEach(o => o.dispose()); for (const o of [peixes, bolhas, raios]) o.dispose(); } };

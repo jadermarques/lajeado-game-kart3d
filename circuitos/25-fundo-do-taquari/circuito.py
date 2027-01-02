@@ -33,11 +33,15 @@ em = lambda x, y: int(np.hypot(Q[:, 0] - x, Q[:, 1] - y).argmin()) * DS
 IS = 120; IFIM = L - 120; PONTE = em(1092, 770)   # a fila da largada ocupa uns 50 m atrás da linha: com menos de 100 m ela dava a volta e caía no fim da pista
 # ---------- fundura: [começa em, modo]; alturas em relação à água ----------
 ZM = {'F': -11, 'S': -6.5, 'M': -1.3, 'A': 2.6}
-PL = [(0, 'M'), (260, 'S'), (620, 'F'), (1350, 'S'), (1800, 'M'), (2300, 'A'), (2420, 'F'), (2950, 'S'), (3250, 'M'), (3750, 'F'), (4900, 'S'), (5300, 'A'), (5420, 'M'), (5900, 'F'), (6700, 'S'), (7150, 'M'), (7450, 'A'), (7570, 'S'), (7860, 'M')]
+# o trecho ao ar livre fica sempre entre dois trechos meio fora da água: são só 3,9 m de subida, sem rampa forte
+PL = [(0, 'M'), (260, 'S'), (620, 'F'), (1350, 'S'), (1750, 'M'), (2180, 'A'), (2400, 'M'), (2520, 'F'), (2950, 'S'), (3250, 'M'), (3750, 'F'), (4800, 'S'), (5050, 'M'), (5260, 'A'), (5480, 'M'), (5900, 'F'), (6700, 'S'), (7000, 'M'), (7330, 'A'), (7550, 'M')]
 modo = np.empty(N, 'U1'); alt = np.zeros(N)
 for i, (a, m) in enumerate(PL):
     b = PL[i + 1][0] if i + 1 < len(PL) else 1e9; q = (s >= a) & (s < b); modo[q] = m; alt[q] = ZM[m]
-alt = gaussian_filter1d(alt, 45, mode='nearest')
+alt = gaussian_filter1d(alt, 38, mode='nearest')
+# saltos (INVENTADOS): uma lomba 35 m depois de cada saída para o ar livre; rampa de 16 m que sobe 1,1 m e cai em 6 m (como na pista 23)
+SALTOS = [a + 70 for a, m in PL if m == 'A']
+for s0 in SALTOS: dd = s - s0; u = np.clip(1 + dd / 16, 0, 1) * (dd <= 0) + np.clip(1 - dd / 6, 0, 1) * (dd > 0); alt = alt + 1.1 * u * u * (3 - 2 * u)
 def trechos(m):
     r = []; a = None
     for k in range(N + 1):
@@ -46,6 +50,10 @@ def trechos(m):
         if not v and a is not None: r.append([a * DS, k * DS]); a = None
     return r
 print('ponte', PONTE, modo[PONTE // DS], 'rampa máx %', round(float(np.abs(np.gradient(alt) / DS).max() * 100), 1))
+# pela altura de verdade (depois das rampas): fechado = o teto do tubo (TETO m acima do piso) fica debaixo d'água;
+# meio = piso abaixo ou rente à água, com o vidro aparecendo por cima dela; ar = piso acima da água, sem tubo
+TETO = 5.4; FECH = alt + TETO < -.3; AR = alt > .35; MEIO = ~FECH & ~AR
+print('fechado', trechos(FECH), 'meio', trechos(MEIO), 'ar', trechos(AR), 'saltos', SALTOS)
 # ---------- chão = nível da água (o DEM mede a superfície do rio); um valor só, para a água ficar plana ----------
 zs = np.load(f'{S}/solo.npy'); ZR = float(np.median(map_coordinates(zs, [(Q[:, 1] + 8300) / 20, (Q[:, 0] + 8300) / 20], order=1))); e = np.full(N, ZR)
 hw = np.full(N, 4.4); W = hw + .45
@@ -83,7 +91,7 @@ print('margem: mais perto', min(min(m) for m in MG), 'mais longe', max(max(m) fo
 LIMPA = []
 for k in range(0, len(MG), 5):
     i = k * 4; e_, d_ = MG[k]; c = Q[i] + NR[i] * (d_ - e_) / 2; LIMPA.append([round(float(c[0])), round(float(c[1])), round((e_ + d_) / 2 + 8)])
-C = dict(L=L, sz=IS, fin=IFIM, mg=MG, limpa=LIMPA, ponte=PONTE, za=round(ZR, 2), fundo=13, passo=DS, modo=''.join(modo), zm=ZM,
+C = dict(L=L, sz=IS, fin=IFIM, mg=MG, limpa=LIMPA, saltos=SALTOS, teto=TETO, fech=trechos(FECH), meio=trechos(MEIO), ar=trechos(AR), ponte=PONTE, za=round(ZR, 2), fundo=13, passo=DS, modo=''.join(modo), zm=ZM,
          F=trechos(modo == 'F'), S=trechos(modo == 'S'), M=trechos(modo == 'M'), A=trechos(modo == 'A'),
          alt=[round(v * 10) for v in np.interp(q4, s, alt).tolist()], relevo=[round(v * 10) for v in np.interp(q4, s, e).tolist()])
 json.dump(C, open(__file__.replace('.py', '.json'), 'w'), separators=(',', ':')); print({k: v for k, v in C.items() if k not in ('relevo', 'alt', 'modo', 'mg', 'limpa')})
