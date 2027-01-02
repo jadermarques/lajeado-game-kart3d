@@ -38,8 +38,11 @@ Complementa as [regras gerais](../REGRAS-GERAIS.md). Aqui fica só o que é dest
 - INVENTADO: os três túneis, as valas, as rampas, as lombas de salto, a obra, as placas ("Obra da Galeria", "Adutora da Bento", "Tubos da Karnal"), os ramais, os canos e a água. Não existe galeria, adutora nem obra assim debaixo dessas ruas.
 - Do mapa: o traçado das ruas, os prédios (planta e altura) e o relevo. As ruas reais têm sentido único em parte do trajeto; a corrida não segue a mão de cada uma.
 - Onde a pista é vala, a rua de cima fica interrompida, e a faixa de rua em cima do túnel 1 aparece mais estreita que a avenida real, com grama nos lados.
-- Estabelecimentos novos no mapa estão sem letreiro até Jader aprovar os nomes fictícios (tabela entregue na conversa).
+- Os 16 estabelecimentos do mapa têm nome fictício aprovado por Jader (2 jan 2027). O nome fica nos dados do prédio; nenhum deles tem letreiro desenhado na fachada, nem aqui nem nas outras pistas.
 - Som e música não foram ouvidos; a pista não foi jogada em aparelho real nem em sala online.
 
+## Ajustes pedidos depois de pronta
+- 2 jan 2027, 00h38: usar as sugestões de nome da tabela. Feito na 0.61.1.
+- 2 jan 2027, 00h41: a pista estava sem música. A trilha tocava, mas fraca e encoberta pelo eco do motor; reforçada na 0.61.1.
+
 ## Pendências
-- Aprovação dos nomes fictícios dos estabelecimentos novos.
