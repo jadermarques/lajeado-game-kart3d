@@ -42,6 +42,6 @@ Complementa as [regras gerais](../REGRAS-GERAIS.md). Aqui fica só o que é dest
 ## Inventado ou não conferido
 - INVENTADO: a pista inteira (não existe viaduto nem passarela assim em Lajeado), os mastros, os balões, o avião, os pássaros, os veículos, as pessoas, as nuvens, as rampas e o salto no vão. Também são inventados a divisão dos lotes, a pintura das ruas, quais ruas são de paralelepípedo, a largura de cada rua e o tempo dos semáforos (o lugar dos semáforos vem do mapa).
 - As alturas dos prédios sem dado no mapa são estimativas de satélite (Open Buildings). A segunda torre está com 130 m e 38 andares, conforme o Skyscraper Center; a fachada dela é genérica.
-- Três estabelecimentos novos no mapa (uma loja, um posto e um restaurante) estão sem letreiro até Jader aprovar os nomes fictícios.
+- Três estabelecimentos novos no mapa usam os nomes fictícios aprovados por Jader em 2 jan 2027: Lojas GZK, Posto Fascínio e Saborido Restaurante. Cada um tem uma placa no telhado, virada para a pista (`placas` em circuito.js, desenhada em aereo.js). A placa é inventada; o lugar da loja é o do mapa. As outras lojas da cidade ainda não têm letreiro nesta pista.
 - O chão entre as ruas é desenhado; quintais, árvores e telhados de cada casa não são os reais.
 - Som e música não foram ouvidos; a pista não foi jogada em aparelho real nem em sala online.
