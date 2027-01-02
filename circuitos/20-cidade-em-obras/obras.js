@@ -6,8 +6,7 @@
 //     {t:'r',s}      chapa de aço sobre a vala, com rampa: quem vem rápido salta
 // Cada kart usa a obra da volta em que ELE está, então não há troca no meio da corrida nem diferença entre os aparelhos na sala online.
 // OBV[volta] = [listas da rua principal, listas do desvio] (as mesmas de scripts/motor/desvio.js, com muro e traçado ideal próprios).
-// O desenho (barreiras, máquinas, operários) é canteiro.js, que lê window.LBKOB. Mudou aqui: rodar monta.js.
-const CODIGO = `
+// O desenho (barreiras, máquinas, operários) é canteiro.js, que lê window.LBKOB.
 // ---- obras que mudam a cada volta (circuitos/20-cidade-em-obras/obras.js)
 let OBV=null,OBL=0,OBS=null;const OBR=[7,9,7],OBH=.75;
 const obV=k=>k?clamp((k.lap|0)-1,0,2):0;
@@ -43,21 +42,4 @@ function obD(k,ja,x){if(!OBV||k.alt&&k.sep)return x;const B=OBS[OBL],n=((ja-k.id
 let OBN=0,OBB=null;function obSom(){if(!OBV||!AC||!PL||paused||state!=='race')return;const t=AC.currentTime;if(t<OBN)return;let m=1e9;for(const o of CIR.obras.z[OBL]){if(o.t==='r')continue;m=Math.min(m,PL.s<o.a?o.a-PL.s:PL.s>o.b?PL.s-o.b:0)}
   if(m>45||t%2.6>1.7){OBN=t+.05;return}OBN=t+.062;if(!OBB){OBB=AC.createBuffer(1,AC.sampleRate*.05|0,AC.sampleRate);const d=OBB.getChannelData(0);for(let j=0;j<d.length;j++)d[j]=(Math.random()*2-1)*Math.pow(1-j/d.length,3)}
   const o=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();o.buffer=OBB;f.type='bandpass';f.frequency.value=950;f.Q.value=1.1;g.gain.value=.085*(1-m/45);o.connect(f);f.connect(g);g.connect(AC.destination);o.start(t)}
-`;
-module.exports = (s, troca) => {
-  s = troca(s, '// ---------------------------------------------------------------- recordes (guardados', CODIGO + '// ---------------------------------------------------------------- recordes (guardados');
-  s = troca(s, 'dvPronto();LOADED=ci}', 'dvPronto();obPronto();LOADED=ci}');
-  // traçado ideal com limites próprios (nas outras pistas OBG é nulo e a conta é a de sempre)
-  s = troca(s, 'const lim=new Float32Array(n);', 'const lim=new Float32Array(n),oL=i=>OBG?OBG.lo[i]:-lim[i],oH=i=>OBG?OBG.hi[i]:lim[i];');
-  s = troca(s, 'v<-lim[i]?-lim[i]:v>lim[i]?lim[i]:v', 'v<oL(i)?oL(i):v>oH(i)?oH(i):v', 2);
-  s = troca(s, 'if(d<-lim[i]||d>lim[i])continue;', 'if(d<oL(i)||d>oH(i))continue;');
-  // cada kart na obra da sua volta
-  s = troca(s, 'function dvDe(k){if(!DV||!DV.ok)return;', 'function dvDe(k){if(!DV||!DV.ok)return;if(OBV)obLiga(obV(k));');
-  s = troca(s, '  if(robo){const c=k.lap*4+f.q;', '  if(OBV)k.alt=CIR.obras.planos[OBL][f.q];\n  else if(robo){const c=k.lap*4+f.q;');
-  s = troca(s, '  dvLiga(0);\n  // kart x kart\n', '  obLiga(obV(PL));dvLiga(0);\n  // kart x kart\n');
-  s = troca(s, '}}finally{KARTS=sv;dvLiga(0)}', '}}finally{KARTS=sv;obLiga(obV(PL));dvLiga(0)}');
-  s = troca(s, '  for(const t of TREES){const dx=k.x-t[0],', '  if(OBV){obBate(k,p);obRampa(k)}\n  for(const t of TREES){const dx=k.x-t[0],');
-  s = troca(s, 'const t2=ptAt(k.s+(TFD?Math.min(la,9+k.v*.3):la),ER&&!TFD?ER*(hw+7):TFD?TFD.d:rvD(k,RL[ja],dodge,hw));', 'const t2=ptAt(k.s+(TFD?Math.min(la,9+k.v*.3):la),ER&&!TFD?ER*(hw+7):TFD?TFD.d:obD(k,ja,rvD(k,RL[ja],dodge,hw)));');
-  s = troca(s, 'function engine(){if(!AC||!engG)return;', 'function engine(){if(!AC||!engG)return;obSom();');
-  return s;
-};
+

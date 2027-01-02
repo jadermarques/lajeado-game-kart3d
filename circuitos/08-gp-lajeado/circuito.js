@@ -4,7 +4,7 @@
 // Mudou aqui: rodar monta.js e gera.js 8.
 const fs = require('fs'), path = require('path');
 const encaixe = require('../../scripts/encaixes');
-module.exports = (s, troca) => {
+module.exports = s => {
   const M = JSON.parse(fs.readFileSync(path.join(__dirname, 'circuito.json'), 'utf8')), rel = M.relevo; delete M.relevo;
   const mus = fs.readFileSync(path.join(__dirname, 'musica.js'), 'utf8');
   s = encaixe.codigo(s, `// ---------------------------------------------------------------- circuito 8: GP Lajeado (trechos das pistas 4 e 7)
@@ -30,11 +30,7 @@ for(const c of C8.cruz)for(let s=c-58;s<=c+58;s+=4){const i=idxOf(s);for(const s
 {const [a,b]=C8.dupla[0];for(let s=a;s<b;s+=6){const i=idxOf(s);if(TLA[i]===4&&WLA[i]-HWA[i]<1.3)cav(s,-WLA[i],.12)}}}
 `);
   s = encaixe.lista(s, 'CIRC8');
-  s = troca(s, 'if(CIR.night)night7();buildMini();', 'if(CIR.night)night7();else if(CIR.gp)gp8();buildMini();');
-  // a tarde vira noite ao longo de todas as voltas, não só da primeira
-  s = troca(s, 'PL?clamp(PL.prog/LF,0,1)', 'PL?clamp(PL.prog/(LF*LAPS),0,1)', 2);
   s = encaixe.relevo(s, '8', rel);
-  s = troca(s, 'function altN(q,i){', 'ALTURAS[7]=ALTURAS[6];function altN(q,i){'); // mesmos prédios da pista 7, na mesma ordem
   s = encaixe.musica(s, mus);
   return s;
 };

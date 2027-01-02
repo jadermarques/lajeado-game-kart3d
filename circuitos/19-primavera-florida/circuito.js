@@ -4,7 +4,7 @@
 // `flora` = [de, até, espécie, espaço entre as árvores] por trecho da volta. As pétalas são só enfeite: não mexem na aderência.
 const fs = require('fs'), path = require('path');
 const encaixe = require('../../scripts/encaixes');
-module.exports = (s, troca) => {
+module.exports = s => {
   const M = JSON.parse(fs.readFileSync(path.join(__dirname, 'circuito.json'), 'utf8')), rel = M.relevo; delete M.relevo;
   const mus = fs.readFileSync(path.join(__dirname, 'musica.js'), 'utf8');
   const m3 = []; M.mata.forEach((l, k) => l.forEach(([a, b]) => { const n = Math.max(1, Math.round((b - a) / 190)); for (let i = 0; i < n; i++) m3.push([Math.round(a + (b - a) * (i + .5) / n), k ? 1 : -1]); }));

@@ -3,9 +3,8 @@
 // Guarda em localStorage 'lbk3-tt': r (recorde e fantasma por pista e cilindrada), ref (volta de referência
 // das medalhas, a volta simulada do computador) e dia (melhor volta de cada desafio do dia).
 // O fantasma é a melhor volta gravada a cada 0,2 s (distância na volta e posição lateral), desenhado em mundo.js.
-const CODIGO = String.raw`
 // ---------------------------------------------------------------- etapas 2 e 3: contra o relógio, desafios, cartão e foto
-const GDT=.2,SITE='https://jadermarques.github.io/lajeado-game-kart3d/',MEDF=[1.16,1.07,1],MEDN=['','BRONZE','PRATA','OURO'],MEDC=['#55527a','#d98a4a','#d5dbe2','#ffd23f'],DIAP=[0,3,1,5,2,6,4,7];
+const GDT=.2,SITE='https://jadermarques.github.io/lajeado-game-kart3d/',MEDF=[1.16,1.07,1],MEDN=['','BRONZE','PRATA','OURO'],MEDC=['#55527a','#d98a4a','#d5dbe2','#ffd23f'],DIAP=[0,3,1,5,2,6,4,7,8,9,10];
 let TTM=null,TTD=null,GRV=null,FANT=null,TTS=null,TTI=0,TTL=null,TTN='',TTNT=0,FOTO=null,FOTOQ=0,CARD=null;
 function ttLoad(){let o={};try{o=JSON.parse(localStorage.getItem('lbk3-tt'))||{}}catch(e){}const q=x=>x&&typeof x==='object'&&!Array.isArray(x)?x:{};TTD={r:q(o.r),ref:q(o.ref),dia:q(o.dia)};
   for(const k in TTD.r){const r=TTD.r[k];if(!r||!(r.t>0)||!Array.isArray(r.g))delete TTD.r[k]}}
@@ -39,9 +38,9 @@ function ttPasso(){if(!TTS||!PL)return;
   if(TTS.sim){if(!TTS.sim.done)simRun(TTS.sim,300);else{TTS.ref=TTS.sim.best||0;TTS.sim=null;if(TTS.ref){TTD.ref[ttK()]={v:VERSION+'/'+V3D,t:TTS.ref};ttSalva()}}}
   if(state!=='race'||PL.lap<1||PL.fin||PL.dq){if(FANT&&(PL.fin||PL.dq))FANT.on=0;return}
   const tau=raceT-PL.lapStart,pl=PL.prog-(PL.lap-1)*LF;
-  if(GRV&&tau>=GRV.length/2*GDT)GRV.push(Math.round(pl*10),Math.round(PL.d*10));
+  if(GRV&&tau>=GRV.length/2*GDT)GRV.push(Math.round(pl*10),Math.round(PL.d*10)+(PL.alt?3000:0));
   if(FANT){const g=FANT.g,n=g.length/2,f=tau/FANT.dt,i=Math.floor(f);
-    if(i>=n-1)FANT.on=0;else{const u=f-i,dp=(g[2*i+2]-g[2*i])/10,dd=(g[2*i+3]-g[2*i+1])/10,p=g[2*i]/10+dp*u,d=g[2*i+1]/10+dd*u,q=ptAt(S0+p,d);
+    if(i>=n-1)FANT.on=0;else{const u=f-i,dp=(g[2*i+2]-g[2*i])/10,al=g[2*i+1]>1500?1:0,b0=g[2*i+1]-3000*al,b1=g[2*i+3]>1500?g[2*i+3]-3000:g[2*i+3],dd=(b1-b0)/10,p=g[2*i]/10+dp*u,d=b0/10+dd*u;FANT.alt=al;dvLiga(al);const q=ptAt(S0+p,d);dvLiga(0);
       FANT.on=1;FANT.x=q[0];FANT.y=q[1];FANT.s=((S0+p)%L+L)%L;FANT.a=q[2]+Math.atan2(dd,Math.max(.6,dp))}
     // diferença ao vivo: em que instante o fantasma passou por este ponto da volta
     let j=TTS.gi;const P=pl*10;while(j<n-2&&g[2*j+2]<=P)j++;TTS.gi=j;
@@ -55,8 +54,8 @@ function ttFim(){const b=TTS.best,r=TTD.r[ttK()];if(r)r.n=(r.n||0)+1;
 // placar da corrida contra o relógio
 function ttLapHud(HL){const lp=PL.laps,b=lp.length?Math.min(...lp):null;txt('MELHOR VOLTA',HL+18,350,8,'#9fe8a8');txt(fmt(b),HL+18,364,14,'#fff');
   txt('ESTA VOLTA',HL+18,392,8,'#cfe0ff');txt(fmt(PL.lap>=1&&!PL.fin?raceT-PL.lapStart:null),HL+18,406,14,'#ffd23f')}
-function ttHud(HL,HR){if(TTNT>0&&state!=='result'&&state!=='tt'){TTNT-=1/60;e1Txt(TTN,HR+504,MODE===2?92:30,'700 11px','#9ff0dc','right')}
-  if(!TTM||!TTS||!PL||(state!=='race'&&state!=='count'))return;const X=HR+504,Y=MODE===2?108:46,a=TTM.alvo,W=150;
+function ttHud(HL,HR){if(TTNT>0&&state!=='result'&&state!=='tt'){TTNT-=1/60;e1Txt(TTN,HR+504,108,'700 11px','#9ff0dc','right')}
+  if(!TTM||!TTS||!PL||(state!=='race'&&state!=='count'))return;const X=HR+504,Y=topoDir(),a=TTM.alvo,W=150;
   e1Caixa(X-W,Y,W,50,'#5fe0c0');e1Txt(a?'DESAFIO DE '+a.n:FANT?'SEU FANTASMA':'CONTRA O RELÓGIO',X-W+7,Y+4,'700 9px','#9ff0dc');
   e1Txt(a?fmt(a.t):FANT?fmt(FANT.t):'Faça a primeira volta',X-W+7,Y+13,a||FANT?'italic 800 15px':'600 12px','#fff');
   if(TTS.dl!=null&&state==='race'){const d=TTS.dl;e1Txt((d<0?'-':'+')+Math.abs(d).toFixed(2).replace('.',',')+' s',X-7,Y+13,'italic 800 15px',d<0?'#8ff0b0':'#ff9f9f','right')}
@@ -141,39 +140,3 @@ function cardFaz(){const W=1080,H=1080,c=cnv(W,H),g=c.getContext('2d'),F=FPOS;cF
   CARD={c,t:0};imgSalva(c,'lajeado-kart-resultado.jpg');sfx('item')}
 function cardHud(){if(!CARD)return;ctx.fillStyle='rgba(6,5,24,.9)';ctx.fillRect(-OX,0,WL,448);ctx.imageSmoothingEnabled=true;ctx.drawImage(CARD.c,96,34,320,320);ctx.imageSmoothingEnabled=false;ctx.strokeStyle='#ffd23f';ctx.lineWidth=3;ctx.strokeRect(96,34,320,320);
   txt(MODE===2?'ESCOLHA PARA ONDE MANDAR A IMAGEM':'IMAGEM SALVA NA PASTA DE DOWNLOADS',256,372,8,'#9ff0dc','center');txt('Mande no WhatsApp ou poste junto com o link do desafio',256,390,7,'#cfe0ff','center');txt('ENTER FECHA',256,412,8,'#fff','center')}
-`;
-module.exports = (s, troca) => {
-  s = troca(s, 'let camD=CAMD;', CODIGO + 'let camD=CAMD;');
-  // largada sozinho, sem chuva, com o modo desligado em corrida online ou de campeonato
-  s = troca(s, 'const O=(!net&&NXT)||{};NXT=null;', 'const O=(!net&&NXT)||{};NXT=null;if(net||CH)TTM=null;if(TTM&&!O.q){O.tt=1;O.rain=null}');
-  s = troca(s, 'const slots=NS?NS.map(q=>q.ci):O.q?[sel]:', 'const slots=NS?NS.map(q=>q.ci):O.q||O.tt?[sel]:');
-  s = troca(s, 'if(QL)QL.sim=simStart();', 'if(QL)QL.sim=simStart();ttIni(O.tt);');
-  s = troca(s, 'if(QL&&QL.sim&&!QL.sim.done)simRun(QL.sim,400);', 'if(QL&&QL.sim&&!QL.sim.done)simRun(QL.sim,400);ttPasso();');
-  // a volta vale para o recorde do contra o relógio, não para o da corrida
-  s = troca(s, 'if(k===PL)recLap(k.laps[k.laps.length-1]);', 'if(k===PL){if(TTM&&TTS)ttVolta(k.laps[k.laps.length-1]);else recLap(k.laps[k.laps.length-1])}');
-  s = troca(s, 'if(k===PL&&k.cpN<=LAPS*4&&!QL){gapN=k.cpN;gapT=6}', 'if(k===PL&&k.cpN<=LAPS*4&&!QL&&!TTM){gapN=k.cpN;gapT=6}');
-  s = troca(s, "function finishRace(){state='done';finT=0;const lp=PL.laps;const best=Math.min(...lp);", "function finishRace(){state='done';finT=0;const lp=PL.laps;const best=Math.min(...lp);FOTO=NET?null:fotoPega(1);if(TTM&&TTS){ttFim();return}");
-  s = troca(s, 'if(!CH&&!NET){E1.ult={ci:CI,cc,sel};e1Salva()}', 'if(!CH&&!NET&&!TTM){E1.ult={ci:CI,cc,sel};e1Salva()}');
-  // placar
-  s = troca(s, 'else{const p=PL.place;posHud(HL+SOBE,p)}', 'else if(TTM&&TTS)ttLapHud(HL+SOBE);else{const p=PL.place;posHud(HL+SOBE,p)}');
-  s = troca(s, 'visor(HL+SOBE);curvaHud();e1Hud(HL,HR);', 'visor(HL+SOBE);curvaHud();e1Hud(HL,HR);ttHud(HL,HR);');
-  // resultado
-  s = troca(s, "function resultScreen(){", "function resultScreen(){if(TTM){ttResult();return}");
-  s = troca(s, "if(state==='result'){render();limpa(0);resultScreen();time+=dt;", "if(state==='result'){render();limpa(0);resultScreen();time+=dt;if(TTM){ttResultKeys();musicTick();return}");
-  s = troca(s, "if(state==='result'){const Y=y;if(CH&&!NET)", "if(state==='result'){const Y=y;if(TTM){ttClick(x,y);return}if(CARD){CARD=null;return}if(!NET&&!CH&&Y>420){cardFaz();return}if(CH&&!NET)");
-  // cartão também na corrida comum: tecla G no resultado
-  s = troca(s, "opts.forEach((o,i)=>txt((menuI===i?'▶ ':'  ')+o,256,(opts.length>2?368+i*16:374+i*20),10,menuI===i?'#ffd23f':'#fff','center'))}", "opts.forEach((o,i)=>txt((menuI===i?'▶ ':'  ')+o,256,(opts.length>2?368+i*16:374+i*20),10,menuI===i?'#ffd23f':'#fff','center'));if(!NET&&!PL.dq)txt(MODE===2?'TOQUE AQUI: CARTÃO DO RESULTADO':'G CARTÃO DO RESULTADO PARA COMPARTILHAR',256,428,7,'#9ff0dc','center');cardHud()}");
-  s = troca(s, "if(CH&&!NET){if(ok()){state='camp';CHP='table';menuI=0;sfx('item')}musicTick();return}", "if(CARD){if(ok()||hit('Escape')||hit('KeyG'))CARD=null;musicTick();return}if(!NET&&!PL.dq&&hit('KeyG')){cardFaz();musicTick();return}if(CH&&!NET){if(ok()){state='camp';CHP='table';menuI=0;sfx('item')}musicTick();return}");
-  // foto: tecla G durante a corrida, tirada logo depois do desenho do quadro
-  s = troca(s, '{const sy=cobY()+tremor();if(window.R3D)R3D.treme=sy;limpa(sy)};hud();', "{const sy=cobY()+tremor();if(window.R3D)R3D.treme=sy;limpa(sy)};if(hit('KeyG')&&!NET&&(state==='race'||state==='done'))fotoSalva();hud();");
-  // menu inicial, tela própria, toque, controle e link
-  s = troca(s, 'function tmGo(i){', "TMENU.splice(2,0,{n:'CONTRA O RELÓGIO',get d(){const D=diaDe();return 'Fantasma, medalhas e o desafio do dia: '+ttPista(D.ci)},go:()=>ttAbre()});\nfunction tmGo(i){TTM=null;");
-  s = troca(s, 'TMY=138;', 'TMY=112;');
-  s = troca(s, "'L LENTE DE VELOCIDADE: '+(E1.lente?'LIGADA':'DESLIGADA')", "'L LENTE DE VELOCIDADE: '+(E1.lente?'LIGADA':'DESLIGADA')+' · G TIRA FOTO NA CORRIDA'");
-  s = troca(s, "if(state==='select'){time+=dt;selectScreen();", "if(state==='tt'){time+=dt;ttTela();musicTick();return}\n  if(state==='select'){time+=dt;selectScreen();if(TTM&&!NET)txt(TTM.alvo?'DESAFIO DE '+TTM.alvo.n+': BATA '+fmt(TTM.alvo.t):TTM.tipo==='dia'?'DESAFIO DO DIA · '+ttPista(CI)+' · '+CC[cc].n:'CONTRA O RELÓGIO · '+ttPista(CI)+' · '+CC[cc].n,256,36,7,'#5fe0c0','center');");
-  s = troca(s, "state=CHSEL?'title':'circ';CHSEL=false;sfx('item')}", "state=CHSEL?'title':TTM?'tt':'circ';CHSEL=false;sfx('item')}");
-  s = troca(s, "if(state==='ccsel'){const i=Math.floor((y-184)/38);", "if(state==='tt'){ttTelaClick(x,y);return}\n  if(state==='ccsel'){const i=Math.floor((y-184)/38);");
-  s = troca(s, "(state==='select'&&!NET)))G.Escape=1", "(state==='select'&&!NET)||state==='tt'))G.Escape=1");
-  s = troca(s, "ld.remove();saveCfg();state='title';", "ld.remove();saveCfg();state='title';ttLink();");
-  return s;
-};

@@ -1,12 +1,11 @@
 // Pista 15, "Dois Caminhos": Castelo Branco, Benjamin Constant, 7 de Setembro e Carlos Spohr Filho, com dois atalhos pelo bairro.
 // A bifurcação (escolha do caminho, posições, mapa) está em scripts/motor/desvio.js; traçado, prédios e relevo em data15.json (circuitos/15-dois-caminhos/circuito.py).
 // `id:15` e `hz:15` dizem onde estão fachadas, horizonte e ruas. Os trechos dos atalhos ficam DEPOIS do fim da volta (s >= L).
-const fs = require('fs'), path = require('path'), desvio = require('../../scripts/motor/desvio');
+const fs = require('fs'), path = require('path');
 const encaixe = require('../../scripts/encaixes');
-module.exports = (s, troca) => {
+module.exports = s => {
   const M = JSON.parse(fs.readFileSync(path.join(__dirname, 'circuito.json'), 'utf8'));
   const mus = fs.readFileSync(path.join(__dirname, 'musica.js'), 'utf8');
-  s = desvio.cena(s, troca);
   s = encaixe.codigo(s, `// ---------------------------------------------------------------- circuito 15: Dois Caminhos
 const C15=${JSON.stringify(M)};
 // dvp: chance de um rival ir pelo atalho em cada bifurcação; dvv: quanto o piso de cada atalho segura a velocidade (50, 100 e 150cc), para o atalho limpo ganhar só um pouco da avenida

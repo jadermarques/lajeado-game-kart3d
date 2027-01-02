@@ -2,10 +2,10 @@
 // Av. Benjamin Constant (largada), buraco 1 e a tubulação de concreto por baixo da esquina da Pinheiro Machado, Rua Bento Gonçalves,
 // buraco 2 e a adutora de aço por baixo da Bento, Rua Cel. Francisco Oscar Karnal (na superfície) e a esquina de volta à Benjamin.
 // Traçado, prédios, relevo e profundidade em data24.json e circuito.json (circuito.py, nesta pasta).
-// `tubo` liga a base de pista abaixo do chão (tubo.js na raiz e scripts/motor/tubo.js); o cenário próprio desta pista é galeria.js.
+// `tubo` liga a base de pista abaixo do chão (tubo.js na raiz e scripts/motor/base.js); o cenário próprio desta pista é galeria.js.
 // INVENTADOS: as tubulações, os buracos, as rampas e a obra. As ruas, os prédios e o relevo de cima são os do mapa.
 const fs = require('fs'), path = require('path'), encaixe = require('../../scripts/encaixes');
-module.exports = (s, troca) => {
+module.exports = s => {
   const M = JSON.parse(fs.readFileSync(path.join(__dirname, 'circuito.json'), 'utf8')), rel = M.relevo; delete M.relevo;
   const f = path.join(__dirname, 'musica.js'), mus = fs.existsSync(f) ? fs.readFileSync(f, 'utf8') : '';
   const [t1, t2] = M.cob;

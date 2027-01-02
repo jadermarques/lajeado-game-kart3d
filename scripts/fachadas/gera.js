@@ -1,4 +1,4 @@
-// Pinta as fachadas do Kart (facCol do game.js) em folhas de textura para o mundo 3D.
+// Pinta as fachadas do Kart (facCol, em scripts/motor/desenho.js) em folhas de textura para o mundo 3D.
 // node scripts/fachadas/gera.js 1 2 3 ...   (circuitos 1 a 9; sem número faz todos)
 // Sai em pistas/cN/: folhaK.webp e fachadas.json ({h: conferência, f: [folha,x,y,larg,alt] por parede, c: cor média})
 const fs = require('fs'), path = require('path'), sharp = require('sharp'), OUT = path.join(__dirname, '../../pistas');

@@ -2,10 +2,9 @@
 // Turbo: 2,8 s. A força sobe em 0,35 s, segura e cai no último 1 s; soma até 24% da velocidade máxima.
 //   descida ajuda e subida atrapalha; fora da pista quase não rende; com a força toda o kart vira menos e segura menos na curva.
 // Rivais usam os três: só com reta à frente para o tempo do turbo, espalhados pela corrida. Na qualificação ninguém tem.
-const CODIGO = `
 // ---- turbo (só no Kart 3D)
 const TBN=3,TBT=2.8,TBV=.24;
-function turboGo(k){if(!(k.tb>0)||k.tt>0||state!=='race'||k.fin||k.dq||k.spin>0||QL)return false;k.tb--;k.tt=TBT;if(k===PL){sfx('boost');msg=k.tb===1?'RESTA 1 TURBO':k.tb?'':'TURBO FINAL!';msgT=1.1}return true}
+function turboGo(k){if(!(k.tb>0)||k.tt>0||state!=='race'||k.fin||k.dq||k.spin>0||QL)return false;k.tb--;k.tt=TBT;if(k===PL){treme1(3);e1Fez('t');sfx('boost');msg=k.tb===1?'RESTA 1 TURBO':k.tb?'':'TURBO FINAL!';msgT=1.1}return true}
 function turboStep(k,dt){if(k.tt>0){k.tt=Math.max(0,k.tt-dt);const u=TBT-k.tt;k.tp=k.spin>0?0:Math.max(0,Math.min(1,u/.35,k.tt/1));if(k.tt<=0)k.tp=0}else k.tp=0}
 // rival: há reta (ou curva que dá para fazer com turbo) até o fim do efeito? sobra = quanto do turbo precisa caber nela
 function turboReta(k,vm,sobra){const v=Math.max(k.v,vm*.8)*(1+TBV*.8),d=v*TBT*sobra,AL=GRIP*.8*(RAIN?1-.45*wetAt(k.s):1);if(P2P&&k.s+d>L-20)return false;for(let s=0;s<d;s+=6){const i=Math.floor(((k.s+s)%L+L)%L/DS)%N;if(Math.abs(KR[i])*v*v>AL||HWA[i]<2.4)return false}return !PUD.some(p=>{const e=((p.s-k.s)%L+L)%L;return e<d&&Math.abs(p.d-k.d)<p.r+1.2})}
@@ -40,25 +39,3 @@ function curvaHud(){let m=null;if(!PL.fin&&!PL.dq&&(state==='race')&&!(PL.stopT>
 // ---- posição do jogador, em fonte de placar de corrida
 const FPOS='"Barlow Condensed","Arial Narrow",sans-serif';try{for(const f of ['italic 800 60px','700 13px'])document.fonts.load(f+' "Barlow Condensed"')}catch(e){}
 function posHud(HL,p){ctx.save();ctx.textBaseline='alphabetic';ctx.textAlign='left';ctx.shadowColor='rgba(0,0,0,.75)';ctx.shadowBlur=6;ctx.shadowOffsetY=2;ctx.fillStyle=p===1?'#ffd23f':'#fff';ctx.font='italic 800 74px '+FPOS;ctx.fillText(p,HL+18,428);const w=ctx.measureText(p).width;ctx.font='italic 800 30px '+FPOS;ctx.fillText('º',HL+21+w,397);ctx.font='italic 700 22px '+FPOS;ctx.fillStyle='rgba(255,255,255,.8)';ctx.fillText('/ '+KARTS.length,HL+26+w,427);ctx.restore()}
-`;
-module.exports = (s, troca) => {
-  s = troca(s, 'function useItem(k){return;', CODIGO + 'function useItem(k){turboGo(k);return;');
-  s = troca(s, 'item:0,roul:0,lap:0,', 'item:0,roul:0,tb:QL?0:TBN,tt:0,tp:0,lap:0,');
-  // física
-  s = troca(s, '(k.boost>0?(vm>1?6:8):0);', '(k.boost>0?(vm>1?6:8):0);const TP=k.tp||0;');
-  s = troca(s, 'if(CIR.hw2&&HWA[pr.i]>6.5&&!off)vmax*=1.06;', 'if(CIR.hw2&&HWA[pr.i]>6.5&&!off)vmax*=1.06;\n  if(TP)vmax+=vmax0*TBV*TP*clamp(1-sl*5,.5,1.4)*(off?.25:1);');
-  s = troca(s, "if(inp.acc){if(k.v<vmax)k.v+=((13-6*k.v/vmax)*vm*kc+(k.draft?2.5:0))*dt;", "if(TP&&k.v>0&&k.v<vmax)k.v=Math.min(vmax,k.v+11*TP*kc*(off?.3:1)*dt);\n  if(inp.acc){if(k.v<vmax)k.v+=((13-6*k.v/vmax)*vm*kc+(k.draft?2.5:0))*dt;");
-  s = troca(s, '  if(k.v<0)turn=-turn;', '  if(TP)turn*=1-.22*TP;\n  if(k.v<0)turn=-turn;');
-  s = troca(s, '*(k.aq>0?.5:1)*(off?.8:1),al=', '*(k.aq>0?.5:1)*(off?.8:1)*(1-.14*TP),al=');
-  s = troca(s, 'function physics(k,inp,dt){\n', 'function physics(k,inp,dt){\n  turboStep(k,dt);\n');
-  s = troca(s, 'const acc=k.v<vt,brk=k.v>vt+2;', 'const acc=k.v<vt,brk=k.v>vt+2;turboIA(k,CC[cc].v*(CIR.vmul?CIR.vmul[cc]:1)*k.skill*k.rub*DF.v);');
-  // online: a força do turbo vai junto com a posição, para a chama aparecer na tela dos outros
-  s = troca(s, 'r(k.boost),k.dq|0]', 'r(k.boost),k.dq|0,r(k.tp||0)]'); s = troca(s, 'dq:a[13]|0,t:performance.now()', 'dq:a[13]|0,tp:a[14]||0,t:performance.now()'); s = troca(s, 'k.drift=s.drift;k.boost=s.boost;\n', 'k.drift=s.drift;k.boost=s.boost;k.tp=s.tp;\n');
-  // tela
-  // sem os avisos amarelos com o nome dos locais (pedido de Jader, 27 dez): a placa de curva ficou no lugar
-  { const i = s.indexOf('{let best=null,bd=1e9;for(const p of PLACES)'), f = "txt(t,256,108,12,'#111','center',false)}}", j = s.indexOf(f, i); if (i < 0 || j < 0) throw Error('aviso de local'); s = s.slice(0, i) + s.slice(j + f.length); }
-  s = troca(s, "const col=p===1?'#ffd23f':p<=3?'#ff9a3c':'#7fd6ff';txt(p+'º',HL+18,370,52,col)", 'posHud(HL,p)');
-  s = troca(s, '  // turbo da derrapagem\n', '  turboHud(HL);curvaHud();\n  // turbo da derrapagem\n');
-  s = troca(s, 'if(CIR.vmul&&PL.v>28){const a=clamp((PL.v-28)/14,0,1);', 'if(CIR.vmul&&PL.v>28||PL.tp>.05){const a=Math.max(CIR.vmul?clamp((PL.v-28)/14,0,1):0,(PL.tp||0)*.7);');
-  return s;
-};

@@ -3,7 +3,6 @@
 // SOM: a água que ainda cai no velho engenho (mais alta quanto mais perto da roda), passarinhos da mata, patos no lago e o bater de
 //   asas quando o bando levanta voo na frente do kart. engenho.js (raiz) avisa o que acontece na cena por window.LBKENG.
 //   Nada aqui mexe na corrida: os patos saem sempre antes e nunca ficam no caminho.
-const CODIGO = `
 // ---- parque do engenho (circuitos/21-parque-do-engenho/engenho.js)
 const ENG={voo:0,voo0:0,ag:null,pio:1,pato:2,tora:-1};window.LBKENG=ENG;
 function engAgua(){const n=AC.sampleRate*3,b=AC.createBuffer(1,n,AC.sampleRate),d=b.getChannelData(0);let a=0;for(let i=0;i<n;i++){a=a*.94+(Math.random()*2-1)*.06;d[i]=a*2.2}
@@ -25,13 +24,3 @@ function engSom(){const on=!!CIR&&!!CIR.parque&&!!PL&&!paused&&(state==='race'||
   if(t>ENG.pato){const mata=PL.s>CIR.parque.subida+20&&PL.s<CIR.parque.roda-30;if(!mata)engQua(.012+Math.random()*.01);ENG.pato=t+2.5+Math.random()*4}
   if(ENG.voo!==ENG.voo0){ENG.voo0=ENG.voo;engQua(.03);for(let i=0;i<9;i++)setTimeout(()=>noise(.05,.035),i*75)}
   if(onWood(PL.s)&&PL.hz<=0&&Math.abs(PL.v)>1.5){const i=Math.floor(PL.s/.9);if(i!==ENG.tora){ENG.tora=i;tone(95+(i*37%5)*9,.06,'triangle',.06);noise(.02,.03)}}}
-const onWood=s=>!!CIR.wood&&CIR.wood.some(w=>s>=w[0]&&s<w[1]);
-const lapDs=(a,b)=>{let d=(a-b)%LF;if(d>LF/2)d-=LF;if(d<-LF/2)d+=LF;return d};
-`;
-module.exports = (s, troca) => {
-  s = troca(s, '// ---------------------------------------------------------------- recordes (guardados', CODIGO + '// ---------------------------------------------------------------- recordes (guardados');
-  s = troca(s, 'function engine(){if(!AC||!engG)return;', 'function engine(){if(!AC||!engG)return;engSom();');
-  s = troca(s, '(gv?.9:1)*(k.aq>0?.5:1)', '(gv?(CIR.parque?.97:.9):1)*(k.aq>0?.5:1)');
-  s = troca(s, '(gv?.5:1)*(k.aq>0?.12:1)', '(gv?(CIR.parque?.82:.5):1)*(k.aq>0?.12:1)');
-  return s;
-};

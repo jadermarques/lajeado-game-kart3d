@@ -5,7 +5,6 @@
 //   jogador está chegando, de modo que o pulo passa bem na frente da câmera. SUSTO.at guarda o pulo em andamento
 //   ({s, sd, t, v}) e mata.js (raiz) desenha o animal, os olhos e o tranco da câmera a partir dele.
 // SOM: rugido rouco no pulo, um acorde seco de susto, e ao longo da pista grilos, coruja e galho quebrando (só na mata).
-const CODIGO = `
 // ---- noite na mata: bicho que atravessa a pista (circuitos/18-noite-na-mata/susto.js)
 const SUSTO={ev:[],at:null,pl:null,pp:0,n:0,grilo:0,coruja:6,galho:11};window.LBKSUSTO=SUSTO;
 const SUSTO_ESPERA=.45,SUSTO_VOO=.85; // olhos na moita, depois o pulo
@@ -38,9 +37,4 @@ function sustoNoite(dt){if(!AC||paused)return;const t=AC.currentTime,m=sustoEm(P
   if((SUSTO.grilo-=dt)<=0){SUSTO.grilo=.55+Math.random()*.5;const f=4100+Math.random()*500;for(let i=0;i<3;i++)tone(f,.035,'sine',m?.012:.007,t+i*.065)}
   if(m&&(SUSTO.coruja-=dt)<=0){SUSTO.coruja=9+Math.random()*9;for(const [a,d] of [[0,.22],[.34,.2],[.62,.55]])tone(352-(a>.5?22:0),d,'sine',.05,t+a)}
   if(m&&(SUSTO.galho-=dt)<=0){SUSTO.galho=7+Math.random()*10;noise(.05,.1);tone(180+Math.random()*90,.05,'triangle',.05,t+.02)}}
-`;
-module.exports = (s, troca) => {
-  s = troca(s, '// ---------------------------------------------------------------- recordes (guardados', CODIGO + '// ---------------------------------------------------------------- recordes (guardados');
-  s = troca(s, 'if(CIR.flut)rioPuxa(k,dt);', 'if(CIR.flut)rioPuxa(k,dt);if(CIR.susto&&k===PL)sustoPasso(dt);');
-  return s;
-};
+

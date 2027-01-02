@@ -2,7 +2,6 @@
 // Tudo anda com a corrida (o avanço de quem está na frente), então todos no online veem o mesmo tempo. Vale para pistas com `temp`.
 // No contra o relógio e na qualificação o tempo fica parado no frio com vento, para as voltas serem comparáveis.
 // O desenho (céu, raios, chuva, árvores, folhas, água) está em temporal.js; aqui ficam as regras, a física e o som.
-const CODIGO = `
 // ---------------------------------------------------------------- temporal
 let TMPO=null;
 const TPF=[[0,'DIA DE SOL'],[.13,'FRIO E VENTO'],[.25,'TEMPO FECHANDO'],[.36,'TROVOADA'],[.44,'CHUVA'],[.64,'TEMPORAL']];
@@ -17,7 +16,7 @@ function tpPocas(){let q=7919;const rn=()=>{q=(q*16807)%2147483647;return q/2147
   for(let t=0;t<900&&PUD.length<n;t++){const s=rn()*L,i=idxOf(s),hw=HWA[i];if(hw<3.6||((s-S0+L)%L)<90||((S0-s+L)%L)<50)continue;
     let crv=false;for(let b=-20;b<80;b+=4)if(Math.abs(K[idxOf(s-b+L)])>1/48){crv=true;break}if(crv)continue;
     const r=1.15+rn()*.95,g=rn()<.5?-1:1,d=g*Math.max(0,hw-.3-r*.65-rn()*1.3);if(hw+Math.abs(d)-r<3.3)continue;
-    if(PUD.some(p=>Math.abs(((p.s-s+L*1.5)%L)-L/2)<110))continue;const c=ptAt(s,d);PUD.push({s,d,r,R:r,k:0,ini:.04+rn()*.4,x:c[0],y:c[1]})}}
+    if(repPerto(s)||PUD.some(p=>Math.abs(((p.s-s+L*1.5)%L)-L/2)<110))continue;const c=ptAt(s,d);PUD.push({s,d,r,R:r,k:0,ini:.04+rn()*.4,x:c[0],y:c[1]})}}
 // baixadas: nos pontos mais baixos do relevo a água junta de calçada a calçada e o nível sobe com a chuva
 function tpBaixadas(){const c=[];for(let i=0;i<N;i++){const s=i*DS;if(((s-S0+L)%L)<120||((S0-s+L)%L)<80)continue;const z=ELV[i];let ok=true;for(let b=-40;b<=40&&ok;b+=2)if(ELV[idxOf(s+b+L)]<z-.001)ok=false;if(!ok)continue;
     let crv=0;for(let b=-24;b<=24;b+=4)crv=Math.max(crv,Math.abs(K[idxOf(s+b+L)]));if(crv>1/40)continue;
@@ -64,26 +63,3 @@ function tpSom(){if(!AC)return;const on=TMPO&&!paused&&(state==='count'||state==
 // ---- quadro do tempo no alto da tela: fase, temperatura e uma biruta com o lado e a força do vento, visto de quem dirige
 function tpHud(){const n=TPF[TMPO.fase][1]+' · '+Math.round(TMPO.temp)+'°C',mo=TMPO.molha>.3;ctx.fillStyle=TMPO.fase===5?'#7a1f2e':mo?'#1f4fb8':TMPO.fase?'#5a6a78':'#a8660f';ctx.fillRect(204,33,184,13);txt(n,284,36,7,'#fff','center',false);
   const a=Math.atan2(TMPO.vy,TMPO.vx)-cam.a-Math.PI/2,l=4+8*TMPO.vt*(PL?tpAberto(PL.s):1);ctx.save();ctx.translate(376,39.5);ctx.rotate(a);ctx.strokeStyle=TMPO.raj>.5?'#ffd23f':'#fff';ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(-l/2,0);ctx.lineTo(l/2,0);ctx.lineTo(l/2-3,-2.6);ctx.moveTo(l/2,0);ctx.lineTo(l/2-3,2.6);ctx.stroke();ctx.restore()}
-`;
-module.exports = (s, troca) => {
-  s = troca(s, 'DIAP=[0,3,1,5,2,6,4,7,8]', 'DIAP=[0,3,1,5,2,6,4,7,8,9,10]'); // as pistas 11 e 12 entram no desafio do dia (com o tempo parado no frio com vento)
-  s = troca(s, 'let rocket=0,', CODIGO + 'let rocket=0,');
-  s = troca(s, 'const wetAt=s=>{if(!RAIN)return 0;', 'const wetAt=s=>{if(!RAIN)return 0;if(TMPO&&CIR.temp)return TMPO.molha*(.62+.38*TMPO.chuva);');
-  s = troca(s, '  if(CH)CH.rain=RAIN;', '  if(CH)CH.rain=RAIN;TMPO=null;');
-  s = troca(s, 'if(QL)QL.sim=simStart();', 'tpIni(O.q||O.tt);if(QL)QL.sim=simStart();'); // depois dos karts na pista, antes da volta simulada
-  s = troca(s, 'function update(dt){\n  time+=dt;', "function update(dt){\n  time+=dt;if(TMPO&&!paused&&(state==='race'||state==='done'||state==='count'))tpPasso(dt);");
-  s = troca(s, 'function musicTick(){', 'function musicTick(){tpSom();');
-  // física
-  s = troca(s, '} // BR-386: até 180 km/h', '} // BR-386: até 180 km/h\n  if(TMPO){vmax*=tpFrente(k);tpAlaga(k,vmax0,dt)}');
-  s = troca(s, 'let hit=null;for(const p of PUD){', 'let hit=null;for(const p of PUD){if(p.k<.3)continue;');
-  s = troca(s, 'if(hit&&!k.inP&&k.v>6){k.aq=', `if(TMPO&&hit&&!k.inP&&k.v>6){// quanto mais rápido e mais funda a poça, mais o kart boia; abaixo de uns 45% da velocidade máxima só espirra. A roda que pega água puxa para o lado da poça
-      const f=clamp((k.v/vmax0-.45)/.42,0,1)*(.5+.5*hit.k),g=Math.sign(hit.d-k.d)||1;splash(k,1,f>.2?1:.5);k.v*=1-.04-.12*f;if(f>.12){k.aq=.3+.75*f;k.yk=g*(.5+Math.random()*.9)*f*[.55,.7,.85][cc]}if(k===PL){sfx('agua');if(f>.12){msg='POÇA! AQUAPLANAGEM';msgT=1.2}}}
-    else if(hit&&!k.inP&&k.v>6){k.aq=`);
-  { const a = s.indexOf('function physics(k,inp,dt){'), b = s.indexOf('\n  moveK(k,dt)}', a); if (a < 0 || b < 0) throw Error('vento'); s = s.slice(0, b) + '\n  if(TMPO)tpVento(k,dt);' + s.slice(b); }
-  s = troca(s, 'for(const p of PUD){let ds=p.s-k.s;', 'for(const p of PUD){if(p.k<.3)continue;let ds=p.s-k.s;');
-  s = troca(s, "if(k===PL&&RAIN){const z=", "if(k===PL&&RAIN&&!TMPO){const z=");
-  // cor da chuva e quadro do tempo
-  s = troca(s, 'const tk=PL&&state!==\'title\'?wetAt(PL.s):0;', "const tk=TMPO?TMPO.chuva:PL&&state!=='title'?wetAt(PL.s):0;", s.split("const tk=PL&&state!=='title'?wetAt(PL.s):0;").length - 1);
-  s = troca(s, "if((WIN||CIR.wx&&rainK>.3)&&state!=='title'){", "if(TMPO&&state!=='title')tpHud();else if((WIN||CIR.wx&&rainK>.3)&&state!=='title'){");
-  return s;
-};

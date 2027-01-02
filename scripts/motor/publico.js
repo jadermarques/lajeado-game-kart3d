@@ -3,8 +3,7 @@
 // quem muda a pose das pessoas é pessoas.js (reageGente), para toda a gente de todas as pistas.
 // Pedestres caminhando em todas as pistas: sempre na calçada, a meio metro da parede, nunca no asfalto; onde a pista já tinha
 // os seus (CIR.stu) fica como estava. O mundo 3D ainda corta cada caminhada onde há prédio no caminho (mundo.js).
-// Mudou aqui: rodar monta.js.
-const CODIGO = `
+//
 let PBs='',PBt=0,PBf=new Set();
 function pubEv(tp,x,y,r,d,q){const R=window.R3D;if(R&&R.on&&R.publico)R.publico(tp,x,y,r,d,q)}
 function pubAnda(){const h=n=>{n=Math.imul(n^(n>>>15),2246822519);n=Math.imul(n^(n>>>13),3266489917);return((n^(n>>>16))>>>0)/4294967296},st=CIR.stu||[],tem=s=>st.some(([a,b])=>s>a-20&&s<b+20);let n=0;
@@ -17,10 +16,3 @@ function pubPasso(){
     if(state==='race'&&raceT>5&&k.place<k.pbP&&!k.fin&&time>PBt){PBt=time+.8;pubEv('vibra',k.x,k.y,k===PL?48:36,2.2,k===PL?.75:.45)}
     k.pbP=k.place;
     if(k.fin&&!PBf.has(k)){PBf.add(k);if(k===PL)pubEv('vibra',k.x,k.y,260,9,.95);else pubEv('vibra',k.x,k.y,60,2.4,.6)}}}
-`;
-module.exports = (s, troca) => {
-  s = troca(s, 'function update(dt){\n  time+=dt;', CODIGO + 'function update(dt){\n  time+=dt;pubPasso();');
-  s = troca(s, "t*=DCC[cc]*PESO;const a=k.sd;", "if(q!=='fora'&&Math.abs(f)>4&&time>(k.pbT||0)){k.pbT=time+2;pubEv('susto',k.x,k.y,q==='muro'?38:30,1.8,.7)}t*=DCC[cc]*PESO;const a=k.sd;");
-  s = troca(s, '  WALK=[];\n', '  WALK=[];pubAnda();\n');
-  return s;
-};

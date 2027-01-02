@@ -5,7 +5,6 @@
 //   emenda dos flutuadores o kart dá um pulinho e sai alguns graus do rumo. Vale igual para o jogador e para os rivais.
 //   RIOB[n] guarda quando cada módulo foi pisado pela última vez: rio.js (raiz) usa isso para balançar o módulo e fazer onda.
 // SOM: cada tábua que o kart do jogador pisa dá uma batida seca de madeira solta, com tom sorteado por tábua.
-const CODIGO = `
 // ---- areia da margem e pista flutuante (circuitos/16-rio-taquari/rio.js)
 const RIOB={};let RIOI=-1,RIOT=0,RIOBUF=null;window.LBKRIO={get b(){return RIOB}};
 function flutEm(s){return !!(CIR&&CIR.flut)&&CIR.flut.some(q=>s>=q[0]&&s<q[1])}
@@ -19,12 +18,4 @@ function rioBate(i,forte){if(!AC)return;const t=AC.currentTime;if(!forte&&t<RIOT
   if(!RIOBUF){RIOBUF=AC.createBuffer(1,AC.sampleRate*.14|0,AC.sampleRate);const d=RIOBUF.getChannelData(0);for(let j=0;j<d.length;j++)d[j]=(Math.random()*2-1)*Math.pow(1-j/d.length,4)}
   const h=(((i*2654435761)>>>0)%1000)/1000,o=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();o.buffer=RIOBUF;o.playbackRate.value=forte?.42:.62+h*.85;f.type='bandpass';f.frequency.value=forte?150:230+h*560;f.Q.value=forte?1.2:2.4;g.gain.value=forte?.5:.13+.13*h;o.connect(f);f.connect(g);g.connect(AC.destination);o.start(t)}
 function rioSom(){if(!CIR||!CIR.flut||!PL||paused||(state!=='race'&&state!=='done'))return;if(PL.hz>0||!flutEm(PL.s)||Math.abs(PL.v)<1.5)return;const i=Math.floor(PL.s/1.15);if(i!==RIOI){RIOI=i;rioBate(i,0)}}
-`;
-module.exports = (s, troca) => {
-  s = troca(s, '// ---------------------------------------------------------------- recordes (guardados', CODIGO + '// ---------------------------------------------------------------- recordes (guardados');
-  s = troca(s, '*(k.aq>0?.5:1)*(off?.8:1)', '*(k.aq>0?.5:1)*(CIR.flut?(flutEm(k.s)?.93:areiaEm(k.s)?.92:1):1)*(off?.8:1)');
-  s = troca(s, 'k.a+=turn*dt;if(!k.drift)k.v-=', 'k.a+=turn*dt;if(CIR.flut)rioPuxa(k,dt);if(!k.drift)k.v-=');
-  s = troca(s, 'cobK+=((on?1:gv?.42:0)-cobK)', "cobK+=((on?1:gv?.42:CIR.flut&&PL.hz===0&&state!=='title'&&flutEm(PL.s)?.22:0)-cobK)");
-  s = troca(s, 'function engine(){if(!AC||!engG)return;', 'function engine(){if(!AC||!engG)return;rioSom();');
-  return s;
-};
+

@@ -1,6 +1,6 @@
 # Circuitos
 
-Uma pasta por circuito com o que é só dele: `circuito.js` (regras e entrada no jogo), `circuito.json` (medidas), `circuito.py` (como o traçado foi feito), `musica.js` e os arquivos próprios. O número da pasta é o da ficha em `regras/circuitos/`. As pistas 2 a 7 ainda vivem em `base/game.js` e por isso não têm pasta.
+Uma pasta por circuito com o que é só dele: `circuito.js` (regras e entrada no jogo), `circuito.json` (medidas), `circuito.py` (como o traçado foi feito), `musica.js` e os arquivos próprios. O número da pasta é o da ficha em `regras/circuitos/`. As pistas 1 a 7 são mais antigas e têm só `pista.js` (fachadas, placas, objetos e ficha), que entra pela ordem de `scripts/motor/ordem.json`. Arquivos como `rio.js`, `obras.js` e `tempestade.js` são a parte do jogo feita para aquela pista e também estão nessa ordem.
 
 O que o site carrega continua na raiz, porque o endereço não pode mudar: `dataN.json`, `pistas/cN/`, `horizonte/`. N é o número de código da pista, pela ordem em que foi feita.
 
@@ -11,7 +11,7 @@ O que o site carrega continua na raiz, porque o endereço não pode mudar: `data
 
 ```js
 const fs = require('fs'), path = require('path'), encaixe = require('../../scripts/encaixes');
-module.exports = (s, troca) => {
+module.exports = s => {
   const M = JSON.parse(fs.readFileSync(path.join(__dirname, 'circuito.json'), 'utf8')), rel = M.relevo; delete M.relevo;
   s = encaixe.codigo(s, `const C99=${JSON.stringify(M)};\nconst CIRC99={n:'NOME DA PISTA',file:'data99.json',id:99,hz:99 /* ... */};\n`);
   s = encaixe.lista(s, 'CIRC99');
@@ -21,17 +21,17 @@ module.exports = (s, troca) => {
 };
 ```
 
-`troca` (procurar e trocar um trecho do jogo) fica só para o que ainda não tem encaixe. Precisou do mesmo trecho em duas pistas? Criar um encaixe.
+Se a pista precisa de algo que o jogo ainda não faz, a mudança é feita direto na peça certa de `scripts/motor/` (ou num arquivo da pasta da pista, incluído em `scripts/motor/ordem.json`), ligada por um campo da ficha (`CIR.nome`), para as outras pistas continuarem iguais. Não se troca texto do jogo no `circuito.js`.
 
 | Pasta | N | Ficha | Arquivos |
 |---|---|---|---|
-| `circuitos/01-centro` | 1 | [01-centro](../regras/circuitos/01-centro.md) | benjamin.js, centro.js |
-| (em base/game.js) | 2 | [02-br-386](../regras/circuitos/02-br-386.md) |  |
-| (em base/game.js) | 3 | [03-taquari](../regras/circuitos/03-taquari.md) |  |
-| (em base/game.js) | 4 | [04-univates](../regras/circuitos/04-univates.md) |  |
-| (em base/game.js) | 5 | [05-ponte-de-ferro](../regras/circuitos/05-ponte-de-ferro.md) |  |
-| (em base/game.js) | 6 | [06-jardim-botanico](../regras/circuitos/06-jardim-botanico.md) |  |
-| (em base/game.js) | 7 | [07-lajeado-by-night](../regras/circuitos/07-lajeado-by-night.md) |  |
+| `circuitos/01-centro` | 1 | [01-centro](../regras/circuitos/01-centro.md) | benjamin.js, centro.js, pista.js |
+| `circuitos/02-br-386` | 2 | [02-br-386](../regras/circuitos/02-br-386.md) | pista.js |
+| `circuitos/03-taquari` | 3 | [03-taquari](../regras/circuitos/03-taquari.md) | pista.js |
+| `circuitos/04-univates` | 4 | [04-univates](../regras/circuitos/04-univates.md) | pista.js |
+| `circuitos/05-ponte-de-ferro` | 5 | [05-ponte-de-ferro](../regras/circuitos/05-ponte-de-ferro.md) | pista.js |
+| `circuitos/06-jardim-botanico` | 6 | [06-jardim-botanico](../regras/circuitos/06-jardim-botanico.md) | pista.js |
+| `circuitos/07-lajeado-by-night` | 7 | [07-lajeado-by-night](../regras/circuitos/07-lajeado-by-night.md) | pista.js |
 | `circuitos/08-gp-lajeado` | 8 | [08-gp-lajeado](../regras/circuitos/08-gp-lajeado.md) | circuito.js, circuito.json, circuito.py, musica.js |
 | `circuitos/09-hora-do-rush` | 9 | [09-hora-do-rush](../regras/circuitos/09-hora-do-rush.md) | circuito.js, circuito.json, circuito.py, musica.js |
 | `circuitos/10-minuano` | 11 | [10-minuano](../regras/circuitos/10-minuano.md) | circuito.js, circuito.json, circuito.py, musica.js, tempestade.js |

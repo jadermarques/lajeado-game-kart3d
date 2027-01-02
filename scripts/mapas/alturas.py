@@ -20,4 +20,4 @@ for c in range(2, 8):
     D = json.load(open(f'data{c}.json')); a = [mede(b[3]) for b in D['b3']]; b = [mede(q[1]) for q in D['blds']]; h = np.array([q[0] for q in D['b3']]); a_ = np.array(a)
     print(c, 'medidos', (a_ > 2.2).mean().round(2), 'mapa', np.percentile(h, [10, 50, 90, 99]), 'satélite', np.percentile(a_[a_ > 2.2], [10, 50, 90, 99]).round(1), 'casas', np.percentile([v for v in b if v > 2.2] or [0], [10, 50, 90]).round(1))
     f = lambda q: ''.join(A[min(61, round(v))] if v > 2.2 else '0' for v in q); out[c - 1] = [f(a), f(b)]
-open('scripts/motor/alturas.js', 'w').write('// Gerado por scripts/mapas/alturas.py. Não editar aqui.\nconst ALTURAS=' + json.dumps(out, separators=(',', ':')) + ';\n' + "function altN(q,i){const a=ALTURAS[CI];return a&&a[q][i]?'0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ'.indexOf(a[q][i]):0};\n")
+open('scripts/motor/alturas.js', 'w').write('// Gerado por scripts/mapas/alturas.py. Não editar aqui.\nconst ALTURAS=' + json.dumps(out, separators=(',', ':')) + ';\n')

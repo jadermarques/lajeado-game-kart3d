@@ -1,5 +1,5 @@
 // Pontos de encaixe de um circuito no jogo. O circuito.js de cada pista chama estas funções em vez de procurar trechos do
-// base/game.js: se o jogo mudar por dentro, só este arquivo precisa acompanhar. Cada função recebe o texto do jogo e devolve
+// jogo: se as peças de scripts/motor mudarem por dentro, só este arquivo precisa acompanhar. Cada função recebe o texto do jogo e devolve
 // o texto com a pista encaixada; se o ponto sumiu, para com erro em vez de montar um jogo pela metade.
 const poe = (s, marca, antes, nome) => { const p = s.split(marca); if (p.length !== 2) throw Error(`encaixe "${nome}" não achado no jogo (${p.length - 1}x)`); return p[0] + antes + marca + p[1]; };
 module.exports = {

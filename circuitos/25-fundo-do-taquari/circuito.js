@@ -2,11 +2,11 @@
 // Pedido de Jader (1 jan 2027): pista dentro do rio, por toda a extensão dele, em tubulação transparente de onde se vê o rio
 // por fora, com peixes, barcos, jet skis e iates bem visíveis.
 // O tubo muda de fundura: F = no fundo, S = logo abaixo da superfície, M = meio fora da água, A = ao ar livre por cima da água.
-// `tubo` liga a base de pista abaixo do chão (tubo.js na raiz e scripts/motor/tubo.js); aqui o "chão" é o nível da água.
+// `tubo` liga a base de pista abaixo do chão (tubo.js na raiz e scripts/motor/base.js); aqui o "chão" é o nível da água.
 // `leito` liga o cenário do rio (leito.js, na raiz): fundo, superfície, peixes, barcos, iates e jet skis.
 // INVENTADOS: o tubo e a fundura do rio. O curso do rio e a ponte da BR-386 são os do mapa.
 const fs = require('fs'), path = require('path'), encaixe = require('../../scripts/encaixes');
-module.exports = (s, troca) => {
+module.exports = s => {
   const M = JSON.parse(fs.readFileSync(path.join(__dirname, 'circuito.json'), 'utf8')), rel = M.relevo; delete M.relevo;
   const f = path.join(__dirname, 'musica.js'), mus = fs.existsSync(f) ? fs.readFileSync(f, 'utf8') : '';
   const vid = { r: M.raio, h: M.teto, mat: 'vidro', luz: 0, berco: 1 };

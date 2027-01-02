@@ -4,7 +4,7 @@
 // Mudou aqui: rodar monta.js e gera.js com o número da pista na lista. `id` dá o nome das pastas; `hz` diz de que pista vêm o horizonte e as ruas.
 const fs = require('fs'), path = require('path');
 const encaixe = require('../../scripts/encaixes');
-module.exports = (s, troca) => {
+module.exports = s => {
   const M = JSON.parse(fs.readFileSync(path.join(__dirname, 'circuito.json'), 'utf8')), rel = M.relevo; delete M.relevo;
   const mus = fs.readFileSync(path.join(__dirname, 'musica.js'), 'utf8');
   s = encaixe.codigo(s, `// ---------------------------------------------------------------- circuito 11: Minuano (pista 7 até a Júlio e contorno da pista 1)
@@ -15,9 +15,7 @@ const CIRC11={n:'MINUANO',sub:'Benjamin · Parque dos Dick · Taquari · Matriz 
  cut:CIRC7.cut,logo:CIRC7.logo,SV:c11a(CIRC7.SV).concat(c11b(SV1)),SPEC:CIRC7.SPEC,SIGNS:c11s(CIRC7.SIGNS).concat(c11g(SIGNS1)),LM2:c11s(LM27),PROPS:c11s(PROPS7)};
 `);
   s = encaixe.lista(s, 'CIRC11');
-  s = troca(s, 'const A=RELEVOS[CI+1];', 'const A=RELEVOS[CIR.id||CI+1];');
   s = encaixe.relevo(s, '11', rel);
-  s = troca(s, 'ALTURAS[CI]', 'ALTURAS[CIR.id?CIR.id-1:CI]'); s = troca(s, 'function altN(q,i){', 'ALTURAS[10]=ALTURAS[6];function altN(q,i){'); // mesmos prédios da pista 7, na mesma ordem
   s = encaixe.musica(s, mus);
   return s;
 };

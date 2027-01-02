@@ -40,7 +40,7 @@ import { tabelaLyall, tamanhoLyall } from './lyall.js';
 import { montaHospital } from './hospital.js';
 import { Vista, reparte } from './alivio.js';
 
-const VERSAO3D = '0.62.2';
+const VERSAO3D = '0.62.3';
 const cv = document.getElementById('scr'), gl3 = document.createElement('canvas'); gl3.id = 'gl';
 const lam = o => new T.MeshLambertMaterial(o), M4 = new T.Matrix4(), QT = new T.Quaternion(), QI = new T.Quaternion(), EZ = new T.Vector3(0, 0, 1), V1 = new T.Vector3(), V2 = new T.Vector3(), UP = new T.Vector3(0, 1, 0), COR = new T.Color(), FAROL = new T.Color('#fff0c0'), LANTERNA = new T.Color('#ff2a1a');
 let R = null, cena, camera, ceu, sol, hemi, G = null, P = null, tempo = { value: 0 }, Q = 0, esc = 1, gente, fr = null, esp = null, matPl, karts = [];
@@ -292,7 +292,7 @@ function cilindro(m, tipo, x, e, y, w, i) { const S = G.SPRITES[tipo] || G.SPRIT
 
 // ---------- um quadro ----------
 let ultT = 0, amostra = null, media = 16, lento = 0, tam = '';
-// Nitidez e qualidade se ajustam sozinhas à placa de vídeo (scripts/motor/desempenho.js liga a troca de qualidade ao jogo).
+// Nitidez e qualidade se ajustam sozinhas à placa de vídeo (scripts/motor/controles.js liga a troca de qualidade ao jogo).
 // Pesou por 1,6 s seguidos: a nitidez cai um degrau (16% menos pontos por lado). Chegou perto do piso e a qualidade está
 // no automático: desce um degrau de qualidade (ALTA, NORMAL, LEVE) e guarda a escolha. Sobrou folga por 4 s: a nitidez
 // sobe um degrau; se pesar de novo logo depois, volta e espera cada vez mais para tentar outra vez (não fica oscilando).

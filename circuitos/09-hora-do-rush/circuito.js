@@ -3,7 +3,7 @@
 // O traçado sai de circuitos/09-hora-do-rush/circuito.py (data9.json e circuito9.json). Mudou aqui: rodar monta.js e gera.js 9.
 const fs = require('fs'), path = require('path');
 const encaixe = require('../../scripts/encaixes');
-module.exports = (s, troca) => {
+module.exports = s => {
   const M = JSON.parse(fs.readFileSync(path.join(__dirname, 'circuito.json'), 'utf8')), rel = M.relevo; delete M.relevo;
   const mus = fs.readFileSync(path.join(__dirname, 'musica.js'), 'utf8');
   s = encaixe.codigo(s, `// ---------------------------------------------------------------- circuito 9: Hora do Rush (pista 3 sem a Praça da Matriz)
@@ -22,9 +22,6 @@ const CIRC9={n:'HORA DO RUSH',sub:'Benjamin · Taquari · Ravan · Ponte · BR-3
 `);
   s = encaixe.lista(s, 'CIRC9');
   s = encaixe.relevo(s, '9', rel);
-  // tabuleiro da ponte do Taquari: o da pista 3, na posição nova
-  s = troca(s, 'function pontes3D(N,DS){', 'PONTES3D[9]=PONTES3D[3].map(([a,b,T])=>[c9(a),c9(b),T]);function pontes3D(N,DS){');
-  s = troca(s, 'function altN(q,i){', 'ALTURAS[8]=ALTURAS[2];function altN(q,i){'); // mesmos prédios da pista 3, na mesma ordem
   s = encaixe.musica(s, mus);
   return s;
 };

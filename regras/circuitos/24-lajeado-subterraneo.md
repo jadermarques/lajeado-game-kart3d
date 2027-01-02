@@ -31,7 +31,7 @@ Complementa as [regras gerais](../REGRAS-GERAIS.md). Aqui fica só o que é dest
 - Trilha própria: ré menor, 138 bpm, baixo corrido, pingos com eco e batida de cano na virada.
 
 ## Particularidades do código
-- `CIR.tubo` liga a base de pista abaixo do chão: `tubo.js` (raiz, desenho e luz) e `scripts/motor/tubo.js` (altura, chão do cenário, água e eco). Serve a qualquer pista; as opções estão no começo de `tubo.js`. A altura vem de `alt` em `circuito.json` (decímetros a cada 4 m, negativa abaixo do chão); `RELEVOS.V24` é o chão de cima.
+- `CIR.tubo` liga a base de pista abaixo do chão: `tubo.js` (raiz, desenho e luz) e `scripts/motor/base.js`, `camera.js` e `movimento.js` (altura, chão do cenário, água e eco). Serve a qualquer pista; as opções estão no começo de `tubo.js`. A altura vem de `alt` em `circuito.json` (decímetros a cada 4 m, negativa abaixo do chão); `RELEVOS.V24` é o chão de cima.
 - `CIR.galeria` liga `galeria.js` (raiz), o cenário só desta pista. Os trechos (`caixa`, `janela`, buraco e tubo) estão em `circuito.js`; `casca: 0` e `testa: 0` desligam o muro e a boca lisos da base, `lamp: 0` tira a luminária, e `junta: 1` trata trechos fechados vizinhos como um só.
 - `CIR.pocas` liga `scripts/motor/pocas.js`: poças de lugar fixo `[s, d, raio, cilindrada mínima]`, sem chuva, com a mesma regra das poças do temporal; os rivais desviam para o lado livre. Serve a qualquer pista.
 - `amb.buraco` (mundo.js e ruas.js) tira a calçada e o asfalto das transversais de cima da vala.

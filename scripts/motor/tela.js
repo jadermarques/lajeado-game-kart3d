@@ -1,11 +1,10 @@
-// Telas, toque e teclado do Kart 3D: chamado por monta.js depois das outras trocas.
+// Telas, toque e teclado do Kart 3D.
 // Pausa e saída pelo toque, botões que não cobrem o placar, tecla que não fica presa, tabela de recordes com 7 pistas.
-const CODIGO = String.raw`
 // ---- telas e toque
 // no celular deitado (e em tela cheia) os botões ficam por cima do jogo: o placar desvia deles
 let SOBE=0,SOBM=0,SOBN=0;
-function sobrepoe(){SOBE=SOBM=0;try{const P=document.getElementById('pad');if(!P||getComputedStyle(P).position!=='absolute')return;const c=cv.getBoundingClientRect(),k=WL/c.width,q=s=>P.querySelector('[data-k='+s+']').getBoundingClientRect(),e=q('ArrowRight'),d=q('ArrowUp');if(!e.width)return;
-  if(e.top<c.bottom)SOBE=clamp((e.right-c.left)*k-8,0,130);if(d.top<c.bottom)SOBM=clamp(418-(d.top-c.top)*448/c.height,0,130)}catch(e){}}
+function sobrepoe(){SOBE=SOBM=0;BTX=BTY=1e9;try{const P=document.getElementById('pad');if(!P||getComputedStyle(P).position!=='absolute')return;const c=cv.getBoundingClientRect(),k=WL/c.width,q=s=>P.querySelector('[data-k='+s+']').getBoundingClientRect(),e=q('ArrowRight'),d=q('ArrowUp');if(!e.width)return;
+  if(e.top<c.bottom)SOBE=clamp((e.right-c.left)*k-8,0,130);{const v=q('KeyX');if(v.width&&v.top<c.bottom){BTX=(v.left-c.left)*k-OX;BTY=(v.top-c.top)*448/c.height}}if(d.top<c.bottom)SOBM=clamp(418-(d.top-c.top)*448/c.height,0,130)}catch(e){}}
 // aviso grande: diminui para caber e sai do lado do quadro das parciais
 function aviso(t,y,fs,col){const e=gapT>0&&PL&&PL.cpT[gapN]!=null?-OX+172:-OX+6,d=OX+506,f=Math.min(fs,Math.floor((d-e)/t.length)),w=t.length*f;txt(t,clamp(256,e+w/2,d-w/2),y+(fs-f)/2,f,col,'center')}
 const PAUB=()=>MODE===2&&!NET&&!paused&&(state==='race'||state==='count');
@@ -25,42 +24,15 @@ function toque(x,y){const T=k=>{pressed[k]=1;return true};
 // quem perde o foco (Alt+Tab, aviso do sistema) não recebe o "soltar" da tecla: solta tudo
 function solta(){for(const k in keys)keys[k]=0}
 addEventListener('blur',solta);document.addEventListener('visibilitychange',()=>{if(document.hidden)solta()});
-`;
-module.exports = (s, troca) => {
-  s = troca(s, 'function click(x,y){', CODIGO.trim() + '\nfunction click(x,y){if(toque(x,y))return;');
-  // Ctrl+C, Ctrl+R, Alt+F... são do navegador, não do jogo
-  s = troca(s, "'Space'].includes(e.code))e.preventDefault();kd(e.code)", "'Space'].includes(e.code))e.preventDefault();if((e.ctrlKey||e.metaKey||e.altKey)&&/^Key/.test(e.code))return;kd(e.code)");
-  // pausa
-  s = troca(s, "txt('PAUSA',256,190,28,'#ffd23f','center');txt(CH?", "txt('PAUSA',256,190,28,'#ffd23f','center');if(MODE===2)pausaToque();else{txt(CH?");
-  s = troca(s, "txt('R volta ao início a corrida',256,264,10,'#ffd23f','center')}", "txt((padName?'SHARE sai · ':'')+'R volta à tela inicial',256,264,10,'#ffd23f','center')}}");
-  // online não tem pausa: abrir os controles no meio da corrida travava o kart para sempre
-  s = troca(s, "if(state==='race'||state==='count')paused=true;padBack=state", "if(state==='race'||state==='count'){if(NET){msg='CONTROLES: SÓ NO MENU';msgT=2;return}paused=true}padBack=state");
-  // placar desvia dos botões de toque
-  s = troca(s, 'function hud(){\n', 'function hud(){if(SOBN--<=0){SOBN=30;sobrepoe()}pausaHud();\n');
-  s = troca(s, 'posHud(HL,p)}', 'posHud(HL+SOBE,p)}'); s = troca(s, 'visor(HL);curvaHud();', 'visor(HL+SOBE);curvaHud();');
-  s = troca(s, 'drawMini(HR+400,300);', 'drawMini(HR+400,300-SOBM);');
-  s = troca(s, "' km/h',HL+150,416,", "' km/h',Math.max(HL+150,Math.min(HL+150+SOBE,160)),416,");
-  for (const [t, y] of [["'MELHOR VOLTA'", 350], ['fmt(b)', 364], ["'VOLTA ATUAL '+fmt(raceT-PL.lapStart)", 388]]) s = troca(s, `txt(${t},HL+18,${y},`, `txt(${t},HL+SOBE+18,${y},`);
-  s = troca(s, "'ABANDONO':'DESQ.',HL+18,", "'ABANDONO':'DESQ.',HL+SOBE+18,");
-  s = troca(s, "HL+14,12,QL?12:16,'#ffd23f'", "HL+14,QL?15:12,QL?9:16,'#ffd23f'");
-  s = troca(s, "txt(msg,256,150,24,'#ffd23f','center')", "aviso(msg,150,24,'#ffd23f')"); s = troca(s, "txt('CONTRAMÃO!',256,190,22,'#ff4a3a','center')", "aviso('CONTRAMÃO!',190,22,'#ff4a3a')");
-  // o quadradinho do jogador fica por cima dos rivais no minimapa (sumia no meio do pelotão)
-  s = troca(s, 'for(const k of[...KARTS].reverse()){const x=(k.x-m.x0)', 'for(const k of[...KARTS.filter(k=>k!==PL).reverse(),PL]){const x=(k.x-m.x0)');
-  // o aviso do vácuo não apaga um aviso mais importante que ainda está na tela (VOLTA FINAL!)
-  s = troca(s, "k.dt2>.6&&!k.drMsg){k.drMsg=1;msg='VÁCUO!';msgT=.9}", "k.dt2>.6&&!k.drMsg){k.drMsg=1;if(!(msgT>0)){msg='VÁCUO!';msgT=.9}}");
-  s = troca(s, 'cup(HL+176,34,1.7', 'cup(HL+150,34,1.7');
-  // recordes: 7 pistas numa tela feita para menos; a última linha caía em cima das últimas corridas
-  s = troca(s, 'const y=94+i*42;', 'const y=94+i*36;'); s = troca(s, 'ctx.fillRect(16,y-7,480,40);txt(C.n.replace(\'CIRCUITO \',\'\'),24,y+12,8,', "ctx.fillRect(16,y-6,480,34);txt(C.n.replace(/^CIRCUITO (D[OA] )?/,''),24,y+8,8,");
-  s = troca(s, "txt('—',x,y+12,9,", "txt('—',x,y+8,9,"); s = troca(s, "txt(fmt(r.race),x,y,9,'#fff','center')", "txt(fmt(r.race),x,y-3,9,'#fff','center')"); s = troca(s, "')',x,y+14,7,'#9fe8a8','center')", "')',x,y+9,7,'#9fe8a8','center')"); s = troca(s, "' corridas'),x,y+25,6,", "' corridas'),x,y+20,6,");
-  s = troca(s, ".n.replace('CIRCUITO ','')+' '+CC[cc].n,256,352", ".n.replace(/^CIRCUITO (D[OA] )?/,'')+' '+CC[cc].n,256,352");
-  // controle: botão já usado troca de lugar em vez de fazer duas coisas; no menu, ACELERAR na bolinha não confirma e volta ao mesmo tempo
-  s = troca(s, 'CFG.pad[GACT[padSel][1]]=i;', 'const ka=GACT[padSel][1];for(const q in CFG.pad)if(CFG.pad[q]===i)CFG.pad[q]=CFG.pad[ka];CFG.pad[ka]=i;');
-  s = troca(s, 'if(b(P.acc)||b(7))G.ArrowUp=1;if(b(P.brk)||b(6))G.ArrowDown=1;', 'const liv=i=>b(i)&&!Object.values(P).includes(i);if(b(P.acc)||liv(7))G.ArrowUp=1;if(b(P.brk)||liv(6))G.ArrowDown=1;if(paused&&b(8))G.Escape=1;');
-  s = troca(s, 'if(b(P.acc)||b(0)||b(9))G.Enter=1;', 'if(P.acc!==1&&b(P.acc)||b(0)||b(9))G.Enter=1;');
-  // online pelo toque: escolher o kart avisa a sala, começar e sair têm onde tocar, código sem teclado
-  s = troca(s, "if(sel===i){if(CHSEL)", "if(NET){if(sel!==i){sel=i;sfx('item');const me=NET.players.find(p=>p.id===NET.myId);if(me)me.sel=sel;if(NET.host)netBroadcastPlayers();else netSendAll({t:'sel',sel})}return}if(sel===i){if(CHSEL)");
-  s = troca(s, "txt('ENTER ENTRA · ESC VOLTA',256,240,8,'#b9b3ff','center')}", "txt('ENTER ENTRA · ESC VOLTA',256,240,8,'#b9b3ff','center');netHits.push([230,258,x=>{pressed[x<256?'Enter':'Escape']=1}]);if(MODE===2){for(let i=0;i<11;i++){const c=i%6,l=i/6|0;ctx.fillStyle='#3a35a0';ctx.fillRect(78+c*60,278+l*46,54,40);txt(i<10?String((i+1)%10):'◀',105+c*60,291+l*46,14,'#fff','center')}for(const l of [0,1])netHits.push([278+l*46,318+l*46,x=>{const i=Math.floor((x-78)/60)+l*6;if(x<78||x>438||i>10)return;sfx('item');if(i===10)netBuf=netBuf.slice(0,-1);else if(netBuf.length<4)netBuf+=(i+1)%10}])}}");
-  s = troca(s, "txt('ESC CANCELA',256,240,8,'#b9b3ff','center')}", "txt('ESC CANCELA',256,240,8,'#b9b3ff','center');netHits.push([228,260,()=>{pressed.Escape=1}])}");
-  s = troca(s, "txt('ESC SAI DA SALA',256,424,7,'#b9b3ff','center')}", "txt('ESC SAI DA SALA',256,424,7,'#b9b3ff','center');netHits.push([152,176,()=>{if(NET.host)pressed.KeyL=1}],[386,412,()=>{pressed.Enter=1}],[414,440,()=>{pressed.Escape=1}])}");
-  return s;
-};
+function click(x,y){if(toque(x,y))return;if(state==='title'){const i=tmHit(y);if(i>=0){if(TMENU[i].scr){tmI=i;setMode(x<256?-1:1);return}tmGo(i)}return}
+  if(state==='tt'){ttTelaClick(x,y);return}
+  if(state==='ccsel'){const i=Math.floor((y-184)/38);if(i>=0&&i<3){if(cc===i)ccGo();else{cc=i;sfx('item')}}return}
+  if(state==='circ'){if(y>150&&y<270){pick=(pick+(x<256?CIRCS.length-1:1))%CIRCS.length;sfx('item');return}if(y>280&&y<320)goPick();return}
+  if(state==='net'){for(const h of netHits)if(y>=h[0]&&y<h[1]){h[2](x);return}return}
+  if(state==='cmenu'){const i=Math.floor((y-232)/26);if(i>=0&&i<3){menuI=i;pressed.Enter=1}return}
+  if(state==='select'){const X=x,Y=y;for(let i=0;i<8;i++){const cx=i%4,cy=i/4|0,bx=20+cx*120,by=50+cy*150;if(X>bx&&X<bx+112&&Y>by&&Y<by+138){if(NET){if(sel!==i){sel=i;sfx('item');const me=NET.players.find(p=>p.id===NET.myId);if(me)me.sel=sel;if(NET.host)netBroadcastPlayers();else netSendAll({t:'sel',sel})}return}if(sel===i){if(CHSEL){CHSEL=false;chNew()}else{CH=null;newRace()}return}sel=i;sfx('item');return}}
+    if(Y>350&&Y<395){if(NET&&NET.host){cc=(cc+(X>256?1:2))%3;sfx('item');netSendAll({t:'cc',cc})}return}if(Y>410){if(CHSEL){CHSEL=false;chNew()}else{CH=null;newRace()}}return}
+  if(state==='result'){const Y=y;if(TTM){ttClick(x,y);return}if(CARD){CARD=null;return}if(!NET&&!CH&&Y>420){cardFaz();return}if(CH&&!NET){if(Y>365){state='camp';CHP='table';menuI=0}return}if(NET){if(Y>365&&Y<392){newRace()}else if(Y>392){state='select'}return}if(Y>362&&Y<=381)newRace();else if(Y>381&&Y<=397)proximaPista();else if(Y>397)state='select';return}
+  if(state==='clip'||state==='podio'){pressed.Enter=1;return}
+  if(state==='camp'){if(y>366){const i=y>388?1:0;if(CHP==='end'||i===0){menuI=i;pressed.Enter=1}else{menuI=1;pressed.Enter=1}}return}}
+

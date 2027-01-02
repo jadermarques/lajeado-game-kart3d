@@ -9,9 +9,8 @@
 //  - no contra o relógio e no desafio o trânsito é sempre o mesmo (sorteio fixo), para os tempos valerem;
 //  - no online cada faixa anda em comboio, na mesma velocidade, para todos verem os veículos no mesmo lugar;
 //  - na qualificação do campeonato não há trânsito.
-// O desenho fica em mundo.js (lê window.LBTRF); sem o mundo 3D não há trânsito. Mudou aqui: rodar monta.js.
-module.exports = (s, troca) => {
-  s = troca(s, 'function moveK(k,dt){', `// ---------------------------------------------------------------- trânsito na corrida
+// O desenho fica em mundo.js (lê window.LBTRF); sem o mundo 3D não há trânsito.
+// ---------------------------------------------------------------- trânsito na corrida
 // tipo: [modelo, comprimento, largura, velocidade mínima e máxima (fração da velocidade do kart), peso na rodovia, peso na avenida, faixa da esquerda?]
 const TFK=[['carro',4.2,1.8,.5,.62,20,34,1],['suv',4.4,1.9,.5,.6,10,16,1],['pick',5.2,2,.48,.58,8,12,1],['moto',2.1,.8,.55,.7,10,28,1],
  ['toco',9,2.5,.42,.5,12,6,0],['bau',17.6,2.6,.38,.46,12,0,0],['tanque',18,2.6,.38,.45,8,0,0],['lona',18,2.6,.38,.45,10,0,0],['onibus',13,2.6,.42,.5,10,4,0]];
@@ -77,15 +76,3 @@ function trafDesvio(k,d0,hw){if(!TFV.length||k.sim)return null;const J=[];let al
   if(op===null)return{d:k.d,v:Math.max(4,v.v-1+Math.max(0,best)*.25)};
   // ainda atrás do veículo, sem ter saído para o lado: segura o pé
   const fora=Math.abs(k.d-v.d)>v.wid/2+1;return{d:clamp(op,-hw,hw),v:!fora&&best<6+cl*.5?v.v+2+Math.max(0,best)*1.2:99}}
-function moveK(k,dt){`);
-  s = troca(s, 'if(window.R3D&&R3D.on&&R3D.parados){if(!CPA||CPA.t!==R3D.parados)parados();batePara(k,dt)}', 'if(window.R3D&&R3D.on&&R3D.parados){if(!CPA||CPA.t!==R3D.parados)parados();batePara(k,dt)}if(TFV.length)bateTraf(k,dt);');
-  // rivais desviam do trânsito
-  s = troca(s, 'const hw=HWA[ja]-1.0,ER=erroIA(k,dt);const t2=ptAt(k.s+la,ER?ER*(hw+7):clamp(RL[ja]+k.lane+dodge,-hw,hw));', 'const hw=HWA[ja]-1.0,ER=erroIA(k,dt),TFD=trafDesvio(k,clamp(RL[ja]+k.lane+dodge,-hw,hw),hw);const t2=ptAt(k.s+(TFD?Math.min(la,9+k.v*.3):la),ER&&!TFD?ER*(hw+7):TFD?TFD.d:clamp(RL[ja]+k.lane+dodge,-hw,hw));');
-  s = troca(s, 'if(ER)vt*=1.2;const acc=k.v<vt,brk=k.v>vt+2;', 'if(ER)vt*=1.2;if(TFD&&TFD.v<vt)vt=TFD.v;const acc=k.v<vt,brk=k.v>vt+2;');
-  // o trânsito anda junto com a corrida
-  s = troca(s, '  // rubber band\n', '  trafStep(dt);\n  // rubber band\n');
-  s = troca(s, "if(state==='count'){if(paused)return;count-=dt;", "if(state==='count'){if(paused)return;trafStep(dt);count-=dt;");
-  s = troca(s, 'if(!MUS||MUS.t!==TX)muroSuave();hlStart()}', 'if(!MUS||MUS.t!==TX)muroSuave();trafInit();hlStart()}');
-  s = troca(s, 'DIAP=[0,3,1,5,2,6,4,7]', 'DIAP=[0,3,1,5,2,6,4,7,8]'); // a pista 9 entra no desafio do dia
-  return s;
-};

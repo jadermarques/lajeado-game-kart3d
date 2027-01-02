@@ -1,14 +1,18 @@
 // Trânsito e pedestres do cenário: espaço entre veículos, rampa da RS-130 e altura de quem anda na calçada
-module.exports = (s, troca) => {
-  // BR-386: a distância conta a metade de cada veículo (antes um caminhão nascia por cima do carro da frente) e a faixa rápida é a da esquerda
-  s = troca(s, 's+=BRV[n%BRV.length][0]+5+((n*37)%15);n++', 's+=(BRV[n%BRV.length][0]+BRV[(n+1)%BRV.length][0])/2+7+((n*37)%15);n++');
-  s = troca(s, 'while(s<P.len-16)', 'while(s<P.len-22)');
-  s = troca(s, '[[1.8,24],[-1.8,19]]', '[[1.8,19],[-1.8,24]]');
-  // viaduto da RS-130: as rampas terminam na altura do chão de cada lado (antes a do oeste acabava 3,6 m no ar)
-  s = troca(s, 'const H=t=>5.9*(1-smst(45,170,Math.abs(t-m)));', 'const H=t=>{const e=t<m?-3.2:2.4;return e+(5.9-e)*(1-smst(45,170,Math.abs(t-m)))};');
-  // zt fica com a altura antiga porque entra na assinatura das fachadas pintadas (pista.js); a altura nova vai em z3, e some3 tira a parede que ficaria no chão
-  s = troca(s, "if(h<.3)continue;F(R.at(t,sd*(W+.2)),R.at(A,sd*(W+.2)),0,h,9,'#5f8f45',0,sd>0?.85:1)}", "const Hv=t=>5.9*(1-smst(45,170,Math.abs(t-R.m))),hv=(Hv(t)+Hv(A))/2;if(hv<.3)continue;F(R.at(t,sd*(W+.2)),R.at(A,sd*(W+.2)),0,hv,9,'#5f8f45',0,sd>0?.85:1);const z=R.at((t+A)/2,sd*(W+.2)),q3=FAC[FAC.length-1];q3.z3=h;q3.some3=R.E+h-elo(z[0],z[1])<.3}");
-  // pedestres da noite: guarda a distância na pista, de onde sai a altura do chão
-  s = troca(s, 'q.x=p[0];q.y=p[1];q.el=undefined', 'q.x=p[0];q.y=p[1];q.s=s;q.el=undefined');
-  return s;
-};
+function moveK(k,dt){
+  k.x+=Math.cos(k.m)*k.v*dt;k.y+=Math.sin(k.m)*k.v*dt;
+  if(P2P&&(k.idx<20||k.idx>N-22)){const c=k.idx<20,i=c?2:N-4,g=c?-1:1,u=((k.x-TX[i])*TNX[i]+(k.y-TY[i])*TNY[i])*g;if(u>0&&u<60){const nx=TNX[i]*g,ny=TNY[i]*g,into=(Math.cos(k.m)*nx+Math.sin(k.m)*ny)*Math.sign(k.v);k.x-=nx*u;k.y-=ny*u;if(into>.12){dano(k,'muro',Math.abs(k.v)*into,parte(k,nx,ny));if(k.v>6&&k.bump<=0){k.bump=.3;if(k===PL){sfx('bump');treme1(Math.abs(k.v)*.2)}}k.v*=Math.abs(k.v)>5?.6:.85}}}
+  const p=proj(k.x,k.y,k.idx);
+  if(!MUS||MUS.t!==TX)muroSuave();const WM=p.d>0?MUS.r:MUS.l,wf=clamp(p.s/DS-p.i,0,1),WALL=WM[p.i]*(1-wf)+WM[P2P?Math.min(N-1,p.i+1):(p.i+1)%N]*wf;if(Math.abs(p.d)>WALL){const e=Math.abs(p.d)-WALL,sg=Math.sign(p.d);k.x-=p.nx*sg*e;k.y-=p.ny*sg*e;
+    if(k.boca&&k.v>-.5){const da=adiff(Math.atan2(TNY[p.i],TNX[p.i]),k.a);if(Math.abs(da)<2.2){const g=clamp(da,-3.2*dt,3.2*dt);k.a+=g;k.m+=g}}
+    // só perde velocidade quem vai contra a parede; dando ré ou manobrando para longe dela o kart sai livre
+    const into=(Math.cos(k.m)*p.nx+Math.sin(k.m)*p.ny)*sg*Math.sign(k.v);
+    if(into>.12){dano(k,'muro',Math.abs(k.v)*into,parte(k,p.nx*sg,p.ny*sg));if(k.v>6&&k.bump<=0){k.bump=.3;if(k===PL){sfx('bump');treme1(Math.abs(k.v)*.2)}}k.v*=Math.abs(k.v)>5?.6:.85;
+      if(Math.abs(k.v)>6){const ta=Math.atan2(TNY[p.i],TNX[p.i]);const tgt=Math.cos(adiff(k.m,ta))>0?ta:ta+Math.PI;k.m+=adiff(tgt,k.m)*.5;k.a+=adiff(tgt,k.a)*.25}}}
+  if(OBV){obBate(k,p);obRampa(k)}
+  for(const t of TREES){const dx=k.x-t[0],dy=k.y-t[1],d=Math.hypot(dx,dy);if(d<1.0&&d>0){k.x=t[0]+dx/d*1.0;k.y=t[1]+dy/d*1.0;if(k.v>6&&k.bump<=0){k.bump=.3;if(k===PL){sfx('bump');treme1(Math.abs(k.v)*.2)}}const into=(Math.cos(k.m)*-dx+Math.sin(k.m)*-dy)/d*Math.sign(k.v);if(into>.12){dano(k,'muro',Math.abs(k.v)*into,parte(k,-dx,-dy));k.v*=.5}}}
+  if(window.R3D&&R3D.on&&R3D.parados){if(!CPA||CPA.t!==R3D.parados)parados();batePara(k,dt)}if(TFV.length)bateTraf(k,dt);
+  k.bump-=dt;
+  const q=proj(k.x,k.y,k.idx);let ds=q.s-k.s;if(ds<-L/2)ds+=L;if(ds>L/2)ds-=L;k.prog+=ds;k.s=q.s;k.idx=q.i;k.d=q.d}
+
+

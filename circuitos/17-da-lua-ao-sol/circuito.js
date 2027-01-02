@@ -6,7 +6,7 @@
 // corrida) e luar.js (céu, lua cheia, sol nascendo, iates e lanchas navegando, luzes).
 const fs = require('fs'), path = require('path');
 const encaixe = require('../../scripts/encaixes');
-module.exports = (s, troca) => {
+module.exports = s => {
   const M = JSON.parse(fs.readFileSync(path.join(__dirname, 'circuito.json'), 'utf8')), D13 = 5679, d13 = 2.6; // metro da pista 13 -> metro desta (mesma pista e sentido da BR)
   const mus = fs.readFileSync(path.join(__dirname, 'musica.js'), 'utf8');
   s = encaixe.codigo(s, `// ---------------------------------------------------------------- circuito 17: Da Lua ao Sol

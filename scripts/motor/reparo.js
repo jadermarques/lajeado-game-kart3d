@@ -3,7 +3,6 @@
 // Não é caixinha nem objeto: não some, não se pega e não fica no caminho de quem segue a linha ideal.
 // repPronto acha o lugar sozinho, uma a cada 2,4 km mais ou menos: reta, longe da largada, de obra, de salto, de bifurcação e de baixada que alaga,
 // do lado oposto ao da linha ideal. É sempre igual na mesma pista, então o online não precisa combinar nada. O desenho está em reparo.js, na raiz.
-const CODIGO = `
 // ---- faixa de reparo (scripts/motor/reparo.js)
 const RPK=2400,RPL=24,RPW=1.35,RPG=.25,RPS=.62,RPT=1.2;let REP=[],RPF=0,RPQ=0;
 function repEvita(){const Z=[[S0-110,S0+130]],j=(a,b)=>Z.push([a,b]);if(P2P)j(D.fin-120,D.fin+400);
@@ -31,21 +30,3 @@ function repPasso(k,dt){if(k.sim||k.net||QL||state!=='race'||k.fin||k.dq||!REP.l
 function repD(k,ja,x){if(!REP.length||k.sim||k.fin||QL||state!=='race'||k.alt&&k.sep||k.sd>.72-.25*rvE(k).agr)return x;
   for(let j=0;j<REP.length;j++){const o=REP[j],e=repDist(o,k.s);if(k.rpU!==j&&e<62&&e>-o.l*.6)return o.d}return x}
 function repMini(m){for(const o of REP){const p=ptAt(o.s+o.l/2,0),x=(p[0]-m.x0)*m.sc,y=(p[1]-m.y0)*m.sc;ctx.fillStyle='#0c3a22';ctx.fillRect(x-5,y-5,10,10);ctx.fillStyle='#3df08a';ctx.fillRect(x-4,y-1.5,8,3);ctx.fillRect(x-1.5,y-4,3,8)}}
-`;
-module.exports = (s, troca) => {
-  s = troca(s, 'function physics(k,inp,dt){\n', CODIGO + 'function physics(k,inp,dt){\n  repPasso(k,dt);\n');
-  s = troca(s, 'dvPronto();obPronto();LOADED=ci}', 'dvPronto();obPronto();repPronto();LOADED=ci}');
-  // poça não nasce em cima da faixa
-  s = troca(s, 'if(PUD.some(p=>Math.abs(((p.s-s+L*1.5)%L)-L/2)<150))continue;', 'if(repPerto(s)||PUD.some(p=>Math.abs(((p.s-s+L*1.5)%L)-L/2)<150))continue;');
-  s = troca(s, 'if(PUD.some(p=>Math.abs(((p.s-s+L*1.5)%L)-L/2)<110))continue;', 'if(repPerto(s)||PUD.some(p=>Math.abs(((p.s-s+L*1.5)%L)-L/2)<110))continue;');
-  s = troca(s, 'obD(k,ja,rvD(k,RL[ja],dodge,hw))', 'repD(k,ja,obD(k,ja,rvD(k,RL[ja],dodge,hw)))');
-  // visor: saúde voltando em verde
-  s = troca(s, "if(SDF>0&&SDQ>=.005){", "if(RPF>0&&RPQ>=.005){RPF-=dt;ctx.fillStyle='#5cf09a';ctx.font='700 15px '+FPOS;ctx.fillText('+'+Math.max(1,Math.round(RPQ*100))+'%',37,40)}else if(SDF>0&&SDQ>=.005){");
-  s = troca(s, "  ctx.strokeStyle='rgba(0,0,0,.6)';ctx.lineWidth=9;ctx.stroke();ctx.strokeStyle='#d9d4c8';ctx.lineWidth=5;ctx.stroke();\n", "  ctx.strokeStyle='rgba(0,0,0,.6)';ctx.lineWidth=9;ctx.stroke();ctx.strokeStyle='#d9d4c8';ctx.lineWidth=5;ctx.stroke();if(!QL)repMini(m);\n");
-  s = troca(s, "  if(k==='beep')tone(440,.25,'square',.1);", "  if(k==='reparo'){[[523,0],[659,.09],[784,.18],[1047,.27]].forEach(([f,a])=>tone(f,.16,'triangle',.11,t+a));return}\n  if(k==='beep')tone(440,.25,'square',.1);");
-  // dica das primeiras corridas: aparece quando o kart avariado chega perto da faixa
-  s = troca(s, "  if(D.v<3&&PL.draft&&PL.dt2>.3)q='v';", "  if((D.r||0)<3&&PL.sd<.8&&REP.some(o=>{const e=repDist(o,PL.s);return e>60&&e<190}))q='r';\n  else if(D.v<3&&PL.draft&&PL.dt2>.3)q='v';");
-  s = troca(s, 'DCT=q===\'d\'?5:4.5;D[q]++;', "DCT=q==='d'?5:4.5;D[q]=(D[q]||0)+1;");
-  s = troca(s, "'São 3 por corrida.']}[DCA];", "'São 3 por corrida.'],r:['FAIXA DE REPARO','Passe por cima da faixa verde:','recupera até 25% da saúde.']}[DCA];");
-  return s;
-};
