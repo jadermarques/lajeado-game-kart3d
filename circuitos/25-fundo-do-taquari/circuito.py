@@ -79,7 +79,11 @@ def beira(i, sd):
     return 420 if r.is_empty else min(420, round(Point(Q[i]).distance(r)))
 MG = [[beira(i, -1), beira(i, 1)] for i in range(0, N, 4)]
 print('margem: mais perto', min(min(m) for m in MG), 'mais longe', max(max(m) for m in MG))
-C = dict(L=L, sz=IS, fin=IFIM, mg=MG, ponte=PONTE, za=round(ZR, 2), fundo=13, passo=DS, modo=''.join(modo), zm=ZM,
+# clareiras: círculos que cobrem o rio de margem a margem (um a cada 40 m), para o motor não plantar árvore nem capim na água
+LIMPA = []
+for k in range(0, len(MG), 5):
+    i = k * 4; e_, d_ = MG[k]; c = Q[i] + NR[i] * (d_ - e_) / 2; LIMPA.append([round(float(c[0])), round(float(c[1])), round((e_ + d_) / 2 + 8)])
+C = dict(L=L, sz=IS, fin=IFIM, mg=MG, limpa=LIMPA, ponte=PONTE, za=round(ZR, 2), fundo=13, passo=DS, modo=''.join(modo), zm=ZM,
          F=trechos(modo == 'F'), S=trechos(modo == 'S'), M=trechos(modo == 'M'), A=trechos(modo == 'A'),
          alt=[round(v * 10) for v in np.interp(q4, s, alt).tolist()], relevo=[round(v * 10) for v in np.interp(q4, s, e).tolist()])
-json.dump(C, open(__file__.replace('.py', '.json'), 'w'), separators=(',', ':')); print({k: v for k, v in C.items() if k not in ('relevo', 'alt', 'modo', 'mg')})
+json.dump(C, open(__file__.replace('.py', '.json'), 'w'), separators=(',', ':')); print({k: v for k, v in C.items() if k not in ('relevo', 'alt', 'modo', 'mg', 'limpa')})

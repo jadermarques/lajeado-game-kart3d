@@ -32,7 +32,7 @@ export function montaLeito(G, P, relogio, leve) {
   const tAgua = uso(textura(tela(256, 256, (c, w) => { c.fillStyle = '#5fae9a'; c.fillRect(0, 0, w, w); for (let i = 0; i < 90; i++) { const x = r() * w, y = r() * w, a = 14 + r() * 30; for (const [ox, oy] of [[0, 0], [w, 0], [-w, 0], [0, w], [0, -w]]) { const q = c.createRadialGradient(x + ox, y + oy, 1, x + ox, y + oy, a); q.addColorStop(0, 'rgba(235,255,240,.55)'); q.addColorStop(.5, 'rgba(150,220,200,.18)'); q.addColorStop(1, 'rgba(90,170,150,0)'); c.fillStyle = q; c.fillRect(x + ox - a, y + oy - a, a * 2, a * 2); } } }), true));
   const mAgua = basico({ map: tAgua, transparent: true, opacity: .8, side: T.DoubleSide, color: '#cfeee2' });
   const mSaia = basico({ color: '#3f9482', transparent: true, opacity: .8, side: T.DoubleSide, depthWrite: false }), saias = [];
-  const LARG = 60, PASSO = 8, PED = 240, VAO = (R.raio || 4.85) + .1, SUP = ZA + .12; // a água fica 12 cm acima do chão do motor, que ali é a própria cota do rio
+  const LARG = 60, PASSO = 8, PED = 240, VAO = (R.raio || 4.85) + .1, HT0 = R.teto || 5.4, SUP = ZA + .12; // a água fica 12 cm acima do chão do motor, que ali é a própria cota do rio
   for (let s0 = 0; s0 < L; s0 += PED) {
     const f = new Malha(), a = new Malha(), sa = new Malha();
     for (let s = s0; s < Math.min(L - PASSO, s0 + PED); s += PASSO) {
@@ -40,8 +40,9 @@ export function montaLeito(G, P, relogio, leve) {
       for (let k = 0; k < A.length - 1; k++) { const q = [[s, A[k]], [s + PASSO, B[k]], [s + PASSO, B[k + 1]], [s, A[k + 1]]].map(([u, d]) => { const p = fora(u, d); return [p[0], zf(p[0], p[1], d, u), p[1]]; });
         const esc = .62 + .3 * Math.sin(q[0][0] * .07) * Math.sin(q[0][2] * .05), col = new T.Color(esc, esc * 1.02, esc * .95); f.quad(q[3], q[2], q[1], q[0], col, q.flatMap(p => [p[0] / 9, p[2] / 9]), [0, 1, 0]); }
       const ag = u => { const e = beira(u, -1), d = beira(u, 1); return [-e - 8, -e * .5, -VAO, VAO, d * .5, d + 8]; }, WA = ag(s), WB = ag(s + PASSO);
-      for (const k of [0, 1, 3, 4]) { const w = [[s, WA[k]], [s + PASSO, WB[k]], [s + PASSO, WB[k + 1]], [s, WA[k + 1]]].map(([u, d]) => { const p = fora(u, d); return [p[0], SUP, p[1]]; }); a.quad(w[3], w[2], w[1], w[0], C('#ffffff'), w.flatMap(p => [p[0] / 26, p[2] / 26]), [0, 1, 0]); } // a água não entra no tubo: fica um vão de VAO metros de cada lado do eixo
-      for (const d of [-VAO - .05, VAO + .05]) { const p = fora(s, d), q = fora(s + PASSO, d); sa.quad([p[0], SUP - 7, p[1]], [q[0], SUP - 7, q[1]], [q[0], SUP, q[1]], [p[0], SUP, p[1]], C('#ffffff'), [0, 0, 1, 0, 1, 1, 0, 1]); }
+      const vao = elv(s) + HT0 + .4 > ZA || elv(s + PASSO) + HT0 + .4 > ZA; // o vão só existe onde o teto do tubo passa da linha d'água
+      for (const k of vao ? [0, 1, 3, 4] : [0, 1, 2, 3, 4]) { const w = [[s, WA[k]], [s + PASSO, WB[k]], [s + PASSO, WB[k + 1]], [s, WA[k + 1]]].map(([u, d]) => { const p = fora(u, d); return [p[0], SUP, p[1]]; }); a.quad(w[3], w[2], w[1], w[0], C('#ffffff'), w.flatMap(p => [p[0] / 26, p[2] / 26]), [0, 1, 0]); } // a água não entra no tubo: fica um vão de VAO metros de cada lado do eixo
+      if (vao) for (const d of [-VAO - .05, VAO + .05]) { const p = fora(s, d), q = fora(s + PASSO, d); sa.quad([p[0], SUP - 7, p[1]], [q[0], SUP - 7, q[1]], [q[0], SUP, q[1]], [p[0], SUP, p[1]], C('#ffffff'), [0, 0, 1, 0, 1, 1, 0, 1]); }
     }
     malha(f, mFundo); malha(a, mAgua, 6); { const o = malha(sa, mSaia, 5); if (o) saias.push(o); }
   }
