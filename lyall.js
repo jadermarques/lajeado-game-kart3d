@@ -30,9 +30,9 @@ export function tabelaLyall(G, PLN) {
   const lim = (v, a, b) => v < a ? a : v > b ? b : v, a = T0.map((t, i) => { let m = 0; for (let j = -4; j <= 4; j++) { const o = lim(i + j, 0, n - 1), v = T0[o].f[cam[o]]; if (v < TOPO - .05) m = Math.max(m, v); } return lim(m + .08, .31, .41); });
   return T0.map((t, i) => { let s = 0, d = 0; for (let j = -5; j <= 5; j++) { const o = lim(i + j, 0, n - 1); s += a[o]; } for (let j = -1; j <= 1; j++) d += cam[lim(i + j, 0, n - 1)] - NB; return [t.x, t.y, s / 11, d / 3 * G1, t.f[cam[i]], t.vira, t.f[NB]]; });
 }
-export function tamanhoLyall(tab, ly, x, y, e) {
+export function tamanhoLyall(tab, ly, x, y, e, doAlto) { // doAlto: pista aérea, nada fica na frente dele; sem desvio e no máximo 230 m
   let m = 1e9, k = .36, d = 0; for (const t of tab) { const r = (t[0] - x) ** 2 + (t[1] - y) ** 2; if (r < m) { m = r; k = t[2]; d = t[3]; } }
-  const D = Math.hypot(LX - x, LY - y), H = Math.max(150, k * D + (e - ly.position.y)), s = H / 480; if (m > 1600) d = 0; const ag = performance.now(), q = 1 - Math.exp(-Math.min(400, ag - (ly.qd || 0)) / 260); ly.qd = ag; const salto = !ly.k || Math.abs(s - ly.k) > .5;
+  const D = Math.hypot(LX - x, LY - y), H = doAlto ? Math.min(230, Math.max(150, .2 * D)) : Math.max(150, k * D + (e - ly.position.y)), s = H / 480; if (m > 1600 || doAlto) d = 0; const ag = performance.now(), q = 1 - Math.exp(-Math.min(400, ag - (ly.qd || 0)) / 260); ly.qd = ag; const salto = !ly.k || Math.abs(s - ly.k) > .5;
   ly.k = salto ? s : ly.k + (s - ly.k) * q; ly.dv = salto ? d : ly.dv + (d - ly.dv) * q; ly.scale.setScalar(ly.k);
   const c = Math.cos(ly.dv), n = Math.sin(ly.dv); ly.position.x = x + (LX - x) * c - (LY - y) * n; ly.position.z = y + (LX - x) * n + (LY - y) * c;
 }
