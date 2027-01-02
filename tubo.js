@@ -11,7 +11,7 @@
 //     luz         0 a 1: força das luminárias do teto (padrão 1; 0 = sem luminária)
 //     folga       metros a mais de cada lado entre a beira da pista e a parede (padrão 0)
 //     berco       0 a 1: canto arredondado entre o piso e a parede, só no desenho (padrão 0)
-//     casca: 0    não desenha a parede (a pista desenha a sua)
+//     casca: 0    não desenha a parede (a pista desenha a sua); em trecho aberto tira muros, mureta e sarjeta e deixa só o buraco
 //   CIR.tubo.cima = [[de, até], ...]  trechos fechados que passam por baixo de quadra: o chão pintado de cima perde a faixa de asfalto
 // O que a base faz: muros da vala, bocas, casca do tubo, sarjeta, luminárias, água, buraco no chão de cima e a luz de dentro
 // (quadro() escurece sol e céu conforme a câmera entra). O cenário de cada pista (obra, rio, peixes) fica no arquivo dela.
@@ -66,7 +66,7 @@ export function montaTubo(G, amb) {
       const j = (i + 1) % N, s0 = i * DS, s1 = s0 + DS, q = em(s0 + .01); if (!q) continue;
       const o = q[2], a0 = larg(o, i), a1 = larg(o, j), d0 = prof(s0), d1 = prof(s1);
       if (o.aberto) {
-        if (d0 < .04 && d1 < .04) continue;
+        if ((d0 < .04 && d1 < .04) || o.casca === 0) continue;
         for (const sd of [-1, 1]) {
           const p0 = Math.min(1, d0 * 1.4), p1 = Math.min(1, d1 * 1.4), cz = tinta('#c4c1b7', 1), sb = tinta('#c4c1b7', .62), u0 = s0 / 6, u1 = s1 / 6, Q = (a, b, c, d, col, uv) => sd > 0 ? mur.quad(a, b, c, d, col, uv) : mur.quad(b, a, d, c, col, uv && [uv[2], uv[3], uv[0], uv[1], uv[6], uv[7], uv[4], uv[5]]);
           // muro de arrimo (mais escuro no pé), tampa e a face de fora da mureta
