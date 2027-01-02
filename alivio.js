@@ -3,6 +3,7 @@
 //  - reparte(): malha comprida vira pedaços de 180 m, para a placa descartar o que está atrás da câmera e fora da sombra;
 //  - Vista: tira do desenho as peças paradas que a neblina já cobriu inteiras.
 // Nada daqui mexe na corrida: batida, muro e carro parado continuam valendo mesmo sem desenho.
+import * as T from './three.module.min.js';
 
 // Junta os pontos vizinhos (mesmo cubinho, mesma cor, virados para o mesmo lado) num só e joga fora os triângulos que sumiram.
 // grade = [tamanho do cubinho em metros, ...]. Devolve as faixas [começo, quantos] de cada nível; a 0 é a malha inteira.
@@ -24,6 +25,10 @@ export function niveis(g, grade) {
 // A malha original fica no lugar, sem desenhar, e os pedaços seguem o material, a sombra e o .visible dela: quem troca
 // o material depois (fachada que chega pela rede) continua mexendo só na original.
 const LADO = 180;
+// Os desvios ficam na classe, e não em cada malha: o navegador guarda para sempre a forma de um objeto com desvio próprio, e com
+// ela a pista inteira (era o vazamento de memória a cada troca de pista).
+class Parte extends T.Mesh { }
+for (const k of ['material', 'castShadow', 'receiveShadow', 'customDepthMaterial']) Object.defineProperty(Parte.prototype, k, { get() { return this.mae ? this.mae[k] : undefined; }, set() { } });
 export function reparte(grupos, solta) {
   const L = []; for (const g of grupos) g.traverse(o => { const q = o.geometry; if (!o.isMesh || o.isInstancedMesh || o.userData.partes || o.userData.parte || Array.isArray(o.material) || !q || !q.index || q.index.count < 12000 || q.groups.length || q.drawRange.count !== Infinity || o.material.transparent || o.frustumCulled === false || o.children.length) return; if (!q.boundingSphere) q.computeBoundingSphere(); if (q.boundingSphere.radius > LADO * .7) L.push(o); });
   for (const o of L) {
@@ -34,7 +39,7 @@ export function reparte(grupos, solta) {
       const g = new q.constructor(); for (const k in q.attributes) g.setAttribute(k, q.attributes[k]); g.setIndex(P.count > 65535 ? new q.index.constructor(new Uint32Array(l), 1) : new q.index.constructor(new Uint16Array(l), 1));
       let x0 = 1e9, y0 = 1e9, z0 = 1e9, x1 = -1e9, y1 = -1e9, z1 = -1e9; for (const i of l) { const x = A[i * 3], y = A[i * 3 + 1], z = A[i * 3 + 2]; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; if (z < z0) z0 = z; if (z > z1) z1 = z; }
       g.boundingSphere = q.boundingSphere.clone(); g.boundingSphere.center.set((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2); g.boundingSphere.radius = Math.hypot(x1 - x0, y1 - y0, z1 - z0) / 2;
-      const m = new o.constructor(g, o.material); m.userData.parte = true; m.renderOrder = o.renderOrder; for (const k of ['material', 'castShadow', 'receiveShadow', 'customDepthMaterial']) Object.defineProperty(m, k, { get: () => o[k], set() { } }); o.add(m); solta.push(g);
+      const m = new Parte(g); m.mae = o; m.userData.parte = true; m.renderOrder = o.renderOrder; o.add(m); solta.push(g);
     }
   }
 }
