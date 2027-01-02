@@ -80,22 +80,8 @@ function render2D(){`);
   // a Júlio inteira é de paralelepípedo, e na corrida não há carros parados no cruzamento
   s = troca(s, 'cobble:[[530,772]]', 'cobble:[[530,700],[1122,1456]],faixaV:[[544,660]]');
   s = troca(s, 'xcars:[[673,11.5,0],[673,17.5,1],[673,23.5,2]],', '');
-  s = require('../circuitos/08-gp-lajeado/circuito')(s, troca); // pista 8: vale também para a pintura das fachadas
-  s = require('../circuitos/09-hora-do-rush/circuito')(s, troca); // pista 9
-  s = require('../circuitos/10-minuano/circuito')(s, troca); // pista 11
-  s = require('../circuitos/11-verao-na-beira-rio/circuito')(s, troca); // pista 12
-  s = require('../circuitos/12-festa-no-parque/circuito')(s, troca); // pista 10: entra no fim da lista, depois das que foram publicadas antes
-  s = require('../circuitos/13-gp-da-br-386/circuito')(s, troca); // pista 13
-  s = require('../circuitos/14-lomba-do-montanha/circuito')(s, troca); // pista 14
-  s = require('../circuitos/15-dois-caminhos/circuito')(s, troca); // pista 15 (e a montagem de pistas com bifurcação)
-  s = require('../circuitos/16-rio-taquari/circuito')(s, troca); // pista 16
-  s = require('../circuitos/17-da-lua-ao-sol/circuito')(s, troca); // pista 17
-  s = require('../circuitos/18-noite-na-mata/circuito')(s, troca); // pista 18
-  s = require('../circuitos/20-cidade-em-obras/circuito')(s, troca); // pista 20
-  s = require('../circuitos/19-primavera-florida/circuito')(s, troca); // pista 19: entrou depois da 20, por isso vem depois dela no menu
-  s = require('../circuitos/21-parque-do-engenho/circuito')(s, troca); // pista 21
-  s = require('../circuitos/22-parque-dos-dick/circuito')(s, troca); // pista 22
-  s = require('../circuitos/23-lajeado-do-alto/circuito')(s, troca); // pista 23 (a 22, do Parque dos Dick, é de outra conversa e entra antes desta no menu)
+  // as pistas, na ordem do menu (as 7 primeiras já estão no game.js). Pista nova: uma linha no fim de circuitos/ordem.json
+  for (const d of require('../circuitos/ordem.json')) s = require(`../circuitos/${d}/circuito`)(s, troca);
   if (!bake) for (const m of ['motor/pilotos', 'motor/turbo', 'motor/saude', 'motor/perfil', 'motor/som', 'motor/chuva', 'motor/movimento', 'motor/fisica', 'motor/placar', 'motor/tela', 'motor/online', 'motor/camera', 'motor/ranking', 'motor/corrida', 'motor/relogio', 'motor/lugares', 'motor/transito', '../circuitos/10-minuano/tempestade', 'motor/ladeira', 'motor/desvio', '../circuitos/16-rio-taquari/rio', '../circuitos/17-da-lua-ao-sol/luar', '../circuitos/18-noite-na-mata/susto', 'motor/camponline', 'motor/cidade', 'motor/menu', 'motor/telas', 'motor/rivais', 'motor/publico', '../circuitos/20-cidade-em-obras/obras', 'motor/reparo', 'motor/desempenho', 'motor/aplicativo', 'motor/largada', '../circuitos/21-parque-do-engenho/engenho']) s = require('./' + m)(s, troca);
   const v3 = /VERSAO3D *= *'([^']+)'/.exec(fs.readFileSync(path.join(K, 'mundo.js'), 'utf8'));
   s = troca(s, "const VERSION='", `const V3D='${v3 ? v3[1] : ''}',VERSION='`);

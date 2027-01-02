@@ -5,10 +5,11 @@
 // passarelas, placas e frentes da BR). Só desta pista: luar = [[metro, quanto do amanhecer já passou]], lido por circuitos/17-da-lua-ao-sol/luar.js (hora da
 // corrida) e luar.js (céu, lua cheia, sol nascendo, iates e lanchas navegando, luzes).
 const fs = require('fs'), path = require('path');
+const encaixe = require('../../scripts/encaixes');
 module.exports = (s, troca) => {
   const M = JSON.parse(fs.readFileSync(path.join(__dirname, 'circuito.json'), 'utf8')), D13 = 5679, d13 = 2.6; // metro da pista 13 -> metro desta (mesma pista e sentido da BR)
   const mus = fs.readFileSync(path.join(__dirname, 'musica.js'), 'utf8');
-  s = troca(s, 'const CIRCS=[', `// ---------------------------------------------------------------- circuito 17: Da Lua ao Sol
+  s = encaixe.codigo(s, `// ---------------------------------------------------------------- circuito 17: Da Lua ao Sol
 const C17=${JSON.stringify(M)};
 const TOT17=TOT13.filter(t=>t[1]>1100&&t[1]<1700).map(t=>[t[0],t[1]+${D13},t[2],t[3]]),OUT17=OUT13.filter(t=>t[1]>1100&&t[1]<1780).map(t=>[t[0],t[1]+${D13},t[2],t[3]]);
 const CIRC17={n:'DA LUA AO SOL',sub:'BR-386 · Parque Ney Santos Arruda · rio Taquari · Bento Rosa · Shopping do Vale',file:'data17.json',id:17,hz:17,
@@ -22,10 +23,9 @@ const CIRC17={n:'DA LUA AO SOL',sub:'BR-386 · Parque Ney Santos Arruda · rio T
  nomes:[[0,C17.rampa[0],'BR-386'],[C17.rampa[0],C17.italo,'ALÇA DA BENTO ROSA'],[C17.italo,C17.parque+30,'RUA ITALO REALI'],[C17.parque+30,C17.areia[0][0],'RUA OSVALDO ARANHA'],[C17.areia[0][0],C17.mad[0][0],'AREIA DA MARGEM'],[C17.mad[0][0],C17.mad[0][1],'PISTA FLUTUANTE · RIO TAQUARI'],[C17.mad[0][1],C17.bento,'RETORNO DE AREIA'],[C17.bento,C17.alca[0],'RUA BENTO ROSA'],[C17.alca[0],C17.alca[1],'ALÇA DA BR-386'],[C17.alca[1],C17.L,'BR-386']],
  vary:[[0,C17.rampa[0],VBR,VBRT,.08],[C17.rampa[0],C17.alca[1],VPQ,VPQT,0],[C17.alca[1],C17.L,VBR,VBRT,.08]],xb:[],flatX:[],zebra:[],veg:[],crowd:[[C17.sz-60,C17.sz+130],[C17.parque-120,C17.osv],[C17.retorno+20,C17.bento-10],[C17.fin-120,C17.fin+20]],stu:[],sz:C17.sz,boxs:[620,1300,1900,2600,3300,4000,4700,5400,6100,6900],res:2,tex:140,hill:0,fans:.16,hw2:1,
  SV:[],SPEC:{},SIGNS:[],LM2:[['PARQUE NEY SANTOS ARRUDA',C17.parque-90,1],['PONTE DA BR-386',C17.ponte-60,1],['RIO TAQUARI',2700,1],['BENTO ROSA',C17.bento+40,-1],['TREVO DA RS-130',C17.rs130,1],['SHOPPING DO VALE',C17.fin-60,1]],PROPS:[]};
-const CIRCS=[`);
-  const n0 = s.length; s = s.replace(/(CIRC5,CIRC6,CIRC7(?:,CIRC\d+)*)\];/, '$1,CIRC17];'); if (s.length === n0) throw Error('lista CIRCS mudou');
-  s = troca(s, 'const curva3D=', `PONTES3D[CIRCS.indexOf(CIRC17)+1]=${JSON.stringify(M.pontes)};\nconst curva3D=`);
-  s = troca(s, '//M7>', mus + '\n//M7>');
-  s = s.replace(/Os (\d+) circuitos em ordem/, (m, n) => `Os ${+n + 1} circuitos em ordem`);
+`);
+  s = encaixe.lista(s, 'CIRC17');
+  s = encaixe.tabelas(s, `PONTES3D[CIRCS.indexOf(CIRC17)+1]=${JSON.stringify(M.pontes)};`);
+  s = encaixe.musica(s, mus);
   return s;
 };
