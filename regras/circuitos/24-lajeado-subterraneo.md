@@ -42,7 +42,7 @@ Complementa as [regras gerais](../REGRAS-GERAIS.md). Aqui fica só o que é dest
 - Som e música não foram ouvidos; a pista não foi jogada em aparelho real nem em sala online.
 
 ## Ajustes pedidos depois de pronta
-- 2 jan 2027, 00h38: usar as sugestões de nome da tabela. Feito na 0.61.1.
-- 2 jan 2027, 00h41: a pista estava sem música. A trilha tocava, mas fraca e encoberta pelo eco do motor; reforçada na 0.61.1.
+- 2 jan 2027, 00h38: usar as sugestões de nome da tabela. Feito na 0.61.2.
+- 2 jan 2027, 00h41: a pista estava sem música. A trilha tocava, mas fraca e encoberta pelo eco do motor; reforçada na 0.61.2.
 
 ## Pendências
