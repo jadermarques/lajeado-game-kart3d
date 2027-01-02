@@ -9,8 +9,10 @@
 //     mat         'concreto', 'aco', 'vidro' ou uma função (trecho) => material do Three.js
 //     agua        lâmina de água sobre o piso, em metros (0 = seco)
 //     luz         0 a 1: força das luminárias do teto (padrão 1; 0 = sem luminária)
+//     folga       metros a mais de cada lado entre a beira da pista e a parede (padrão 0)
 //     berco       0 a 1: canto arredondado entre o piso e a parede, só no desenho (padrão 0)
-//     casca: 0    não desenha a parede (a pista desenha a sua)
+//     casca: 0    não desenha a parede (a pista desenha a sua); em trecho aberto tira muros, mureta e sarjeta e deixa só o buraco
+//   CIR.tubo.cima = [[de, até], ...]  trechos fechados que passam por baixo de quadra: o chão pintado de cima perde a faixa de asfalto
 // O que a base faz: muros da vala, bocas, casca do tubo, sarjeta, luminárias, água, buraco no chão de cima e a luz de dentro
 // (quadro() escurece sol e céu conforme a câmera entra). O cenário de cada pista (obra, rio, peixes) fica no arquivo dela.
 // window.LBKTUBO = { k: 0 a 1 (quanto a câmera está dentro de trecho fechado), tr: opções do trecho da câmera, dentro(s), prof(s) }
@@ -22,7 +24,7 @@ export const trechoDe = (CIR, s, L) => { s = ((s % L) + L) % L; for (const q of 
 export function montaTubo(G, amb) {
   const { L, N, DS, HWA, WLA, WRA, ptAt, elv, hmp, CIR } = G, TB = CIR.tubo, g = new T.Group(), lixo = [], uso = o => { lixo.push(o); return o; }, rnd = sorteio(2424);
   const em = s => trechoDe(CIR, s, L), prof = s => -hmp(s), fech = q => !!q && !q[2].aberto, pt = (s, d, h) => { const q = ptAt(s, d); return [q[0], elv(s) + h, q[1]]; };
-  const meia = i => Math.max(WLA[i], WRA[i]), ALT = q => q[2].h || 5;
+  const meia = i => Math.max(WLA[i], WRA[i]), larg = (o, i) => (o.r || meia(i)) + (o.folga || 0), ALT = q => q[2].h || 5;
   // ---------- texturas: concreto em placas com junta e escorrido; aço corrugado com ferrugem ----------
   const tConc = uso(textura(tela(256, 256, (q, w, h) => {
     q.fillStyle = '#b9b6ad'; q.fillRect(0, 0, w, h); const r = sorteio(5);
@@ -40,7 +42,7 @@ export function montaTubo(G, amb) {
     q.fillStyle = 'rgba(25,28,32,.8)'; for (let y = 8; y < h; y += 21) { q.beginPath(); q.arc(12, y, 2.6, 0, 7); q.fill(); }
   }), 1));
   const tAgua = uso(textura(tela(128, 128, (q, w, h) => {
-    q.fillStyle = '#6f9aa6'; q.fillRect(0, 0, w, h); const r = sorteio(3);
+    q.fillStyle = '#3f6f7a'; q.fillRect(0, 0, w, h); const r = sorteio(3);
     for (let k = 0; k < 150; k++) { q.strokeStyle = `rgba(${200 + r() * 55 | 0},${225 + r() * 30 | 0},255,${.10 + r() * .25})`; q.lineWidth = 1 + r() * 1.5; q.beginPath(); const x = r() * w, y = r() * h, l = 8 + r() * 22; q.moveTo(x, y); q.quadraticCurveTo(x + l / 2, y + (r() - .5) * 6, x + l, y); q.stroke(); }
   }), 1));
   const MAT = {
@@ -49,7 +51,7 @@ export function montaTubo(G, amb) {
     vidro: { vidro: 1 } };
   const bas = new Map(), basico = (nome) => { let m = bas.get(nome); if (!m) { const d = MAT[nome] || MAT.concreto; m = d.vidro ? uso(new T.MeshBasicMaterial({ color: '#bfe6f5', transparent: true, opacity: .16, side: T.DoubleSide, depthWrite: false })) : uso(new T.MeshBasicMaterial({ map: d.map, vertexColors: true, side: T.DoubleSide })); bas.set(nome, m); } return m; };
   const mMuro = uso(new T.MeshLambertMaterial({ map: tConc, vertexColors: true, side: T.DoubleSide })), mLuz = uso(new T.MeshBasicMaterial({ vertexColors: true, fog: false })),
-    mAgua = uso(new T.MeshBasicMaterial({ map: tAgua, transparent: true, opacity: .62, depthWrite: false, side: T.DoubleSide })), mEsc = uso(new T.MeshBasicMaterial({ color: '#05060a' }));
+    mAgua = uso(new T.MeshBasicMaterial({ map: tAgua, transparent: true, opacity: .74, depthWrite: false, side: T.DoubleSide })), mEsc = uso(new T.MeshBasicMaterial({ color: '#05060a' }));
   const malha = (m, mat, ordem) => { if (!m.k) return null; const o = new T.Mesh(uso(m.geo()), mat); if (ordem) o.renderOrder = ordem; if (mat === mMuro) o.receiveShadow = true; g.add(o); return o; };
   // ---------- clarão das bocas e das luminárias, cozido na cor de cada vértice ----------
   const bocas = []; for (const q of TB.tr) if (fech(q)) bocas.push(q[0], q[1]);
@@ -62,9 +64,9 @@ export function montaTubo(G, amb) {
     const cas = new Map(), luz = new Malha(), mur = new Malha(), agua = new Malha(), esc = new Malha();
     for (let i = c0; i < Math.min(N, c0 + PED); i++) {
       const j = (i + 1) % N, s0 = i * DS, s1 = s0 + DS, q = em(s0 + .01); if (!q) continue;
-      const o = q[2], a0 = o.r || meia(i), a1 = o.r || meia(j), d0 = prof(s0), d1 = prof(s1);
+      const o = q[2], a0 = larg(o, i), a1 = larg(o, j), d0 = prof(s0), d1 = prof(s1);
       if (o.aberto) {
-        if (d0 < .04 && d1 < .04) continue;
+        if ((d0 < .04 && d1 < .04) || o.casca === 0) continue;
         for (const sd of [-1, 1]) {
           const p0 = Math.min(1, d0 * 1.4), p1 = Math.min(1, d1 * 1.4), cz = tinta('#c4c1b7', 1), sb = tinta('#c4c1b7', .62), u0 = s0 / 6, u1 = s1 / 6, Q = (a, b, c, d, col, uv) => sd > 0 ? mur.quad(a, b, c, d, col, uv) : mur.quad(b, a, d, c, col, uv && [uv[2], uv[3], uv[0], uv[1], uv[6], uv[7], uv[4], uv[5]]);
           // muro de arrimo (mais escuro no pé), tampa e a face de fora da mureta
@@ -102,7 +104,7 @@ export function montaTubo(G, amb) {
     const m = new Malha(), fundo = new Malha();
     for (const q of TB.tr) if (fech(q)) for (const [s, dir] of [[q[0], -1], [q[1], 1]]) {
       const viz = em(s + dir * 1.2); if (!viz || !viz[2].aberto) continue;   // a boca só existe onde o tubo dá numa vala
-      const i = Math.round(s / DS) % N, a = q[2].r || meia(i), h = ALT(q), d = prof(s), H = d + Math.min(1, d * 1.4), cz = tinta('#cfccc2', 1), P = (x, y) => pt(s - dir * .02, x, y), ar = [];
+      const i = Math.round(s / DS) % N, a = larg(q[2], i), h = ALT(q), d = prof(s), H = d + Math.min(1, d * 1.4), cz = tinta('#cfccc2', 1), P = (x, y) => pt(s - dir * .02, x, y), ar = [];
       for (let k = 0; k <= NS; k++) { const t = Math.PI * k / NS; ar.push([a * Math.cos(t), h * Math.sin(t)]); }
       for (let k = 0; k < NS; k++) { const [x0, y0] = ar[k], [x1, y1] = ar[k + 1]; if (H > Math.min(y0, y1)) m.quad(P(x0, y0), P(x1, y1), P(x1, Math.max(H, y1)), P(x0, Math.max(H, y0)), cz, [x0 / 6, y0 / 4, x1 / 6, y1 / 4, x1 / 6, H / 4, x0 / 6, H / 4]); }
       // moldura da boca
@@ -114,7 +116,13 @@ export function montaTubo(G, amb) {
   {
     const { TL, TCW, RES, BX0, BY0 } = G;
     const fura = (x, y) => { const a = Math.floor((x - BX0) * RES), b = Math.floor((y - BY0) * RES); if (a < 0 || b < 0 || (a >> 8) >= TCW) return; const t = TL[(b >> 8) * TCW + (a >> 8)]; if (t) t[((b & 255) << 8) | (a & 255)] &= 0x00ffffff; };
-    for (const q of TB.tr) if (q[2].aberto) for (let s = q[0]; s < q[1]; s += .22) { if (prof(s) < .3) continue; const i = Math.floor(s / DS) % N, a = (q[2].r || meia(i)) + .12; for (let d = -a; d <= a; d += .22) { const p = ptAt(s, d); fura(p[0], p[1]); } }
+    for (const q of TB.tr) if (q[2].aberto) for (let s = q[0]; s < q[1]; s += .22) { if (prof(s) < .3) continue; const i = Math.floor(s / DS) % N, a = larg(q[2], i) + .12; for (let d = -a; d <= a; d += .22) { const p = ptAt(s, d); fura(p[0], p[1]); } }
+  }
+  // ---------- chão de cima dos trechos que passam por baixo de quadra: some a faixa de asfalto, fica a cor do terreno ao lado ----------
+  if (TB.cima) {
+    const { TL, TCW, RES, BX0, BY0 } = G, px = (x, y) => { const a = Math.floor((x - BX0) * RES), b = Math.floor((y - BY0) * RES); if (a < 0 || b < 0 || (a >> 8) >= TCW) return null; const t = TL[(b >> 8) * TCW + (a >> 8)]; return t ? [t, ((b & 255) << 8) | (a & 255)] : null; };
+    for (const [de, ate] of TB.cima) for (let s = de; s < ate; s += .22) { const i = Math.floor(s / DS) % N, w = meia(i) + 2.6, cor = [-1, 1].map(sd => { const p = ptAt(s, sd * (w + 2.5)), q = px(p[0], p[1]); return q ? q[0][q[1]] : 0; });
+      for (let d = -w; d <= w; d += .22) { const c = cor[d < 0 ? 0 : 1] || cor[0] || cor[1]; if (!c) continue; const p = ptAt(s, d), q = px(p[0], p[1]); if (q) { const f = .92 + rnd() * .14; q[0][q[1]] = (c & 0xff000000) | (Math.min(255, (c >> 16 & 255) * f) << 16) | (Math.min(255, (c >> 8 & 255) * f) << 8) | Math.min(255, (c & 255) * f); } } }
   }
   // ---------- quadro: quanto a câmera está dentro, e a luz de fora que sobra ----------
   const dentro = s => { const q = em(s); if (!fech(q)) return 0; return Math.min(suave(-4, 16, s - q[0]), suave(-4, 16, q[1] - s)); };

@@ -48,6 +48,7 @@ O jogo precisa de um servidor web. Nesta pasta: `node scripts/monta.js` (monta o
 | `contador.js`, `acessos.html` | Contador de visitas por dia (serviço gratuito Abacus) e a página que mostra os números. |
 | `jogo.js` | Regras, menus e placar. **Gerado** por `scripts/monta.js` a partir de `base/game.js`, na publicação, nos testes e no aplicativo; não editar nem guardar no repositório. |
 | `circuitos/` | Uma pasta por circuito, com regras, medidas, traçado, música e arquivos próprios. Índice em `circuitos/LEIA-ME.md`. |
+| `scripts/encaixes.js`, `circuitos/ordem.json` | Por onde uma pista entra no jogo (código, menu, relevo, pontes, música) e a ordem do menu. |
 | `scripts/motor/` | O que muda no jogo inteiro (física, menus, telas, som, rivais). O `monta.js` aplica tudo em ordem. |
 | `scripts/testes/`, `scripts/fachadas/`, `scripts/mapas/`, `scripts/site/` | Testes; pintura das fachadas; dados dos mapas e do relevo; recordes e usuários no GitHub. |
 | `mundo.js` | Câmera, luz, clima, karts, trânsito, itens e pódio. A versão fica em `VERSAO3D`. |

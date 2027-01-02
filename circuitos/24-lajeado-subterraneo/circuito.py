@@ -157,6 +157,11 @@ for sd in (-1, 1):
     W[sd] = np.where(sub, w, minimum_filter1d(w, 3, mode='wrap')); TP[sd] = t
 print('laterais', {sd: np.bincount(TP[sd], minlength=5).tolist() for sd in TP}, 'largura', hw.min().round(1), hw.max().round(1))
 # ---------- a pista fica em chão + alt ----------
+# saltos (INVENTADOS): uma lomba de 0,7 m no alto de cada rampa de saída, para o kart sair do chão ao voltar à rua
+SALTOS = [int(m[3]) + 4 for m in MER]
+def lomba(s0, h=.7, sobe=14, cai=6):
+    dd = (s - s0 + L / 2) % L - L / 2; u = np.clip(1 + dd / sobe, 0, 1) * (dd <= 0) + np.clip(1 - dd / cai, 0, 1) * (dd > 0); return h * u * u * (3 - 2 * u)
+for s0 in SALTOS: e = e + lomba(s0)
 alt = -dep; z = e + alt; g = (np.roll(z, -1) - z) / DS
 print('chão', e.min().round(1), e.max().round(1), 'pista', z.min().round(1), z.max().round(1), 'rampa máx %', (np.abs(g).max() * 100).round(1), 'sobe por volta', np.clip(np.diff(z), 0, None).sum().round())
 roads = []
@@ -179,7 +184,9 @@ D = {'lm': [], 'box': [round(x0), round(x1), round(y0), round(y1)], 'roads': roa
      'b3': [[z_, f, n, [round(v, 1) for c in list(q.exterior.coords)[:-1] for v in c]] for z_, f, n, q in B], 'far': [], 's0': 0, 'water': agua, 'br': [], 'elv': [round(float(v), 2) for v in e]}
 json.dump(D, open('data24.json', 'w'), separators=(',', ':'), ensure_ascii=False)
 q4 = np.arange(0, L, 4)
-C = dict(AN, L=L, zmin=round(float(z.min()), 1), zmax=round(float(z.max()), 1), prof=PROF, mer=[[int(v) for v in m] for m in MER], cob=trechos(cob), vala=trechos(sub & ~cob),
+# trechos cobertos que saem de baixo da rua e passam por baixo da quadra (o arco das esquinas): o chão de cima perde a faixa de asfalto
+ruas_pt = LineString([(p[0], p[1]) for p in PT] + [(PT[0][0], PT[0][1])]); fora = np.array([Point(*q).distance(ruas_pt) > 6.5 for q in Q]) & cob
+C = dict(AN, L=L, saltos=SALTOS, cima=trechos(fora), zmin=round(float(z.min()), 1), zmax=round(float(z.max()), 1), prof=PROF, mer=[[int(v) for v in m] for m in MER], cob=trechos(cob), vala=trechos(sub & ~cob),
          alt=[round(v * 10) for v in np.interp(q4, s, alt).tolist()], relevo=[round(v * 10) for v in np.interp(q4, s, e).tolist()])
 json.dump(C, open(__file__.replace('.py', '.json'), 'w'), separators=(',', ':')); print({k: v for k, v in C.items() if k not in ('relevo', 'alt')})
 json.dump(dict(Q=Q.tolist(), dep=dep.tolist(), hw=hw.tolist()), open('/tmp/q24.json', 'w'))
