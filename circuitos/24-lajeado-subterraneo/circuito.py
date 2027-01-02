@@ -184,7 +184,9 @@ D = {'lm': [], 'box': [round(x0), round(x1), round(y0), round(y1)], 'roads': roa
      'b3': [[z_, f, n, [round(v, 1) for c in list(q.exterior.coords)[:-1] for v in c]] for z_, f, n, q in B], 'far': [], 's0': 0, 'water': agua, 'br': [], 'elv': [round(float(v), 2) for v in e]}
 json.dump(D, open('data24.json', 'w'), separators=(',', ':'), ensure_ascii=False)
 q4 = np.arange(0, L, 4)
-C = dict(AN, L=L, saltos=SALTOS, zmin=round(float(z.min()), 1), zmax=round(float(z.max()), 1), prof=PROF, mer=[[int(v) for v in m] for m in MER], cob=trechos(cob), vala=trechos(sub & ~cob),
+# trechos cobertos que saem de baixo da rua e passam por baixo da quadra (o arco das esquinas): o chão de cima perde a faixa de asfalto
+ruas_pt = LineString([(p[0], p[1]) for p in PT] + [(PT[0][0], PT[0][1])]); fora = np.array([Point(*q).distance(ruas_pt) > 6.5 for q in Q]) & cob
+C = dict(AN, L=L, saltos=SALTOS, cima=trechos(fora), zmin=round(float(z.min()), 1), zmax=round(float(z.max()), 1), prof=PROF, mer=[[int(v) for v in m] for m in MER], cob=trechos(cob), vala=trechos(sub & ~cob),
          alt=[round(v * 10) for v in np.interp(q4, s, alt).tolist()], relevo=[round(v * 10) for v in np.interp(q4, s, e).tolist()])
 json.dump(C, open(__file__.replace('.py', '.json'), 'w'), separators=(',', ':')); print({k: v for k, v in C.items() if k not in ('relevo', 'alt')})
 json.dump(dict(Q=Q.tolist(), dep=dep.tolist(), hw=hw.tolist()), open('/tmp/q24.json', 'w'))
