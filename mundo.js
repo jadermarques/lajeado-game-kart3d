@@ -17,6 +17,7 @@ import { montaEvento, limpaBeira } from './evento.js';
 import { montaVerao } from './verao.js';
 import { montaPrimavera } from './primavera.js';
 import { montaEngenho } from './engenho.js';
+import { montaAereo } from './aereo.js';
 import { montaRio } from './rio.js';
 import { carregaBento, pertoDaBento, montaBento } from './bento.js';
 import { montaNeblina, luzNebl } from './neblina.js';
@@ -233,6 +234,7 @@ async function monta(ci, KG) {
   if (D.dv && !CIR.obras) { evento = montaBifurca(G); g.add(evento.g); solta.push(evento); } // pista 15: placas e setas dos dois caminhos
   if (CIR.primav) { evento = montaPrimavera(G, P, PLN, banco, tempo, Q === 2); g.add(evento.g); solta.push(evento); } // pista 19: árvores floridas, pétalas, canteiros e nuvens
   if (CIR.parque) { evento = montaEngenho(G, P, PLN, banco, tempo, amb, esp, Q === 2); g.add(evento.g); solta.push(evento); } // pista 21: lago, arroio, roda d'água, mata nativa, patos e pássaros
+  if (CIR.aereo) { evento = montaAereo(G, P, tempo, Q === 2); g.add(evento.g); solta.push(evento); } // pista 23: viga, mastros, vidro, balões, pássaros, avião e o trânsito lá embaixo
   if (CIR.verao) { evento = montaVerao(G, P, LUZ.verao.dir, tempo, amb.uCeuR, Q === 2); g.add(evento.g); solta.push(evento); } // pista 12: nuvens, sol, miragem, pandorgas e barcos
   rio = null; if (CIR.rio16) { rio = montaRio(G, P, tempo); g.add(rio.g); solta.push(rio); } luar = null; if (CIR.luar) { luar = montaLuar(G, P, tempo, rio, Q === 2); R3D.barcos = luar.barcos; g.add(luar.g); solta.push(luar); } // pista 17: lua, sol nascendo, barcos e luzes
   // pista 16: pista flutuante, ponte da BR-386, parque com chafariz, lanchas
@@ -332,10 +334,10 @@ function quadro() {
   // peças únicas
   for (const o of mv.fixos) if (o.o) { const d = Math.hypot(o.x - cam.x, o.y - cam.y), v = o.o.visible = d < 900; if (!v) continue; if (o.gira === null) o.o.rotation.y = giro; if (o.s.led || o.s.scr || o.s.anim !== undefined) { const m = o.s.led ? aceso(rec.mat(sprite(o, t))) : rec.mat(sprite(o, t)); if (o.o.material !== m) o.o.material = m; } }
   // pódio e brilhos do jogo
-  podioUsados.clear(); const nome = rec.nome; for (const x of G.XTRA) { if (podio3D(x, P.pe(x[0], x[1]))) continue; const s = nome.get(x[3]), m = s && /^fan(\d+)([01])$/.exec(s), e = P.pe(x[0], x[1]); if (m) { const c = G.ptAt(S0c(), 0); poe(aparencia(+m[1] * 3 + 1, 'fan', CIR.winter), x[0], e + (+m[1] === 5 && m[1].length === 1 ? x[2] : 0), x[1], Math.atan2(cam.x - x[0], cam.y - x[1]), POSE.torce, (Math.abs(x[0] * 7 + x[1] * 3) % 1)); } else rec.poe(x[3], x[0], e + x[2], x[1], x[4], giro); } if (evento && CIR.parque) evento.quadro(G, dt, cam, poe); rec.fim(); gente.fim(); if (evento && (CIR.pro || CIR.breu)) evento.quadro(G, dt, cam, dx, dy, Q === 2); if (reparo) reparo.quadro(); if (canteiro && CIR.obras) canteiro.quadro(G, dt, cam, dx, dy, Q === 2); if (rio && CIR.rio16) rio.quadro(G, dt, cam, dx, dy, Q === 2); for (const [k, m] of podioMalhas) m.visible = podioUsados.has(k);
+  podioUsados.clear(); const nome = rec.nome; for (const x of G.XTRA) { if (podio3D(x, P.pe(x[0], x[1]))) continue; const s = nome.get(x[3]), m = s && /^fan(\d+)([01])$/.exec(s), e = P.pe(x[0], x[1]); if (m) { const c = G.ptAt(S0c(), 0); poe(aparencia(+m[1] * 3 + 1, 'fan', CIR.winter), x[0], e + (+m[1] === 5 && m[1].length === 1 ? x[2] : 0), x[1], Math.atan2(cam.x - x[0], cam.y - x[1]), POSE.torce, (Math.abs(x[0] * 7 + x[1] * 3) % 1)); } else rec.poe(x[3], x[0], e + x[2], x[1], x[4], giro); } if (evento && CIR.parque) evento.quadro(G, dt, cam, poe); if (evento && CIR.aereo) evento.quadro(G, dt, cam); rec.fim(); gente.fim(); if (evento && (CIR.pro || CIR.breu)) evento.quadro(G, dt, cam, dx, dy, Q === 2); if (reparo) reparo.quadro(); if (canteiro && CIR.obras) canteiro.quadro(G, dt, cam, dx, dy, Q === 2); if (rio && CIR.rio16) rio.quadro(G, dt, cam, dx, dy, Q === 2); for (const [k, m] of podioMalhas) m.visible = podioUsados.has(k);
   // trânsito da rodovia
   if (hosp) hosp.quadro(cam, t);
-  if (HZ && HZ.ly && R3D.marcos) tamanhoLyall(R3D.marcos.TL, HZ.ly, cam.x, cam.y, camera.position.y);
+  if (HZ && HZ.ly && R3D.marcos) tamanhoLyall(R3D.marcos.TL, HZ.ly, cam.x, cam.y, camera.position.y, !!CIR.aereo);
   transito(cam, dx, dy, t);
   desenhaKarts(t, dt); itens(t, dx, dy, giro, noi);
   if (P.luz.length) { const s = G.lightState; P.luz.forEach((m, i) => m.color.set(s === 4 ? '#2ee05a' : s > 0 && i < s + (s === 3 ? 1 : 0) ? '#ff2a1a' : '#3a120e')); }

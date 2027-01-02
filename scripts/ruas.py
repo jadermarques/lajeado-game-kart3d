@@ -61,6 +61,7 @@ for k, (c, n, l, w, p) in enumerate(ruas):
                 if not best or pista.contains(Point(best[2][0])) and len(best[2]) < 2: break
                 cam += best[2]; kk = best[1]; d = LineString(cam).length
             corr.append(LineString(cam)); break
+if CI == 23: corr = [l for c, n, l, w, p in ruas if c != 'service' and eixo.dwithin(l, 190)]  # pista aérea: de cima se vê tudo; calçada, terreno e poste em todas as ruas até 190 m
 TRR = STRtree([r[2] for r in ruas])
 def larg(p): return max((ruas[k][3] for k in TRR.query(p.buffer(1), 'intersects')), default=9)
 if CI > 1:  # sem repetir trechos já seguidos por outra transversal
