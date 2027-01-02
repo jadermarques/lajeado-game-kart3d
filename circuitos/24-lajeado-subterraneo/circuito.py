@@ -1,7 +1,7 @@
-# Circuito 24: "Lajeado Subterrâneo". Volta pelo centro que mergulha três vezes para baixo das ruas:
+# Circuito 24: "Lajeado Subterrâneo". Volta pelo centro que desce duas vezes num buraco de obra, até a tubulação em reforma:
 #   Av. Benjamin Constant (largada), obra da galeria, túnel 1 por baixo da esquina até a Rua Pinheiro Machado,
 #   Rua Bento Gonçalves, túnel 2 (adutora com água) por baixo da própria Bento Gonçalves,
-#   Rua Cel. Francisco Oscar Karnal, túnel 3 (tubos gêmeos) por baixo da Karnal e da esquina, de volta à Benjamin.
+#   Rua Cel. Francisco Oscar Karnal, toda na superfície, e a esquina de volta à Benjamin.
 # Reais: as ruas, as esquinas, os prédios e o relevo. INVENTADOS: os túneis, as rampas, as valas e a obra.
 # python3 circuitos/24-lajeado-subterraneo/circuito.py <pasta com os dados baixados>   ->  data24.json e circuito.json desta pasta
 # Dados abertos: Overture Maps / OpenStreetMap (ODbL), Copernicus DEM GLO-30, Google Open Buildings 2.5D (CC BY 4.0).
@@ -13,13 +13,13 @@ from scipy.ndimage import map_coordinates, gaussian_filter1d, minimum_filter1d, 
 S = sys.argv[1]; DS = 2; LON, LAT = -51.965, -29.462; MX = 111320 * math.cos(math.radians(29.462)); MY = 110540
 R = json.load(open(f'{S}/roadsG.json')); CL = {'trunk', 'primary', 'secondary', 'tertiary', 'residential', 'unclassified', 'living_street'}
 # ---------- traçado: esquinas do mapa (metros do jogo) e o raio de cada curva ----------
-# [x, y, raio]; raio 0 = ponto de passagem. As duas curvas largas (45 e 40 m) ficam debaixo da terra e cortam a esquina por baixo da quadra.
+# [x, y, raio]; raio 0 = ponto de passagem. A curva larga (40 m) fica debaixo da terra e corta a esquina por baixo da quadra.
 PT = [(-93, 319, 0), (-124, 244, 0), (-155, 168, 0), (-179, 110, 0), (-209, 37, 0),      # Benjamin, para o norte
       (-240, -41, 40),                                                                     # esquina da Pinheiro Machado: por baixo
       (-140, -98, 0), (-50, -150, 19),                                                     # Pinheiro Machado e a esquina da Bento Gonçalves
       (-9, -79, 0), (32, -9, 0), (74, 63, 0), (81, 77, 0), (109, 152, 0), (142, 228, 0), (172, 302, 0),   # Bento, para o sul
       (202, 378, 19),                                                                      # esquina da Karnal
-      (105, 416, 0), (-31, 470, 40),                                                       # Karnal e a esquina da Benjamin: por baixo
+      (105, 416, 0), (-31, 470, 19),                                                       # Karnal e a esquina da Benjamin
       (-62, 396, 0)]
 def filete(PT):
     o = []; n = len(PT)
@@ -44,13 +44,12 @@ em = lambda x, y: int(np.hypot(Q[:, 0] - x, Q[:, 1] - y).argmin()) * DS
 AN = {k: em(*v) for k, v in dict(kos=(-155, 168), kre=(-179, 110), sal=(-209, 37), pin=(-240, -41), julio=(-140, -98), bento=(-50, -150), sal2=(-9, -79), fia=(32, -9), kos2=(78, 70),
                                  at2=(109, 152), sf2=(142, 228), jbm2=(172, 302), karnal=(202, 378), julio2=(105, 416), benj=(-31, 470), jbm=(-62, 396), sf=(-93, 319), at=(-124, 244)).items()}
 print(AN)
-# ---------- profundidade: três mergulhos. Cada rampa cabe numa quadra, entre duas esquinas ----------
+# ---------- profundidade: dois mergulhos. Cada rampa cabe numa quadra, entre duas esquinas ----------
 PROF = 7.0; COB = 5.85      # fundo do túnel abaixo da rua; a partir de COB a vala já está coberta (boca do túnel)
 def rampa(a, b, x): t = np.clip((x - a) / (b - a), 0, 1); return t * t * t * (t * (6 * t - 15) + 10)
 # [começa a descer, fundo, começa a subir, chega em cima]
 MER = [(AN['kos'] + 8, AN['kos'] + 108, AN['julio'] - 100, AN['julio'] - 8),
-       (AN['sal2'] + 7, AN['sal2'] + 107, AN['sf2'] - 106, AN['sf2'] - 6),
-       (AN['karnal'] + 22, AN['karnal'] + 122, AN['sf'] - 106, AN['sf'] - 6)]
+       (AN['sal2'] + 7, AN['sal2'] + 107, AN['sf2'] - 106, AN['sf2'] - 6)]
 dep = np.zeros(N)
 for a, b, c, e_ in MER: dep = np.maximum(dep, PROF * rampa(a, b, s) * (1 - rampa(c, e_, s)))
 # relevo real (o chão). A pista segue o chão em cima e, embaixo, tem perfil próprio: nunca mais de 12% de rampa, mesmo onde a rua de cima é íngreme

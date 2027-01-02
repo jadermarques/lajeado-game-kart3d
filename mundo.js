@@ -40,7 +40,7 @@ import { tabelaLyall, tamanhoLyall } from './lyall.js';
 import { montaHospital } from './hospital.js';
 import { Vista, reparte } from './alivio.js';
 
-const VERSAO3D = '0.62.1';
+const VERSAO3D = '0.62.2';
 const cv = document.getElementById('scr'), gl3 = document.createElement('canvas'); gl3.id = 'gl';
 const lam = o => new T.MeshLambertMaterial(o), M4 = new T.Matrix4(), QT = new T.Quaternion(), QI = new T.Quaternion(), EZ = new T.Vector3(0, 0, 1), V1 = new T.Vector3(), V2 = new T.Vector3(), UP = new T.Vector3(0, 1, 0), COR = new T.Color(), FAROL = new T.Color('#fff0c0'), LANTERNA = new T.Color('#ff2a1a');
 let R = null, cena, camera, ceu, sol, hemi, G = null, P = null, tempo = { value: 0 }, Q = 0, esc = 1, gente, fr = null, esp = null, matPl, karts = [];
@@ -141,7 +141,7 @@ let toldos = null, HZ = null, RU = null, evento = null, tubo = null, leito = nul
 async function monta(ci, KG) {
   G = KG; if (P) { cena.remove(P.g); P.solta(); } if (mv) { cena.remove(mv.g); mv.solta(); mv = null; } P = null;
   if (HZ) { cena.remove(HZ.g); HZ.dispose(); HZ = null; } if (RU) { cena.remove(RU.g); RU.dispose(); RU = null; } amb.horiz = null; /* o que ainda estava montando da pista anterior para aqui */ amb.horiz = await carregaHorizonte(window.LBK_ASSETS || '', G.CI, G.CIR.hz); amb.uAlto.value = G.CIR.aereo ? 1 : 0; amb.cidade = G.CIR.aereo ? await carregaCidade(window.LBK_ASSETS || '') : null;
-  amb.noite = !!G.CIR.night; amb.limpa = G.CIR.limpaXY ? (L => (x, y) => L.some(c => (x - c[0]) * (x - c[0]) + (y - c[1]) * (y - c[1]) < c[2] * c[2]))(G.CIR.limpaXY) : null; /* pista 22: sem árvore do mapa em cima das quadras, do ginásio, do letreiro e do lago */ amb.festa = !!G.CIR.festa; const JNF = await carregaFixas(window.LBK_ASSETS || '', G.CIR.id || G.CI + 1); amb.pasta = JNF && JNF.pasta || {}; const PLN = amb.fora = planeja(G, JNF); // prédios modelados um a um: marcos.js
+  amb.noite = !!G.CIR.night; amb.limpa = G.CIR.limpaXY ? (L => (x, y) => L.some(c => (x - c[0]) * (x - c[0]) + (y - c[1]) * (y - c[1]) < c[2] * c[2]))(G.CIR.limpaXY) : null; /* pista 22: sem árvore do mapa em cima das quadras, do ginásio, do letreiro e do lago */ amb.buraco = G.CIR.tubo && G.CIR.tubo.junta ? (L => (x, y) => L.some(c => (x - c[0]) ** 2 + (y - c[1]) ** 2 < c[2]))(G.CIR.tubo.tr.filter(q => q[2].aberto).flatMap(q => { const o = []; for (let s = q[0] + 3; s <= q[1] - 2.9; s += 3) if (G.hmp(s) < -1) o.push([...G.ptAt(s, 0).slice(0, 2), q[2].janela ? 81 : 66]); return o; })) : null; amb.festa = !!G.CIR.festa; const JNF = await carregaFixas(window.LBK_ASSETS || '', G.CIR.id || G.CI + 1); amb.pasta = JNF && JNF.pasta || {}; const PLN = amb.fora = planeja(G, JNF); // prédios modelados um a um: marcos.js
   { const g = { ...G, FAC: [...G.FAC, ...PLN.faces], CIR: G.CIR, ptAt: G.ptAt, idxOf: G.idxOf }; escondeGalo(g, PLN.sai); if (G.CIR.gp) window.R3D.beira = [...limpaBeira(g, PLN.sai)]; } // a Galo Pneus é modelada (galo.js), a mesma em todas as pistas
   if (BR16 === undefined) BR16 = await carregaBento(window.LBK_ASSETS || '');
   P = await montaPista(G, amb, window.LBK_ASSETS || ''); cena.add(P.g); ceu.U.uSerra.value = amb.horiz ? 0 : 1; amb.longe = amb.horiz ? 24000 : 6000;
