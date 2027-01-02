@@ -1,15 +1,16 @@
 # A cidade viva embaixo da pista aérea (pista 23): ruas sem corte, calçadas, lotes, parques, rede do trânsito e calçadas das pessoas.
-# Uso: python3 circuitos/23-lajeado-do-alto/cidade.py <pasta de dados> <pasta de rascunho>
+# Uso: python3 circuitos/23-lajeado-do-alto/cidade.py <pasta de dados> <pasta de rascunho> [número da pista, 23 se faltar]
 #   grava <rascunho>/pinta.json (o que pinta.js desenha nas folhas do chão) e horizonte/vida23.json (trânsito, pessoas, árvores, viaduto)
 # Dados: OpenStreetMap/Overture (segment, land_use, infrastructure, water), ESA WorldCover (mata) e os prédios da própria pista.
 import sys, json, math, random, zlib, base64, collections, numpy as np, shapely
 from shapely.geometry import Point, LineString, Polygon, MultiPolygon, box, shape
 from shapely.ops import unary_union, linemerge, voronoi_diagram, substring
 from shapely.strtree import STRtree
-S, OUT = sys.argv[1], sys.argv[2]; MX = 111320 * math.cos(math.radians(29.462)); MY = 110540; rnd = random.Random(23)
+S, OUT = sys.argv[1], sys.argv[2]; NP = sys.argv[3] if len(sys.argv) > 3 else '23';  # NP: número da pista (a 26, Lajeado 2075, usa a mesma cidade com outro traçado)
+MX = 111320 * math.cos(math.radians(29.462)); MY = 110540; rnd = random.Random(23)
 M = lambda a, b: ((a + 51.965) * MX, -(b + 29.462) * MY)
 REG = (-1536, -2560, 1280, 2048); RG = box(*REG); TS = 256  # região do chão novo; folhas de 256 m
-D = json.load(open('data23.json')); TK = [(r[0], r[1]) for r in D['tk']]; eixo = LineString(TK + TK[:1]); shapely.prepare(eixo)
+D = json.load(open(f'data{NP}.json')); TK = [(r[0], r[1]) for r in D['tk']]; eixo = LineString(TK + TK[:1]); shapely.prepare(eixo)
 pol = lambda g: [q for q in (g.geoms if hasattr(g, 'geoms') else [g]) if q.geom_type == 'Polygon' and q.area > .5]
 def geo(o):
     g = o['geometry']; f = lambda c: [M(*q[:2]) for q in c]
@@ -110,7 +111,7 @@ def nid(p):
 for i, a in enumerate(ar): a['a'], a['b'] = nid(a['p'][0]), nid(a['p'][-1]); NO[a['a']][2].append(i); NO[a['b']][2].append(i)
 # rua estreita demais para o lugar: se o prédio desenhado entra no asfalto, a rua afina um pouco
 prd = [Polygon(list(zip(v[::2], v[1::2]))).buffer(0) for v in [b[1] for b in D['blds']] + [b[3] for b in D['b3']] if len(v) >= 6]; prd = [q for q in prd if not q.is_empty and q.area > 6]
-HZ = json.load(open('horizonte/cidade23.json')); HZ = json.loads(zlib.decompress(base64.b64decode(HZ['z']))) if 'z' in HZ else HZ
+HZ = json.load(open(f'horizonte/cidade{NP}.json')); HZ = json.loads(zlib.decompress(base64.b64decode(HZ['z']))) if 'z' in HZ else HZ
 TP = STRtree(prd); bb = HZ['b']
 for i in range(0, len(bb), 8):
     x, y, an, w, l = bb[i:i + 5]
@@ -315,6 +316,20 @@ for a in ar:
         if rnd.random() < .26: x, y, A = lado(a['g'], t, 0); d = a['w'] / 2 - 1.05; par.append([r1(x - math.sin(A) * d), r1(y + math.cos(A) * d), r1(A)])
         t += 6.4
 rnd.shuffle(par); par = par[:1500]
-V = dict(reg=REG, ts=TS, til=TIL, no=NS, ar=AS, anel=anel, tri=TRI, campos=[[r1(v) for v in c] for c in campos if eixo.distance(Point(c[0], c[1])) < 300 and c[3] > 30], a=[[round(x, 1), round(y, 1), t, r1(k)] for x, y, t, k in tre], par=par, fx=[[r1(v) for v in q] for q in FX if eixo.distance(Point(q[0], q[1])) < 300])
-z = base64.b64encode(zlib.compress(json.dumps(V, separators=(',', ':')).encode(), 9)).decode(); json.dump({'z': z}, open('horizonte/vida23.json', 'w'))
+# pista rente à rua (só a 26): onde o tabuleiro fica a menos de 4,2 m do chão a rua virou calçadão. Ali não passa carro, não há carro parado nem árvore, e a calçada das pessoas para na beira da pista
+if 'alt' in D and min(D['alt']) < 4.2:
+    RENTE = unary_union([Point(r[0], r[1]).buffer(r[3] + 1.7, 6) for r, h in zip(D['tk'], D['alt']) if h < 4.2]); shapely.prepare(RENTE); fora = lambda x, y: not RENTE.contains(Point(x, y)); n0 = (len(AS), len(par), len(tre))
+    ars = [ar[i] for i in VID]; AS = [q for q, a in zip(AS, ars) if not a['g'].intersects(RENTE)]; par = [q for q in par if fora(q[0], q[1])]; tre = [q for q in tre if fora(q[0], q[1])]; FX = [q for q in FX if fora(q[0], q[1])]
+    def corta(L):
+        o = []
+        for an, p in L:
+            g = LineString(list(zip(p[::2], p[1::2])))
+            if not g.intersects(RENTE): o.append([an, p]); continue
+            k = g.difference(RENTE)
+            for c in (k.geoms if hasattr(k, 'geoms') else [k]):
+                if c.geom_type == 'LineString' and c.length > 25: o.append([0, [r1(v) for q in c.coords for v in q]])
+        return o
+    anel = corta(anel); TRI = corta(TRI); print('rente à rua: saem', n0[0] - len(AS), 'trechos de rua do trânsito,', n0[1] - len(par), 'carros parados,', n0[2] - len(tre), 'árvores')
+V = dict(**({'rente': [[round(r[0], 1), round(r[1], 1), round(r[3] + 1.2, 1)] for r, h in zip(D['tk'], D['alt']) if h < 4.2]} if NP == '26' else {}), reg=REG, ts=TS, til=TIL, no=NS, ar=AS, anel=anel, tri=TRI, campos=[[r1(v) for v in c] for c in campos if eixo.distance(Point(c[0], c[1])) < 300 and c[3] > 30], a=[[round(x, 1), round(y, 1), t, r1(k)] for x, y, t, k in tre], par=par, fx=[[r1(v) for v in q] for q in FX if eixo.distance(Point(q[0], q[1])) < 300])
+z = base64.b64encode(zlib.compress(json.dumps(V, separators=(',', ':')).encode(), 9)).decode(); json.dump({'z': z}, open(f'horizonte/vida{NP}.json', 'w'))
 print('folhas', len(TIL), 'nós', len(NS), 'arestas', len(AS), 'anéis', len(anel), 'trilhas', len(TRI), 'campos', len(V['campos']), 'árvores', len(tre), 'parados', len(par), 'faixas', len(FX), 'semáforos', sum(n[2] for n in NS), 'vida', len(z) // 1024, 'KB')
