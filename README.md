@@ -49,6 +49,8 @@ O jogo precisa de um servidor web. Nesta pasta: `python3 -m http.server 8000` e 
 | `mundo.js` | Câmera, luz, clima, karts, trânsito, itens e pódio. A versão fica em `VERSAO3D`. |
 | `pista.js` | Ruas, calçadas, relevo, pontes, fachadas e shopping. |
 | `menu.js`, `menu/` | Abertura em vídeo, tela inicial de cartazes, "Preparar corrida", Garagem e Opções: camada por cima do jogo, ligada a ele por `scripts/menu.js`. |
+| `alivio.js` | O que a placa de vídeo não precisa receber: versões simples dos karts, malhas grandes em pedaços e corte do que a neblina já cobriu. |
+| `medidor.js` | Medidor de desempenho, só com `?medir` no endereço: quadros por segundo, triângulos, chamadas e memória. Um toque copia o resumo. |
 | `telas.js` | Telas de campeonato, online, ranking, recordes, escolha do piloto e "montando a pista", no estilo do menu novo. Só desenha: lê o estado do jogo (`TAPI`, em `scripts/telas.js`, onde ficam as teclas). Conferir com `node scripts/testa-telas.js` |
 | `karts.js` | Karts e pilotos em 3D (corrida, pódio e retratos do menu) e a lataria amassada pela saúde (`amassa`). |
 | `agua.js` | Pista molhada, reflexos e pingos (usado por `pista.js` e pelas poças de `mundo.js`). As poças e respingos do motor ficam em `scripts/chuva.js`. |
@@ -102,6 +104,8 @@ O jogo precisa de um servidor web. Nesta pasta: `python3 -m http.server 8000` e 
 | `hospital.js` | Pessoas de roupa branca abanando panos brancos nas janelas do Hospital Bruno Born, em toda pista que passa na frente dele. |
 | `scripts/fixas.js`, `pistas/fixas/` | **Fachadas fixas: cada endereço tem um desenho só, em todas as pistas.** O dono de um endereço é a primeira pista (1 a 7) que passa na frente dele; as outras escondem o prédio próprio e mostram o do dono, com a pintura de `pistas/cN/` do dono (`carregaFixas` e `planeja` em `marcos.js`). Para mudar um prédio, mude na pista dona. Mudou fachada, traçado ou pista nova: `gera.js N`, depois `node scripts/fixas.js && node scripts/fixas.js manter`. |
 | `scripts/testa-fachadas.js` | Compara cada parede na beira da rua entre todas as pistas e termina com erro se alguma mudar de desenho, fora os casos conhecidos em que o asfalto de uma pista ocupa o lote. |
+| `scripts/testa-corrida.js`, `scripts/corridas.json` | Corrida gravada: o computador corre todas as pistas em 50, 100 e 150cc com o sorteio fixo, e tempos, chegada e saúde têm de sair iguais aos gravados. Mudou a pista ou a física de propósito: `node scripts/testa-corrida.js grava 1,20`. |
+| `scripts/testa-peso.js` | Teto de triângulos e de chamadas de desenho por pista, na LEVE e na ALTA. Pista nova que passar precisa ser aliviada. |
 | `galo.js` | Galo Pneus modelada pela foto da loja, no mesmo lugar em todas as pistas que passam na frente. |
 | `ruas.js`, `horizonte/ruas.json` | Ruas fora do trajeto no circuito 1. Dados de `scripts/ruas.py`: ruas e prédios do Overture Maps / OpenStreetMap (ODbL); a posição de postes, árvores, muros e placas é inventada. |
 | `horizonte/relevoN.json`, `horizonte/cidadeN.json`, `horizonte/ruasN.json` | Horizonte e ruas fora do trajeto dos circuitos 2 a 7. Dados de `scripts/horizontes.py` (rodar antes) e `scripts/ruas.py <pasta> N`, com as mesmas fontes do circuito 1. Árvores perto da pista, postes, muros e placas em posição inventada. |

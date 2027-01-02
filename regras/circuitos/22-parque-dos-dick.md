@@ -11,7 +11,7 @@ Complementa as [regras gerais](../REGRAS-GERAIS.md). Aqui fica só o que é dest
 - **Piso:** paralelepípedo na Santos Filho, na Schmatz e na Sthalschmidt; brita na margem do lago, no estacionamento e no gramado sul; chão batido na mata; saibro vermelho na pista de corrida; tábuas nas duas pontes; asfalto na João Abott, na Pinheiro Machado e na Benjamin
 - **Trânsito na corrida:** não
 - **Novidade da pista:** o parque cheio de gente passeando (carrinhos de bebê, cachorros, corredores, crianças, gente sentada), sempre fora do piso
-- **Tempos no piloto automático:** 3min35 em 50cc, 3min07 em 100cc, 2min54 em 150cc
+- **Tempos no piloto automático:** 3min35 em 50cc, 3min04 em 100cc, 2min50 em 150cc
 - **Versão em que entrou:** 0.58.0
 
 ## O que Jader pediu
