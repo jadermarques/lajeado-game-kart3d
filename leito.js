@@ -13,7 +13,7 @@ const CASCOS = ['#f4f5f3', '#f4f5f3', '#e9ecee', '#1d2f4a', '#f4f5f3'], ROUPAS =
 
 export function montaLeito(G, P, relogio, leve) {
   const { L, N, DS, ptAt, elv, CIR } = G, R = CIR.leito, ZA = R.za, FUNDO = R.fundo || 13, r = sorteio(2525);
-  const g = new T.Group(), lixo = [], uso = o => { lixo.push(o); return o; }, lamb = o => uso(new T.MeshLambertMaterial(o)), basico = o => uso(new T.MeshBasicMaterial(o));
+  const g = new T.Group(); g.name = 'leito'; const lixo = [], uso = o => { lixo.push(o); return o; }, lamb = o => uso(new T.MeshLambertMaterial(o)), basico = o => uso(new T.MeshBasicMaterial(o));
   const modo = s => R.modo[clamp(Math.round(s / (R.passo || 2)), 0, R.modo.length - 1)];
   const eixo = s => { const a = ptAt(s, 0), b = ptAt(Math.min(s + 2, L - .1), 0), dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1; return [a[0], a[1], dx / l, dy / l]; };
   const fora = (s, d) => { const e = eixo(s); return [e[0] - e[3] * d, e[1] + e[2] * d, Math.atan2(e[3], e[2])]; };
@@ -32,7 +32,7 @@ export function montaLeito(G, P, relogio, leve) {
   const tAgua = uso(textura(tela(256, 256, (c, w) => { c.fillStyle = '#5fae9a'; c.fillRect(0, 0, w, w); for (let i = 0; i < 90; i++) { const x = r() * w, y = r() * w, a = 14 + r() * 30; for (const [ox, oy] of [[0, 0], [w, 0], [-w, 0], [0, w], [0, -w]]) { const q = c.createRadialGradient(x + ox, y + oy, 1, x + ox, y + oy, a); q.addColorStop(0, 'rgba(235,255,240,.55)'); q.addColorStop(.5, 'rgba(150,220,200,.18)'); q.addColorStop(1, 'rgba(90,170,150,0)'); c.fillStyle = q; c.fillRect(x + ox - a, y + oy - a, a * 2, a * 2); } } }), true));
   const mAgua = basico({ map: tAgua, transparent: true, opacity: .8, side: T.DoubleSide, color: '#cfeee2' });
   const mSaia = basico({ color: '#3f9482', transparent: true, opacity: .8, side: T.DoubleSide, depthWrite: false }), saias = [];
-  const LARG = 60, PASSO = 8, PED = 240, VAO = (R.raio || 6.05) + .1, HT0 = R.teto || 5.4, SUP = ZA + .12; // a água fica 12 cm acima do chão do motor, que ali é a própria cota do rio
+  const LARG = 60, PASSO = 8, PED = 720, VAO = (R.raio || 6.05) + .1, HT0 = R.teto || 5.4, SUP = ZA + .12; // a água fica 12 cm acima do chão do motor, que ali é a própria cota do rio
   for (let s0 = 0; s0 < L; s0 += PED) {
     const f = new Malha(), a = new Malha(), sa = new Malha();
     for (let s = s0; s < Math.min(L - PASSO, s0 + PED); s += PASSO) {
@@ -168,9 +168,9 @@ export function montaLeito(G, P, relogio, leve) {
       const sub = ch < ZA - .2; for (const o of saias) o.visible = !sub; mAgua.opacity = sub ? .95 : .8; for (let i = 0; i < NR; i++) { const q = rai[i]; if (!sub) { M.makeScale(0, 0, 0); raios.setMatrixAt(i, M); continue; } const a = q.a + t * .02, x = cx + Math.cos(a) * q.R, z = cy + Math.sin(a) * q.R, h = FUNDO * (.75 + .25 * Math.sin(t * q.i + q.f));
         V1.set(x + .18 * h, ZA - h / 2, z); E.set(0, q.f + t * .05, .36); M.compose(V1, Q.setFromEuler(E), V2.set(q.w * (.7 + .3 * Math.sin(t * q.i * 1.7 + q.f)), h, 1)); raios.setMatrixAt(i, M); }
       raios.instanceMatrix.needsUpdate = true;
-      for (const o of barcos) { const u = o.userData; o.position.y = SUP + Math.sin(t * .9 + u.f) * .07; o.rotation.z = Math.sin(t * .7 + u.f) * u.bal; o.rotation.x = Math.sin(t * .55 + u.f * 2) * u.bal * .6; }
-      const anda = G.paused ? 0 : dt; for (const c of veic) { c.w = ((c.w + c.v * anda) % LPN + LPN) % LPN; const q = naPonte(c.w, c.lado); c.o.position.set(q[0], HP + .05, q[1]); c.o.rotation.y = -q[2] + (c.v < 0 ? Math.PI : 0); }
-      for (const j of jets) { j.s += j.v * anda; if (j.s > j.b) { j.s = j.b; j.v = -Math.abs(j.v); } if (j.s < j.a) { j.s = j.a; j.v = Math.abs(j.v); } const d = j.d + Math.sin(t * .5 + j.f) * 1.6, p = fora(j.s, d);
+      for (const o of barcos) { const u = o.userData; if (!(o.visible = (o.position.x - cx) ** 2 + (o.position.z - cy) ** 2 < 650 * 650)) continue; o.position.y = SUP + Math.sin(t * .9 + u.f) * .07; o.rotation.z = Math.sin(t * .7 + u.f) * u.bal; o.rotation.x = Math.sin(t * .55 + u.f * 2) * u.bal * .6; }
+      const anda = G.paused ? 0 : dt; const vp = (PONTE[4][0] - cx) ** 2 + (PONTE[4][1] - cy) ** 2 < 800 * 800; for (const c of veic) { c.w = ((c.w + c.v * anda) % LPN + LPN) % LPN; if (!(c.o.visible = vp)) continue; const q = naPonte(c.w, c.lado); c.o.position.set(q[0], HP + .05, q[1]); c.o.rotation.y = -q[2] + (c.v < 0 ? Math.PI : 0); }
+      for (const j of jets) { j.s += j.v * anda; if (j.s > j.b) { j.s = j.b; j.v = -Math.abs(j.v); } if (j.s < j.a) { j.s = j.a; j.v = Math.abs(j.v); } const d = j.d + Math.sin(t * .5 + j.f) * 1.6, p = fora(j.s, d); if (!(j.o.visible = (p[0] - cx) ** 2 + (p[1] - cy) ** 2 < 500 * 500)) continue;
         j.o.position.set(p[0], SUP + .12 + Math.abs(Math.sin(t * 5 + j.f)) * .16, p[1]); j.o.rotation.set(Math.sin(t * 2.3 + j.f) * .12, -p[2] + (j.v < 0 ? Math.PI : 0), Math.sin(t * 5 + j.f) * .07); }
     },
     dispose() { lixo.forEach(o => o.dispose()); for (const o of [peixes, bolhas, raios]) o.dispose(); } };
