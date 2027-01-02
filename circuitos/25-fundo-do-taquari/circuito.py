@@ -30,7 +30,7 @@ l = np.r_[0, np.cumsum(np.hypot(*np.diff(Q, axis=0).T))]; N = int(l[-1] // DS); 
 T = np.gradient(Q, axis=0); T /= np.hypot(*T.T)[:, None]; K = np.gradient(np.unwrap(np.arctan2(T[:, 1], T[:, 0]))) / DS; eixo = LineString(Q)
 print('N', N, 'comprimento', L, 'raio mínimo', round(1 / np.abs(K).max()), 'margem mínima', round(min(BORDA.distance(Point(Q[i])) for i in range(0, N, 10))))
 em = lambda x, y: int(np.hypot(Q[:, 0] - x, Q[:, 1] - y).argmin()) * DS
-IS = 120 // DS; IFIM = N - 120 // DS; PONTE = em(1092, 770)   # a fila da largada ocupa uns 50 m atrás da linha: com menos de 100 m ela dava a volta e caía no fim da pista
+IS = 120; IFIM = L - 120; PONTE = em(1092, 770)   # a fila da largada ocupa uns 50 m atrás da linha: com menos de 100 m ela dava a volta e caía no fim da pista
 # ---------- fundura: [começa em, modo]; alturas em relação à água ----------
 ZM = {'F': -11, 'S': -6.5, 'M': -1.3, 'A': 2.6}
 PL = [(0, 'M'), (260, 'S'), (620, 'F'), (1350, 'S'), (1800, 'M'), (2300, 'A'), (2420, 'F'), (2950, 'S'), (3250, 'M'), (3750, 'F'), (4900, 'S'), (5300, 'A'), (5420, 'M'), (5900, 'F'), (6700, 'S'), (7150, 'M'), (7450, 'A'), (7570, 'S'), (7860, 'M')]
@@ -67,10 +67,19 @@ for o in AG:
 print('águas', len(agua), 'ruas', len(roads), 'nível da água', round(ZR, 2))
 D = {'lm': [], 'box': [round(x0), round(x1), round(y0), round(y1)], 'roads': roads, 'blds': [],
      'tk': [[round(float(Q[i, 0]), 2), round(float(Q[i, 1]), 2), round(float(hw[i]), 2), round(float(W[i]), 2), round(float(W[i]), 2), 4, 4] for i in range(N)],
-     'b3': [], 'far': [], 's0': IS, 'fin': IFIM, 'water': agua, 'br': [], 'elv': [round(float(v), 2) for v in e]}
+     'b3': [], 'far': [], 's0': IS, 'fin': IFIM, 'water': [], 'br': [], 'elv': [round(float(v), 2) for v in e]}
 json.dump(D, open('data25.json', 'w'), separators=(',', ':'), ensure_ascii=False)
 q4 = np.arange(0, L, 4)
-C = dict(L=L, sz=IS * DS, fin=IFIM * DS, ponte=PONTE, za=round(ZR, 2), fundo=13, passo=DS, modo=''.join(modo), zm=ZM,
+# margens: a cada 8 m, a distância do eixo até a margem de cada lado (lado negativo e positivo da normal), para leito.js
+# desenhar a água e o fundo só até a beira. A água do rio é toda de leito.js: o mapa da pista vai sem 'water', senão a água
+# do motor cobriria os trechos em que o tubo fica abaixo da linha d'água.
+NR = np.c_[-T[:, 1], T[:, 0]]
+def beira(i, sd):
+    r = LineString([Q[i], Q[i] + NR[i] * sd * 420]).intersection(BORDA)
+    return 420 if r.is_empty else min(420, round(Point(Q[i]).distance(r)))
+MG = [[beira(i, -1), beira(i, 1)] for i in range(0, N, 4)]
+print('margem: mais perto', min(min(m) for m in MG), 'mais longe', max(max(m) for m in MG))
+C = dict(L=L, sz=IS, fin=IFIM, mg=MG, ponte=PONTE, za=round(ZR, 2), fundo=13, passo=DS, modo=''.join(modo), zm=ZM,
          F=trechos(modo == 'F'), S=trechos(modo == 'S'), M=trechos(modo == 'M'), A=trechos(modo == 'A'),
          alt=[round(v * 10) for v in np.interp(q4, s, alt).tolist()], relevo=[round(v * 10) for v in np.interp(q4, s, e).tolist()])
-json.dump(C, open(__file__.replace('.py', '.json'), 'w'), separators=(',', ':')); print({k: v for k, v in C.items() if k not in ('relevo', 'alt', 'modo')})
+json.dump(C, open(__file__.replace('.py', '.json'), 'w'), separators=(',', ':')); print({k: v for k, v in C.items() if k not in ('relevo', 'alt', 'modo', 'mg')})
