@@ -26,6 +26,7 @@ Complementa as [regras gerais](../REGRAS-GERAIS.md). Aqui fica só o que é dest
 - Hologramas com o nome da prova, da avenida, do parque, do salto, do distrito, da Galo Pneus e da Fruti.
 - Quatro rampas de salto (2.300, 3.740, 4.600 e 6.020 m) e o salto no vão sobre a BR-386 (1.558 a 1.622 m, 64 m sem pista).
 - Nos trechos rentes à rua os prédios foram recuados para a pista caber, menos a igreja; o eixo passa 4 m a oeste dela.
+- Fachada fixa de outra pista recua ou sai onde o tabuleiro passa abaixo do topo dela (pedido de Jader em 2 jan 2027, 13h26: o kart passava por dentro de um prédio). Corrigido na 0.63.2.
 - Kart: rodas recolhidas, discos de luz embaixo, 0,3 m acima do piso, chama do turbo azul e som de motor elétrico (`CIR.flutua`). Vale só nesta pista.
 - Trilha própria, 126 bpm, em si menor: acordes de serra empilhada que pulsam com o bumbo, subgrave, sala com reverberação e voz sintética.
 
