@@ -3,7 +3,7 @@
 // Traçado, prédios e relevo em data14.json (circuitos/14-lomba-do-montanha/circuito.py). `id:14` e `hz:14` dizem onde estão fachadas, horizonte e ruas.
 const fs = require('fs'), path = require('path');
 const encaixe = require('../../scripts/encaixes');
-module.exports = (s, troca) => {
+module.exports = s => {
   const M = JSON.parse(fs.readFileSync(path.join(__dirname, 'circuito.json'), 'utf8')), rel = M.relevo; delete M.relevo;
   const mus = fs.readFileSync(path.join(__dirname, 'musica.js'), 'utf8');
   s = encaixe.codigo(s, `// ---------------------------------------------------------------- circuito 14: Lomba do Montanha
@@ -14,8 +14,6 @@ const CIRC14={n:'LOMBA DO MONTANHA',sub:'Av. dos Ipês · Benjamin · Castro Alv
  SV:[],SPEC:{},SIGNS:[],LM2:[['AV. DOS IPÊS',C14.sz+140,-1],['AV. BENJAMIN CONSTANT',C14.ipes[1]+30,1],['ALTO DO MONTANHA',C14.pico,-1],['RUA ALBINO KORNDÖRFER',C14.desce[0]+70,1],['RUA ALCÍDIO BRUINSMA',C14.chao[0]+120,-1]],PROPS:[]};
 `);
   s = encaixe.lista(s, 'CIRC14');
-  // nome da rua onde o mapa não tem nome (acesso ao lado da rodovia) ou erra de rua (topo)
-  s = troca(s, "replace('Senador Alberto','Sen. Alberto').toUpperCase());", "replace('Senador Alberto','Sen. Alberto').toUpperCase());if(CIR.nomes)for(const [a,b,n] of CIR.nomes)for(let i=Math.floor(a/DS);i<b/DS&&i<N;i++)NAME[i]=n;");
   s = encaixe.relevo(s, 'V14', rel);
   s = encaixe.musica(s, mus);
   return s;

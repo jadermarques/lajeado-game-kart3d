@@ -105,7 +105,7 @@ Considerar estas instruções sempre que Jader solicitar uma alteração no jogo
 ### Lista de conferência de pista nova
 *Acrescentada em 30 dez 2026. Os comandos estão explicados no `README.md`.*
 1. A pista entra no **fim** da lista de pistas, nunca no meio (recordes e tempos são guardados pela posição), com `id` próprio.
-2. Criar a pasta `circuitos/NN-nome/` (mesmo nome da ficha) com `circuito.js`, `circuito.json`, `circuito.py`, `musica.js` e o que for só dessa pista; pôr a pasta no fim de `circuitos/ordem.json`, usar os encaixes de `scripts/encaixes.js` e incluir a linha em `circuitos/LEIA-ME.md`. Os dados que o site carrega (`dataN.json`, `pistas/cN/`, `horizonte/`) ficam onde sempre ficaram. Gerar o traçado, rodar `scripts/monta.js` e pintar as fachadas com `scripts/fachadas/gera.js N`.
+2. Criar a pasta `circuitos/NN-nome/` (mesmo nome da ficha) com `circuito.js`, `circuito.json`, `circuito.py`, `musica.js` e o que for só dessa pista; pôr a pasta no fim de `circuitos/ordem.json`, usar os encaixes de `scripts/encaixes.js`, fazer mudança de regra ou de tela direto na peça de `scripts/motor/` e incluir a linha em `circuitos/LEIA-ME.md`. Os dados que o site carrega (`dataN.json`, `pistas/cN/`, `horizonte/`) ficam onde sempre ficaram. Gerar o traçado, rodar `scripts/monta.js` e pintar as fachadas com `scripts/fachadas/gera.js N`.
 3. Fachadas fixas: `node scripts/fachadas/fixas.js && node scripts/fachadas/fixas.js manter` e depois `node scripts/testes/testa-fachadas.js`, que tem de terminar com 0 paredes diferentes.
 4. Tela sem sobreposição: `node scripts/testes/testa-tela.js` com `PISTA=N`.
 5. Recordes da cidade: `node scripts/site/limites.js` e `node scripts/testes/testa-recordes.js`, senão os tempos da pista são recusados.

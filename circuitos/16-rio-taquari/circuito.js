@@ -6,7 +6,7 @@
 // flut = pista flutuante; emenda = tamanho de cada módulo; a física e o som estão em circuitos/16-rio-taquari/rio.js, o cenário em rio.js (raiz).
 const fs = require('fs'), path = require('path');
 const encaixe = require('../../scripts/encaixes');
-module.exports = (s, troca) => {
+module.exports = s => {
   const M = JSON.parse(fs.readFileSync(path.join(__dirname, 'circuito.json'), 'utf8'));
   const mus = fs.readFileSync(path.join(__dirname, 'musica.js'), 'utf8');
   s = encaixe.codigo(s, `// ---------------------------------------------------------------- circuito 16: Rio Taquari
@@ -18,8 +18,6 @@ const CIRC16={n:'RIO TAQUARI',sub:'Parque Ney Santos Arruda · ponte da BR-386 �
  SV:[],SPEC:{},SIGNS:[],LM2:[['PARQUE NEY SANTOS ARRUDA',C16.sz+60,-1],['RAVAN',C16.havan,-1],['PONTE DA BR-386',C16.ponte-60,1],['PÍER 386',C16.pier,-1],['RIO TAQUARI',1700,1],['BENTO ROSA, 1952',C16.br1952,-1],['FUNDOS DA UNIVALES',C16.tecno,-1],['RUA DA AMIZADE',C16.amizade-40,1]],PROPS:[]};
 `);
   s = encaixe.lista(s, 'CIRC16');
-  // terceira cor de piso solto: areia de rio (as duas primeiras são o saibro cinza e o chão batido)
-  s = troca(s, "['#a5775a','#ae7f61','#99704f','#b78a6c','#8d644a']]", "['#a5775a','#ae7f61','#99704f','#b78a6c','#8d644a'],['#d9c391','#e3cf9f','#cdb680','#ead9ad','#c4ac76']]");
   s = encaixe.musica(s, mus);
   return s;
 };

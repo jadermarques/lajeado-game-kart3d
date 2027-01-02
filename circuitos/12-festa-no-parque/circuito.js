@@ -4,7 +4,7 @@
 // luzes e fogos) é desenhada em festa.js. Mudou aqui: rodar monta.js e gera.js 10.
 const fs = require('fs'), path = require('path');
 const encaixe = require('../../scripts/encaixes');
-module.exports = (s, troca) => {
+module.exports = s => {
   const M = JSON.parse(fs.readFileSync(path.join(__dirname, 'circuito.json'), 'utf8')), rel = M.relevo; delete M.relevo;
   const mus = fs.readFileSync(path.join(__dirname, 'musica.js'), 'utf8'), S = M.S;
   s = encaixe.codigo(s, `// ---------------------------------------------------------------- circuito 10: Festa no Parque (Parque do Imigrante)
@@ -15,12 +15,7 @@ const CIRC10={n:'FESTA NO PARQUE',sub:'BR-386 · Alberto Müller · Parque do Im
  LM2:[['PARQUE DO IMIGRANTE',20,-1],['RODA GIGANTE',${S.campo[0] + 60},1],['AV. PARQUE DO IMIGRANTE',${S.avparque[0] + 40},1],['AV. ALBERTO MÜLLER',${S.muller[0] + 30},1],['BR-386',${S.br386[0] + 40},-1],['TORRE DA LIAL',${S.br386[0] + 200},-1],['RUA ADÃO ELY SOBRINHO',${S.adao[0] + 40},1],['RUA JOSÉ ALFREDO SPOHR',${S.spohr[0] + 60},1],['RUA EMÍLIO ALFREDO VEIT',${S.veit[0] + 40},1],['AV. DAS AZALEIAS',${S.azaleias[0] + 20},1],['PORTAL DO PARQUE',${S.portal[0] + 10},1],['PAVILHÕES DA EXPOVALE',${S.pavilhoes[0] + 40},-1]]};
 `);
   s = encaixe.lista(s, 'CIRC10');
-  // a noite chega mais cedo nesta pista: começa no fim da tarde e a última volta inteira é noite fechada
-  s = troca(s, 'PL?clamp(PL.prog/(LF*LAPS),0,1)', 'PL?clamp((CIR.d0||0)+PL.prog/(LF*LAPS)*(CIR.d1||1),0,1)', 2);
-  // som dos fogos (circuitos/12-festa-no-parque/fogos.js), tocado pelo festa.js a cada estouro
-  s = troca(s, 'function sfx(k){', fs.readFileSync(path.join(__dirname, 'fogos.js'), 'utf8') + 'function sfx(k){');
   s = encaixe.relevo(s, '10', rel);
-  if (s.includes('const A=RELEVOS[CI+1];')) s = troca(s, 'const A=RELEVOS[CI+1];', 'const A=RELEVOS[CIR.id||CI+1];'); // a pista 11 já faz esta troca
   s = encaixe.musica(s, mus);
   return s;
 };

@@ -7,7 +7,6 @@
 // CÂMERA: tecla V na corrida troca entre a câmera normal, a baixa (colada no kart) e a do capacete; vale em todas as pistas
 //   e fica guardada no aparelho ('lbk3-cam'). No salto a câmera sobe um pouco com o kart e a lente abre (mundo.js lê R3D.camv e R3D.vooK).
 // O embalo da descida não precisa de código: é o sk e o dmax da ficha da pista (circuitos/14-lomba-do-montanha/circuito.js).
-const CODIGO = `
 // ---- saltos de ladeira e câmeras (scripts/motor/ladeira.js)
 let CAMV=0,VOOK=0;try{CAMV=clamp(+localStorage.getItem('lbk3-cam')|0,0,2)}catch(e){}
 function decola(k){k.hv=Math.min(9.5,3+k.v*.15);k.hz=.01;k.voo=1;k.steer=0;k.drift=0;k.dc=0;if(k===PL)sfx('hop')}
@@ -26,14 +25,4 @@ function ventoVao(T){if(!AC)return;try{const t=AC.currentTime,n=AC.createBuffer(
 window.LBKCAM={get v(){return CAMV},muda(){CAMV=(CAMV+1)%3;try{localStorage.setItem('lbk3-cam',CAMV)}catch(e){}}};
 function camVStep(dt){if(PL&&(state==='race'||state==='count')&&!paused&&hit('KeyV')){CAMV=(CAMV+1)%3;try{localStorage.setItem('lbk3-cam',CAMV)}catch(e){}sfx('item');msg=['CÂMERA NORMAL','CÂMERA BAIXA','CÂMERA DO CAPACETE'][CAMV];msgT=1.2}
   VOOK+=((PL&&PL.voo&&PL.hz>0?1:0)-VOOK)*Math.min(1,dt*5);if(window.R3D){R3D.camv=CAMV;R3D.vooK=VOOK;const q=PL&&PL.voo===2&&PL.hz>0?1:0;R3D.vaoK=(R3D.vaoK||0)+(q-(R3D.vaoK||0))*Math.min(1,dt*(q?3:4))}}
-`;
-module.exports = (s, troca) => {
-  s = troca(s, '// ---------------------------------------------------------------- recordes (guardados', CODIGO + '// ---------------------------------------------------------------- recordes (guardados');
-  s = troca(s, 'k.hv-=30*dt;k.hz=Math.max(0,k.hz+k.hv*dt);if(k.hz===0)k.hv=0;',
-    `if(CIR.vao)vaoStep(k,dt);k.hv-=(k.voo===2?VAOG:k.voo?17:30)*dt;k.hz=Math.max(0,k.hz+k.hv*dt);if(k.hz===0){k.hv=0;if(k.voo)pousa(k)}
-  if(CIR.salto&&k.hz===0&&k.spin<=0){const sj=k.s,sa=k.lsj;if(sa!==undefined&&k.v>13)for(const c of CIR.salto)if(sa<c&&sj>=c&&sj-sa<15)decola(k);k.lsj=sj}
-  if(k.voo&&k.hz>0)inp={acc:false,brk:false,st:0,hop:false,hopP:false};`);
-  s = troca(s, 'function lenteStep(dt){', 'function lenteStep(dt){camVStep(dt);');
-  s = troca(s, "' · G TIRA FOTO NA CORRIDA'", "' · G FOTO · V CÂMERA'");
-  return s;
-};
+

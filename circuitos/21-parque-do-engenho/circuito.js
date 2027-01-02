@@ -4,7 +4,7 @@
 // `parque` liga o cenário (engenho.js, na raiz) e os sons (circuitos/21-parque-do-engenho/engenho.js), e desliga postes, fios e o resto do que é rua.
 const fs = require('fs'), path = require('path');
 const encaixe = require('../../scripts/encaixes');
-module.exports = (s, troca) => {
+module.exports = s => {
   const M = JSON.parse(fs.readFileSync(path.join(__dirname, 'circuito.json'), 'utf8')), rel = M.relevo; delete M.relevo;
   M.rodaXY = [256.5, -322]; // eixo da roda d'água, no canal do vertedouro
   const mus = fs.readFileSync(path.join(__dirname, 'musica.js'), 'utf8');
@@ -17,10 +17,5 @@ const CIRC21={n:'PARQUE DO ENGENHO',sub:'Lago · Arroio do Engenho · mata · ro
   s = encaixe.lista(s, 'CIRC21');
   s = encaixe.relevo(s, 'V21', rel);
   s = encaixe.musica(s, mus);
-  // pontes de madeira do parque: uma só pista, sem a mureta de concreto do viaduto; e pouca gente, como num passeio de domingo
-  s = troca(s, 'DKL[i]=P2P?WLA[i]+.7:WLA[i]+HWA[i]+2.3', 'DKL[i]=P2P||CIR.parque?WLA[i]+.7:WLA[i]+HWA[i]+2.3');
-  s = troca(s, 'if(eh<.4)continue;const IR=', 'if(eh<.4||CIR.parque)continue;const IR=');
-  s = troca(s, '(((s-S0+L*1.5)%L)-L/2)<40;if(!near', '(((s-S0+L*1.5)%L)-L/2)<(CIR.parque?17:40);if(!near');
-  s = troca(s, "g.fillStyle='#3f86b8'", "g.fillStyle=CIR.parque?'#5b5f3a':'#3f86b8'"); // fundo do lago: lodo, e não azul, onde a beira aparece
   return s;
 };

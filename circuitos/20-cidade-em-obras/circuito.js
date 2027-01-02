@@ -4,7 +4,7 @@
 // (circuitos/20-cidade-em-obras/circuito.py). `id:20` e `hz:20` dizem onde estão fachadas, horizonte e ruas.
 const fs = require('fs'), path = require('path');
 const encaixe = require('../../scripts/encaixes');
-module.exports = (s, troca) => {
+module.exports = s => {
   const M = JSON.parse(fs.readFileSync(path.join(__dirname, 'circuito.json'), 'utf8'));
   const mus = fs.readFileSync(path.join(__dirname, 'musica.js'), 'utf8');
   // planos: [desvio sul, desvio leste, desvio norte] em cada volta; z: obras no meio da rua em cada volta (ver circuitos/20-cidade-em-obras/obras.js)

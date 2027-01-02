@@ -1,21 +1,19 @@
 // Só no Kart 3D (pedido de Jader, 27 dez 2026): o som da derrapagem era chiado fino (1,7 a 3,1 kHz).
 // Agora é pneu cantando: um tom rouco de 450 a 650 Hz que treme, com borracha raspando em volta, tudo abaixo de ~1,6 kHz.
 // E, com menos de 40% de saúde, a lataria solta bate e raspa conforme a velocidade.
-module.exports = (s, troca) => {
-  s = troca(s, "[[1750,9,1],[2350,12,.8],[3100,10,.45]]", "[[560,4,.8],[880,5,.7],[1250,4,.22]]");
-  s = troca(s, 'bp.connect(g);g.connect(sqG)}sqG.connect(AC.destination);', `bp.connect(g);g.connect(sqG)}
+// ---------------------------------------------------------------- som (WebAudio, chiptune original)
+let sqG=null,cbG=null,sirG=null,sirO=null;let AC=null,eng=null,engG=null,music=true,mG=null;
+function audioInit(){if(AC&&AC.state!=='running'&&!document.hidden)try{AC.resume()}catch(e){}if(AC||window.LBKM&&LBKM.filme)return;try{AC=new (window.AudioContext||window.webkitAudioContext)();eng=AC.createOscillator();eng.type='sawtooth';const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=900;engG=AC.createGain();engG.gain.value=0;eng.connect(lp);lp.connect(engG);engG.connect(AC.destination);try{const d=AC.createDelay(.5),fb=AC.createGain(),w=AC.createGain();d.delayTime.value=.085;fb.gain.value=.4;w.gain.value=0;engG.connect(d);d.connect(fb);fb.connect(d);d.connect(w);w.connect(AC.destination);window.LBKECO=w}catch(e){}eng.start();mG=AC.createGain();mG.gain.value=MVOL;mG.connect(AC.destination);
+  {const b=AC.createBuffer(1,AC.sampleRate,AC.sampleRate),a=b.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1;const src=AC.createBufferSource();src.buffer=b;src.loop=true;sqG=AC.createGain();sqG.gain.value=0;
+    for(const [fq,q,v] of [[560,4,.8],[880,5,.7],[1250,4,.22]]){const bp=AC.createBiquadFilter();bp.type='bandpass';bp.frequency.value=fq;bp.Q.value=q;const g=AC.createGain();g.gain.value=v;src.connect(bp);bp.connect(g);g.connect(sqG)}
     const F=(t,f,q)=>{const x=AC.createBiquadFilter();x.type=t;x.frequency.value=f;x.Q.value=q;return x},V=v=>{const x=AC.createGain();x.gain.value=v;return x},liga=(...a)=>a.reduce((p,q)=>(p.connect(q),q));
     liga(sqG,F('lowpass',1600,.5),AC.destination);
     // o canto do pneu: dois tons quase iguais, com a altura tremendo
     sqO=[1,1.27].map(m=>{const o=AC.createOscillator();o.type='sawtooth';o.frequency.value=540*m;liga(src,F('lowpass',38,1),V(1500),o.detune);liga(o,F('bandpass',760,1.1),V(m>1?.13:.2),sqG);o.start();return o});
     // lataria solta: batidas irregulares de lata e de chapa grossa
     rtG=V(0);rtG.connect(AC.destination);const gt=V(0);gt.connect(rtG);for(const [f,q,v] of [[190,3,1.5],[430,9,1.5],[690,14,.9]])liga(src,F('bandpass',f,q),V(v),gt);
-    for(const [f,v] of [[7.3,.5],[11.9,.5]]){const o=AC.createOscillator();o.type='square';o.frequency.value=f;liga(o,F('lowpass',45,.7),V(v),gt.gain);o.start()}`);
-  s = troca(s, 'function engine(){', 'let sqO=null,rtG=null;\nfunction engine(){');
-  s = troca(s, "(PL.sq||0)*.11:0,AC.currentTime,.04);", "(PL.sq||0)*.22:0,AC.currentTime,.05);if(sqO&&PL)sqO.forEach((o,i)=>o.frequency.setTargetAtTime((i?1.27:1)*(450+Math.min(200,Math.abs(PL.v)*5))*(1.06-.12*(PL.sq||0)),AC.currentTime,.08));if(rtG)rtG.gain.setTargetAtTime(on&&!paused&&state!=='count'&&PL&&!PL.dq?clamp((.4-(PL.sd??1))/.4,0,1)*(.35+.65*(PL.sq||0))*clamp(Math.abs(PL.v)/22,0,1)*.3:0,AC.currentTime,.08);");
-  // o motor (e o pneu cantando) só era atualizado com a corrida andando: ficava preso na pausa e nos menus
-  s = troca(s, "function musicTick(){if(!AC", "function musicTick(){engine();if(!AC");
-  // tecla M também nas telas do online (menos quando se está digitando o código)
-  s = troca(s, "function netStep(dt){time+=dt;", "function netStep(dt){time+=dt;if(!NETIN&&hit('KeyM')){music=!music;if(mG)mG.gain.value=music?MVOL:0}");
-  return s;
-};
+    for(const [f,v] of [[7.3,.5],[11.9,.5]]){const o=AC.createOscillator();o.type='square';o.frequency.value=f;liga(o,F('lowpass',45,.7),V(v),gt.gain);o.start()}
+    {const lp2=AC.createBiquadFilter();lp2.type='lowpass';lp2.frequency.value=170;lp2.Q.value=4;const bp2=AC.createBiquadFilter();bp2.type='bandpass';bp2.frequency.value=420;bp2.Q.value=2;const g2=AC.createGain();g2.gain.value=.25;cbG=AC.createGain();cbG.gain.value=0;sirO=AC.createOscillator();sirO.type='triangle';sirO.frequency.value=700;const o2=AC.createOscillator();o2.type='sine';o2.frequency.value=.42;const og=AC.createGain();og.gain.value=330;o2.connect(og);og.connect(sirO.frequency);sirO.frequency.value=930;sirG=AC.createGain();sirG.gain.value=0;sirO.connect(sirG);sirG.connect(AC.destination);sirO.start();o2.start();src.connect(lp2);lp2.connect(cbG);src.connect(bp2);bp2.connect(g2);g2.connect(cbG);cbG.connect(AC.destination)}
+    src.start()}}catch(e){AC=null}}
+function tone(f,d,type,vol,t0,dest){if(!AC)return;const t=t0||AC.currentTime;const o=AC.createOscillator(),g=AC.createGain();o.type=type||'square';o.frequency.value=f;g.gain.setValueAtTime(vol||.08,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(dest||AC.destination);o.start(t);o.stop(t+d+.02)}
+function noise(d,vol){if(!AC)return;const b=AC.createBuffer(1,AC.sampleRate*d,AC.sampleRate),a=b.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=(Math.random()*2-1)*(1-i/a.length);const s=AC.createBufferSource(),g=AC.createGain();g.gain.value=vol;s.buffer=b;s.connect(g);g.connect(AC.destination);s.start()}

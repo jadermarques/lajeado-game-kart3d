@@ -7,7 +7,7 @@
 // `aereo` liga o cenário (aereo.js, na raiz): guarda-corpo de vidro, mastros, cidade vista de cima, balões e pássaros.
 const fs = require('fs'), path = require('path');
 const encaixe = require('../../scripts/encaixes');
-module.exports = (s, troca) => {
+module.exports = s => {
   const M = JSON.parse(fs.readFileSync(path.join(__dirname, 'circuito.json'), 'utf8')), rel = M.relevo; delete M.relevo;
   const f = path.join(__dirname, 'musica.js'), mus = fs.existsSync(f) ? fs.readFileSync(f, 'utf8') : '';
   s = encaixe.codigo(s, `// ---------------------------------------------------------------- circuito 23: Lajeado do Alto
@@ -19,10 +19,5 @@ const CIRC23={n:'LAJEADO DO ALTO',sub:'Pista aérea · Matriz · Rio Taquari · 
   s = encaixe.lista(s, 'CIRC23');
   s = encaixe.relevo(s, 'V23', rel);
   if (mus) s = encaixe.musica(s, mus);
-  // altura da pista sobre o chão: vem medida a cada 4 m (C23.alt, em decímetros), e não de lombadas
-  s = troca(s, 'humpAt=s=>{let e=0;', 'humpAt=s=>{if(CIR.aereo){const A=CIR.aereo.alt,n=A.length,q=(((s%L)+L)%L)/4,i=Math.floor(q)%n,f=q-Math.floor(q);return(A[i]*(1-f)+A[(i+1)%n]*f)/10}let e=0;');
-  // pista aérea: tabuleiro justo, sem a mureta e os pilares de concreto dos viadutos (o guarda-corpo de vidro e os mastros são de aereo.js)
-  s = troca(s, 'DKL[i]=P2P||CIR.parque?WLA[i]+.7', 'DKL[i]=P2P||CIR.parque||CIR.aereo?WLA[i]+.7');
-  s = troca(s, 'if(eh<.4||CIR.parque)continue;const IR=', 'if(eh<.4||CIR.parque||CIR.aereo)continue;const IR=');
   return s;
 };

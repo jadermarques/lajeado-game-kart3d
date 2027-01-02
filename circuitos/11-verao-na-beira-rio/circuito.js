@@ -3,7 +3,7 @@
 // `id:12` diz em que pasta estão as fachadas, o horizonte e as ruas (c12, relevo12...), seja qual for a posição na lista.
 const fs = require('fs'), path = require('path');
 const encaixe = require('../../scripts/encaixes');
-module.exports = (s, troca) => {
+module.exports = s => {
   const M = JSON.parse(fs.readFileSync(path.join(__dirname, 'circuito.json'), 'utf8')), rel = M.relevo; delete M.relevo;
   const mus = fs.readFileSync(path.join(__dirname, 'musica.js'), 'utf8');
   s = encaixe.codigo(s, `// ---------------------------------------------------------------- circuito 12: Verão na Beira Rio
@@ -15,11 +15,7 @@ const CIRC12={n:'VERÃO NA BEIRA RIO',sub:'Beira Rio · São Leopoldo · Arnoldo
 // gente de cadeira e guarda-sol nos trechos abertos (verao.js põe os guarda-sóis em CIR.praia); cleanTrack() roda depois
 function praia12(){CIR.praia=[];for(let s=CIR.beira[0]+40,n=0;s<CIR.alto[1]+700;s+=(n%3===2?74:9),n++){if(CIR.rural&&CIR.rural.some(q=>s>=q[0]&&s<q[1]))continue;const i=idxOf(s),g=TLA[i]===4?-1:TRA[i]===4?1:0;if(!g||Math.abs(K[i])>1/90)continue;const d=g*(HWA[i]+6.4),q=ptAt(s,d);if(FAC.some(f=>Math.hypot((f.x1+f.x2)/2-q[0],(f.y1+f.y2)/2-q[1])<5))continue;CIR.praia.push(q);for(const o of[-1.1,1.2]){const c=ptAt(s+o,d-g*.9);SPR.push({x:c[0],y:c[1],z:0,img:'chair'+((n*2+(o>0))%6),w:1.35,anim:n%6})}}}
 `);
-  s = troca(s, 'cleanTrack();if(CIR.night)night7();', 'if(CIR.verao)praia12();cleanTrack();if(CIR.night)night7();');
   s = encaixe.lista(s, 'CIRC12');
-  // na pista 12 as casas têm a altura medida por satélite; as cores continuam variadas, e casa não vira loja
-  s = troca(s, 'if(vb&&!ZM){H=hs||vb[0];', 'if(vb&&!ZM){H=CIR.casas?h:hs||vb[0];');
-  s = troca(s, 'shop:H>3.5&&!NS&&ST!==13&&ST!==7,', 'shop:H>3.5&&!NS&&ST!==13&&ST!==7&&!(CIR.casas&&bi%4),');
   s = encaixe.relevo(s, '12', rel);
   s = encaixe.musica(s, mus);
   return s;

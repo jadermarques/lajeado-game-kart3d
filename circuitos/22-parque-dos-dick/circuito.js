@@ -7,7 +7,7 @@
 // e devolve postes, fios e zebras aos trechos de rua. `pq` = trechos da volta que são dentro do parque.
 const fs = require('fs'), path = require('path');
 const encaixe = require('../../scripts/encaixes');
-module.exports = (s, troca) => {
+module.exports = s => {
   const M = JSON.parse(fs.readFileSync(path.join(__dirname, 'circuito.json'), 'utf8')), rel = M.relevo; delete M.relevo;
   // clareiras [x, y, raio]: onde não entra árvore (skate, quadras de areia, campo, pracinha, quiosque, letreiro, concha, ginásio, rótula e o lago)
   M.limpa = [[-403, 505, 27], [-566, 476, 13], [-548, 470.5, 13], [-478, 486, 19], [-492, 530, 29], [-462, 524, 29], [-432, 518, 29], [-352, 488, 13], [-507, 487, 11], [-565, 436, 17], [-601, 552, 13], [-634, 529, 30], [-670, 526, 30], [M.rot[0], M.rot[1], 15],
@@ -23,8 +23,5 @@ const CIRC22={n:'PARQUE DOS DICK',sub:'Letreiro de Lajeado · lago · mata · Be
   s = encaixe.lista(s, 'CIRC22');
   s = encaixe.relevo(s, 'V22', rel);
   s = encaixe.musica(s, mus);
-  // nas ruas desta pista a plateia da largada e a mureta voltam ao normal; no parque continuam como na pista 21
-  s = troca(s, '(((s-S0+L*1.5)%L)-L/2)<(CIR.parque?17:40);if(!near', '(((s-S0+L*1.5)%L)-L/2)<(CIR.parque?CIR.dick?24:17:40);if(!near');
-  s = troca(s, 'const c=GR[q[2]|0];', 'const c=GR[q[2]|0]||GR[1];'); // desenho 2D de apoio: a pista de corrida (tipo 3) usa a cor do saibro
   return s;
 };

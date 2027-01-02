@@ -3,8 +3,7 @@
 //  - rival parado por mais de 1,5 s dá uma ré curta com a direção invertida e volta (antes era recolocado na pista);
 //  - cada piloto tem um estilo: freia mais cedo ou mais tarde, cola mais ou menos no kart da frente, usa ou não a derrapagem.
 // Não muda a volta simulada (k.sim): qualificação, medalhas e limites dos recordes continuam os mesmos.
-// Mudou aqui: rodar monta.js.
-const CODIGO = `
+//
 // estilo por piloto (ordem dos pilotos do jogo). fre: 1 = freada normal, mais = freia mais tarde; agr: 0 a 1, quanto cola e disputa;
 // dri: usa a derrapagem nas curvas longas; lar: quanto a linha dele varia de uma curva para outra
 const RVE=[{fre:.97,agr:.4,dri:0,lar:.45},{fre:1.1,agr:.9,dri:0,lar:.7},{fre:1,agr:.5,dri:1,lar:.5},{fre:1.05,agr:.7,dri:1,lar:.9},
@@ -33,15 +32,23 @@ function rvSai(k,dt,o){
     else{o.hop=true;if(k.hz===0&&!k.drift){k.dfT=0;o.hop=false}
       else if(k.drift&&(Math.abs(KR[idxOf(k.s+6)])<.007||Math.sign(o.st)!==k.dfS&&Math.abs(o.st)>.4||k.dc>2.3||Math.abs(k.d)>HWA[k.idx]-.9)){k.dfT=0;o.hop=false}}}
   return o}
-`;
-module.exports = (s, troca) => {
-  s = troca(s, 'function aiInput(k,dt){', CODIGO + 'function aiInput(k,dt){');
-  s = troca(s, 'k.lane=(rnd()-.5)*2*sw}', 'k.lane=rvOn(k)?rvFaixa(k,sw):(rnd()-.5)*2*sw}');
-  s = troca(s, 'clamp(RL[ja]+k.lane+dodge,-hw,hw)', 'rvD(k,RL[ja],dodge,hw)', 2);
-  s = troca(s, '2*(14-4*(1-(k.sd??1)))*s', '2*(14-4*(1-(k.sd??1)))*rvFre(k)*s');
-  s = troca(s, 'if(e<2+f*.55)cola=true;', 'if(e<(2+f*.55)*rvCola(k))cola=true;');
-  s = troca(s, 'return{acc:acc&&!cola,brk:brk||frear,st,hop:false,hopP:false}}', 'return rvSai(k,dt,{acc:acc&&!cola,brk:brk||frear,st,hop:false,hopP:false})}');
-  // o rival travado só é recolocado na pista se a ré não resolver
-  s = troca(s, 'if(k.stuck>1.5){const p=ptAt(k.s+3,', 'if(k.stuck>(rvOn(k)?5:1.5)){const p=ptAt(k.s+3,');
-  return s;
-};
+function aiInput(k,dt){
+  // segue o traçado ideal (RL) com um desvio que muda de tempos em tempos; quanto mais difícil, mais colado na linha
+  const DF=DIF[cc],sw=DF.var*(1.3-(k.skill-.94)*5);k.laneT-=dt;if(k.laneT<0){k.laneT=2+rnd()*3;k.lane=rvOn(k)?rvFaixa(k,sw):(rnd()-.5)*2*sw}
+  const i1=(k.idx+1)%N,spc=Math.max(1,Math.hypot(TX[i1]-TX[k.idx],TY[i1]-TY[k.idx])/DS);const la=(6+Math.max(0,k.v)*.45)/spc;const ja=idxOf(k.s+la);
+  // desvia de karts e cascas à frente
+  let dodge=0;for(const o of KARTS){if(o===k)continue;let ds=o.prog-k.prog;if(ds>0&&ds<12&&Math.abs(o.d-k.d)<2.2&&dvJ(o,k))dodge+=(k.d>o.d?1:-1)*1.8}
+  for(const p of PUD){if(p.k<.3)continue;let ds=p.s-k.s;if(ds<0)ds+=L;if(CIR.pocas){if(ds<75&&(p.d-k.d)*Math.sign(p.d)<p.r+1.4)dodge-=Math.sign(p.d)*3.6}else if(ds<30&&Math.abs(p.d-k.d)<p.r+1.5&&k.skill>.93)dodge+=(k.d>p.d?1:-1)*3.2}
+  for(const p of PEELS){const pp=proj(p.x,p.y,k.idx);let ds=pp.s-k.s;if(ds<0)ds+=L;if(ds<22&&Math.abs(pp.d-k.d)<2)dodge+=(k.d>pp.d?1:-1)*2.5}
+  const hw=HWA[ja]-1.0,ER=erroIA(k,dt),TFD=trafDesvio(k,rvD(k,RL[ja],dodge,hw),hw);const t2=ptAt(k.s+(TFD?Math.min(la,9+k.v*.3):la),ER&&!TFD?ER*(hw+7):TFD?TFD.d:repD(k,ja,obD(k,ja,rvD(k,RL[ja],dodge,hw))));
+  const want=Math.atan2(t2[1]-k.y,t2[0]-k.x);const st=clamp(adiff(want,k.a)*2.6,-1,1);
+  // velocidade-alvo pela curvatura à frente
+  let vt=99;const AL=GRIP*DF.al*(1+(k.skill-.97)*2)*(RAIN?1-.45*wetAt(k.s):1)*(1-.3*(1-(k.sd??1)));const LA=Math.max(90,k.v*k.v/24);for(let s=0;s<LA;s+=4){const i=Math.floor(((k.s+s)%L+L)%L/DS)%N;const r=1/Math.max(1e-4,Math.abs(KR[i])+Math.abs(k.lane)*.002);const vc=Math.sqrt(AL*r);vt=Math.min(vt,Math.sqrt(vc*vc+2*(14-4*(1-(k.sd??1)))*rvFre(k)*s*(k.alt?spc:1)))}
+  if(ER)vt*=1.2;if(TFD&&TFD.v<vt)vt=TFD.v;const acc=k.v<vt,brk=k.v>vt+2;turboIA(k,CC[cc].v*(CIR.vmul?CIR.vmul[cc]:1)*k.skill*k.rub*DF.v);
+  // itens
+  k.itemT-=dt;let use=false;if(k.item&&k.roul<=0&&k.itemT<0){if(k.item===1&&vt>25)use=true;if(k.item===2&&(rnd()<.01||KARTS.some(o=>o!==k&&k.prog-o.prog>0&&k.prog-o.prog<25)))use=true;
+    if(k.item===3&&KARTS.some(o=>o!==k&&o.prog-k.prog>5&&o.prog-k.prog<45&&Math.abs(o.d-k.d)<3))use=true}
+  if(use){useItem(k);k.itemT=1+rnd()*3}
+  let cola=false,frear=false;if(k.v>12)for(const o of KARTS){const e=o.prog-k.prog,f=k.v-o.v;if(o===k||o.dq||e<=0||f<1.5||Math.abs(o.d-k.d)>1.4)continue;if(e<(2+f*.55)*rvCola(k))cola=true;if(f>4&&e<2+f*.4)frear=true};return rvSai(k,dt,{acc:acc&&!cola,brk:brk||frear,st,hop:false,hopP:false})}
+
+

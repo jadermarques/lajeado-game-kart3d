@@ -1,5 +1,10 @@
 // Nivelamento das ruas do Kart 3D, por cima do relevo medido (relevos.js)
 // o piso do shopping é plano: a pista lá dentro também (antes o asfalto furava o piso na entrada e o kart afundava 1 m na saída)
+function relevosN(N,DS){const A=RELEVOS[CIR.id||CI+1];if(!A)return null;const o=new Array(N);for(let i=0;i<N;i++)o[i]=curva3D(A,i*DS/(P2P?10:N*DS/A.length),!P2P);return o}
+// altura do tabuleiro sobre o leito do rio; fora das pontes vale a regra do jogo
+PONTES3D[9]=PONTES3D[3].map(([a,b,T])=>[c9(a),c9(b),T]);function pontes3D(N,DS){if(!HMP)return;for(const [a,b,T] of PONTES3D[CI+1]||[])for(let i=0;i<N;i++){const s=i*DS;if(s<=a||s>=b){if(s>a-200&&s<b+200)HMP[i]=0;continue}HMP[i]=Math.max(0,curva3D(T,(s-a)/10,0)-ELV[i])}}
+// Nivelamento das ruas do Kart 3D, por cima do relevo medido (relevos.js)
+// o piso do shopping é plano: a pista lá dentro também (antes o asfalto furava o piso na entrada e o kart afundava 1 m na saída)
 function pisoPlano(o,N,DS){if(o&&D.mall){const [a,b]=[D.mall[0]-3,D.mall[1]+3],z=o[Math.round((a+b)/2/DS)],R=60;for(let k=0;k<N;k++){const s=k*DS,x=Math.max(0,1-Math.max(0,a-s,s-b)/R);o[k]+=(z-o[k])*x*x*(3-2*x)}}
   return o}
 // viaduto da BR-386 na Ponte de Ferro: subia 7 m em 24 m (43%); o aterro agora começa antes e a descida se junta ao morro do outro lado

@@ -1,7 +1,7 @@
 // Benjamin Constant entre a rua do hospital e a Alberto Torres, só no 3D (circuito 1): cada fachada segue a foto de rua.
 // Referência visual: imagens 360 do Mapillary, autor santamariense, 21/02/2024, CC BY-SA 4.0. As fotos não entram no jogo: tudo aqui é desenho.
 // Medidas em metros. Nas pinturas, x cresce para a direita de quem olha o prédio da rua e z sobe a partir da calçada.
-const Q3={on:()=>!!(CIR&&CIR.centro),px:__Q3PX,s0:430,s1:530,fora:['CENTRO OFFICE','HFARMÁCIA','MULTICRED','TUDO EM SEMENTES','DALCÉLIS','TECA ART']};
+const Q3={on:()=>!!(CIR&&CIR.centro),px:9,s0:430,s1:530,fora:['CENTRO OFFICE','HFARMÁCIA','MULTICRED','TUDO EM SEMENTES','DALCÉLIS','TECA ART']};
 function q3Zonas(){if(!Q3.on())return;SV=SV.filter(z=>!(z[0]>=Q3.s0&&z[1]<=Q3.s1));SIGNS=SIGNS.filter(t=>FICAM3.includes(t[0]))}
 // relevo das fachadas: cada pintura anota o que é fundo (vidro, porta) e o que é saliente (faixa, pilar, peitoril, ar-condicionado)
 let Q3R=null;const Q3D={},q3F=(x,z,a,b,d)=>{if(Q3R)Q3R.r.push([x,z,a,b,d])};

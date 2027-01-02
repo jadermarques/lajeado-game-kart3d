@@ -1,4 +1,4 @@
-// Confere o ajuste automático de nitidez e de qualidade do mundo 3D (ajusta, em mundo.js, e scripts/motor/desempenho.js).
+// Confere o ajuste automático de nitidez e de qualidade do mundo 3D (ajusta, em mundo.js, e scripts/motor/controles.js).
 // Abre o jogo, larga uma corrida e desenha quadros com um relógio de mentira, para simular computador lento ou rápido.
 // Uso: node scripts/testes/testa-desempenho.js      Sai com erro se algum caso falhar.
 require('../monta').escreve(); // o jogo.js não fica no repositório: é montado aqui

@@ -4,7 +4,7 @@
 // Mudou aqui: rodar monta.js e gera.js 13.
 const fs = require('fs'), path = require('path');
 const encaixe = require('../../scripts/encaixes');
-module.exports = (s, troca) => {
+module.exports = s => {
   const M = JSON.parse(fs.readFileSync(path.join(__dirname, 'circuito.json'), 'utf8')), rel = M.relevo, pon = M.pontes; delete M.relevo; delete M.pontes;
   s = encaixe.codigo(s, `// ---------------------------------------------------------------- circuito 13: GP da BR-386 (só a rodovia, com arquibancadas)
 const C13=${JSON.stringify(M)};
@@ -19,9 +19,6 @@ const CIRC13={n:'GP DA BR-386',sub:'Fruti · viaduto · shopping · trevo da RS-
 `);
   s = encaixe.lista(s, 'CIRC13');
   s = encaixe.tabelas(s, `{const k=CIRCS.indexOf(CIRC13)+1;RELEVOS[13]=${JSON.stringify(rel)};PONTES3D[k]=${JSON.stringify(pon)}}`);
-  s = troca(s, "msg=CIR.humpN?", "msg=CIR.humpNs?(CIR.humpNs[CIR.hump.findIndex(h=>pr.s>=h[0]-12&&pr.s<=h[3]+12)]||''):CIR.humpN?");
-  s = troca(s, "state='count';count=4.8;", "state='count';count=CIR.pro?11.5:4.8;"); // pista 13: as equipes preparam os karts e liberam a pista antes das luzes
-  s = troca(s, "count-=dt;const ls=count>4?0:", "count-=dt;if(CIR.pro){if(count>4.7){msg=count>8.2?'EQUIPES NO GRID':'LIBEREM A PISTA!';msgT=.25}else if(msg==='LIBEREM A PISTA!')msg=''}const ls=count>4?0:");
   s = encaixe.musica(s, fs.readFileSync(path.join(__dirname, 'musica.js'), 'utf8'));
   return s;
 };
