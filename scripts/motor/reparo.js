@@ -8,7 +8,7 @@ const CODIGO = `
 const RPK=2400,RPL=24,RPW=1.35,RPG=.25,RPS=.62,RPT=1.2;let REP=[],RPF=0,RPQ=0;
 function repEvita(){const Z=[[S0-110,S0+130]],j=(a,b)=>Z.push([a,b]);if(P2P)j(D.fin-120,D.fin+400);
   if(DV&&DV.br)for(const f of DV.f||[])j(f.i0*DS-90,f.i1*DS+60);if(CIR.obras)for(const v of CIR.obras.z)for(const z of v)j((z.a??z.s)-60,(z.b??z.s)+40);
-  for(const s of CIR.salto||[])j(s-50,s+70);for(const b of CIR.bump||[])j(b[0]-40,b[1]+50);for(const h of CIR.hump||[])j(h[0]-20,h[3]+20);
+  for(const s of CIR.salto||[])j(s-50,s+70);if(CIR.vao)j(CIR.vao.a-130,CIR.vao.b+150);for(const b of CIR.bump||[])j(b[0]-40,b[1]+50);for(const h of CIR.hump||[])j(h[0]-20,h[3]+20);
   if(CIR.temp){const t=TMPO;TMPO={al:[]};const p=PUD;PUD=[];tpBaixadas();for(const q of TMPO.al)j(q.a-60,q.b+40);TMPO=t;PUD=p}return Z}
 function repPronto(){REP=[];if(!RL)return;const Z=repEvita(),T=(CIR.traf||[]).map(t=>[t[0]-20,t[1]+20]),W=[...(CIR.susto||[]),...(CIR.areia||[]),...(CIR.flut||[])],n=Math.max(1,Math.round(L/RPK)),
   den=(z,s)=>z.some(([a,b])=>[s,s-L,s+L].some(q=>q+RPL>a&&q<b)),I=s=>idxOf(P2P?clamp(s,0,L-2):(s+L*2)%L);

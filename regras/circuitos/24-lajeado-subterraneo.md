@@ -12,7 +12,7 @@ Complementa as [regras gerais](../REGRAS-GERAIS.md). Aqui fica só o que é dest
 - **Trânsito na corrida:** não
 - **Novidade da pista:** alterna rua e subterrâneo. Pista abaixo do chão (valas, bocas e tubos fechados), água dentro do tubo, salto em cada saída de túnel
 - **Tempos no piloto automático:** 3min08 em 50cc, 2min26 em 100cc, 2min10 em 150cc
-- **Versão em que entrou:** 0.60.0
+- **Versão em que entrou:** 0.61.0
 
 ## O que Jader pediu
 - 1 jan 2027, 22h58: uma pista que explore um túnel subterrâneo. Descer no túnel, andar por baixo da terra, subir em alguns pontos e descer em outros, oscilando entre subir e descer, como se fossem tubulações subterrâneas, algumas com água, outras fechadas. Circuito rápido e não tão grande, explorando a jogabilidade de alternar entre estar no solo e no subterrâneo. Uma entrada em construção: entrar pela obra, descer num túnel e andar pelas tubulações. Jogabilidade boa.
