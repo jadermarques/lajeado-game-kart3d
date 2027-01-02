@@ -56,7 +56,7 @@ TETO = 5.4; FECH = alt + TETO < -.3; AR = alt > .35; MEIO = ~FECH & ~AR
 print('fechado', trechos(FECH), 'meio', trechos(MEIO), 'ar', trechos(AR), 'saltos', SALTOS)
 # ---------- chão = nível da água (o DEM mede a superfície do rio); um valor só, para a água ficar plana ----------
 zs = np.load(f'{S}/solo.npy'); ZR = float(np.median(map_coordinates(zs, [(Q[:, 1] + 8300) / 20, (Q[:, 0] + 8300) / 20], order=1))); e = np.full(N, ZR)
-hw = np.full(N, 4.4); W = hw + .45
+HW = 5.6; hw = np.full(N, HW); W = hw + .45   # 11,2 m de asfalto: com 8,8 m os oito karts se batiam o tempo todo
 x0, x1, y0, y1 = Q[:, 0].min() - 170, Q[:, 0].max() + 170, Q[:, 1].min() - 170, Q[:, 1].max() + 170
 R = json.load(open(f'{S}/roadsG.json')); roads = []
 for c, n, q, _ in R:
@@ -91,7 +91,7 @@ print('margem: mais perto', min(min(m) for m in MG), 'mais longe', max(max(m) fo
 LIMPA = []
 for k in range(0, len(MG), 5):
     i = k * 4; e_, d_ = MG[k]; c = Q[i] + NR[i] * (d_ - e_) / 2; LIMPA.append([round(float(c[0])), round(float(c[1])), round((e_ + d_) / 2 + 8)])
-C = dict(L=L, sz=IS, fin=IFIM, mg=MG, limpa=LIMPA, saltos=SALTOS, teto=TETO, fech=trechos(FECH), meio=trechos(MEIO), ar=trechos(AR), ponte=PONTE, za=round(ZR, 2), fundo=13, passo=DS, modo=''.join(modo), zm=ZM,
+C = dict(L=L, sz=IS, fin=IFIM, mg=MG, limpa=LIMPA, saltos=SALTOS, teto=TETO, raio=HW + .45, fech=trechos(FECH), meio=trechos(MEIO), ar=trechos(AR), ponte=PONTE, za=round(ZR, 2), fundo=13, passo=DS, modo=''.join(modo), zm=ZM,
          F=trechos(modo == 'F'), S=trechos(modo == 'S'), M=trechos(modo == 'M'), A=trechos(modo == 'A'),
          alt=[round(v * 10) for v in np.interp(q4, s, alt).tolist()], relevo=[round(v * 10) for v in np.interp(q4, s, e).tolist()])
 json.dump(C, open(__file__.replace('.py', '.json'), 'w'), separators=(',', ':')); print({k: v for k, v in C.items() if k not in ('relevo', 'alt', 'modo', 'mg', 'limpa')})

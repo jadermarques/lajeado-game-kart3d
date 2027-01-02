@@ -32,7 +32,7 @@ export function montaLeito(G, P, relogio, leve) {
   const tAgua = uso(textura(tela(256, 256, (c, w) => { c.fillStyle = '#5fae9a'; c.fillRect(0, 0, w, w); for (let i = 0; i < 90; i++) { const x = r() * w, y = r() * w, a = 14 + r() * 30; for (const [ox, oy] of [[0, 0], [w, 0], [-w, 0], [0, w], [0, -w]]) { const q = c.createRadialGradient(x + ox, y + oy, 1, x + ox, y + oy, a); q.addColorStop(0, 'rgba(235,255,240,.55)'); q.addColorStop(.5, 'rgba(150,220,200,.18)'); q.addColorStop(1, 'rgba(90,170,150,0)'); c.fillStyle = q; c.fillRect(x + ox - a, y + oy - a, a * 2, a * 2); } } }), true));
   const mAgua = basico({ map: tAgua, transparent: true, opacity: .8, side: T.DoubleSide, color: '#cfeee2' });
   const mSaia = basico({ color: '#3f9482', transparent: true, opacity: .8, side: T.DoubleSide, depthWrite: false }), saias = [];
-  const LARG = 60, PASSO = 8, PED = 240, VAO = (R.raio || 4.85) + .1, HT0 = R.teto || 5.4, SUP = ZA + .12; // a água fica 12 cm acima do chão do motor, que ali é a própria cota do rio
+  const LARG = 60, PASSO = 8, PED = 240, VAO = (R.raio || 6.05) + .1, HT0 = R.teto || 5.4, SUP = ZA + .12; // a água fica 12 cm acima do chão do motor, que ali é a própria cota do rio
   for (let s0 = 0; s0 < L; s0 += PED) {
     const f = new Malha(), a = new Malha(), sa = new Malha();
     for (let s = s0; s < Math.min(L - PASSO, s0 + PED); s += PASSO) {
@@ -48,7 +48,7 @@ export function montaLeito(G, P, relogio, leve) {
   }
 
   // ---------- arcos de aço do tubo (a cada 12 m, na pista toda menos ao ar livre) e o vidro dos trechos meio fora da água ----------
-  const RT = R.raio || 4.85, HT = R.teto || 5.4;
+  const RT = R.raio || 6.05, HT = R.teto || 5.4;
   { const na = [], ACO = lamb({ color: '#e4e9ec' }); for (let s = 6; s < L - 2; s += 12) if (elv(s) < ZA + .35) na.push(s); // no trecho ao ar livre não há tubo
     const arcos = new T.InstancedMesh(uso(new T.BoxGeometry(1, 1, 1)), ACO, na.length * 3); arcos.frustumCulled = false; g.add(arcos); let c = 0;
     for (const s of na) { const e = eixo(s), y = elv(s), rot = -Math.atan2(e[3], e[2]); E.set(0, rot, 0); Q.setFromEuler(E);

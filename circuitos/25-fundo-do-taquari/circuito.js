@@ -9,7 +9,7 @@ const fs = require('fs'), path = require('path'), encaixe = require('../../scrip
 module.exports = (s, troca) => {
   const M = JSON.parse(fs.readFileSync(path.join(__dirname, 'circuito.json'), 'utf8')), rel = M.relevo; delete M.relevo;
   const f = path.join(__dirname, 'musica.js'), mus = fs.existsSync(f) ? fs.readFileSync(f, 'utf8') : '';
-  const vid = { r: 4.85, h: M.teto, mat: 'vidro', luz: 0, berco: 1 };
+  const vid = { r: M.raio, h: M.teto, mat: 'vidro', luz: 0, berco: 1 };
   // fundo e logo abaixo da superfície: tubo fechado da base, de vidro. Meio fora da água: a base só abre o buraco no "chão" (a água)
   // e o vidro é desenhado por leito.js, porque ali o tubo fica acima da linha d'água. Ao ar livre: nada, é pista sobre a água.
   const tr = M.fech.map(([a, b]) => [a, b, vid]).concat(M.meio.map(([a, b]) => [a, b, { aberto: 1, casca: 0 }]), M.ar.map(([a, b]) => [a, b, { aberto: 1, casca: 0 }])).sort((a, b) => a[0] - b[0]);
