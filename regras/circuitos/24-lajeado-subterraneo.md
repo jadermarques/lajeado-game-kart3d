@@ -49,6 +49,6 @@ Complementa as [regras gerais](../REGRAS-GERAIS.md). Aqui fica só o que é dest
 ## Ajustes pedidos depois de pronta
 - 2 jan 2027, 00h38: usar as sugestões de nome da tabela. Feito na 0.61.2.
 - 2 jan 2027, 00h41: a pista estava sem música. A trilha tocava, mas fraca e encoberta pelo eco do motor; reforçada na 0.61.2.
-- 2 jan 2027, 00h41: deixar só umas duas tubulações; homens trabalhando dentro, para parecer uma reforma e não um túnel; pingos na pista; poças com aquaplanagem, que dê para reduzir e desviar; avisos e homens sinalizando antes de entrar; em vez de túnel, um buraco em que se submerge no solo, sem descaracterizar a cidade: uma reforma temporária. Feito na 0.61.3. A lâmina de água da adutora e a galeria da Karnal, da versão 0.61.0, saíram.
+- 2 jan 2027, 00h41: deixar só umas duas tubulações; homens trabalhando dentro, para parecer uma reforma e não um túnel; pingos na pista; poças com aquaplanagem, que dê para reduzir e desviar; avisos e homens sinalizando antes de entrar; em vez de túnel, um buraco em que se submerge no solo, sem descaracterizar a cidade: uma reforma temporária. Feito na 0.62.1. A lâmina de água da adutora e a galeria da Karnal, da versão 0.61.0, saíram.
 
 ## Pendências
