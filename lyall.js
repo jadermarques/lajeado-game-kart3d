@@ -1,6 +1,7 @@
 // Edifício Lyall sempre no fundo (pedido de Jader): em cada ponto da pista, o tamanho que ele precisa ter e o pequeno desvio de
 // direção (no máximo 18 graus, e mudando devagar) que o faz aparecer no vão entre os prédios, em vez de sumir atrás deles.
 const LX = -210, LY = -1700, NB = 18, W = 2 * NB + 1, G1 = Math.PI / 180, TOPO = .433, VISTA = 36;
+const TG = Array.from({ length: W }, (_, k) => Math.tan((k - NB) * G1)), HP = TG.map(c => Math.hypot(1, c));
 const volta = a => Math.atan2(Math.sin(a), Math.cos(a));
 // paredes de tudo o que é alto e pode ficar na frente: [x1, y1, x2, y2, altura do topo]
 function paredes(G, PLN) {
@@ -15,7 +16,8 @@ export function tabelaLyall(G, PLN) {
     for (const s of S) {
       const h = s[4] - e; if (h < 2) continue; let a = (s[0] - x) * dx + (s[1] - y) * dy, p = -(s[0] - x) * dy + (s[1] - y) * dx, b = (s[2] - x) * dx + (s[3] - y) * dy, q = -(s[2] - x) * dy + (s[3] - y) * dx;
       if ((a < 5 && b < 5) || (a > D - 40 && b > D - 40)) continue; if ((p > a * lim && q > b * lim && a > 0 && b > 0) || (p < -a * lim && q < -b * lim && a > 0 && b > 0)) continue;
-      for (let k = 0; k < W; k++) { const c = Math.tan((k - NB) * G1), u = p - c * a, v = q - c * b; if (u * v > 0) continue; const r = u / (u - v || 1), t = a + (b - a) * r; if (t > 5 && t < D - 40) { const l = h / (t * Math.hypot(1, c)); if (l > m[k]) m[k] = l; } }
+      let k0 = 0, k1 = W; if (a > 0 && b > 0) { const r = p / a, t = q / b; k0 = Math.max(0, Math.floor(Math.atan(r < t ? r : t) / G1) + NB - 1); k1 = Math.min(W, Math.ceil(Math.atan(r < t ? t : r) / G1) + NB + 2); } // só as direções que a parede ocupa
+      for (let k = k0; k < k1; k++) { const c = TG[k], u = p - c * a, v = q - c * b; if (u * v > 0) continue; const r = u / (u - v || 1), t = a + (b - a) * r; if (t > 5 && t < D - 40) { const l = h / (t * HP[k]); if (l > m[k]) m[k] = l; } }
     }
     const f = Array.from(m, (v, k) => Math.max(v, m[Math.max(0, k - 1)], m[Math.min(W - 1, k + 1)], .9 * m[Math.max(0, k - 2)], .9 * m[Math.min(W - 1, k + 2)])), vira = Math.abs(volta(az - Math.atan2(G.TNY[i], G.TNX[i]))) / G1;
     T0.push({ x, y, D, f, vira });
