@@ -18,6 +18,7 @@ import { montaVerao } from './verao.js';
 import { montaPrimavera } from './primavera.js';
 import { montaEngenho } from './engenho.js';
 import { montaAereo } from './aereo.js';
+import { montaTubo } from './tubo.js';
 import { montaRio } from './rio.js';
 import { carregaBento, pertoDaBento, montaBento } from './bento.js';
 import { montaNeblina, luzNebl } from './neblina.js';
@@ -131,7 +132,7 @@ const PLACA = /^(led|duo|placa|certel|univ|uboard|utotem|umtotem|mcm|parque|jbpl
 let mv = null, TMP11 = null, reparo = null;
 function poeReparo(lista) { if (reparo) { reparo.g.removeFromParent(); reparo.dispose(); reparo = null; } if (lista.length && mv) { reparo = montaReparo(G, lista); mv.g.add(reparo.g); } } // faixas de reparo: o jogo escolhe o lugar depois da pista pronta
 let BR16; // Bento Rosa (horizonte/bento.json), carregada uma vez
-let toldos = null, HZ = null, RU = null, evento = null, canteiro = null, luar = null, rio = null, galo = null, hosp = null, festa = null, lampadas = [], vista = new Vista(), nVista = ''; // horizonte real (circuito do centro)
+let toldos = null, HZ = null, RU = null, evento = null, tubo = null, canteiro = null, luar = null, rio = null, galo = null, hosp = null, festa = null, lampadas = [], vista = new Vista(), nVista = ''; // horizonte real (circuito do centro)
 async function monta(ci, KG) {
   G = KG; if (P) { cena.remove(P.g); P.solta(); } if (mv) { cena.remove(mv.g); mv.solta(); mv = null; } P = null;
   if (HZ) { cena.remove(HZ.g); HZ.dispose(); HZ = null; } if (RU) { cena.remove(RU.g); RU.dispose(); RU = null; } amb.horiz = null; /* o que ainda estava montando da pista anterior para aqui */ amb.horiz = await carregaHorizonte(window.LBK_ASSETS || '', G.CI, G.CIR.hz);
@@ -227,7 +228,8 @@ async function monta(ci, KG) {
   festa = null; if (CIR.festa) { festa = montaFesta(G); g.add(festa.g); solta.push(festa); } // Festa no Parque: roda gigante, palco, cordões de luz, portal e fogos
   galo = null; if (temGalo(G) >= 0) { galo = montaGalo(G); g.add(galo.g); solta.push(galo); }
   hosp = montaHospital(G); if (hosp) { g.add(hosp.g); solta.push(hosp); } // gente abanando nas janelas do Hospital Bruno Born
-  evento = null; if (CIR.gp) { evento = montaEvento(G, window.LBK_ASSETS || ''); g.add(evento.g); solta.push(evento); } // GP Lajeado: pórtico, painéis, fita de luz e fogos
+  evento = null; tubo = null; if (CIR.tubo) { tubo = montaTubo(G, amb); g.add(tubo.g); solta.push(tubo); } // pista abaixo do chão: vala, boca e tubo
+  if (CIR.gp) { evento = montaEvento(G, window.LBK_ASSETS || ''); g.add(evento.g); solta.push(evento); } // GP Lajeado: pórtico, painéis, fita de luz e fogos
   if (CIR.pro || CIR.shop) { evento = montaGP386(G, PLN, tempo, P); g.add(evento.g); solta.push(evento); } // GP da BR-386: torcida nas arquibancadas e equipes no grid
   if (CIR.breu) { evento = montaMata(G, PLN); g.add(evento.g); solta.push(evento); } // pista 18: lua, farol, cerração, olhos na mata e o bicho que pula
   if (CIR.nebl) { evento = montaNeblina(G); g.add(evento.g); solta.push(evento); } // pista 14: mar de neblina no vale
@@ -324,7 +326,7 @@ function quadro() {
   sol.color.copy(l.sol); sol.intensity = l.si; hemi.color.copy(l.ceu); hemi.groundColor.copy(l.ter); hemi.intensity = l.hi; { const f = noi > .5 ? .22 : clamp(l.si / 2.5, .3, .75); forcaReflexo(f); for (const k of matMod) k.envMapIntensity = f; } cena.fog.color.copy(l.nev); cena.fog.near = l.n0 * (Q === 2 ? .7 : 1); cena.fog.far = l.n1 * (Q === 2 ? NEV2 : 1); amb.uCeuR.value.copy(l.hor).lerp(l.topo, .35); amb.uNW.value = TPO ? .62 * noi : G.NW; amb.uMolha.value = TPO ? TPO.molha : CIR.temp ? 0 : CIR.winter || CIR.wx ? clamp(G.rainK, 0, 1) : 0; AG.uAgua.value = TPO ? TPO.agua : 0; amb.uLuz.value = .55 + .45 * Math.max(noi, G.NW);
   // câmera: a mesma do jogo (altura, inclinação e recorte do horizonte)
   const ch = G.camE + G.CAMH, Y0 = G.Y0 + (R3D.treme || 0), n = .3, f = amb.longe || 6000, F = G.F / (1 + (G.state === 'race' || G.state === 'count' || G.state === 'done' ? (R3D.lente || 0) + (R3D.lenteM || 0) + .18 * (R3D.vooK || 0) : 0)), k = G.WL / 2; R3D.treme = 0; camera.position.set(camX, camY, camZ); camera.rotation.set(0, -cam.a - Math.PI / 2, 0); camera.projectionMatrix.makePerspective(-n * k / F, n * k / F, n * Y0 / F, -n * (G.VH - Y0) / F, n, f, camera.coordinateSystem); camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert(); const dx = Math.cos(cam.a), dy = Math.sin(cam.a), giro = -cam.a - Math.PI / 2;
-  const fx = cam.x + dx * 38, fy = cam.y + dy * 38, q = 124 / sol.shadow.mapSize.x; sol.target.position.set(Math.round(fx / q) * q, G.camE, Math.round(fy / q) * q); sol.position.copy(sol.target.position).add(V1.set(...l.dir).normalize().multiplyScalar(200)); sol.castShadow = Q !== 2 && l.si > .6;
+  const fx = cam.x + dx * 38, fy = cam.y + dy * 38, q = 124 / sol.shadow.mapSize.x; sol.target.position.set(Math.round(fx / q) * q, G.camE, Math.round(fy / q) * q); sol.position.copy(sol.target.position).add(V1.set(...l.dir).normalize().multiplyScalar(200)); sol.castShadow = Q !== 2 && l.si > .6; if (tubo && CIR.tubo) tubo.quadro(G, dt, cam, sol, hemi, cena.fog); // dentro do tubo a luz de fora quase some
   { const n = P.g.id + '|' + mv.g.id + '|' + (RU ? RU.g.id : 0) + '|' + P.g.children.length + '|' + mv.g.children.length; if (n !== nVista) { nVista = n; vista.lista([[P.g], [mv.g], [RU && RU.g]]); } vista.passa(camX, camZ, corta(cena.fog.far)); }
   P.fazPocas();
   // o que está por perto
