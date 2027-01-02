@@ -212,8 +212,10 @@ const feitos = {};
 export const modelo = (k, q = 1) => feitos[k + q] = feitos[k + q] || (CARROS[k] ? carro(CARROS[k], q) : pesado(...PESADOS[k].slice(0, 4), { leve: 0, nome: PESADOS[k][4], cores: FROTA, yf: .8, yt: .86, zl: .97 }, q));
 
 // perto mostra o modelo completo; de longe, o simples. Mesma interface do Banco de mundo.js
+// a conta fica na classe: um desvio criado em cada objeto prendia a pista antiga na memória
+class Par extends T.Group { get count() { return this.children[0].count + this.children[1].count; } }
 export class BancoDuplo {
-  constructor(Banco, k, mat, cap, alc, lim = 60) { this.geo = modelo(k, 1); this.p = new Banco(this.geo, mat, cap, alc); this.l = new Banco(modelo(k, 0), mat, cap, alc); this.it = []; this.lim = lim; const o = this.o = new T.Group(); o.add(this.p.o, this.l.o); Object.defineProperty(o, 'count', { get: () => this.p.o.count + this.l.o.count }); o.dispose = () => { for (const b of [this.p, this.l]) { b.o.geometry.dispose(); b.o.dispose(); } }; }
+  constructor(Banco, k, mat, cap, alc, lim = 60) { this.geo = modelo(k, 1); this.p = new Banco(this.geo, mat, cap, alc); this.l = new Banco(modelo(k, 0), mat, cap, alc); this.it = []; this.lim = lim; const o = this.o = new Par(); o.add(this.p.o, this.l.o); o.dispose = () => { for (const b of [this.p, this.l]) { b.o.geometry.dispose(); b.o.dispose(); } }; }
   soma(x, h, y, g, s, cor, sy, incl) { this.it.push([x, h, y, g, s, cor, sy || s, incl || 0]); }
   atualiza(cx, cy, dx, dy, k) { const a = this.p.it = [], b = this.l.it = [], q = this.lim ** 2; for (const i of this.it) ((i[0] - cx) ** 2 + (i[2] - cy) ** 2 < q ? a : b).push(i); this.p.atualiza(cx, cy, dx, dy, k); this.l.atualiza(cx, cy, dx, dy, k); }
 }

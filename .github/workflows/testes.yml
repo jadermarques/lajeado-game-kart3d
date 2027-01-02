@@ -1,0 +1,37 @@
+# Roda os testes do jogo em cada pedido de alteração, antes de entrar no main
+name: Testes do jogo
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: testes-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  teste:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { nome: corridas 1 a 7, roda: 'node scripts/testa-corrida.js 1,2,3,4,5,6,7' }
+          - { nome: corridas 8 a 14, roda: 'node scripts/testa-corrida.js 8,9,10,11,12,13,14' }
+          - { nome: corridas 15 em diante, roda: 'node scripts/testa-corrida.js 15+' }
+          - { nome: peso 1 a 10, roda: 'node scripts/testa-peso.js 1,2,3,4,5,6,7,8,9,10' }
+          - { nome: peso 11 em diante, roda: 'node scripts/testa-peso.js 11+' }
+          - { nome: marcas recordes e desempenho, roda: 'sh scripts/testa-rapidos.sh' }
+    name: ${{ matrix.nome }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Instala o navegador de teste
+        run: |
+          npm install -g playwright@1.63.0
+          npx -y playwright@1.63.0 install --with-deps chromium
+      - name: Confere se o jogo.js está montado
+        run: node scripts/monta.js > /dev/null && git diff --exit-code --stat -- jogo.js
+      - name: Testa
+        run: NODE_PATH=$(npm root -g) ${{ matrix.roda }}
