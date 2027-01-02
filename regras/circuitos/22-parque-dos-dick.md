@@ -34,7 +34,7 @@ Complementa as [regras gerais](../REGRAS-GERAIS.md). Aqui fica só o que é dest
 ## Inventado ou não conferido
 - INVENTADO: a largura da pista dentro do parque, o pedaço da margem do lago entre as duas trilhas do mapa, a ligação de 90 m pelo gramado sul, as pontes largas, a pracinha e o lugar dela, o desenho do skate, do quiosque e da concha, o chafariz, a espécie e a posição das árvores, as pessoas e os bichos. A corrida entra e sai do parque por lugares onde carro não passa.
 - Fachadas das ruas: as que outra pista já tem ficam iguais (fachada fixa); as demais são do modelo geral, não conferidas uma a uma pelas fotos.
-- Nomes do mapa sem letreiro até Jader aprovar o nome fictício: Banco do Brasil, Casas Bahia, Edifício CDL, ampm; o trailer de lanches do parque também ficou de fora.
+- O trailer de lanches do parque não foi desenhado (nome já aprovado para quando entrar: Burger do Parque).
 - Piso da Santos Filho a leste da rótula e das ruas Schmatz e Sthalschmidt: não conferido por foto.
 - O relevo vem de satélite de 30 m, corrigido pela copa das árvores: dentro do parque é aproximado.
 - Som e música não foram ouvidos em aparelho real; jogo online não testado nesta pista.
