@@ -117,7 +117,7 @@ export const AV_L = [
   [1247, 1257, 14, 12, { h: 5.4, cor: '#17181b', base: '#17181b', tr: '#5a5e64', S: [['NATA CELL', '#101113', '#4ac0f0', 'b', { vt: 'prat' }]] }],
   [1258.5, 1274, 14, 14, { h: 6.2, cor: '#2f2c29', base: '#26231f', S: [['O BURGER', '#17150f', '#f4b030', 'i', { vt: 'mesa' }], ['FLOU', '#e8e4da', '#2a2a2a', 'a', { vt: 'roupa' }]] }],
   [1275, 1287, 15, 11, { h: 5.2, cor: '#16181a', base: '#16181a', tr: '#0f8a3c', S: [['SUBVIA', '#0f7a3a', '#ffd200', 'i', { vt: 'mesa' }]], guarda: '#0f8a3c' }],
-  [1304, 1342, 16, 26, { posto: ['IPIRAMA', '#1f3f94', '#ffd400', '#f08a12', 'AM PM'] }],
+  [1304, 1342, 16, 26, { posto: ['IPIRAMA', '#1f3f94', '#ffd400', '#f08a12', 'AM-PM EXPRESS'] }],
   [1347, 1372, 14, 13, { h: 5.2, cor: '#1a1b1e', base: '#1a1b1e', tr: '#7a5a34', S: [['SÉRIO GARAGE', '#141518', '#f0a030', 'i', { vt: 'mesa' }]], pa: 3 }],
   [1378, 1398, 18, 30, { h: 9.6, n: 1, cor: '#e3d2b2', base: '#cdb88f', tr: '#8a7a5a', S: [['TUBÉTIMO', '#e3d2b2', '#7a1a1a', 's', { vt: 'movel' }]], jan: 'v' }],
   [1399, 1421, 18, 30, { h: 8.8, n: 1, cor: '#f1e8d2', base: '#17181b', tr: '#17181b', S: [['NOVOLAR', '#17181b', '#f1e8d2', 's', { vt: 'movel', w: 2 }], ['LG AR', '#1f6fc4', B, 'b', { vt: 'prat' }]], jan: 'a' }],
