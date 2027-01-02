@@ -15,7 +15,7 @@ export function montaAereo(G, P, relogio, leve) {
   const pt = (s, d, h) => { const q = ptAt(s, d); return [q[0], elv(s) + h, q[1]]; };
   const lamb = o => uso(new T.MeshLambertMaterial(o));
   const mAco = lamb({ vertexColors: true, side: T.DoubleSide }), mVid = lamb({ color: '#bfe6f5', transparent: true, opacity: .2, side: T.DoubleSide, depthWrite: false }), mPiso = lamb({ color: '#8fd0ea', transparent: true, opacity: .36, side: T.DoubleSide, depthWrite: false });
-  const BR = C('#eef1f3'), CZ = C('#c3c9ce'), ES = C('#8a9299'), AZ = C('#2f7fb5');
+  const BR = C('#eef1f3'), CZ = C('#c3c9ce'), ES = C('#8a9299'), AZ = C('#2f7fb5'), AM = C('#f2c21a'), VM = C('#d8322a');
   const malha = (m, mat, sombra, ordem) => { if (!m.k) return; const o = new T.Mesh(uso(m.geo()), mat); o.castShadow = !!sombra; o.receiveShadow = !!sombra; if (ordem) o.renderOrder = ordem; g.add(o); return o; };
 
   // ---------- viga, guarda-corpo e piso de vidro, em pedaços de 300 m (o que está fora da vista não é desenhado) ----------
@@ -38,6 +38,9 @@ export function montaAereo(G, P, relogio, leve) {
         q(pt(s0, sd * a, .02), pt(s1, sd * b, .02), pt(s1, sd * b, .16), pt(s0, sd * a, .16), AZ); // rodapé azul: marca a beira de longe
       }
       for (const sd of [-1, 1]) { const a = HWA[i] - .16, b = HWA[j] - .16; aco.quad(pt(s0, sd * (a - .11), .012), pt(s0, sd * (a + .11), .012), pt(s1, sd * (b + .11), .012), pt(s1, sd * (b - .11), .012), BR, null, [0, 1, 0]); } // linha branca da beira, que o vidro deixaria apagada
+      for (const sj of CIR.salto || []) if (sj - s0 >= 0 && sj - s0 < 18) { // rampa de salto: setas amarelas apontando para a frente e faixa vermelha na beirada
+        const u = sj - s0, h = HWA[i] - .5; if (u < P2 * DS) aco.quad(pt(sj - .5, -h, .03), pt(sj - .5, h, .03), pt(sj, h, .03), pt(sj, -h, .03), VM, null, [0, 1, 0]);
+        else for (const sd of [-1, 1]) aco.quad(pt(s0, sd * h, .03), pt(s0 + 1.1, sd * h, .03), pt(s0 + 3.1, 0, .03), pt(s0 + 2, 0, .03), AM, null, [0, 1, 0]); }
       if (gl) { // piso de vidro: chapa clara, travessa de aço a cada 4 m e três longarinas
         const w0 = WRA[i] + .2, w1 = WRA[j] + .2, v0 = WLA[i] + .2, v1 = WLA[j] + .2;
         piso.quad(pt(s0, -v0, -.03), pt(s0, w0, -.03), pt(s1, w1, -.03), pt(s1, -v1, -.03), BR, null, [0, 1, 0]);

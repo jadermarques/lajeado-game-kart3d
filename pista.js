@@ -28,7 +28,7 @@ function texturas() {
 const MEIO = 1;
 const VAO = { 0: 2.6, 1: 2.4, 2: 3.4, 3: 1.8, 4: 4.2, 5: 3, 14: 3, 12: 3.2 }; // largura do vão de cada tipo de parede (a mesma de scripts/detalhe.js)
 export async function montaPista(G, amb, base) {
-  const { TX: X, TY: Y, N, DS, L, HWA, WLA, WRA, TLA, TRA, CIR, D, P2P, S0, FAC, FARF, EDG, elo, ptAt, elv, belv, hmp, idxOf, proj } = G;
+  const { TX: X, TY: Y, N, DS, L, HWA, WLA, WRA, TLA, TRA, CIR, D, P2P, S0, FAC, FARF, EDG, elo: eloG, ptAt, elv, belv, hmp, idxOf, proj } = G, elo = CIR.aereo ? (x, y) => belv(proj(x, y, -1).s) : eloG; // pista aérea: os prédios embaixo dela ficam no chão, não na altura do tabuleiro
   const g3 = new T.Group(), tx = texturas(), r = sorteio(77), soltar = [], uso = o => { soltar.push(o); return o; };
   const HUMP = !!CIR.hump, chao = s => HUMP ? (G.HMP ? belv(s) : 0) : elv(s), alto = s => HUMP ? (G.HMP ? hmp(s) : elv(s)) : 0;
   const tem = (L, s) => L && (typeof L[0] === 'number' ? [L] : L).find(q => s >= q[0] && s < q[1]);
