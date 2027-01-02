@@ -73,10 +73,12 @@ for k in range(3000):   # alisa só onde a rampa passa de 12,5% ou a lombada é 
 else: print('AVISO: a rampa não fechou', np.abs(g).max(), c.max())
 print('passadas', k)
 # rampas dos saltos (INVENTADAS): só em reta longa, com pelo menos 120 m de reta depois, para o kart pousar alinhado. Rampa de 16 m que sobe 1,1 m e cai em 6 m.
-SALTOS = [1420, 2560, 4640, 4950, 5500]
+SALTOS = [1420, 2560, 4950, 5500]
+VAO = [4676, 4740]   # aqui a pista não existe: rampa que sobe 4,6 m em 56 m, 64 m de vão e a pista continua mais embaixo (INVENTADO)
 def lomba(s0, h=1.1, sobe=16, cai=6):
     dd = (s - s0 + N * DS / 2) % (N * DS) - N * DS / 2; u = np.clip(1 + dd / sobe, 0, 1) * (dd <= 0) + np.clip(1 - dd / cai, 0, 1) * (dd > 0); return h * u * u * (3 - 2 * u)
 for s0 in SALTOS: z = z + lomba(s0)
+z = z + lomba(VAO[0], 4.6, 56, VAO[1] - VAO[0] - 8)
 alt = z - e; g = (np.roll(z, -1) - z) / DS
 print('altura sobre o chão', alt.min().round(1), alt.max().round(1), 'rampa máx %', (np.abs(g).max() * 100).round(1), 'sobe na volta', np.clip(np.diff(z), 0, None).sum().round(), 'folga mín. sobre prédio', (alt - teto).min().round(1))
 # ---------- pista: estreita, com guarda-corpo de vidro rente ao asfalto; mais larga na largada ----------
@@ -129,6 +131,6 @@ D = {'lm': [], 'box': [round(x0), round(x1), round(y0), round(y1)], 'roads': roa
      'alt': [round(float(v), 2) for v in alt], 'verde': verde}
 json.dump(D, open('data23.json', 'w'), separators=(',', ':'), ensure_ascii=False)
 AN = dict(matriz=em(256, 600), rio=em(262, 948), rioF=em(-215, 968), dick=em(-392, 600), dickF=em(-548, 128), pasq=em(-226, -500), trevo=em(-150, -1040), trevoF=em(-228, -1440), lyall=em(-214, -1596), lyallF=em(48, -1482), br=em(326, -1152), eng=em(392, -584), engF=em(268, -300), centro=em(192, -172), julio=em(150, 84))
-C = dict(AN, saltos=SALTOS, L=L, zmin=round(float(z.min()), 1), zmax=round(float(z.max()), 1), alt=[round(v * 10) for v in np.interp(np.arange(0, L, 4), s, alt).tolist()], relevo=[round(v * 10) for v in np.interp(np.arange(0, L, 4), s, e).tolist()])
+C = dict(AN, saltos=SALTOS, vao=VAO, L=L, zmin=round(float(z.min()), 1), zmax=round(float(z.max()), 1), alt=[round(v * 10) for v in np.interp(np.arange(0, L, 4), s, alt).tolist()], relevo=[round(v * 10) for v in np.interp(np.arange(0, L, 4), s, e).tolist()])
 json.dump(C, open('circuitos/23-lajeado-do-alto/circuito.json', 'w'), separators=(',', ':')); print({k: v for k, v in C.items() if k not in ('relevo', 'bank', 'alt')})
 json.dump(Q.round(1).tolist(), open('/tmp/q23.json', 'w')); json.dump(dict(s=s.tolist(), alt=alt.tolist(), teto=teto.tolist(), e=e.tolist()), open('/tmp/p23.json', 'w'))
