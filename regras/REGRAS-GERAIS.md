@@ -110,7 +110,8 @@ Considerar estas instruções sempre que Jader solicitar uma alteração no jogo
 4. Tela sem sobreposição: `node scripts/testa-tela.js` com `PISTA=N`.
 5. Recordes da cidade: `node scripts/limites.js` e `node scripts/testa-recordes.js`, senão os tempos da pista são recusados.
 6. Miniatura da pista no menu, pista no campeonato, no contra o relógio e no desafio do dia, e o número de circuitos acertado na página e no `README.md`.
-7. Corrida completa simulada em 50, 100 e 150cc, sem kart parado, e as outras pistas com o mesmo tempo de antes.
+7. Corrida completa simulada em 50, 100 e 150cc, sem kart parado, e as outras pistas com o mesmo tempo de antes. Conferir com `node scripts/testa-corrida.js`; a pista nova ou alterada é gravada com `node scripts/testa-corrida.js grava N`.
+   Peso da cena: `node scripts/testa-peso.js N` tem de dar "ok", porque o jogo roda em TVs e celulares.
 8. Varredura da cena: nada sobre o asfalto.
 9. Capturas nos ângulos fixos, mapa, música e ficha do circuito prontos.
 

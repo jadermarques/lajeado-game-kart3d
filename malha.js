@@ -32,7 +32,8 @@ export class Malha {
   }
   geo() {
     const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(this.p, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(this.n, 3));
-    g.setAttribute('color', new T.Float32BufferAttribute(this.c, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(this.u, 2)); g.setIndex(this.i); return g;
+    g.setAttribute('color', new T.Float32BufferAttribute(this.c, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(this.u, 2)); g.setIndex(this.i);
+    const q = g.attributes; this.p = q.position.array; this.n = q.normal.array; this.c = q.color.array; this.u = q.uv.array; this.i = g.index.array; return g; // solta as listas de montagem: eram uma segunda cópia da pista na memória
   }
 }
 const CC = new Map();

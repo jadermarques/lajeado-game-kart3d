@@ -1,6 +1,7 @@
 // Karts de corrida e os oito pilotos, em malhas montadas na hora. Eixos: +x frente, +y cima, z lados; 1 unidade = 1 metro.
 // Cada peça guarda só cor e tipo; junta() soma tudo numa malha por kart, com metal, brilho e luz por vértice.
 import * as T from './three.module.min.js';
+import { niveis } from './alivio.js';
 const V = (x, y, z) => new T.Vector3(x, y, z);
 const TIPO = { tinta: [.1, .24, 0], fosco: [0, .8, 0], tecido: [0, .92, 0], pele: [0, .6, 0], metal: [.9, .3, 0], borracha: [0, .88, 0], luz: [0, 1, 1], vidro: [.35, .08, 0] }; // metal, aspereza, luz própria
 const mt = (cor, tipo = 'fosco') => ({ cor, tipo });
@@ -143,11 +144,15 @@ function junta(raiz) { // devolve [malha das peças, malha das placas ou null]
   raiz.traverse(o => { if (!o.isMesh || !o.visible) return; if (o.material.tela) { pl.push(o); return; } const g = o.geometry, P = g.attributes.position, W = g.attributes.normal, k = p.length / 3, f = TIPO[o.material.tipo]; let gt = 0; for (let u = o; u; u = u.parent) if (u.userData.gente) gt = 1; N.getNormalMatrix(o.matrixWorld); cor.set(o.material.cor);
     for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i).applyMatrix4(o.matrixWorld); p.push(v.x, v.y, v.z); v.fromBufferAttribute(W, i).applyMatrix3(N).normalize(); n.push(v.x, v.y, v.z); c.push(cor.r, cor.g, cor.b); q.push(...f); ge.push(gt); }
     const I = g.index, m = I ? I.count : P.count, vira = o.matrixWorld.determinant() < 0; for (let i = 0; i < m; i += 3) { const a = I ? I.getX(i) : i, b = I ? I.getX(i + 1) : i + 1, d = I ? I.getX(i + 2) : i + 2; ix.push(k + a, k + (vira ? d : b), k + (vira ? b : d)); } g.dispose(); });
-  const g = new T.BufferGeometry(); for (const [nm, a] of [['position', p], ['normal', n], ['color', c], ['mal', q]]) g.setAttribute(nm, new T.Float32BufferAttribute(a, 3)); g.setIndex(ix); const malha = new T.Mesh(g, brilho); malha.castShadow = malha.receiveShadow = true; malha.userData.gente = ge;
+  const g = new T.BufferGeometry(); for (const [nm, a] of [['position', p], ['normal', n], ['color', c], ['mal', q]]) g.setAttribute(nm, new T.Float32BufferAttribute(a, 3)); g.setIndex(ix); const malha = new T.Mesh(g, brilho); malha.castShadow = malha.receiveShadow = true; malha.userData.gente = Uint8Array.from(ge); for (const l of [p, n, c, q, ix, ge]) l.length = 0; malha.userData.cheio = g.index; const F = malha.userData.niveis = niveis(g, [.036, .1]);
+  // a sombra sai sempre da versão mais simples: no chão não se nota
+  malha.onBeforeShadow = () => { const f = F[2]; g.setDrawRange(f[0], f[1]); }; malha.onAfterShadow = () => { const f = F[malha.userData.nv || 0]; g.setDrawRange(f[0], f[1]); };
   if (!pl.length) return [malha, null]; const A = document.createElement('canvas'), H = pl.length * 80; A.width = 256; A.height = H; const x = A.getContext('2d'), P = [], Nn = [], U = [], I = [];
   pl.forEach((o, j) => { const w = o.material.tela; x.drawImage(w, 0, j * 80 + 2, 256, 76); const G = o.geometry, a = G.attributes, k = P.length / 3; N.getNormalMatrix(o.matrixWorld); for (let i = 0; i < a.position.count; i++) { v.fromBufferAttribute(a.position, i).applyMatrix4(o.matrixWorld); P.push(v.x, v.y, v.z); v.fromBufferAttribute(a.normal, i).applyMatrix3(N).normalize(); Nn.push(v.x, v.y, v.z); U.push(a.uv.getX(i), 1 - (j * 80 + 2 + (1 - a.uv.getY(i)) * 76) / H); } for (let i = 0; i < G.index.count; i++) I.push(k + G.index.getX(i)); G.dispose(); });
   const t = new T.CanvasTexture(A); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; const G = new T.BufferGeometry(); G.setAttribute('position', new T.Float32BufferAttribute(P, 3)); G.setAttribute('normal', new T.Float32BufferAttribute(Nn, 3)); G.setAttribute('uv', new T.Float32BufferAttribute(U, 2)); G.setIndex(I);
   return [malha, new T.Mesh(G, new T.MeshLambertMaterial({ map: t, alphaTest: .45, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }))]; }
+// 0 inteiro, 1 a distância média, 2 longe
+export function nivelKart(k, n) { k.g.traverse(m => { const F = m.userData.niveis; if (F) { m.userData.nv = n; m.geometry.setDrawRange(F[n][0], F[n][1]); } }); }
 // kart com piloto: g (posição), corpo (balança), rodas (giram e esterçam) e fogo (turbo)
 export function criaKart(i, av, nome) { const d = ficha(i, av, nome), pc = new Peca(), k = { g: new T.Group(), corpo: pc, rodas: [] }; competicao(k, d); piloto(k, d); if (d.id === 'capi') maleta(k);
   const g = new T.Group(), corpo = new T.Group(), rodas = k.rodas.map(w => { const pivo = new T.Group(), roda = new T.Group(); pivo.position.copy(w.pivo.position); w.pivo.remove(w.roda); roda.add(junta(w.roda)[0]); pivo.add(roda); g.add(pivo); return { pivo, roda, r: w.r, frente: w.frente }; });
@@ -171,7 +176,7 @@ export function amassa(k, n, i) { if (k.nd === n) return; k.nd = n;
     if (n) for (let j = 0; j < P.count; j++) { if (ge[j]) continue; const x = O.p[j * 3], y = O.p[j * 3 + 1], z = O.p[j * 3 + 2], [X, Y, Z, o, b] = amassado(x, y, z, n, i); P.setXYZ(j, X, Y, Z);
       if (C && O.q[j * 3 + 2] < .3) { // pintura: fuligem atrás, riscos até a lata nas pontas
         const s = Math.min(.88, n * (.3 + 1.05 * o) * (.55 + .5 * rug(x * 6, y * 6, z * 6 + i))), r = o * n > .3 && b > .34 ? .6 : 0; for (let c = 0; c < 3; c++) { const v = O.c[j * 3 + c] * (1 - s) + [FER.r, FER.g, FER.b][c] * s; C.array[j * 3 + c] = v * (1 - r) + [LATA.r, LATA.g, LATA.b][c] * r; } Q.array[j * 3 + 1] = Math.min(1, O.q[j * 3 + 1] + n * .45); } }
-    if (n) { g.computeVertexNormals(); const N = g.attributes.normal; for (let j = 0; j < P.count; j++) if (ge[j]) N.setXYZ(j, O.n[j * 3], O.n[j * 3 + 1], O.n[j * 3 + 2]); } else g.attributes.normal.array.set(O.n);
+    if (n) { const ix = g.index; if (u.cheio) g.index = u.cheio; g.computeVertexNormals(); g.index = ix; const N = g.attributes.normal; for (let j = 0; j < P.count; j++) if (ge[j]) N.setXYZ(j, O.n[j * 3], O.n[j * 3 + 1], O.n[j * 3 + 2]); } else g.attributes.normal.array.set(O.n);
     P.needsUpdate = g.attributes.normal.needsUpdate = true; if (C) C.needsUpdate = Q.needsUpdate = true; }
   const l = i % 2 ? 1 : -1; k.rodas.forEach(w => { const s = Math.sign(w.pivo.position.z) || 1, pior = !w.frente && s === l ? 1 : w.frente ? .35 : .55; w.pivo.rotation.order = 'YXZ'; w.pivo.rotation.x = s * n * n * .42 * pior; w.torta = n * n * .16 * pior * s; }); }
 // piloto em pé, com os pés no zero
