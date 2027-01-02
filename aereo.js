@@ -96,7 +96,7 @@ export function montaAereo(G, P, relogio, leve) {
     for (const u of [-.42, -.14, .14, .42]) { pe.box(u * w, -.6, 0, .09, .8, .09, 0, ES); pe.box(u * w, (co - 1.4) / 2 * .9, -si * .9, .09, (co + 1.4) / 2 * .9, .09, 0, ES); } o.add(new T.Mesh(uso(pe.geo()), mAco), pv); g.add(o); }
 
   // ---------- balões de ar quente: parados no ar ao lado da pista, subindo e descendo devagar ----------
-  const baloes = []; { const nb = leve ? 5 : 9;
+  const baloes = []; { const nb = CIR.futuro ? 0 : leve ? 5 : 9; // em 2075 (pista 26) o céu é dos carros voadores e dos drones (futuro.js)
     for (let k = 0; k < nb; k++) { const s = (k + .35) * L / nb, i = idxOf(s), sd = k % 2 ? 1 : -1, dl = 55 + r() * 60, x = G.TX[i] - TNY[i] * sd * dl, y = G.TY[i] + TNX[i] * sd * dl, m = new Malha(), [c1, c2] = BALOES[k % BALOES.length].map(C), R = 7.5, NG = 12, NL = 9;
       const per = t => { const a = t * Math.PI; return [Math.sin(a) * R * (t > .62 ? 1 - (t - .62) * .55 : 1), Math.cos(a) * R * 1.12]; }; // perfil: bojo em cima, afina para a boca
       for (let a = 0; a < NG; a++) for (let b = 0; b < NL; b++) { const t0 = b / NL * .86, t1 = (b + 1) / NL * .86, [r0, y0] = per(t0), [r1, y1] = per(t1), a0 = a / NG * 6.2832, a1 = (a + 1) / NG * 6.2832, col = (a + (b > 2 && b < 6 ? 1 : 0)) % 2 ? c1 : c2;
@@ -115,7 +115,7 @@ export function montaAereo(G, P, relogio, leve) {
     const a = new T.Mesh(uso(m.geo()), mAco); aviao.add(a);
     const cv = tela(1024, 128, (c, w, h) => { c.fillStyle = '#fffdf2'; c.fillRect(0, 0, w, h); c.fillStyle = '#c62828'; c.fillRect(0, 0, w, 10); c.fillRect(0, h - 10, w, 10); c.fillStyle = '#1b2a4a'; c.font = 'bold 84px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('LAJEADO DO ALTO', w / 2, h / 2 + 4); });
     const tf = uso(textura(cv)), gf = uso(new T.PlaneGeometry(26, 3.2)), f = new T.Mesh(gf, uso(new T.MeshBasicMaterial({ map: tf, side: T.DoubleSide }))); f.position.set(-22, -.6, 0); aviao.add(f);
-    const cb = new Malha(); cb.box(-6.3, -.3, 0, 2.9, .03, .03, 0, C('#33373b')); aviao.add(new T.Mesh(uso(cb.geo()), mAco)); g.add(aviao); }
+    const cb = new Malha(); cb.box(-6.3, -.3, 0, 2.9, .03, .03, 0, C('#33373b')); aviao.add(new T.Mesh(uso(cb.geo()), mAco)); g.add(aviao); aviao.visible = !CIR.futuro; }
   const AV = { cx: 40, cy: -250, R: 620, h: A.zmax + 38, w: .055 };
 
 

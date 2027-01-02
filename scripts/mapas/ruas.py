@@ -61,7 +61,7 @@ for k, (c, n, l, w, p) in enumerate(ruas):
                 if not best or pista.contains(Point(best[2][0])) and len(best[2]) < 2: break
                 cam += best[2]; kk = best[1]; d = LineString(cam).length
             corr.append(LineString(cam)); break
-if CI == 23: corr = [l for c, n, l, w, p in ruas if c != 'service' and eixo.dwithin(l, 190)]  # pista aérea: de cima se vê tudo; calçada, terreno e poste em todas as ruas até 190 m
+if CI in (23, 26): corr = [l for c, n, l, w, p in ruas if c != 'service' and eixo.dwithin(l, 190)]  # pista aérea: de cima se vê tudo; calçada, terreno e poste em todas as ruas até 190 m
 TRR = STRtree([r[2] for r in ruas])
 def larg(p): return max((ruas[k][3] for k in TRR.query(p.buffer(1), 'intersects')), default=9)
 if CI > 1:  # sem repetir trechos já seguidos por outra transversal
@@ -209,6 +209,10 @@ for l in corr:
                 if len(Z) > n0: break
 N = [[q[0], q[1]] for q, ks in nos.items() if len({k for k in ks if ruas[k][0] != 'service'}) >= 3 and vista.contains(Point(q))]
 if not ponte.is_empty: sob = ponte.buffer(9); A, PO, PL = ([o for o in q if not sob.contains(Point(o[0], o[1]))] for q in (A, PO, PL))  # nada atravessa o tabuleiro
+if CI == 26:  # pista rente à rua (Lajeado 2075): nada de poste, placa, árvore ou semáforo onde o tabuleiro fica a menos de 4,2 m do chão
+    from shapely.ops import unary_union as _uu
+    _d = json.load(open('data26.json')); _rt = _uu([Point(r[0], r[1]).buffer(r[3] + 2.2, 6) for r, h in zip(_d['tk'], _d['alt']) if h < 4.2]); _n0 = len(A) + len(PO) + len(PL) + len(N)
+    A, PO, PL, N = ([o for o in q if not _rt.contains(Point(o[0], o[1]))] for q in (A, PO, PL, N)); print('rente à rua: saem', _n0 - len(A) - len(PO) - len(PL) - len(N), 'postes, placas, árvores e esquinas')
 J2 = {'n': N, 'r': R, 'c': C, 'l': L, 'p': PO, 'a': A, 's': PL, 'z': Z}
 b = base64.b64encode(zlib.compress(json.dumps(J2, separators=(',', ':')).encode(), 9)).decode(); open(f'horizonte/ruas{"" if CI == 1 else CI}.json', 'w').write(json.dumps({'z': b}))
 print({k: len(v) for k, v in J2.items()}, len(b) // 1024, 'KB')
